@@ -112,7 +112,8 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; }
 .acts button:hover { background: #e9e6ee; color: var(--ink); }
 #list { list-style: none; margin: 0; padding: var(--s8) var(--edge) var(--s48); display: grid; gap: var(--s32) var(--s24); grid-template-columns: repeat(5, minmax(0, 1fr)); }
 #list a { display: grid; gap: var(--s12); text-decoration: none; }
-#list .shot { aspect-ratio: 4 / 3; border-radius: 8px; overflow: hidden; background: var(--tone); }
+#list .shot { position: relative; aspect-ratio: 4 / 3; border-radius: 8px; overflow: hidden; background: var(--tone); }
+#list em { position: absolute; left: var(--s8); top: var(--s8); padding: var(--s4) var(--s12); border-radius: 8px; background: #ffe45c; color: var(--ink); font-style: normal; font-weight: 700; line-height: 1.3; }
 #list img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .3s ease-out; }
 #list a:hover img { transform: scale(1.04); }
 #list b { display: block; font-size: 18px; font-weight: 700; line-height: 1.3; }
@@ -207,9 +208,11 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; }
   const $ = (selector) => document.querySelector(selector);
   const view = $('#view'), gallery = $('#gallery');
   let at = -1;
+  // Every day another design opens first, the same one for everybody. It changes at midnight in India. 1 January 2027 is Fireworks, then on through the list.
+  const today = (Math.floor((Date.now() + 5.5 * 36e5) / 864e5) + 27) % designs.length;
 
-  $('#list').innerHTML = designs.map(([file, title, hint, tone]) => `<li><a href="#${file}" style="--tone:${tone}">
-    <div class="shot"><img src="shots/${file}.webp" alt="" loading="lazy" width="640" height="480"></div>
+  $('#list').innerHTML = designs.map(([file, title, hint, tone], i) => `<li><a href="#${file}" style="--tone:${tone}">
+    <div class="shot"><img src="shots/${file}.webp" alt="" loading="lazy" width="640" height="480">${i === today ? '<em>Today</em>' : ''}</div>
     <div><b>${title}</b><span>${hint}</span></div></a></li>`).join('');
 
   // A design says "gitlife:ready" after its first sharp picture. The timers are for the case that it cannot.
@@ -233,7 +236,7 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; }
   // Only one design is loaded at a time, so the computer never draws two.
   function show() {
     const found = designs.findIndex(([file]) => file === location.hash.slice(1));
-    const now = Math.max(0, found);
+    const now = found < 0 ? today : found;
     if (now === at) return;
     at = now;
     const [file, title, , tone, on] = designs[at];
@@ -241,9 +244,9 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; }
     document.documentElement.style.setProperty('--on', on);
     document.title = `${title}: Sanjeev’s work`;
     $('#open b').textContent = title;
-    $('#open small').textContent = `${at + 1} of ${designs.length}, see all`;
+    $('#open small').textContent = at === today ? `Today’s design, see all ${designs.length}` : `${at + 1} of ${designs.length}, see all`;
     $('#open .tab').textContent = `All ${designs.length}`;
-    $('#open').setAttribute('aria-label', `${title}, ${at + 1} of ${designs.length}. Show all designs`);
+    $('#open').setAttribute('aria-label', `${title}, ${at === today ? 'today’s design' : `${at + 1} of ${designs.length}`}. Show all designs`);
     for (const [id, step, word] of [['#back', -1, 'Previous'], ['#next', 1, 'Next']]) {
       const [near, name] = beside(step);
       $(id + ' b').textContent = name;
@@ -253,7 +256,7 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; }
     document.querySelectorAll('#list a').forEach((a, i) => i === at ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
     view.title = `${title} design`;
     cover(true);
-    $('#cover b').textContent = title;
+    $('#cover b').textContent = at === today ? `Today: ${title}` : title;
     // replace(): the browser's Back button then goes through the designs once, not twice.
     view.contentWindow.location.replace(`${file}.html`);
   }
@@ -265,7 +268,7 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; }
   let quiet = 0;
   function learned() { hint.hidden = true; document.body.classList.remove('nudge'); known.set(); }
   if (!known.get()) {
-    hint.querySelector('p').textContent = `This is 1 of ${designs.length} designs. See them all here, or press Next.`;
+    hint.querySelector('p').textContent = `Another design opens here every day. See all ${designs.length}, or press Next.`;
     const say = () => {
       if (known.get()) return;
       if (gallery.open || Crazy.busy || Date.now() < quiet) { setTimeout(say, 1000); return; }   // never over the fun
