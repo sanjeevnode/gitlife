@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>In full feather</title>
+<script src="links.js"></script>
+<meta name="claude:search" content="The work of the software engineer Sanjeev as one gigantic peacock in a carved coral niche. Every eye in its tail is a public project, every small gold scale is a piece of private work, and visitors drag the tail to close and open the fan.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;700&family=Yeseva+One&display=swap">
+<style>
+  /* Hallmark · custom · idea: "a peacock whose tail is four years of work, and the visitor opens it" · vibe: ornate, proud, a little silly · paper burnt coral, accent peacock enamel and gold, faces Yeseva One and Golos Text · hero: the bird fills the niche, title in the corner of the wall */
+  :root {
+    color-scheme: dark;
+    --wall: #a63d26; --wall-deep: #7b2319; --wall-dark: #5e1712; --wall-line: #d07a5a;
+    --cream: #fff3dc; --sand: #ffdcb8; --gold: #f2bd4b; --gold-lit: #ffdf8e; --gold-deep: #9a5f10;
+    --enamel: #0b3f66; --enamel-lit: #0f5a86; --enamel-deep: #072a47; --ink: #2b0b0a; --green: #37c98f;
+    --shade: rgb(50 8 4 / .45); --lip: rgb(255 226 190 / .22);
+    --display: "Yeseva One", "Bodoni MT", Georgia, serif; --text: "Golos Text", "Segoe UI", sans-serif;
+    --t1: 14px; --t2: 16px; --t3: 20px; --t4: 26px; --t5: 38px;
+    --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
+    --margin: 48px; --column: 376px; --round: 10px; --top: 184px;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; overflow-x: clip; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { background: var(--wall); color: var(--cream); font: 500 var(--t2)/1.5 var(--text); }
+  h1, h2, h3, p, ul, dl, dd { margin: 0; padding: 0; }
+  ul { list-style: none; }
+  h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.12; text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
+  a { color: inherit; text-underline-offset: 4px; text-decoration-thickness: 2px; text-decoration-color: var(--gold); }
+  a:hover { color: var(--gold-lit); }
+  button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
+  .skip { position: absolute; left: var(--s4); top: -80px; z-index: 9; padding: var(--s3) var(--s4); background: var(--enamel); }
+  .skip:focus { top: var(--s4); }
+
+  /* the niche */
+  .hero { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 100svh; min-height: 640px; }
+  .scene { position: relative; overflow: clip; touch-action: pan-y; cursor: grab; }
+  .scene.on { cursor: pointer; }
+  .scene.drag { cursor: grabbing; }
+  #bird { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #bird.wait { display: none; }
+  h1 { position: absolute; left: var(--margin); top: var(--s6); z-index: 1; width: 270px; font-size: var(--t5); pointer-events: none; }
+  .words { position: absolute; right: var(--margin); top: var(--s6); z-index: 1; width: 232px; display: grid; gap: var(--s3); text-align: right; text-wrap: balance; pointer-events: none; }
+  .words .hint { font-weight: 700; }
+  #count span { display: block; }
+  #count { font-size: var(--t1); font-variant-numeric: tabular-nums; }
+  .beside .words { visibility: hidden; }
+  #plain { position: absolute; inset: auto var(--margin) var(--s6); font-weight: 700; text-align: center; }
+  #tag, #say { position: absolute; left: 0; top: 0; pointer-events: none; white-space: nowrap; }
+  #tag { padding: var(--s1) var(--s3); border: 2px solid var(--gold); border-radius: var(--round); background: var(--enamel-deep); font-size: var(--t1); font-weight: 700; }
+  #say { padding: var(--s2) var(--s4); border-radius: var(--s5) var(--s5) var(--s5) var(--s1); background: var(--cream); color: var(--ink); font: 400 var(--t3)/1.2 var(--display); }
+  #say.loud { padding: var(--s3) var(--s5); font-size: var(--t5); }
+
+  /* the ledge: controls of blue enamel set in gold */
+  .ledge { padding: var(--s6) var(--margin) var(--s5); display: grid; gap: var(--s4); background: radial-gradient(circle at 50% 0, var(--wall-dark) 0 9px, var(--shade) 9.5px 11px, transparent 11.5px) 50% 0 / 24px 12px repeat-x, var(--wall-deep); }
+  .row { display: flex; flex-wrap: wrap; gap: var(--s2); justify-content: space-between; }
+  .skills { row-gap: var(--s6); }                       /* room for the feathers that stick out */
+  .group { display: flex; flex-wrap: wrap; gap: var(--s2); }
+  .key { min-height: 44px; min-width: 44px; padding: var(--s1) var(--s4); display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); border: 2px solid var(--gold); border-radius: var(--round); background: linear-gradient(var(--enamel-lit), var(--enamel) 45%, var(--enamel-deep)); box-shadow: inset 0 0 0 2px var(--enamel-deep), inset 0 4px 0 var(--lip), 0 3px 0 var(--gold-deep), 0 6px 8px var(--shade); color: var(--cream); font-weight: 700; text-decoration: none; transition: transform .12s; }
+  .key:hover { background: linear-gradient(var(--enamel-lit), var(--enamel-lit)); color: var(--cream); }
+  .key:active { transform: translateY(3px); box-shadow: inset 0 0 0 2px var(--enamel-deep), 0 1px 0 var(--gold-deep); }
+  .key[aria-pressed="true"] { background: linear-gradient(var(--gold-lit), var(--gold)); color: var(--ink); box-shadow: inset 0 0 0 2px var(--gold-deep), 0 1px 0 var(--gold-deep); }
+  .key svg { flex: none; }
+  .key small { font-size: var(--t1); font-weight: 500; font-variant-numeric: tabular-nums; }
+  #play { width: 176px; }
+  .years .key { padding: var(--s1) var(--s3); }
+  .skills .key { position: relative; flex: 1 1 auto; min-height: 56px; padding: var(--s5) var(--s3) var(--s1); align-items: flex-end; }
+  .skills canvas { position: absolute; left: calc(50% - 24px); top: -28px; width: 48px; height: 60px; transform-origin: 50% 100%; transition: transform .3s cubic-bezier(.2, 1.7, .4, 1); }
+  .skills .key:hover canvas { transform: scale(1.12) rotate(-4deg); }
+  .skills .key[aria-pressed="true"] canvas { transform: scale(1.3); }
+  .grain { width: 14px; height: 18px; border-radius: 40% 40% 50% 50%; background: radial-gradient(circle at 50% 30%, var(--gold-deep), var(--gold) 60%, var(--gold-lit) 75%, var(--gold-deep) 90%); }
+
+  /* what a skill proves, and what a feather tells */
+  #proof, #panel { position: absolute; z-index: 2; left: var(--margin); top: var(--top); width: var(--column); max-height: calc(var(--scene, 600px) - var(--top) - var(--s3)); overflow: auto; overscroll-behavior: contain; padding: var(--s4); border: 2px solid var(--gold); border-radius: var(--round); background: linear-gradient(var(--enamel), var(--enamel-deep)); box-shadow: inset 0 0 0 3px var(--enamel-deep), 0 10px 24px var(--shade); scrollbar-color: var(--gold) var(--enamel-deep); }
+  #proof h2, #panel h2 { font-size: var(--t4); }
+  #proof ul { margin-top: var(--s3); display: grid; grid-template-columns: repeat(auto-fit, minmax(156px, 1fr)); gap: 0 var(--s4); }
+  #proof li button { width: 100%; min-height: 44px; padding: var(--s1) 0; display: flex; align-items: center; justify-content: space-between; gap: var(--s2); border: 0; border-bottom: 1px solid var(--enamel-lit); background: none; font-size: var(--t1); font-weight: 700; line-height: 1.2; text-align: left; overflow-wrap: anywhere; }
+  #proof li button:hover, #proof li button:focus-visible { color: var(--gold-lit); border-color: var(--gold); }
+  #proof li button:focus-visible { outline-offset: -3px; }
+  #proof li span { font-weight: 500; font-variant-numeric: tabular-nums; }
+  #panel { z-index: 3; }
+  #panel:focus { outline: none; }
+  #panel .top { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: var(--s4); align-items: center; padding-right: var(--s7); }
+  #panel .top canvas { width: 128px; height: 160px; }
+  #panel .top:not(:has(canvas)) { grid-template-columns: minmax(0, 1fr); }
+  #panel p, #panel table { margin-top: var(--s3); }
+  #panel .lang { margin-top: var(--s1); }
+  #panel .facts { color: var(--sand); font-variant-numeric: tabular-nums; }
+  #panel .links { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s4); }
+  #shut { position: absolute; right: var(--s3); top: var(--s3); width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; }
+  #shut:hover { color: var(--gold-lit); }
+  #panel table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  #panel th { padding: var(--s1) var(--s3) var(--s1) 0; font-weight: 700; text-align: left; }
+  #panel td { padding: var(--s1) 0; }
+  #panel td:last-child { padding-left: var(--s3); text-align: right; white-space: nowrap; }
+  .share { display: block; height: 16px; border-radius: var(--s1); overflow: clip; background: var(--green); }
+  .share i { display: block; height: 100%; width: calc(var(--part) * 100%); background: radial-gradient(circle at 50% 20%, var(--gold-deep) 0 1px, var(--gold) 4px, var(--gold-lit) 5px, var(--gold-deep) 6px) 0 0 / 10px 8px, var(--gold); }
+
+  /* plain text for everyone */
+  .all { padding: var(--s8) var(--margin); }
+  .all h2 { font-size: var(--t5); }
+  .all > p { margin-top: var(--s3); max-width: 62ch; }
+  #list { margin-top: var(--s7); columns: 4 280px; column-gap: var(--s7); }
+  .g-group { margin-bottom: var(--s7); }
+  .g-group h3 { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); padding-bottom: var(--s2); border-bottom: 2px solid var(--gold); font-size: var(--t4); break-after: avoid; }
+  .g-group h3 small { font: 500 var(--t1)/1.4 var(--text); }
+  .g-group li { padding: var(--s1) 0 var(--s3); border-bottom: 1px solid var(--wall-line); break-inside: avoid; }
+  .g-group p { font-size: var(--t1); }
+  .g-name, .g-live { display: flex; align-items: center; width: fit-content; min-width: 44px; min-height: 44px; font-weight: 700; overflow-wrap: anywhere; }
+  .g-facts { color: var(--sand); font-variant-numeric: tabular-nums; }
+  .g-live { font-size: var(--t1); margin-bottom: calc(-1 * var(--s2)); }
+  footer { padding: var(--s6) var(--margin); background: var(--wall-deep); }
+  footer p { display: flex; flex-wrap: wrap; gap: 0 var(--s5); }
+  footer a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+
+  @media (max-width: 1600px) { :root { --t5: 30px; --top: 144px; } h1, .words { top: var(--s5); } h1 { width: 230px; } .words { width: 240px; } .years .key { padding-inline: var(--s2); } .years [data-year] svg { width: 32px; height: 19px; } }
+  @media (max-width: 1400px) and (min-width: 761px) { .years [data-year] { padding-inline: var(--s3); } .years [data-year] svg { display: none; } }
+  @media (max-width: 1240px) { :root { --margin: 32px; --column: 344px; --t5: 32px; } .skills { justify-content: flex-start; } .skills .key { flex: 0 0 auto; } }
+  @media (max-height: 760px) and (min-width: 761px) { :root { --t5: 26px; --top: 96px; } h1 { width: 240px; } }
+  @media (max-width: 760px) {                          /* the phone: bird first, then the keys */
+    :root { --margin: 16px; --t5: 30px; }
+    .hero { display: block; height: auto; min-height: 0; }
+    h1 { position: static; width: auto; padding: var(--s4) var(--margin) 0; }
+    .scene { position: sticky; top: 0; z-index: 2; height: clamp(400px, 60svh, 560px); } /* stays in sight while the keys slide under it */
+    .words { position: static; width: auto; padding: var(--s2) var(--margin) var(--s3); text-align: left; }
+    .words .hint { display: none; }
+    .ledge { padding-top: var(--s5); gap: var(--s5); }
+    .ledge .hint { display: block; }
+    .skills { flex-wrap: nowrap; margin: calc(-1 * var(--s6)) calc(-1 * var(--margin)) 0; padding: var(--s7) var(--margin) var(--s3); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding: var(--margin); }
+    .skills .key { flex: none; scroll-snap-align: start; }
+    .skills .key[aria-pressed="true"] canvas { transform: scale(1.2); }
+    #panel .top { grid-template-columns: 104px minmax(0, 1fr); }
+    #panel .top canvas { width: 104px; height: 130px; }
+    .group { width: 100%; }
+    .years { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    #play { grid-column: 1 / -1; width: auto; }
+    .more .key { flex: 1 1 40%; padding-inline: var(--s2); }
+    #proof { position: static; width: auto; max-height: none; }
+    #panel { position: fixed; left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 72svh; border-width: 2px 0 0; border-radius: var(--s4) var(--s4) 0 0; }
+    .beside .words { visibility: visible; }
+    .all { padding-block: var(--s7); }
+  }
+  @media (min-width: 761px) { .ledge .hint { display: none; } }
+  @media (max-height: 520px) and (orientation: landscape) { /* a phone on its side: bird left, keys right */
+    :root { --margin: 16px; --t5: 26px; }
+    .hero { display: grid; grid-template: auto auto 1fr / minmax(0, 1fr) 300px; height: auto; min-height: 100svh; }
+    h1 { position: static; grid-area: 1 / 2; width: auto; padding: var(--s4) var(--margin) 0 var(--s4); }
+    .words { position: static; grid-area: 2 / 2; width: auto; padding: var(--s2) var(--margin) var(--s3) var(--s4); text-align: left; }
+    .scene { grid-area: 1 / 1 / 4 / 2; position: sticky; top: 0; height: 100svh; }
+    .ledge { grid-area: 3 / 2; align-content: start; }
+    .words .hint { display: none; } .ledge .hint { display: block; }
+    .years { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } #play { grid-column: 1 / -1; width: auto; }
+    .group { width: 100%; } .more .key { flex: 1 1 100%; }
+    #proof { position: static; width: auto; max-height: none; }
+    #panel { position: fixed; left: 0; top: 0; bottom: 0; width: min(400px, 60vw); max-height: none; border-radius: 0; }
+    .beside .words { visibility: visible; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#all">Go to the list of all projects</a>
+<main>
+  <section class="hero" id="hero" aria-label="The peacock">
+    <h1>Sanjeev’s work, in full feather</h1>
+    <div class="words">
+      <p class="hint">Drag the tail to close it. Drag it back to open the fan.</p>
+      <p id="count"></p>
+    </div>
+    <div class="scene" id="scene">
+      <canvas id="bird" class="wait" role="img"></canvas>
+      <p id="plain" hidden>This browser cannot draw the peacock. The keys and the list below still show all the work.</p>
+      <p id="tag" hidden></p>
+      <p id="say" role="status" hidden></p>
+    </div>
+    <div class="ledge">
+      <p class="hint">Swipe the tail to close it and to open the fan. Tap an eye to see the project.</p>
+      <div class="row skills" id="skills" role="group" aria-label="Skills"></div>
+      <section id="proof" aria-label="Projects with this skill" hidden></section>
+      <div class="row">
+        <div class="group years" id="years" role="group" aria-label="Years">
+          <button class="key" id="play" aria-pressed="false"></button>
+        </div>
+        <div class="group more">
+          <button class="key" id="private"></button>
+          <button class="key" id="demo">Play single commit</button>
+          <button class="key" id="fold">Close the tail</button>
+        </div>
+      </div>
+    </div>
+    <aside id="panel" aria-label="Details" hidden></aside>
+  </section>
+  <section class="all" id="all">
+    <h2>All projects</h2>
+    <p>Every eye in the tail, as plain text. Each name opens the code.</p>
+    <div id="list"></div>
+  </section>
+</main>
+<footer id="footer"></footer>
+<script src="data.js"></script>
+<script src="about.js"></script>
+<script src="gitlife.js"></script>
+<script>
+{
+  /* ==== 1. The numbers, turned into a bird ==== */
+  const YEARS = G.years, LAST = YEARS.length;       // time runs from 0 (nothing yet) to LAST (today); year number k ends at k + 1
+  const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
+  const mix = (a, b, t) => a + (b - a) * t;
+  const ease = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
+  const when = (iso) => { const y = +iso.slice(0, 4), start = Date.UTC(y, 0, 1); return YEARS.indexOf(y) + (Date.parse(iso) - start) / (Date.UTC(y + 1, 0, 1) - start); };
+
+  // Eye colours: fringe, thin line, outer ring, bright ring, pupil, emblem. Gold stays free for private work.
+  const EYES = {
+    TypeScript: ['#1d7a4c', '#d6f26a', '#7a4a12', '#12b9e6', '#10105e', '#c9fbff'],
+    Dart: ['#1d7a4c', '#fff0a0', '#0f5a6e', '#19dfa4', '#043a4e', '#e8ffd8'],
+    Python: ['#3b7a26', '#fff7b8', '#1c4f9e', '#ffe23d', '#18246e', '#fff6a8'],
+    JavaScript: ['#5a7a1e', '#ffe9a8', '#8c2412', '#ff8a1c', '#3a0d2e', '#ffd9a0'],
+    Java: ['#3a6e2a', '#ffc9b0', '#4d1240', '#f0283c', '#2c0836', '#ffd0d8'],
+    'C++': ['#1f7058', '#e9d0ff', '#38207e', '#a45cff', '#1a0a52', '#f0dcff'],
+    AutoHotkey: ['#2a7a34', '#f6ffd0', '#1c5c3c', '#9ae82c', '#0d3a2a', '#f4ffc0'],
+    Rust: ['#4a6e24', '#ffd9b0', '#2a3f4a', '#e2561c', '#2c0f14', '#ffd6ae'],
+    Go: ['#1f7a66', '#f4ffff', '#2a5f9a', '#a6ecf6', '#0c3566', '#ffffff'],
+    Kotlin: ['#2f7060', '#ffd8ee', '#5a1a78', '#ff4fb0', '#3a0a52', '#ffe0f4'],
+    HTML: ['#3a7a34', '#ffe4d8', '#a01c5c', '#ff8f8a', '#5a0a3a', '#ffeae0'],
+    Other: ['#2c6e54', '#ffffff', '#4a5a66', '#dfe6ea', '#23303e', '#ffffff'],
+  };
+  const SPARE_EYES = [
+    ['#2a7a58', '#fff3c4', '#6a1f5a', '#7ad0ff', '#2a0f52', '#fff1d0'],
+    ['#4a7a24', '#e6fff4', '#0f4f7a', '#ff6f91', '#0f2f52', '#d8fff0'],
+    ['#1f7a5c', '#ffe0f0', '#7a3a10', '#5fe0c8', '#3a1236', '#ffe6c8'],
+  ];
+  const eyeColours = (lang) => G.pick(EYES, lang, SPARE_EYES);
+
+  const most = Math.max(...G.projects.map((p) => p.n));
+  const feathers = G.projects.map((p, i) => {
+    const r = G.random(p.id);
+    return {
+      p, i, seed: r(), born: when(p.from),
+      days: Object.entries(p.by).map(([d, n]) => [when(d), n]).sort((a, b) => a[0] - b[0]),
+      // the pattern of the eye: which ornament, how many parts, how wavy, how round
+      look: [Math.floor(r() * 6), 5 + Math.floor(r() * 8), r(), r()],
+      // what moves: angle, length, width, bend, each with its speed; then dimness and eyelid
+      a: 0, av: 0, l: 0, lv: 0, w: 0, wv: 0, b: 0, bv: 0, dim: 0, lid: 0,
+    };
+  });
+  const byProject = Object.fromEntries(feathers.map((f) => [f.p.id, f]));
+  const had = (f, t) => f.days.reduce((a, [d, n]) => a + (d <= t ? n : 0), 0);
+
+  // Contributions at any moment. The true yearly totals set the frame, the days only give the shape inside a year.
+  const shape = YEARS.map((y) => {
+    const days = D.days.filter(([d]) => d.startsWith(y)); let run = 0;
+    const all = days.reduce((a, d) => a + d[1], 0) || 1;
+    return days.map(([d, n]) => [when(d) - YEARS.indexOf(y), (run += n) / all]);
+  });
+  const before = YEARS.map((y) => G.at(y).total - G.at(y).added);
+  function totalAt(t) {
+    if (t >= LAST) return G.total;
+    const k = Math.floor(t), part = t - k; let done = 0;
+    for (const [at, share] of shape[k]) { if (at >= part) break; done = share; }
+    return Math.round(before[k] + D.years[YEARS[k]] * done);
+  }
+  const weeks = [...new Set(D.days.filter((d) => d[1]).map(([d]) => Math.floor(Date.parse(d) / 6048e5)))].map((w) => when(new Date(Math.max(Date.parse(D.days[0][0]), w * 6048e5)).toISOString().slice(0, 10)));
+
+  // One small scale for each contribution, laid in rows from the back outwards, oldest first. Gold = private.
+  const SPAN = 1.69, HOLE = 5, FLAT = 0.62, GROW = 1.35; // half the opening angle, empty rows in the middle, row height by scale width, how fast scales get bigger outwards
+  const scales = (() => {
+    const gold = YEARS.flatMap((y) => {               // each year mixes its own true numbers
+      const n = D.years[y], g = D.priv[y], r = G.random('scales' + y), list = Array.from({ length: n }, (_, i) => i < g);
+      for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+      return list;
+    });
+    const r = G.random('rows'), data = new Float32Array(gold.length * 4), rows = [];
+    for (let k = 0, row = 0; k < gold.length; row++) {
+      const n = Math.max(3, Math.round(2 * SPAN * (row + HOLE) * FLAT / GROW));
+      for (let i = 0; i < n && k < gold.length; i++, k++) {
+        const at = (gold.length - 1 - k) * 4;         // the inner rows lie on top, so they are drawn last
+        data[at] = clamp(((i + (row % 2) * 0.5 + 0.25) / n) * 2 - 1 + (r() - 0.5) * 0.01, -1, 1);
+        data[at + 1] = row + HOLE; data[at + 2] = r(); data[at + 3] = gold[k] ? 1 : 0;
+      }
+      rows.push(k);
+    }
+    const rowsFor = (n) => { let j = rows.findIndex((k) => k >= n); if (j < 0) j = rows.length - 1; const from = j ? rows[j - 1] : 0; return j + (n - from) / (rows[j] - from || 1) + HOLE; };
+    let golds = 0; const upTo = [0, ...gold.map((g) => (golds += g))]; // how many of the first n are private
+    return { data, count: gold.length, rowsFor, goldIn: (n) => upTo[n] };
+  })();
+
+  /* Where the feathers stand. Around the fan: by date. Length and size: by commits. Then the eyes push each other
+     apart until every one can be seen. One plan for the end of each year, and one for a chosen skill. */
+  const grownAt = (t) => { const p = (n) => Math.max(1, n) ** 0.3, a = p(G.at(G.first).total); return LAST < 2 ? 1 : clamp((p(totalAt(t)) - a) / (p(G.total) - a)); };
+  function spread(list, count) {
+    const big = (n) => Math.log(Math.max(1, n)) / Math.log(Math.max(2, most));
+    const spots = list.map((f, i) => {
+      const b = big(count(f)), crowd = clamp(list.length / 60, 0, 1);
+      const home = list.length > 1 ? (i / (list.length - 1)) * 1.94 - 0.97 : 0;
+      return { f, home, s: home, want: mix(0.66, 0.965, b ** 0.8) + (f.seed - 0.5) * 0.08, r: 0, w: mix(mix(0.27, 0.142, crowd), mix(0.36, 0.265, crowd), b) };
+    });
+    spots.forEach((q) => { q.r = q.want; });
+    for (let step = 0; step < 220; step++) {
+      for (const q of spots) { q.s += (q.home - q.s) * 0.06; q.r += (q.want - q.r) * 0.045; }
+      for (let i = 0; i < spots.length; i++) for (let j = i + 1; j < spots.length; j++) {
+        const a = spots[i], b = spots[j], mid = (a.r + b.r) / 2;
+        const dx = (b.s - a.s) * SPAN * mid * 1.1, dy = b.r - a.r, far = Math.hypot(dx, dy) || 1e-4, need = (a.w + b.w) * 0.385;
+        if (far >= need) continue;
+        const push = ((need - far) / far) * 0.32;
+        a.s -= (dx * push) / (SPAN * mid * 1.1); b.s += (dx * push) / (SPAN * mid * 1.1); a.r -= dy * push; b.r += dy * push;
+      }
+      for (const q of spots) { q.s = clamp(q.s, -1, 1); q.r = clamp(q.r, 0.56, 1); }
+    }
+    return new Map(spots.map((q) => [q.f, { s: q.s, r: q.r, w: q.w }]));
+  }
+  const plans = YEARS.map((y, k) => spread(feathers.filter((f) => f.born < k + 1), (f) => had(f, k + 1)));
+  function skillPlan(lang) {
+    const list = feathers.filter((f) => f.p.lang === lang), n = list.length;
+    return new Map(list.map((f, i) => [f, { s: n > 1 ? ((i / (n - 1)) * 2 - 1) * Math.min(0.94, n * 0.13) : 0, r: 1.03 - (n > 9 ? (i % 2) * 0.17 : 0), w: clamp(0.52 - n * 0.022, 0.25, 0.46) }]));
+  }
+  /* ==== 2. The emblem in the middle of each eye ====
+     Small line drawings of what a project is. The feather shader weaves them from barbs. Coordinates run from -1 to 1. */
+  const pen = (c) => {
+    const t = {
+      line: (...p) => { c.beginPath(); for (let i = 0; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.stroke(); return t; },
+      shape: (...p) => { c.beginPath(); for (let i = 0; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.closePath(); c.fill(); return t; },
+      ring: (x, y, r, a = 0, b = Math.PI * 2) => { c.beginPath(); c.arc(x, y, r, a, b); c.stroke(); return t; },
+      dot: (x, y, r) => { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); return t; },
+      oval: (x, y, a, b, r = 0) => { c.beginPath(); c.ellipse(x, y, a, b, r, 0, 7); c.stroke(); return t; },
+      frame: (x, y, w, h, r = 0.12) => { c.beginPath(); c.roundRect(x, y, w, h, r); c.stroke(); return t; },
+      block: (x, y, w, h, r = 0.06) => { c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); return t; },
+      path: (d, fill) => { const p = new Path2D(d); if (fill) c.fill(p); else c.stroke(p); return t; },
+      cut: (draw) => { c.globalCompositeOperation = 'destination-out'; draw(t); c.globalCompositeOperation = 'source-over'; return t; },
+      thick: (w) => { c.lineWidth = w; return t; },
+      turn: (n, draw) => { for (let i = 0; i < n; i++) { c.save(); c.rotate((i / n) * Math.PI * 2); draw(t, i); c.restore(); } return t; },
+    };
+    return t;
+  };
+  const bubble = (t) => t.path('M-.6-.65H.6Q.85-.65 .85-.4V.15Q.85.4 .6.4H0L-.4.8V.4H-.6Q-.85.4-.85.15V-.4Q-.85-.65-.6-.65Z', true);
+  const sheet = (t) => t.path('M-.6-.85H.25L.62-.45V.85H-.6Z', true);
+  const padlock = (t, x, y, s) => t.path(`M${x - s} ${y}h${2 * s}v${1.5 * s}h${-2 * s}Z`, true).ring(x, y, s * 0.62, Math.PI, 0);
+  const EMBLEMS = {
+    privacyglass: (t) => bubble(t).cut((e) => { for (let x = 0; x < 6; x++) for (let y = 0; y < 3; y++) if ((x + y) % 2) e.block(-0.72 + x * 0.25, -0.52 + y * 0.27, 0.23, 0.25, 0.01); }),
+    'emergent-world': (t) => t.thick(0.1).line(-0.75, -0.5, 0, -0.75).line(-0.75, -0.5, 0, 0).line(-0.75, 0.5, 0, 0).line(-0.75, 0.5, 0, 0.75).line(0, -0.75, 0.75, 0).line(0, 0, 0.75, 0).line(0, 0.75, 0.75, 0).dot(-0.75, -0.5, 0.2).dot(-0.75, 0.5, 0.2).dot(0, -0.75, 0.2).dot(0, 0, 0.2).dot(0, 0.75, 0.2).dot(0.75, 0, 0.26),
+    authforge: (t) => t.path('M0-.95L.8-.6V.05Q.75.65 0 .98Q-.75.65-.8.05V-.6Z', true).cut((e) => { for (let i = 0; i < 6; i++) e.dot(-0.38 + (i % 3) * 0.38, i < 3 ? -0.25 : 0.2, 0.13); }),
+    'authforge-server': (t) => { for (const y of [-0.85, -0.25, 0.35]) t.block(-0.8, y, 1.6, 0.48, 0.1); t.cut((e) => { for (const y of [-0.61, -0.01, 0.59]) e.dot(-0.5, y, 0.1).block(-0.1, y - 0.06, 0.65, 0.12); }); },
+    'authforge-client': (t) => t.path('M-.65.9V-.2Q-.65-.9 0-.9Q.65-.9 .65-.2V.9Z').dot(0.3, 0.2, 0.13).line(-0.95, 0.92, 0.95, 0.92),
+    win_rewrite_app: (t) => t.line(-0.85, -0.65, 0.35, -0.65).line(-0.85, -0.1, 0, -0.1).line(-0.85, 0.45, -0.25, 0.45).path('M.72-.62L.95-.38L.2.62L-.12.75L-.03.4Z', true),
+    'droid-rewrite': (t) => t.thick(0.14).frame(-0.5, -0.92, 1, 1.84, 0.2).block(-0.22, -0.55, 0.44, 0.13).block(-0.22, -0.25, 0.44, 0.13).path('M-.22.3H.1M-.02.1L.2.3L-.02.5'),
+    airtone: (t) => { t.thick(0.09); for (let i = -2; i < 3; i++) t.line(i * 0.36, -0.9, i * 0.36, 0.9); t.thick(0.16).path('M-.95.1Q-.7-.6-.36 0T.18 0T.95-.1'); },
+    Locraft: (t) => t.path('M-.9-.6H-.25L-.05-.35H.9V.75H-.9Z', true).cut((e) => { for (let i = 0; i < 6; i++) e.block(-0.6 + (i % 3) * 0.44, i < 3 ? -0.12 : 0.3, 0.3, 0.28, 0.04); }),
+    handyman: (t) => t.thick(0.26).line(-0.62, 0.68, 0.18, -0.18).thick(0.24).ring(0.42, -0.42, 0.34, -0.15, 4.9),
+    vanishcam: (t) => { t.dot(0, 0, 0.26).thick(0.16).ring(0, 0, 0.62, 1.57, 4.71); for (let i = 0; i < 4; i++) t.dot(Math.cos(-1.2 + i * 0.8) * 0.62, Math.sin(-1.2 + i * 0.8) * 0.62, 0.12 - i * 0.018); t.line(-0.5, 0.9, 0.5, 0.9); },
+    autoflow: (t) => t.path('M-.3-.45L.62.1L.18.22L.42.72L.18.84L-.05.34L-.36.62Z', true).thick(0.13).ring(0, 0, 0.92, 3.6, 7.2).ring(0, 0, 0.92, 1.9, 2.7),
+    easyrelay: (t) => t.block(-0.12, -0.9, 0.24, 1.8).path('M-.95-.4H.85M.55-.72L.9-.4L.55-.08M.95.45H-.85M-.55.13L-.9.45L-.55.77'),
+    'easyrelay-ui': (t) => { for (const [x, y] of [[-0.6, 0.3], [0, -0.4], [0.6, 0.1]]) t.line(x, -0.85, x, 0.85).dot(x, y, 0.26); },
+    mypassword: (t) => t.dot(0, -0.35, 0.5).path('M-.2-.1L-.42.95H.42L.2-.1Z', true),
+    secure_note: (t) => sheet(t).cut((e) => padlock(e, 0, 0.12, 0.33)),
+    'The-Secure-Note': (t) => t.thick(0.12).path('M-.62-.85H.62V.85H-.62Z').thick(0.14) && padlock(t, 0, 0.02, 0.34),
+    myblog: (t) => t.path('M0 .98L-.52.1L-.3-.6H.3L.52.1Z', true).cut((e) => e.dot(0, 0.12, 0.14).thick(0.08).line(0, 0.2, 0, 0.98)).block(-0.42, -0.95, 0.84, 0.22),
+    'sanjeevnode.github.io': (t) => t.turn(8, (e, i) => e.path(i % 2 ? 'M-.13-.3L0-.72L.13-.3Z' : 'M-.17-.28L0-1L.17-.28Z', true)).dot(0, 0, 0.36).cut((e) => e.dot(0, 0, 0.17)),
+    Trimly: (t) => t.thick(0.15).ring(-0.45, 0.62, 0.25).ring(0.45, 0.62, 0.25).line(-0.33, 0.4, 0.42, -0.9).line(0.33, 0.4, -0.42, -0.9),
+    KManager: (t) => t.thick(0.2).ring(-0.42, -0.42, 0.36).line(-0.15, -0.15, 0.82, 0.82).line(0.42, 0.42, 0.68, 0.16).line(0.76, 0.76, 0.95, 0.56),
+    kagazz: (t) => sheet(t).cut((e) => e.thick(0.13).line(-0.32, -0.25, 0.15, -0.25).line(-0.32, 0.12, 0.34, 0.12).line(-0.32, 0.48, 0.34, 0.48)),
+    'blog-api': (t) => t.path('M-.65-.6V.6Q-.6.9 0 .9T.65.6V-.6Z', true).cut((e) => e.thick(0.1).path('M-.7-.15Q0 .15 .7-.15M-.7.3Q0 .6 .7.3')).oval(0, -0.65, 0.6, 0.2),
+    fetchnow: (t) => t.thick(0.24).path('M0-.9V.3M-.42-.08L0 .36L.42-.08M-.8.35V.85H.8V.35'),
+    IndiCraze: (t) => t.turn(4, (e) => e.path('M0-.1Q.42-.5 0-.95Q-.42-.5 0-.1Z', true)),
+    'rms-microservices': (t) => t.path('M-.75.15Q-.7-.6 0-.6T.75.15Z', true).dot(0, -0.72, 0.14).block(-0.92, 0.28, 1.84, 0.18, 0.09).block(-0.55, 0.6, 1.1, 0.16, 0.08),
+    'Rock-Paper-Scisors': (t) => t.dot(0, -0.55, 0.34).block(-0.85, 0.12, 0.66, 0.66).thick(0.17).line(0.22, 0.12, 0.82, 0.78).line(0.82, 0.12, 0.22, 0.78),
+    Datastructures: (t) => t.thick(0.11).line(0, -0.65, -0.5, 0).line(0, -0.65, 0.5, 0).line(-0.5, 0, -0.78, 0.65).line(-0.5, 0, -0.2, 0.65).line(0.5, 0, 0.78, 0.65).dot(0, -0.65, 0.22).dot(-0.5, 0, 0.2).dot(0.5, 0, 0.2).dot(-0.78, 0.65, 0.18).dot(-0.2, 0.65, 0.18).dot(0.78, 0.65, 0.18),
+    'Alice-Ai-Desktop-Assistance-': (t) => t.block(-0.26, -0.95, 0.52, 1.05, 0.26).ring(0, -0.12, 0.55, 0, Math.PI).line(0, 0.45, 0, 0.85).line(-0.35, 0.88, 0.35, 0.88),
+    SnakeGame: (t) => t.thick(0.26).path('M-.7.7H.3Q.7.7 .7.35T.3 0H-.3Q-.7 0-.7-.35T-.3-.7H.55').dot(0.6, -0.7, 0.24),
+    SnakeLadder: (t) => { t.line(-0.42, -0.95, -0.42, 0.95).line(0.42, -0.95, 0.42, 0.95); for (const y of [-0.6, -0.2, 0.2, 0.6]) t.line(-0.42, y, 0.42, y); },
+    SpaceInvader: (t) => ['00100100', '00111100', '01011010', '11111111', '10111101', '10100101', '00100100'].forEach((row, y) => [...row].forEach((v, x) => { if (+v) t.block(-0.96 + x * 0.24, -0.84 + y * 0.24, 0.25, 0.25, 0); })),
+    TicTacToe: (t) => t.thick(0.1).line(-0.3, -0.9, -0.3, 0.9).line(0.3, -0.9, 0.3, 0.9).line(-0.9, -0.3, 0.9, -0.3).line(-0.9, 0.3, 0.9, 0.3).ring(0, 0, 0.17).ring(0.62, -0.62, 0.17).line(-0.76, -0.76, -0.46, -0.46).line(-0.46, -0.76, -0.76, -0.46).line(0.46, 0.46, 0.76, 0.76).line(0.76, 0.46, 0.46, 0.76),
+    SuperMarketBilling: (t) => [0.16, 0.08, 0.2, 0.08, 0.14, 0.08, 0.18].reduce((x, w) => { t.block(x, -0.75, w, 1.5, 0); return x + w + 0.13; }, -0.85),
+    BankManagementSystem: (t) => { t.shape(-0.95, -0.35, 0, -0.95, 0.95, -0.35); for (const x of [-0.7, -0.1, 0.5]) t.block(x, -0.2, 0.2, 0.75, 0); t.block(-0.9, 0.65, 1.8, 0.22, 0); },
+    PlantDiseaseClassification: (t) => t.path('M-.7.8Q-.95-.7 .85-.9Q.8.75-.35.6Z', true).cut((e) => e.thick(0.09).path('M-.7.85Q-.2 0 .6-.65M-.2.1L.3.2M-.02-.2L-.1-.5')),
+    GraphicalPassword: (t) => { for (let i = 0; i < 9; i++) t.dot(-0.65 + (i % 3) * 0.65, -0.65 + Math.floor(i / 3) * 0.65, 0.15); t.thick(0.11).line(-0.65, 0.65, -0.65, -0.65, 0, 0, 0.65, -0.65, 0.65, 0.65); },
+    portfolio: (t) => t.frame(-0.85, -0.45, 1.7, 1.2).path('M-.3-.5V-.8H.3V-.5M-.85.1H.85'),
+    MERN: (t) => t.path('M0-.95L.85-.47V.47L0 .95L-.85.47V-.47Z').path('M-.35.35V-.35L0 .05L.35-.35V.35'),
+    LMS: (t) => t.path('M0-.45Q-.45-.75-.92-.6V.6Q-.45.45 0 .75Q.45.45 .92.6V-.6Q.45-.75 0-.45Z', true).cut((e) => e.thick(0.09).line(0, -0.45, 0, 0.75)),
+    'NEXT-Auth': (t) => { t.ring(0, 0, 0.88).path('M-.32.42V-.42L.42.62M.34-.42V.12'); },
+    'prompt-master': (t) => bubble(t).cut((e) => e.thick(0.14).path('M-.45-.38L-.18-.12L-.45.14M.02.14H.45')),
+    Threads: (t) => t.thick(0.15).path('M.55-.6Q.2-.95-.2-.85Q-.8-.7-.78.05T-.05.9Q.65.85.7.35T.1-.15Q-.35-.1-.32.2T.15.42Q.45.3 .35-.25T-.3-.35'),
+    'notion-clone': (t) => t.frame(-0.8, -0.8, 1.6, 1.6).path('M-.35.45V-.45L.35.45V-.45'),
+    diabetes_predict_web_app: (t) => t.path('M0-.95Q.7-.1 .62.35Q.5.9 0 .92Q-.5.9-.62.35Q-.7-.1 0-.95Z', true).cut((e) => e.thick(0.13).line(-0.28, 0.35, 0.28, 0.35).line(0, 0.07, 0, 0.63)),
+    diabetes_predict_api: (t) => t.path('M0-.95Q.7-.1 .62.35Q.5.9 0 .92Q-.5.9-.62.35Q-.7-.1 0-.95Z').path('M-.35.35H-.15L0 0L.12.55L.2.35H.38'),
+    Evently: (t) => t.frame(-0.8, -0.65, 1.6, 1.45).line(-0.8, -0.2, 0.8, -0.2).line(-0.4, -0.92, -0.4, -0.55).line(0.4, -0.92, 0.4, -0.55).dot(0.3, 0.32, 0.2),
+    'My-Gifphy': (t) => t.shape(-0.28, -0.4, 0.45, 0, -0.28, 0.4).ring(0, 0, 0.85, 0.3, 5.7).shape(0.62, -0.65, 1, -0.35, 0.98, -0.8),
+    'react-framer-motion': (t) => { t.thick(0.09); for (let i = 0; i < 3; i++) t.oval(0, 0, 0.92, 0.36, (i * Math.PI) / 3); t.dot(0, 0, 0.17); },
+    'fitness-app': (t) => t.block(-0.5, -0.1, 1, 0.2).block(-0.72, -0.5, 0.26, 1).block(0.46, -0.5, 0.26, 1).block(-0.96, -0.28, 0.2, 0.56).block(0.76, -0.28, 0.2, 0.56),
+    jobManager: (t) => t.block(-0.88, -0.45, 1.76, 1.2, 0.14).path('M-.32-.5V-.78H.32V-.5').cut((e) => e.block(-0.9, 0.06, 1.8, 0.1).block(-0.14, -0.02, 0.28, 0.28)),
+    matrix_client: (t) => t.path('M-.5-.88H-.85V.88H-.5M.5-.88H.85V.88H.5').dot(-0.26, -0.35, 0.13).dot(0.26, -0.35, 0.13).dot(-0.26, 0.3, 0.13).dot(0.26, 0.3, 0.13),
+    'bounce-ball': (t) => t.dot(0.3, -0.3, 0.36).thick(0.12).path('M-.95.8Q-.7-.1-.4.8Q-.2.1 .1.1').line(-0.95, 0.92, 0.95, 0.92),
+    'Patient-Management-System': (t) => t.path('M-.28-.9H.28V-.28H.9V.28H.28V.9H-.28V.28H-.9V-.28H-.28Z', true),
+    'mail-service': (t) => t.block(-0.9, -0.62, 1.8, 1.24, 0.12).cut((e) => e.thick(0.13).path('M-.9-.5L0 .2L.9-.5')),
+    'go-video-downloader': (t) => t.frame(-0.88, -0.85, 1.76, 1.1).shape(-0.2, -0.58, 0.3, -0.3, -0.2, -0.02).path('M0 .4V.9M-.3.64L0 .92L.3.64'),
+    gotask: (t) => { for (const y of [-0.6, 0, 0.6]) t.thick(0.14).path(`M-.88 ${y}l.16 .16l.28-.32`).line(-0.1, y, 0.85, y); },
+    csr_data_correction: (t) => t.block(-0.8, 0.1, 0.36, 0.75, 0).block(-0.18, -0.35, 0.36, 1.2, 0).block(0.44, -0.8, 0.36, 1.65, 0),
+    hasspass: (t) => { for (const x of [-0.62, 0, 0.62]) t.thick(0.12).line(x, -0.28, x, 0.28).line(x - 0.24, -0.14, x + 0.24, 0.14).line(x + 0.24, -0.14, x - 0.24, 0.14); t.line(-0.85, 0.62, 0.85, 0.62); },
+    'pruduct-manager': (t) => t.path('M0-.92L.82-.48V.45L0 .92L-.82.45V-.48ZM-.82-.48L0-.02L.82-.48M0-.02V.92'),
+    'mango-chat': (t) => t.path('M-.2-.6Q.75-.75 .85.1Q.8.9 0 .88T-.8.15Q-.75-.45-.2-.6Z', true).thick(0.14).path('M-.15-.62Q-.1-.9 .25-.95'),
+    'mango-chat-client': (t) => bubble(t).cut((e) => e.dot(-0.42, -0.12, 0.12).dot(0, -0.12, 0.12).dot(0.42, -0.12, 0.12)),
+    terminal_error_sound: (t) => t.path('M-.8-.6L-.25-.05L-.8.5').line(-0.1, 0.55, 0.35, 0.55).ring(0.1, -0.1, 0.45, -0.7, 0.7).ring(0.1, -0.1, 0.8, -0.7, 0.7),
+    'mysql-monitoring': (t) => t.path('M-.9.1H-.45L-.2-.7L.15.75L.4.1H.9').line(-0.9, 0.9, 0.9, 0.9),
+    Listenit: (t) => t.path('M-.75.35V-.05Q-.7-.85 0-.85T.75-.05V.35').block(-0.95, 0.1, 0.36, 0.72, 0.14).block(0.59, 0.1, 0.36, 0.72, 0.14),
+    myBlogApp: (t) => t.line(-0.8, -0.6, 0.8, -0.6).line(-0.8, -0.2, 0.8, -0.2).line(-0.8, 0.2, 0.35, 0.2).line(-0.8, 0.6, 0.05, 0.6),
+    'blog-app': (t) => t.path('M-.75.8Q-.5-.1 .8-.85Q.7.45-.4.5').line(-0.75, 0.8, 0.1, -0.1),
+    nort: (t) => t.path('M0-.95L.55.85L0 .5L-.55.85Z', true),
+  };
+  // A project without a drawing gets its own rosette, always the same one.
+  const rosette = (id) => (t) => { const r = G.random('rosette' + id), n = 5 + Math.floor(r() * 5), l = 0.7 + r() * 0.25, w = 0.16 + r() * 0.14; t.turn(n, (e) => e.path(`M0-.28Q${w} ${-l * 0.7} 0 ${-l}Q${-w} ${-l * 0.7} 0-.28Z`, true)); if (r() < 0.5) t.dot(0, 0, 0.17); else t.ring(0, 0, 0.14); };
+
+  const TILE = 128;
+  function emblemSheet(ids, cols) {
+    const c = Object.assign(document.createElement('canvas'), { width: cols * TILE, height: Math.ceil(ids.length / cols) * TILE }).getContext('2d');
+    c.lineCap = c.lineJoin = 'round';
+    ids.forEach((id, i) => {
+      c.save(); c.translate(((i % cols) + 0.5) * TILE, (Math.floor(i / cols) + 0.5) * TILE); c.scale(TILE * 0.42, TILE * 0.42);
+      c.fillStyle = c.strokeStyle = '#fff'; c.lineWidth = 0.18; (EMBLEMS[id] || rosette(id))(pen(c)); c.restore();
+    });
+    return c.canvas;
+  }
+  /* ==== 3. Shaders ====
+     Feathers are painted barb by barb, once, into small textures: colour in one, the direction of the barbs in the
+     other. While the bird moves, a cheap shader only turns the light over them. */
+  const COMMON = `#version 300 es
+precision highp float; precision highp int;
+float rnd(float n) { return fract(sin(n * 127.1) * 43758.5453); }
+float rnd(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(rnd(i), rnd(i + vec2(1, 0)), f.x), mix(rnd(i + vec2(0, 1)), rnd(i + vec2(1, 1)), f.x), f.y); }
+vec3 turnHue(vec3 c, float a) { vec3 k = vec3(.57735); return max(vec3(0), c * cos(a) + cross(k, c) * sin(a) + k * dot(k, c) * (1. - cos(a))); }
+// Light on barbs: they shine across their direction, like satin, and the shine moves the hue. t = direction, g = gloss.
+vec3 sheen(vec3 c, vec2 t, float g, float hue, vec3 light, float seed) {
+  vec3 h = normalize(light + vec3(0, 0, 1.15));
+  float th = dot(normalize(vec3(t, .34)), h), s = sqrt(max(0., 1. - th * th));
+  float wide = pow(s, 9.), tight = pow(s, 46.);
+  c = turnHue(c, (th * 1.5 - .62 + seed) * hue);
+  return c * (.74 + .6 * wide) + g * tight * (c * 1.1 + .1);
+}
+`;
+
+  const BAKE_FS = `
+uniform int uKind; uniform vec3 uPal[6]; uniform vec4 uLook; uniform vec4 uCut; uniform sampler2D uEmblem; uniform float uSeed, uLit;
+in vec2 q; layout(location = 0) out vec4 colour; layout(location = 1) out vec4 along;
+
+// Every barb leaves the stem at an angle that closes towards the tip. Find where on the stem the one through p begins.
+vec3 barb(vec2 p, float lo, float top, float open, float curl) {
+  float a = lo, b = top, x = abs(p.x), m, ang;
+  for (int i = 0; i < 13; i++) {
+    m = .5 * (a + b); ang = open * pow(1. - (m - lo) / (top - lo), .8);
+    if (m + x / tan(max(ang, .002)) + curl * x * x < p.y) a = m; else b = m;
+  }
+  return vec3(m, ang, 1. / tan(max(ang, .002)) + 2. * curl * x);  // start, angle there, slope here
+}
+vec2 aim(vec2 p, float slope) { return normalize(vec2(p.x < 0. ? -1. : 1., slope)); }
+
+void eye() {
+  vec2 p = vec2(q.x * 2. - 1., q.y * 2.5), c = vec2(0, 1.42);
+  vec3 b = barb(p, -1.4, 1.62, 1.22, .22);
+  float id = b.x * 9.5 + (1.22 - b.y) * 8.5 + (p.x < 0. ? 71. : 0.) + uSeed * 9., f = fract(id), n = floor(id);
+  float ridge = 1. - pow(abs(2. * f - 1.), 2.), r1 = rnd(n + uSeed), r2 = rnd(n * 1.7 + 3.1);
+  vec2 e = (p - c) / vec2(.6, .72); e.x *= 1. + .16 * e.y;
+  float ang = atan(e.x, e.y), tooth = ((abs(2. * f - 1.) - .5) * .07 + (r1 - .5) * .06) * (.35 + .9 * dot(e, e));
+  float petals = uLook.y, d = length(e) * (1. + .035 * uLook.z * cos(ang * petals)) + tooth;
+  // the bands
+  float notch = .1 * exp(-pow((abs(ang) - 3.14159) / .45, 2.)) * (1. - smoothstep(.2, .7, length(e)));
+  float inner = .47 + .03 * uLook.w - notch, mid = .75 + .05 * uLook.z;
+  vec3 col = uPal[0] * (.75 + .6 * r2);
+  col = mix(col, mix(uPal[0], uPal[1], .4), smoothstep(1.12, .94, d) * (.25 + .5 * r1));
+  col = mix(col, uPal[2], smoothstep(.99, .9, d));
+  col = mix(col, mix(uPal[2], uPal[1], .4), smoothstep(.1, 0., abs(d - .86)) * .5);
+  col = mix(col, uPal[1] * .92, smoothstep(mid + .05, mid + .025, d));
+  float band = clamp((d - inner) / (mid - inner), 0., 1.);
+  vec3 ring = uPal[3] * mix(.78, 1.12, band);
+  int kind = int(uLook.x); float wave = cos(ang * petals);
+  if (kind == 0) ring = mix(ring, uPal[1], .8 * smoothstep(.34, .22, length(vec2(band - .5, (fract(ang * petals / 6.28318 + .5) - .5) * 14. / petals * 1.5))));
+  if (kind == 1) ring = mix(ring, uPal[4], .75 * smoothstep(.1, .3, wave) * smoothstep(1., .5, band));
+  if (kind == 2) ring = mix(ring, uPal[2], .85 * smoothstep(.06, -.06, band - .5 + .38 * wave));
+  if (kind == 3) ring = mix(ring, uPal[1], .75 * smoothstep(.2, .08, abs(band - .52)));
+  if (kind == 4) ring = mix(ring, uPal[4], .7 * smoothstep(-.1, .1, cos(ang * petals + band * 3.6)));
+  if (kind == 5) ring = mix(ring, uPal[2], .8 * smoothstep(.14, .02, abs(band - .5 - .3 * abs(wave) + .12)));
+  col = mix(col, ring, smoothstep(mid + .012, mid - .012, d));
+  col = mix(col, uPal[1] * .95, smoothstep(inner + .035, inner + .015, d) * .85);
+  col = mix(col, mix(uPal[4], uPal[3], .16 * smoothstep(.1, .45, d)), smoothstep(inner + .008, inner - .012, d));
+  // the emblem: sampled barb by barb, so its edges are woven
+  vec2 m = vec2(e.x, -e.y - .02) / (inner * 1.92) + .5 + vec2(0, tooth * .35);
+  float sign = all(greaterThan(m, vec2(.01))) && all(lessThan(m, vec2(.99))) ? smoothstep(.3, .62, texture(uEmblem, (uCut.xy + m) * uCut.zw).a) : 0.;
+  col = mix(col, uPal[5], sign);
+  // barbs: a lit ridge and a dark gap
+  float len = length(vec2(p.x, p.y - b.x)), body = smoothstep(1.03, .95, d);
+  col *= mix(.4 + .74 * ridge, .58 + .52 * ridge, body);
+  col *= .9 + .22 * noise(vec2(n * .6, len * 5.));
+  float reach = 1.1 + .34 * r1 + .12 * sin(n * .9), width = mix(.95, .3, smoothstep(1., reach, d));
+  float cover = max(body, smoothstep(width, width - .3, abs(2. * f - 1.)) * smoothstep(reach + .04, reach - .1, d));
+  // below the eye the barbs become the loose hair of the stem
+  float hair = smoothstep(.62, .5, abs(p.x) + .12 * r1) * smoothstep(1., .5, p.y), thin = mix(.9, .35, smoothstep(.1, .55, abs(p.x)));
+  float loose = hair * smoothstep(thin, thin - .3, abs(2. * f - 1.)) * smoothstep(-.02, .1, p.y);
+  if (loose > cover) { col = mix(uPal[0], vec3(.42, .36, .1), .3 * r2) * (.45 + .7 * ridge); cover = loose; }
+  float rib = smoothstep(.026, .012, abs(p.x)) * smoothstep(1.02, .82, p.y);
+  col = mix(col, vec3(.8, .7, .42) * (.75 + .3 * smoothstep(.02, -.02, p.x)), rib); cover = max(cover, rib * smoothstep(-.02, .1, p.y));
+  float shade = smoothstep(1.6, .95, length((p - c - vec2(.05, -.1)) / vec2(.6, .72))) * .62;
+  vec2 t = aim(p, b.z);
+  float gloss = cover * ridge * mix(.5, 1., smoothstep(1., .8, d)) * (1. - sign * .5);
+  if (uLit > .5) col = sheen(col, t, gloss * .6, .5 * (1. - .8 * sign), vec3(-.45, .62, .5), 0.);
+  colour = vec4(col * cover, max(cover, shade)); along = vec4(t * .5 + .5, gloss, mix(.75, .12, sign));
+}
+
+// The long loose hair of the stem. Repeats upwards.
+void stem() {
+  vec2 p = vec2(q.x * 2. - 1., q.y * 4.); float x = abs(p.x), y0 = p.y - x * .75 - x * x * .5;
+  float id = y0 * 7. + (p.x < 0. ? .5 : 0.), n = mod(floor(id), 28.) + (p.x < 0. ? 90. : 0.), f = fract(id), r = rnd(n), r2 = rnd(n + 7.7);
+  float w = mix(.92, .22, smoothstep(.05, .95, x)), reach = .55 + .45 * r, across = abs(2. * f - 1. + .5 * sin(x * 5. + r * 6.) * x);
+  float cover = smoothstep(w, w - .35, across) * smoothstep(reach, reach - .18, x), ridge = 1. - across * across;
+  vec3 col = mix(uPal[0], uPal[1], smoothstep(.1, .9, x) * (.35 + .65 * r2)); col = mix(col, uPal[2], .5 * smoothstep(.6, 1., r2));
+  col *= (.45 + .65 * ridge) * mix(.6, 1.1, smoothstep(0., .5, x));
+  float rib = smoothstep(.05, .025, x); col = mix(col, vec3(.74, .64, .36) * (.7 + .4 * smoothstep(.03, -.03, p.x)), rib); cover = max(cover, rib);
+  colour = vec4(col * cover, cover); along = vec4(aim(p, .75 + x) * .5 + .5, cover * ridge * .7, .7);
+}
+
+// The plain feathers of the rim: long, thin, with a fish tail at the end.
+void plume() {
+  vec2 p = vec2(q.x * 2. - 1., q.y * 13.); float x = abs(p.x), y0 = p.y - x * 1.1 - x * x * .4, end = 12.35 - .1 * x;
+  float id = y0 * 5. + (p.x < 0. ? .5 : 0.), n = floor(id) + (p.x < 0. ? 90. : 0.), f = fract(id), r = rnd(n), across = abs(2. * f - 1.), ridge = 1. - across * across;
+  float tip = smoothstep(9.6, 11.6, p.y), w = mix(mix(.9, .3, smoothstep(.1, .9, x)), 1.15, tip), reach = mix(.5 + .4 * r, .6 + .36 * smoothstep(9.6, 12., p.y), tip);
+  float fork = end + .55 * x - .5 * exp(-x * 9.) + (r - .5) * .16;
+  float cover = smoothstep(w, w - .3, across) * smoothstep(reach + .02, reach - .1, x) * smoothstep(fork, fork - .12, y0 + x * 1.1);
+  float edge = fork - (y0 + x * 1.1);
+  vec3 col = mix(uPal[0], uPal[1], x * .8 * r); col = mix(col, uPal[2], tip * .8); col = mix(col, uPal[3], smoothstep(1.5, .9, edge) * tip); col = mix(col, uPal[4], smoothstep(.75, .4, edge) * tip); col = mix(col, uPal[5], smoothstep(.22, .1, edge) * tip);
+  col *= (.45 + .7 * ridge);
+  float rib = smoothstep(.09, .04, x) * step(p.y, 11.6); col = mix(col, vec3(.8, .72, .46), rib * .8); cover = max(cover, rib);
+  colour = vec4(col * cover, cover); along = vec4(aim(p, 1.1 + x) * .5 + .5, cover * ridge * .8, .8);
+}
+
+// The small scales of the back: left half gold, right half green.
+void scale() {
+  bool green = q.x > .5; vec2 p = vec2(fract(q.x * 2.) * 2. - 1., q.y * 2.5 - 1.25);
+  vec2 e = p / vec2(.9, 1.1); e.x *= 1. + .34 * smoothstep(-.1, 1., e.y); float d = pow(pow(abs(e.x), 2.1) + pow(abs(e.y), 2.), 1. / 2.05);
+  vec3 b = barb(p * vec2(1, .9) + vec2(0, 1.2), -.4, 2.6, 1.05, .1); float id = b.x * 16. + (1.05 - b.y) * 9. + (p.x < 0. ? 40. : 0.), f = fract(id), r = rnd(floor(id)); d += (abs(2. * f - 1.) - .5) * .06 + (r - .5) * .04;
+  float ridge = 1. - pow(abs(2. * f - 1.), 2.);
+  vec3 col = green ? mix(vec3(.02, .3, .4), vec3(.06, .78, .56), smoothstep(-.2, .8, e.y)) : mix(vec3(.72, .33, .03), vec3(1., .74, .2), smoothstep(-.2, .8, e.y));
+  col = mix(col, green ? vec3(.55, 1., .7) : vec3(1., .93, .6), smoothstep(.1, .02, abs(d - .78)) * .8);
+  col = mix(col, green ? vec3(.02, .16, .2) : vec3(.36, .12, .02), smoothstep(.85, .92, d));
+  col *= .6 + .55 * ridge; col = mix(col, col * 1.5 + .06, smoothstep(.05, .0, abs(p.x)) * step(p.y, .5) * .6);
+  float cover = smoothstep(1.02, .97, d), shade = smoothstep(1.24, .9, length(e)) * .55;
+  colour = vec4(col * cover, max(cover, shade * step(abs(p.x), .985))); along = vec4(aim(p, b.z) * .5 + .5, cover * ridge, green ? .8 : .22);
+}
+
+// One feather of the crown: a thin shaft with a fan at the end.
+void crest() {
+  vec2 p = vec2(q.x * 2. - 1., q.y * 4.), e = (p - vec2(0, 3.15)) / vec2(.86, .72); float fan = length(e * vec2(1. + .45 * smoothstep(.4, -1., e.y), 1)), a = atan(p.x, p.y - 2.2), f = fract(a * 12.), ridge = 1. - pow(abs(2. * f - 1.), 2.);
+  fan += (rnd(floor(a * 12.)) - .5) * .16; float cover = smoothstep(1., .92, fan), hair = smoothstep(.09, .04, abs(p.x)) * step(p.y, 3.); 
+  vec3 col = mix(vec3(.03, .62, .72), vec3(.12, .16, .78), smoothstep(.2, .8, fan)); col = mix(col, vec3(.55, .95, .6), smoothstep(.12, .0, abs(fan - .86))); col *= .5 + .7 * ridge;
+  col = mix(vec3(.05, .07, .16), col, cover); cover = max(cover, hair); colour = vec4(col * cover, cover); along = vec4(normalize(vec2(p.x, 1.)) * .5 + .5, cover * ridge, .8);
+}
+void main() { if (uKind == 0) eye(); else if (uKind == 1) stem(); else if (uKind == 2) plume(); else if (uKind == 3) scale(); else crest(); }`;
+  const FLAT_VS = `layout(location = 0) in vec2 at; out vec2 q; uniform vec4 uArea; void main() { q = at; gl_Position = vec4((uArea.xy + at * uArea.zw) * 2. - 1., 0, 1); }`;
+
+  // Long feathers and eyes: a card that bends from the root. One card for each feather, many at once.
+  const FEATHER_VS = `layout(location = 0) in vec2 at; layout(location = 1) in vec4 aPose; layout(location = 2) in vec4 aLook; layout(location = 3) in vec4 aTint; layout(location = 4) in vec4 aFly;
+uniform vec4 uCam; uniform vec2 uFrom; uniform int uPart; uniform float uCols, uRows;
+out vec2 uv; out vec2 up; out vec4 look; out vec4 tint; out float high;
+void main() {
+  float a = aPose.x, l = aPose.y, w = aPose.z, bend = aPose.w; vec2 dir = vec2(sin(a), cos(a)), side = vec2(dir.y, -dir.x);
+  float tall = w * 1.25, v = uPart == 0 ? mix((l - tall) / l, 1., at.y) : uPart == 1 ? mix(uFrom.x, (l - tall * .9) / l, at.y) : mix(uFrom.x, 1., at.y);
+  vec2 p = dir * (l * v + (uPart > 2 ? 0. : .03)) + side * l * bend * v * v, along = normalize(dir + side * 2. * bend * v), across = vec2(along.y, -along.x);
+  p += across * (at.x - .5) * w * (uPart == 0 ? 1. : uFrom.y);
+  if (aFly.z != 0. || aFly.x != 0. || aFly.y != 0.) { vec2 mid = dir * l * .7; float c = cos(aFly.z), s = sin(aFly.z); p = mat2(c, s, -s, c) * (p - mid) + mid + aFly.xy; along = mat2(c, s, -s, c) * along; }
+  gl_Position = vec4(p * uCam.xy + uCam.zw, 0, 1);
+  uv = uPart == 0 ? (vec2(mod(aLook.x, uCols), floor(aLook.x / uCols)) + .004 + at * .992) / vec2(uCols, uRows) : uPart == 1 ? vec2(at.x, v * l / w * .5 + aLook.w) : uPart == 4 ? vec2(at.x * .48 + .51, at.y) : at;
+  up = along; look = aLook; tint = aTint; high = uPart == 0 ? at.y : v; if (uPart == 0) look.w = at.x;
+}`;
+  const FEATHER_FS = `in vec2 uv; in vec2 up; in vec4 look; in vec4 tint; in float high; out vec4 pixel;
+uniform sampler2D uColour, uAlong; uniform vec3 uLight; uniform int uPart; uniform float uFlat, uGrown;
+void main() {
+  vec4 c = texture(uColour, uv, .3), g = texture(uAlong, uv, .3);
+  if (uPart == 1) c *= smoothstep(1.02, .9, high) * .97;
+  if (c.a < .012) discard;
+  if (uFlat > .5) { pixel = vec4(c.a); return; }
+  vec2 t = g.xy * 2. - 1.; t = up * t.y + vec2(up.y, -up.x) * t.x;
+  vec3 col = sheen(c.rgb, t, g.z, g.w, uLight, tint.w);
+  col = mix(col, col * tint.rgb * 1.6, uPart == 0 ? 0. : .5);
+  if (uPart == 0 && look.z > .001) {                    // the eyelid: two rows of short green barbs that close
+    vec2 e = (vec2(look.w * 2. - 1., high * 2.5) - vec2(0, 1.42)) / vec2(.47, .56); float d = length(e), gap = (1. - look.z) * sqrt(max(0., 1. - e.x * e.x)) * 1.05;
+    float lid = smoothstep(1., .96, d) * smoothstep(gap - .02, gap + .04, abs(e.y + .1 * look.z * (1. - e.x * e.x)));
+    vec3 skin = mix(vec3(.05, .42, .3), vec3(.55, .8, .25), smoothstep(.0, 1., abs(e.y))) * (.7 + .3 * sin(e.x * 60. + e.y * 8.)); skin = mix(skin, vec3(.03, .1, .1), smoothstep(.1, .02, abs(abs(e.y + .1 * look.z * (1. - e.x * e.x)) - gap)) * step(d, 1.));
+    col = mix(col, skin * c.a, lid);
+  }
+  if (uPart != 0) col *= mix(.5, 1.08, smoothstep(.3, .95, high));
+  col = mix(col, vec3(dot(col, vec3(.3, .5, .2))) * vec3(.62, .74, .7), look.y * .62) * (1. - .42 * look.y);
+  if (uPart != 0) col = mix(col * vec3(1.35, 1.0, .75) + c.a * vec3(.12, .07, .02), col, uGrown);
+  pixel = vec4(col, c.a);
+}`;
+
+  const SCALE_VS = `layout(location = 0) in vec2 at; layout(location = 1) in vec4 aScale;
+uniform vec4 uCam; uniform vec3 uFan; uniform vec2 uOval; uniform float uRow, uEdge, uTime, uShake, uGust; uniform vec2 uPointer;
+out vec2 uv; out vec2 up; out float seed, gold, depth;
+const float SPAN = ${SPAN}, FLAT = ${FLAT}, GROW = ${GROW};
+void main() {
+  float r = pow(aScale.y, GROW) * uRow, a = mix(uFan.y + aScale.x * uFan.z, aScale.x * SPAN, uFan.x);
+  a += uShake * .035 * sin(uTime * 46. + aScale.x * 40. + aScale.z * 6.) * r;
+  float o = inversesqrt(pow(sin(a) / uOval.x, 2.) + pow(cos(a) / uOval.y, 2.)), size = uRow * GROW * pow(aScale.y, GROW - 1.) / FLAT * o * (.96 + .12 * aScale.z);
+  size *= smoothstep(uEdge + .3, uEdge - .7, aScale.y);
+  vec2 dir = vec2(sin(a), cos(a)), p = dir * r * o, near = p - uPointer; float lift = exp(-dot(near, near) * 160.);
+  float lean = (aScale.z - .5) * .5 + uShake * .5 * sin(uTime * 52. + aScale.z * 20.) + lift * .5 * sin(aScale.z * 9.); vec2 d2 = vec2(sin(a + lean), cos(a + lean)), s2 = vec2(d2.y, -d2.x);
+  p += d2 * (at.y - .42) * size * 1.95 * (1. + lift * .5) + s2 * (at.x - .5) * size * 1.34;
+  if (uGust > 0.) { float g = uGust * (1.1 + aScale.z * 1.6); p += dir * g * 1.6 + vec2(sin(aScale.z * 50. + g * 3.) * .3, .35 * sin(aScale.z * 90.)) * g; }
+  gl_Position = vec4(p * uCam.xy + uCam.zw, 0, 1);
+  depth = aScale.y / uEdge; gold = aScale.w; seed = aScale.z; up = d2; uv = vec2((clamp(at.x, .01, .99) + (gold > .5 ? 0. : 1.)) * .5, at.y);
+}`;
+  const SCALE_FS = `in vec2 uv; in vec2 up; in float seed, gold, depth; out vec4 pixel; uniform sampler2D uColour, uAlong; uniform vec3 uLight; uniform float uFlat, uGrown, uDim;
+void main() {
+  vec4 c = texture(uColour, uv), g = texture(uAlong, uv); if (c.a < .02) discard;
+  if (uFlat > .5) { pixel = vec4(c.a); return; }
+  vec2 t = g.xy * 2. - 1.; t = up * t.y + vec2(up.y, -up.x) * t.x;
+  vec3 n = normalize(vec3(up * .55 + (vec2(seed, fract(seed * 7.3)) - .5) * .4, 1.)), h = normalize(uLight + vec3(0, 0, 1)); float glint = pow(max(0., dot(n, h)), 26.);
+  vec3 col = sheen(c.rgb, t, g.z * .8, g.w, uLight, (seed - .5) * .35) * (.86 + .3 * glint) + g.z * glint * (gold > .5 ? vec3(.34, .26, .1) : vec3(.05, .24, .18));
+  col *= mix(.34, 1.06, smoothstep(.12, .6, depth));
+  col = mix(col, vec3(dot(col, vec3(.33))) * vec3(.8, .72, .6), uDim * .4) * (1. - uDim * .35);
+  pixel = vec4(col, c.a);
+}`;
+
+  // The bird: a real round body, so the light, the neck and the turning head are true.
+  const BODY_VS = `layout(location = 0) in vec3 at; layout(location = 1) in vec3 aNormal; layout(location = 2) in vec4 aSkin; layout(location = 3) in vec3 aGrain;
+uniform vec4 uCam; uniform float uFluff, uShells; out vec3 normal, grain; out vec4 skin; out float shell;
+void main() {
+  shell = float(gl_InstanceID) / max(1., uShells - 1.); vec3 p = at + (aNormal + vec3(0, -.3, 0) * shell) * uFluff * shell * (aSkin.w < .5 ? 1. : aSkin.w < 1.5 ? .4 : 0.);
+  gl_Position = vec4(p.xy * uCam.xy + uCam.zw, -p.z * .8, 1); normal = aNormal; grain = aGrain; skin = aSkin;
+}`;
+  const BODY_FS = `in vec3 normal, grain; in vec4 skin; in float shell; out vec4 pixel;
+uniform vec3 uLight; uniform float uFlat, uGrown, uBare, uFluff, uLid, uBlush; uniform sampler2D uFace;
+// Overlapping round feathers: x, y inside one, its number, and how near its edge is
+vec4 coat(vec2 p) {
+  vec4 best = vec4(0, 0, 0, 9);
+  for (int k = 1; k >= -1; k--) { float row = floor(p.y) + float(k), shift = mod(row, 2.) * .5, cell = floor(p.x + shift); vec2 q = vec2(p.x + shift - cell - .5, p.y - row); float d = length(vec2(q.x * 1.75, (q.y - .55) * (q.y > .55 ? 1.02 : .7))); if (d < 1. && q.y > -.2) { best = vec4(q, cell * 7. + row * 3.1, d); } }
+  return best;
+}
+void main() {
+  if (uFlat > .5) { pixel = vec4(1); return; }
+  vec3 n = normalize(normal), h = normalize(uLight * 1.2 + vec3(0, 0, 1)), g = normalize(grain); float nv = max(n.z, 0.), nl = dot(n, normalize(uLight * vec3(1.1, 1., 1.) + vec3(0, 0, .55)));
+  float edge = clamp(n.z / max(fwidth(n.z), 1e-4), 0., 1.), mat = skin.w; vec3 col; float a = edge;
+  if (mat < .5) {                                       // plumage of body and neck
+    vec2 p = skin.xy; float fine = 1. - smoothstep(.35, .9, fwidth(p.y) * 1.6); vec4 s = coat(p); float f = abs(fract((atan(s.x, s.y + .5)) * 9.) * 2. - 1.);
+    float th = dot(g, h), sat = pow(sqrt(max(0., 1. - th * th)), 14.);
+    vec3 blue = mix(vec3(.02, .1, .62), vec3(.0, .42, .95), sat); blue = mix(vec3(.0, .56, .62), blue, smoothstep(.12, .72, nv)); blue = mix(blue, vec3(.3, .1, .72), .55 * smoothstep(.55, -.5, nl)); blue = mix(blue, vec3(.0, .5, .42), smoothstep(.36, .05, skin.z) * .75);
+    vec3 down = mix(vec3(.98, .72, .26), vec3(.56, .3, .1), smoothstep(.45, .62, noise(vec2(sin(skin.x * .349) * 1.7 + 3., skin.z * 5.)) + .25 * smoothstep(.3, -.2, n.z - .4))), young = mix(vec3(.42, .5, .4), vec3(.1, .5, .46), smoothstep(.2, .9, skin.z));
+    col = mix(mix(down, young, smoothstep(.02, .3, uGrown)), blue, smoothstep(.2, .72, uGrown));
+    float lace = mix(1., .52 + .62 * smoothstep(.1, .95, s.w) + .5 * smoothstep(.1, .0, abs(s.w - .86)) - .35 * smoothstep(.9, 1., s.w), fine * smoothstep(.1, .5, uGrown));
+    col *= lace * (1. - .22 * f * fine * uGrown); col *= .34 + .78 * smoothstep(-.5, .9, nl); col += pow(max(0., dot(n, h)), 22.) * mix(vec3(.12, .1, .06), vec3(.12, .5, .66), uGrown) * lace; col += pow(1. - nv, 3.) * vec3(.05, .28, .3) * uGrown * smoothstep(-.4, .5, nl);
+    if (uBare > 0.) {                                   // nothing left but goose skin and shorts
+      float bumps = smoothstep(.34, .1, length(fract(vec2(p.x + mod(floor(p.y), 2.) * .5, p.y)) - .5)); vec3 pink = mix(vec3(.93, .55, .47), vec3(1., .72, .62), smoothstep(-.3, .9, nl)) * (.62 + .45 * smoothstep(-.6, .6, nl)); pink += bumps * .09 * fine - .05 * fine; pink = mix(pink, vec3(.95, .3, .3), uBlush * .5 * smoothstep(.5, .9, skin.z));
+      float hem = skin.z - .315 + .008 * sin(skin.x * 6.); vec2 dot2 = vec2(skin.x * .5 + mod(floor(skin.z * 17.), 2.) * .5, skin.z * 17.); float spot = smoothstep(.31, .26, length((fract(dot2) - .5) * vec2(1., 1.)));
+      vec3 cloth = mix(vec3(.05, .42, .66), vec3(1., .9, .55), spot) * (.42 + .72 * smoothstep(-.5, .9, nl)); cloth = mix(cloth, vec3(1., .82, .3) * (.5 + .6 * smoothstep(-.5, .9, nl)) * (.85 + .15 * sin(skin.x * 40.)), smoothstep(-.035, -.028, hem));
+      col = mix(col, mix(cloth, pink, smoothstep(-.002, .002, hem)), uBare);
+    }
+  } else if (mat < 1.5) {                               // head: painted face over the same blue
+    vec4 face = texture(uFace, skin.xy + vec2(.5, 0)); vec2 p = vec2(skin.x * 26., skin.y * 22.); vec4 s = coat(p); float th = dot(g, h), sat = pow(sqrt(max(0., 1. - th * th)), 12.);
+    vec3 blue = mix(vec3(.02, .1, .6), vec3(.0, .44, .92), sat); blue = mix(vec3(.0, .56, .62), blue, smoothstep(.1, .7, nv)) * (.75 + .4 * smoothstep(.2, .9, s.w));
+    vec3 down = mix(vec3(1., .77, .32), vec3(.52, .28, .1), smoothstep(.09, .06, abs(fract(skin.x + .5) - .5) - .02) * step(skin.y, .55));
+    col = mix(mix(down, vec3(.2, .46, .42), smoothstep(.02, .3, uGrown)), blue, smoothstep(.2, .72, uGrown));
+    col = mix(col, vec3(1., .69, .58), uBare); col = mix(col, face.rgb / max(face.a, .01), face.a * max(uBare * .25, smoothstep(.02, .35, uGrown)) );
+    col = mix(col, vec3(1., .36, .34), uBlush * .6 * smoothstep(.13, .05, length(vec2(abs(fract(skin.x + .5) - .5) - .3, (skin.y - .5) * .8))));
+    col *= .4 + .74 * smoothstep(-.5, .9, nl); col += pow(max(0., dot(n, h)), 30.) * .3;
+  } else if (mat < 2.5) {                               // beak
+    col = mix(vec3(.62, .52, .42), vec3(.93, .86, .72), skin.y); col = mix(mix(vec3(.95, .62, .3), vec3(1., .8, .5), skin.y), col, smoothstep(0., .5, uGrown)); col *= .42 + .75 * smoothstep(-.5, .9, nl); col += pow(max(0., dot(n, h)), 40.) * .5; col = mix(col, vec3(.55, .1, .12), skin.z);
+  } else if (mat < 3.5) {                               // the living eye
+    float d = length(skin.xy); col = mix(vec3(.32, .13, .04), vec3(.02, .01, .02), smoothstep(.62, .5, d)); col = mix(col, vec3(.02), smoothstep(.86, .94, d)); col += smoothstep(.24, .15, length(skin.xy - vec2(-.3, .36))) + .35 * smoothstep(.16, .06, length(skin.xy - vec2(.3, -.32)));
+    float lid = smoothstep(-.04, .04, skin.y - (1. - uLid * 2.) - .1 * (1. - skin.x * skin.x)); vec3 skinny = mix(vec3(.8, .8, .82), vec3(.95, .6, .5), uBare); col = mix(col, skinny * (.6 + .4 * nl), lid * step(.02, uLid));
+  } else if (mat < 4.5) {                               // folded wing: cream with dark bars, rust at the end
+    float bars = sin(skin.y * 92. + sin(skin.x * 12.566 + skin.y * 9.) * 1.6 + noise(vec2(abs(skin.x - .5) * 14., skin.y * 34.)) * 2.4); col = mix(vec3(.93, .8, .58), vec3(.16, .1, .09), smoothstep(-.1, .45, bars)); col = mix(col, vec3(.72, .28, .09) * (.7 + .34 * sin(skin.x * 75.4)), smoothstep(.5, .62, skin.y + .04 * bars));
+    col = mix(vec3(.75, .52, .24) * (.8 + .2 * bars), col, smoothstep(.0, .5, uGrown)); col *= .35 + .8 * smoothstep(-.5, .9, nl); col = mix(col, vec3(1., .66, .56) * (.45 + .65 * smoothstep(-.5, .9, nl)), uBare);
+  } else {                                              // legs
+    col = mix(vec3(.62, .5, .42), vec3(.82, .72, .6), smoothstep(-.2, .8, nl)) * (.78 + .22 * smoothstep(-.2, .3, sin(skin.y * 90.))); col = mix(col, vec3(.95, .6, .32) * (.6 + .4 * nl), 1. - smoothstep(0., .5, uGrown)); col *= .55 + .5 * smoothstep(-.6, .7, nl);
+  }
+  if (shell > 0.) {                                     // down: every shell keeps fewer hairs than the one below
+    float strand = mat < .5 ? noise(vec2(skin.x * 6., skin.z * 170.)) : noise(vec2(skin.x * 110., skin.y * 60.)); a = edge * smoothstep(shell * .9 - .06, shell * .9 + .1, strand) * (1. - shell * .5); col *= .84 + .3 * shell;
+  }
+  pixel = vec4(col * a, a);
+}`;
+
+  // The wall: carved plaster with a deep niche, painted once for every size of the window.
+  const WALL_FS = `in vec2 q; out vec4 pixel; uniform vec4 uCam; uniform vec2 uSize, uOval; uniform float uLedge, uQuiet;
+float lobe; float niche(vec2 p) {                       // distance to the edge of the cusped arch, inside is negative
+  vec2 e = p / uOval / 1.075; if (e.y < 0.) { lobe = 1.; return (abs(e.x) - 1.) * uOval.x; }
+  float a = atan(e.x, e.y), n = 11., k = a / 3.14159 * n + .5; lobe = abs(fract(k) - .5) * 2.;
+  return (length(e) - 1. - .035 * sqrt(max(0., 1. - lobe * lobe)) + .012) * min(uOval.x, uOval.y);
+}
+float bump(float x, float w) { x = abs(x) / w; return x < 1. ? sqrt(1. - x * x) : 0.; }
+float height(vec2 p) {
+  float d = niche(p), h = smoothstep(-.004, .004, d) * .02;
+  h += bump(d - .012, .011) * .01 + bump(d - .037, .005) * .005;
+  float a = p.y > 0. ? atan(p.x / uOval.x, p.y / uOval.y) * (uOval.x + uOval.y) * .55 : sign(p.x) * 1.5708 * (uOval.x + uOval.y) * .55 - p.y * sign(p.x);
+  h += bump(length(vec2((fract(a / .026) - .5) * .026, d - .058)), .0105) * .01 + bump(d - .08, .005) * .006;
+  float away = smoothstep(.1, .13, d) * mix(1., .22, smoothstep(.3, .62, p.y)); vec2 g = p / .15; float row = floor(g.y), x = fract(g.x + mod(row, 2.) * .5) - .5, y = fract(g.y);
+  float s = length(vec2(x, y)); if (s > .56) s = length(vec2(abs(x) - .5, y));
+  h += away * uQuiet * .0028 * (bump(s - .5, .05) + bump(s - .36, .03) * .7 + bump(s, .13) * 1.2);
+  return h + (noise(p * 9.) * .004 + noise(p * 31.) * .0012);
+}
+void main() {
+  vec2 p = (q * 2. - 1. - uCam.zw) / uCam.xy; float px = 2. / uSize.y / uCam.y, e = max(px, .0016), grain = noise(q * uSize * .7) * .5 + rnd(floor(q * uSize)) * .5; vec3 col;
+  float y = p.y - uLedge;
+  if (y > 0.) {
+    float d = niche(p), h = height(p); vec3 n = normalize(vec3(h - height(p + vec2(e, 0)), h - height(p + vec2(0, e)), e * 1.1)), l = normalize(vec3(-.55, .7, .62));
+    float lit = dot(n, l) / l.z;
+    vec3 base = d < 0. ? vec3(.63, .2, .12) : vec3(.745, .268, .165); base = mix(base, vec3(.7, .21, .16), smoothstep(.35, .75, noise(p * 2.3 + 4.)) * .35);
+    col = base * (.42 + .6 * lit);
+    if (d < 0.) { float s = niche(p + vec2(-.05, .07)); col *= mix(.62, 1., smoothstep(-.01, -.09, s)) * mix(1.12, .86, smoothstep(-.8, 1., p.x / uOval.x * .6 - p.y * .5)); }
+    else { col *= mix(1.02, .9, smoothstep(.0, 1., q.x)) * mix(.88, 1.08, smoothstep(.9, .1, p.y)); }
+    col *= mix(.72, 1., smoothstep(0., .12, y));          // the corner where wall and ledge meet
+  } else {                                                // the ledge: top, rounded edge, front
+    float t = -y / .062; vec3 top = vec3(.86, .4, .26), front = vec3(.5, .14, .1);
+    col = t < 1. ? mix(top * .82, top * 1.06, t) : mix(top * 1.2, front, smoothstep(1., 1.16, t)); col *= t < 1. ? 1. : mix(1., .96, smoothstep(1.2, 2.4, t));
+  }
+  col *= .955 + .09 * grain; pixel = vec4(col, 1);
+}`;
+  const BACK_FS = `in vec2 q; out vec4 pixel; uniform sampler2D uWall, uShade; uniform vec4 uMove; uniform vec2 uShift; uniform vec4 uFoot;
+void main() {
+  vec2 w = q * uMove.xy + uMove.zw; vec3 col = texture(uWall, w).rgb; float s = 0.;
+  for (int i = 0; i < 12; i++) { float a = float(i) * 2.4, r = sqrt(float(i) + .5) * .26; s += textureLod(uShade, q + uShift + vec2(cos(a) / uFoot.w, sin(a)) * uShift.y * r, 1.6).r; }
+  s /= 12.; col *= mix(vec3(1), vec3(.36, .3, .4), s * .82);
+  vec2 f = (q - uFoot.xy) / vec2(uFoot.z, uFoot.z * uFoot.w * .16); col *= 1. - .55 * exp(-dot(f, f) * 2.2);
+  pixel = vec4(col, 1);
+}`;
+  /* ==== 4. The body of the bird ====
+     Rings around a line that runs from the belly to the head. The line bends and the rings grow, so the same mesh is
+     the chick, the young bird, the peacock and the poor plucked thing of the stunt. Units: 1 = height of the open fan. */
+  //                 x  y      z      wide   deep
+  const GROWN_UP = [[0, -0.125, 0.0, 0.02, 0.02], [0, -0.115, 0.015, 0.075, 0.07], [0, -0.06, 0.045, 0.122, 0.11], [0, 0.02, 0.07, 0.143, 0.125], [0, 0.10, 0.08, 0.124, 0.108], [0, 0.175, 0.06, 0.08, 0.074], [0, 0.26, 0.03, 0.047, 0.049], [0, 0.345, 0.03, 0.037, 0.04], [0, 0.42, 0.05, 0.036, 0.04], [0, 0.468, 0.06, 0.034, 0.038]];
+  const CHICK = [[0, -0.125, 0.0, 0.02, 0.02], [0, -0.115, 0.01, 0.062, 0.058], [0, -0.08, 0.02, 0.1, 0.092], [0, -0.035, 0.03, 0.114, 0.105], [0, 0.012, 0.035, 0.105, 0.098], [0, 0.05, 0.04, 0.086, 0.08], [0, 0.08, 0.045, 0.07, 0.066], [0, 0.102, 0.05, 0.062, 0.06], [0, 0.122, 0.055, 0.056, 0.056], [0, 0.14, 0.06, 0.046, 0.046]];
+  const PLUCKED = [[0, -0.125, 0.0, 0.02, 0.02], [0, -0.118, 0.02, 0.07, 0.066], [0, -0.07, 0.055, 0.112, 0.106], [0, 0.0, 0.07, 0.108, 0.1], [0, 0.065, 0.06, 0.08, 0.074], [0, 0.125, 0.04, 0.045, 0.045], [0, 0.21, 0.02, 0.026, 0.028], [0, 0.305, 0.02, 0.023, 0.025], [0, 0.4, 0.045, 0.024, 0.026], [0, 0.46, 0.06, 0.028, 0.03]];
+  const AROUND = 28, RINGS = 44;
+
+  const V = {
+    add: (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k],
+    cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+    unit: (a) => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; },
+  };
+  const curve = (list, t) => {                        // a smooth line through the rows of a table
+    const n = list.length - 1, x = clamp(t) * n, i = Math.min(n - 1, Math.floor(x)), f = x - i, at = (k) => list[clamp(k, 0, n)];
+    return list[0].map((_, c) => { const p0 = at(i - 1)[c], p1 = at(i)[c], p2 = at(i + 1)[c], p3 = at(i + 2)[c]; return 0.5 * (2 * p1 + (p2 - p0) * f + (2 * p0 - 5 * p1 + 4 * p2 - p3) * f * f + (3 * p1 - p0 - 3 * p2 + p3) * f * f * f); });
+  };
+
+  const mesh = { data: new Float32Array(13 * 9000), index: new Uint16Array(40000), v: 0, i: 0 };
+  function vertex(p, n, skin, mat, grain) { mesh.data.set([p[0], p[1], p[2], n[0], n[1], n[2], skin[0], skin[1], skin[2], mat, grain[0], grain[1], grain[2]], mesh.v++ * 13); }
+  /* A tube. rings: [{ p: middle, s: sideways axis with its length, f: forward axis with its length }], skin(u, v) gives
+     the place in the pattern. Normals come from the shape itself. Runs for every picture, so it works in place. */
+  const grid = new Float32Array(64 * 32 * 3);
+  function tube(rings, mat, skin, around = AROUND) {
+    const start = mesh.v, m = rings.length, step = (around + 1) * 3, d = mesh.data;
+    for (let i = 0, k = 0; i < m; i++) { const { p, s, f } = rings[i]; for (let j = 0; j <= around; j++) { const a = (j / around) * Math.PI * 2, x = Math.sin(a), y = Math.cos(a); for (let c = 0; c < 3; c++) grid[k++] = p[c] + s[c] * x + f[c] * y; } }
+    for (let i = 0; i < m; i++) for (let j = 0; j <= around; j++) {
+      const at = i * step + j * 3, up = Math.min(i + 1, m - 1) * step + j * 3, low = Math.max(0, i - 1) * step + j * 3, right = i * step + ((j + 1) % around) * 3, left = i * step + ((j - 1 + around) % around) * 3, p = rings[i].p, o = mesh.v++ * 13;
+      const ax = grid[up] - grid[low], ay = grid[up + 1] - grid[low + 1], az = grid[up + 2] - grid[low + 2], rx = grid[right] - grid[left], ry = grid[right + 1] - grid[left + 1], rz = grid[right + 2] - grid[left + 2];
+      let nx = ry * az - rz * ay, ny = rz * ax - rx * az, nz = rx * ay - ry * ax; const out = nx * (grid[at] - p[0]) + ny * (grid[at + 1] - p[1]) + nz * (grid[at + 2] - p[2]), l = (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1) * (out < 0 ? -1 : 1), uv = skin(j / around, i / (m - 1), rings[i]);
+      d[o] = grid[at]; d[o + 1] = grid[at + 1]; d[o + 2] = grid[at + 2]; d[o + 3] = nx / l; d[o + 4] = ny / l; d[o + 5] = nz / l; d[o + 6] = uv[0]; d[o + 7] = uv[1]; d[o + 8] = uv[2]; d[o + 9] = mat; d[o + 10] = ax; d[o + 11] = ay; d[o + 12] = az;
+    }
+    quads(start, m - 1, around);
+  }
+  function quads(start, rows, around) {
+    const x = mesh.index;
+    for (let i = 0; i < rows; i++) for (let j = 0; j < around; j++) { const a = start + i * (around + 1) + j, b = a + around + 1; x[mesh.i++] = a; x[mesh.i++] = b; x[mesh.i++] = a + 1; x[mesh.i++] = a + 1; x[mesh.i++] = b; x[mesh.i++] = b + 1; }
+  }
+
+  /* pose: grown 0..1, bare 0..1, neck [x, forward], yaw, pitch, mouth 0..1, puff (breathing), hide (bare wings in front).
+     Answers where the head is, for the crown and the speech. */
+  function buildBird(pose) {
+    mesh.v = mesh.i = 0;
+    const { grown, bare } = pose, scale = pose.scale;
+    const table = GROWN_UP.map((row, i) => row.map((x, c) => mix(mix(CHICK[i][c], x, grown), PLUCKED[i][c], bare)));
+    const S = (p) => p.map((x) => x * scale);
+    const line = (v) => { const [x, y, z, a, b] = curve(table, v), top = ease((v - 0.35) / 0.65), wave = Math.sin(clamp((v - 0.4) / 0.6) * Math.PI) * -0.35; return { p: [x + pose.neck[0] * (top + wave * grown), y - Math.abs(pose.neck[1]) * top * 0.35, z + pose.neck[1] * top], a: Math.max(0.001, a) * (1 + pose.puff * (1 - top)), b: Math.max(0.001, b) * (1 + pose.puff * (1 - top)) }; };
+    let run = 0, last = null; const rings = [];
+    for (let i = 0; i <= RINGS; i++) {
+      const v = i / RINGS, here = line(v), near = line(Math.max(0, v - 0.01)), next = line(Math.min(1, v + 0.01)), up = V.unit(V.add(next.p, near.p, -1));
+      const side = V.unit(V.add([1, 0, 0], up, -up[0])), front = V.cross(side, up); if (last) run += Math.hypot(...V.add(here.p, last, -1)); last = here.p;
+      rings.push({ p: S(here.p), s: side.map((x) => x * here.a * scale), f: front.map((x) => x * here.b * scale), run, v });
+    }
+    // legs first: they are behind the body
+    const foot = -0.2 / scale, sharp = mix(1, 0.75, bare);
+    for (const m of [-1, 1]) {
+      const hip = [m * mix(0.045, 0.062, grown), -0.1, 0.02], toe = [m * mix(0.05, 0.066, grown) + pose.neck[0] * 0.05, foot + 0.008, 0.05], thick = mix(0.012, 0.0105, grown);
+      const leg = [0, 0.25, 0.5, 0.75, 1].map((t) => { const p = V.add(hip.map((x) => x * (1 - t)), toe, t); p[2] -= Math.sin(t * Math.PI) * 0.025; const w = thick * (t === 0.5 ? 1.35 : 1) * sharp; return { p: S(p), s: S([w, 0, 0]), f: S([0, 0, w]) }; });
+      tube(leg, 5, (u, v) => [u, v, 0], 10);
+      for (const a of [-0.62, 0, 0.62]) tube([0, 0.35, 0.8, 1].map((t) => ({ p: S([toe[0] + Math.sin(a + m * 0.12) * 0.062 * t, toe[1] - t * 0.008 + Math.sin(t * 3.14) * 0.008, toe[2] + 0.07 * t]), s: S([0.0085 * (1.05 - t * 0.8), 0, 0]), f: S([0, 0.0085 * (1.05 - t * 0.8), 0]) })), 5, (u, v) => [u, v * 0.6, 0], 8);
+      if (bare > 0.5 || grown > 0.25) { // thighs, or the legs of the shorts
+        const w = mix(0.036, 0.046, bare); tube([0, 0.3, 0.7, 1].map((t) => ({ p: S([mix(hip[0], toe[0], t * 0.3), hip[1] + 0.012 - t * mix(0.045, 0.03, bare), hip[2] + 0.012]), s: S([w * mix(1 - t * 0.55, 1.05, bare), 0, 0]), f: S([0, 0, w * mix(1 - t * 0.55, 1.05, bare)]) })), bare > 0.5 ? 0 : 4, (u, v) => (bare > 0.5 ? [u * 9, v * 2, 0.12 + v * 0.05] : [u, v * 0.3, 0]), 14);
+      }
+      // folded wings: they hang down and open a little when the bird shakes
+      const lift = pose.wing + bare * 0.1, reach = pose.hide * bare;
+      const from = [m * mix(0.085, 0.09, grown), mix(0.02, 0.12, grown), mix(-0.03, 0.04, bare)], tip = [m * mix(mix(0.12, 0.25, grown) + lift * 0.3, 0.02, reach), mix(mix(-0.07, -0.16, grown) + lift * 0.35, -0.075, reach), mix(-0.03, 0.19, reach)];
+      const size = mix(mix(0.03, 0.088, grown), 0.024, bare);
+      tube(Array.from({ length: 13 }, (_, i) => { const t = i / 12, p = V.add(from.map((x) => x * (1 - t)), tip, t); p[0] += m * Math.sin(t * Math.PI) * mix(0.028, 0.07, reach); p[2] += Math.sin(t * Math.PI) * 0.1 * reach; const w = size * Math.sin(Math.PI * clamp(0.16 + t * 0.8)) ** 0.8; return { p: S(p), s: S([w * 0.72 * m, w * 0.5, 0]), f: S([0, 0, w * 0.55]) }; }), 4, (u, v) => [u, v, 0], 16);
+    }
+    const coat = mix(0.03, 0.0265, grown);
+    tube(rings, 0, (u, v, r) => [u * 18, -r.run / coat, v]);
+
+    // the head
+    const h = mix(mix(0.088, 0.071, grown), 0.064, bare) * scale, neck = rings.at(-1), sy = Math.sin(pose.yaw), cy = Math.cos(pose.yaw), sp = Math.sin(pose.pitch), cp = Math.cos(pose.pitch);
+    const fwd = [sy * cp, sp, cy * cp], side = [cy, 0, -sy], up = V.cross(fwd, side), mid = V.add(neck.p, [0, h * 0.35, 0]);
+    const at = (x, y, z) => V.add(V.add(V.add(mid, fwd, x * h), up, y * h), side, z * h);
+    const loop = (list, mat, skin, n = 24) => tube(list.map(([x, y, a, b]) => ({ p: at(x, y, 0), s: side.map((k) => k * a * h), f: up.map((k) => k * b * h) })), mat, skin, n);
+    const skull = [[-1.02, 0.02, 0.01, 0.01], [-0.96, 0.02, 0.3, 0.32], [-0.78, 0.02, 0.6, 0.64], [-0.5, 0.03, 0.8, 0.86], [-0.15, 0.04, 0.88, 0.95], [0.2, 0.02, 0.83, 0.88], [0.52, -0.04, 0.66, 0.68], [0.8, -0.1, 0.45, 0.46], [1.0, -0.13, 0.28, 0.3], [1.08, -0.14, 0.02, 0.02]];
+    loop(Array.from({ length: 19 }, (_, i) => curve(skull, i / 18)), 1, (u, v) => [u, v, 0]);
+    const gape = pose.mouth, beak = mix(0.8, 1.12, grown);
+    loop([[0.82, -0.03, 0.3, 0.2], [1.1, -0.03, 0.24, 0.19], [1.4, -0.06, 0.17, 0.15], [1.68, -0.14, 0.1, 0.1], [1.86, -0.27, 0.035, 0.05], [1.9, -0.33, 0.004, 0.004]].map(([x, y, a, b]) => [0.82 + (x - 0.82) * beak, y + gape * 0.12 * (x - 0.8), a, b]), 2, (u, v) => [u, v, 0], 14);
+    loop([[0.8, -0.24, 0.24, 0.12], [1.1, -0.25, 0.19, 0.1], [1.4, -0.26, 0.12, 0.07], [1.62, -0.25, 0.01, 0.01]].map(([x, y, a, b]) => [0.8 + (x - 0.8) * beak, y - gape * 0.75 * (x - 0.8), a, b]), 2, (u, v) => [u, v, 0], 14);
+    if (gape > 0.05) loop([[0.8, -0.16, 0.2, 0.1 + gape * 0.1], [1.05, -0.17 - gape * 0.08, 0.15, 0.04 + gape * 0.13], [1.3, -0.17 - gape * 0.16, 0.05, 0.02]], 2, () => [0, 0, 1], 12);
+    // eyes: small balls set into the sides
+    const ball = mix(0.3, 0.24, grown) * (1 + pose.wide * 0.45);
+    for (const m of [-1, 1]) {
+      const c = at(0.3, 0.2, m * mix(0.84, 0.72, grown)), out = V.unit(V.add(V.add(side.map((x) => x * m * 0.88), fwd, 0.45), up, 0.1)), ex = V.unit(V.cross([0, 1, 0], out)), ey = V.cross(out, ex), first = mesh.v, n = 14;
+      for (let i = 0; i <= 5; i++) for (let j = 0; j <= n; j++) { const a = (j / n) * Math.PI * 2, r = i / 5, q = Math.sqrt(1 - r * r * 0.96), nrm = V.unit(V.add(V.add(out.map((x) => x * q), ex, Math.cos(a) * r), ey, Math.sin(a) * r)); vertex(V.add(c, nrm, ball * h), nrm, [Math.cos(a) * r, Math.sin(a) * r, 0], 3, out); }
+      quads(first, 5, n);
+    }
+    return { mid, fwd, up, side, h, crown: at(-0.2, 0.86, 0), beak: at(1.9, -0.3, 0), breast: rings[Math.round(RINGS * 0.35)].p };
+  }
+
+  // The painted face: white skin above and below the eye, black lines between them. Left and right are mirrored.
+  function paintFace() {
+    const c = Object.assign(document.createElement('canvas'), { width: 512, height: 256 }).getContext('2d');
+    for (const m of [1, -1]) {                         // across: angle around the head (0.5 = top), down: from the back to the beak
+      c.save(); c.translate(256, 0); c.scale(m, 1); c.lineCap = 'round';
+      const shape = (d, colour) => { c.fillStyle = colour; c.fill(new Path2D(d)); };
+      shape('M52 246C60 210 74 170 78 128C80 104 84 92 92 90C100 100 98 150 92 180C88 214 84 236 78 250Z', '#f6fbff');
+      shape('M122 246C124 214 128 180 124 140C128 108 146 100 164 116C178 140 170 190 156 246Z', '#f6fbff');
+      shape('M84 252C94 220 100 190 100 150C100 110 104 84 108 66C116 90 120 130 118 170C118 210 118 230 116 252Z', '#0a0b1c');
+      c.restore();
+    }
+    return c.canvas;
+  }
+  /* ==== 5. The picture ==== */
+  const $ = (s) => document.querySelector(s);
+  const canvas = $('#bird');
+  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: true, powerPreference: 'high-performance' });
+  const COLS = 16, SHEET_ROWS = Math.ceil(feathers.length / COLS), rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const drawings = emblemSheet(G.projects.map((p) => p.id), COLS);
+  let art = null;                                      // programs, textures and buffers; made again if the graphics chip loses them
+
+  function makeArt() {
+    const shader = (kind, text) => { const s = gl.createShader(kind); gl.shaderSource(s, COMMON + text); gl.compileShader(s); return s; };
+    const program = (vs, fs) => {
+      const p = gl.createProgram(), parts = [shader(gl.VERTEX_SHADER, vs), shader(gl.FRAGMENT_SHADER, fs)];
+      parts.forEach((s) => gl.attachShader(p, s)); gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(parts.map((s) => gl.getShaderInfoLog(s)).join('\n') || gl.getProgramInfoLog(p));
+      const at = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name; at[n.replace('[0]', '')] = gl.getUniformLocation(p, n); }
+      return { p, at };
+    };
+    const buffer = (data, use = gl.STATIC_DRAW, target = gl.ARRAY_BUFFER) => { const b = gl.createBuffer(); gl.bindBuffer(target, b); gl.bufferData(target, data, use); return b; };
+    const a = { bake: program(FLAT_VS, BAKE_FS), wall: program(FLAT_VS, WALL_FS), back: program(FLAT_VS, BACK_FS), feather: program(FEATHER_VS, FEATHER_FS), scale: program(SCALE_VS, SCALE_FS), body: program(BODY_VS, BODY_FS) };
+    gl.bindVertexArray(null);
+    a.quad = buffer(new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]));
+    const strip = []; for (let i = 0; i <= 14; i++) strip.push(0, i / 14, 1, i / 14);
+    a.strip = buffer(new Float32Array(strip)); a.stripCount = 30;
+    a.scales = buffer(scales.data);
+    a.poses = buffer(16 * 4 * Math.max(feathers.length, weeks.length), gl.DYNAMIC_DRAW);
+    a.mesh = buffer(mesh.data.byteLength, gl.DYNAMIC_DRAW);
+    const attributes = (list) => { const v = gl.createVertexArray(); gl.bindVertexArray(v); for (const [i, n, b, stride, offset, each] of list) { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, stride, offset); gl.vertexAttribDivisor(i, each); } return v; };
+    a.flat = attributes([[0, 2, a.quad, 0, 0, 0]]);
+    a.long = attributes([[0, 2, a.strip, 0, 0, 0], ...[0, 1, 2, 3].map((i) => [i + 1, 4, a.poses, 64, i * 16, 1])]);
+    a.small = attributes([[0, 2, a.quad, 0, 0, 0], [1, 4, a.scales, 16, 0, 1]]);
+    a.skin = attributes([[0, 3, a.mesh, 52, 0, 0], [1, 3, a.mesh, 52, 12, 0], [2, 4, a.mesh, 52, 24, 0], [3, 3, a.mesh, 52, 40, 0]]);
+    a.index = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, a.index); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.index.byteLength, gl.DYNAMIC_DRAW);
+    gl.bindVertexArray(null);
+    const image = (source) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); return t; };
+    a.emblems = image(drawings); a.face = image(paintFace());
+    art = a;
+    // paint the feathers
+    a.eyes = target(COLS * 224, SHEET_ROWS * 280, true); feathers.forEach((f, i) => paintEye(f, [(i % COLS) / COLS, Math.floor(i / COLS) / SHEET_ROWS, 1 / COLS, 1 / SHEET_ROWS]));
+    const GREENS = ['#0c5a40', '#6f8f1c', '#a8761c', '#1fae6a', '#7a1f86', '#d9f26a'];
+    a.stem = target(160, 320, true); paint(1, GREENS); a.plume = target(96, 624, true); paint(2, GREENS);
+    a.scaleArt = target(192, 120, true); paint(3, GREENS); a.crest = target(96, 192, true); paint(4, GREENS);
+    for (const t of [a.eyes, a.stem, a.plume, a.scaleArt, a.crest]) for (const x of t.maps) { gl.bindTexture(gl.TEXTURE_2D, x); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); }
+    gl.bindTexture(gl.TEXTURE_2D, a.stem.maps[0]); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT); gl.bindTexture(gl.TEXTURE_2D, a.stem.maps[1]); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+    a.shade = target(256, 128); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  }
+  function target(w, h, two = false) {                 // a picture to paint into, with one or two layers
+    const box = gl.createFramebuffer(), maps = []; gl.bindFramebuffer(gl.FRAMEBUFFER, box);
+    for (let i = 0; i < (two ? 2 : 1); i++) {
+      const t = gl.createTexture(); maps.push(t); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, t, 0);
+    }
+    if (two) gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+    gl.viewport(0, 0, w, h);
+    return { box, maps, w, h };
+  }
+  const drop = (t) => { if (t) { gl.deleteFramebuffer(t.box); t.maps.forEach((m) => gl.deleteTexture(m)); } };
+  function use(p, values) {                            // numbers and lists become the right kind of uniform
+    gl.useProgram(p.p); let unit = 0;
+    for (const [name, v] of Object.entries(values)) {
+      const at = p.at[name]; if (at === undefined) continue;
+      if (v instanceof WebGLTexture) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, v); gl.uniform1i(at, unit++); } else if (name === 'uKind' || name === 'uPart') gl.uniform1i(at, v); else if (name === 'uPal') gl.uniform3fv(at, v); else if (typeof v === 'number') gl.uniform1f(at, v); else gl[`uniform${v.length}fv`](at, v);
+    }
+  }
+  function paint(kind, colours, more = {}, area = [0, 0, 1, 1]) {
+    use(art.bake, { uKind: kind, uPal: colours.flatMap(rgb), uArea: area, uLook: [0, 6, 0, 0], uCut: [0, 0, 1, 1], uEmblem: art.emblems, uSeed: 0, uLit: 0, ...more });
+    gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(art.flat); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+  const paintEye = (f, area, lit = 0) => paint(0, eyeColours(f.p.lang), { uLook: f.look, uSeed: f.seed, uCut: [f.i % COLS, Math.floor(f.i / COLS), 1 / COLS, 1 / SHEET_ROWS], uLit: lit }, area);
+  // One feather as a sharp picture for the panel and the buttons
+  function feathersInto(list) {
+    if (!art) return;
+    const w = Math.max(...list.map(([, c]) => c.width)), h = Math.round(w * 1.25), t = target(w, h, true), px = new Uint8ClampedArray(w * h * 4);
+    for (const [f, c] of list) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, t.box); gl.viewport(0, 0, w, h); paintEye(f, [0, 0, 1, 1], 1); gl.readBuffer(gl.COLOR_ATTACHMENT0); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      const out = new ImageData(w, h);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const a = (y * w + x) * 4, b = ((h - 1 - y) * w + x) * 4, k = px[a + 3] ? 255 / px[a + 3] : 0; for (let i = 0; i < 3; i++) out.data[b + i] = px[a + i] * k; out.data[b + 3] = px[a + 3]; }
+      c.height = h; c.getContext('2d').putImageData(out, 0, 0);
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); drop(t);
+  }
+
+  /* ---- what the picture is about now ---- */
+  const state = {
+    t: LAST, goal: LAST, playing: false,               // time
+    open: 1, openV: 0, want: 1,                        // the fan
+    lang: null, held: null, hover: null, chosen: null,
+    pointer: [0.62, 0.5], near: [9, 9], over: false,  // where the pointer is, in units of the fan; "near" is where feathers feel it
+    yaw: 0.959, pitch: 0, neck: [0.056, -0.005], energy: 0, clock: 0, blink: 0, nextBlink: 3, wave: -1, wink: null, pan: 0, zoom: 1, walk: 0,
+    commit: -1, commitOn: null, stunt: -1, gust: 0, bare: 0, mouth: 0, wide: 0, hide: 0, blush: 0, puff: 0, wing: 0,
+  };
+  let plan = null, view = { w: 1, h: 1 };
+  const small = matchMedia('(max-width: 760px)'), flatPhone = matchMedia('(max-height: 520px) and (orientation: landscape)');
+
+  function frameScene({ w, h }) {                      // sizes that follow from the window
+    const ledge = small.matches || flatPhone.matches ? 26 : 34, U = Math.min(h * mix(0.742, 0.765, clamp((w / h - 2.1) / 0.3)), (w * 0.468) / 0.56), room = small.matches ? 0.49 : 0.42;
+    const wide = clamp((w * room) / U, 0.56, 1.24);
+    view = { w, h, U, wide, x: w / 2, y: h - ledge - 0.2 * U, ledge };
+  }
+  const camera = (pan = 0, zoom = 1) => { const { w, h, U, x, y } = view; return [(2 * U * zoom) / w, (2 * U * zoom) / h, (2 * (x - pan)) / w - 1, 1 - (2 * y) / h]; };
+  const oval = (a) => 1 / Math.hypot(Math.sin(a) / view.wide, Math.cos(a));
+  const CLOSED = 1.36, FOLD = 0.13;                    // the closed train lies to the right
+  const angleOf = (s, open) => mix(CLOSED + s * FOLD, s * SPAN, open);
+
+  // The wall is painted larger than the window, so that the picture can step aside and back.
+  const WALL = { w: 1.4, h: 1.38, left: 0.2, top: 0.3 };
+  function size(box) {
+    const before = view; frameScene(box); $('#hero').style.setProperty('--scene', `${box.h}px`);
+    if (box.w !== before.w || box.h !== before.h) { state.snap = true; state.pan = panGoal(); state.zoom = zoomGoal(); state.walk = walkGoal(); }
+    const sharp = Math.min(box.px, gl.getParameter(gl.MAX_TEXTURE_SIZE) / box.w / WALL.w), W = Math.floor(box.w * sharp * WALL.w), H = Math.floor(box.h * sharp * WALL.h), key = `${W}x${H}`;
+    if (!art) return;
+    if (art.wallKey === key || (art.wallKey && box.px < 1)) return;     // the wall is kept while the picture runs at a lower quality
+    drop(art.wallArt); art.wallArt = target(W, H); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT); art.wallKey = key;
+    const c = camera(); use(art.wall, { uArea: [0, 0, 1, 1], uCam: [c[0] / WALL.w, c[1] / WALL.h, ((c[2] + 1) / 2 + WALL.left) / WALL.w * 2 - 1, 1 - ((1 - c[3]) / 2 + WALL.top) / WALL.h * 2], uSize: [W, H], uOval: [view.wide, 1], uLedge: -0.2 + 0.035, uQuiet: small.matches ? 0.6 : 1 });
+    gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(art.flat); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+
+  /* ---- movement ---- */
+  const spring = (o, key, speed, goal, stiff, damp, dt) => { o[speed] += ((goal - o[key]) * stiff - o[speed] * damp) * dt; o[key] += o[speed] * dt; };
+  function place(f) {                                  // where one feather belongs now
+    if (plan) { const q = plan.get(f); if (q) return { ...q, up: true }; }
+    const k = Math.min(LAST - 1, Math.floor(state.t)), part = state.t - k, b = plans[k].get(f), a = k ? plans[k - 1].get(f) : null;
+    if (!b) return null;
+    const e = ease(part), q = a ? { s: mix(a.s, b.s, e), r: mix(a.r, b.r, e), w: mix(a.w, b.w, e) } : { ...b };
+    const age = clamp((state.t - f.born) / 0.14); if (state.t < LAST) { q.w *= ease(age); q.r *= mix(0.6, 1, ease(age)); }
+    return state.t >= f.born ? q : null;
+  }
+  const fanSize = () => mix(0.56, 1, grownAt(state.t));
+  const baseEdge = () => mix(0.24, 0.55, grownAt(state.t));
+
+  function pose(dt, still) {
+    const steps = still ? 1 : Math.min(5, Math.max(1, Math.ceil(dt / 0.02))), d = still ? 0 : dt / steps; let moving = false;
+    const F = fanSize(), { energy, clock } = state;
+    for (const f of feathers) {
+      const q = place(f), s = q ? q.s : 0, isUp = plan && q?.up, lit = f === state.hover || f === state.chosen;
+      let r = q ? q.r : 0.3, w = q ? q.w : 0;
+      f.dimGoal = 0;
+      if (plan && !q?.up && q) { r = 0.4 + 0.26 * (q.r - 0.4); w *= 0.62; f.dimGoal = 1; }
+      if (lit) { r += 0.035; w *= 1.24; }
+      if (f === state.commitOn) { const k = Math.sin(clamp((state.commit - 0.55) / 1.6) * Math.PI); r += 0.11 * k; w *= 1 + 0.55 * k; }
+      let a = angleOf(s, state.open); const bendBase = -s * 0.05 + (1 - state.open) * 0.2;
+      const l = r * oval(a) * F; let lean = 0;
+      if (state.over && !lit) { const dx = state.near[0] - Math.sin(a) * l, dy = state.near[1] - Math.cos(a) * l, far = dx * dx + dy * dy; lean = Math.exp(-far * 14) * clamp((state.near[0] * Math.cos(a) - state.near[1] * Math.sin(a)) * 2.6, -0.34, 0.34); }
+      const buzz = energy * 0.03 * Math.sin(clock * (34 + f.seed * 16) + f.i * 1.7);
+      f.goal = { a: a + lean * 0.16 + buzz * 0.4, l, w: w * mix(0.8, 1, F), b: bendBase + lean * 0.5 + buzz + 0.009 * Math.sin(clock * 1.3 + f.i * 0.4) };
+      if (still) { if (!f.set || state.snap) { f.a = f.goal.a; f.l = f.goal.l; f.w = f.goal.w; f.b = f.goal.b; f.dim = f.dimGoal; f.av = f.lv = f.wv = f.bv = 0; f.set = true; } continue; }
+    }
+    state.snap = false;
+    for (let n = 0; n < steps && d; n++) for (const f of feathers) {
+      const g = f.goal, k = 90 + f.seed * 70; spring(f, 'a', 'av', g.a, k, 13, d); spring(f, 'l', 'lv', g.l, 110, 13, d); spring(f, 'w', 'wv', g.w, 130, 14, d); spring(f, 'b', 'bv', g.b - f.av * 0.05, 120, 9, d);
+    }
+    for (const f of feathers) {
+      if (!still) f.dim += (f.dimGoal - f.dim) * Math.min(1, dt * 7);
+      if (Math.abs(f.av) + Math.abs(f.lv) + Math.abs(f.wv) + Math.abs(f.bv) > 0.035 || Math.abs(f.dim - f.dimGoal) > 0.02) moving = true;
+    }
+    return moving;
+  }
+
+  const SNEEZE = 1.35, BACK = 4.1, END = 6.2;         // the stunt, in seconds
+  function move(dt) {
+    const s = state; let moving = false; s.clock += dt;
+    // time
+    if (s.playing) { s.t = Math.min(LAST, s.t + (dt * LAST) / 12); moving = true; if (s.t >= LAST) { s.goal = LAST; setPlaying(false); } } else if (s.t !== s.goal) { const v = Math.max(0.9, Math.abs(s.goal - s.t) * 2.4) * dt; s.t = Math.abs(s.goal - s.t) <= v ? s.goal : s.t + Math.sign(s.goal - s.t) * v; moving = true; }
+    // the fan has weight: let go and it falls to one side
+    if (!s.held?.fan) { const goal = s.want, n = Math.min(5, Math.ceil(dt / 0.02)); for (let i = 0; i < n; i++) spring(s, 'open', 'openV', goal, goal ? 15 : 11, 4.6, dt / n); if (s.open < 0) { s.open = 0; if (s.openV < -0.25) s.energy = Math.max(s.energy, -s.openV * 0.7); s.openV *= -0.25; } } else { const v = (s.held.fan - s.open) * Math.min(1, dt * 11); s.openV = mix(s.openV, v / Math.max(dt, 0.008), 0.4); s.open += v; }
+    if (Math.abs(s.openV) > 0.01 || Math.abs(s.want - s.open) > 0.004) { moving = true; s.energy = Math.max(s.energy, Math.min(0.75, Math.abs(s.openV) * 0.42)); }
+    // the head follows the pointer
+    const F = fanSize(), headY = mix(0.2, 0.5, grownAt(s.t)); let look = [clamp((s.pointer[0] - s.neck[0]) * 1.7, -1.25, 1.25), clamp((s.pointer[1] - headY) * 0.9, -0.5, 0.45)], neck = [clamp(s.pointer[0] * 0.09, -0.075, 0.075), clamp((0.4 - s.pointer[1]) * 0.05, -0.02, 0.05)];
+    if (Math.abs(look[0]) < 0.42) look[0] = look[0] < 0 ? -0.42 : 0.42;   // a bird looks with one eye
+    let mouth = 0, wide = 0, hide = 0, blush = 0, bare = s.bare;
+    if (s.commit >= 0) { s.commit += dt; moving = true; if (s.commit > 0.5 && s.commit - dt <= 0.5) { s.energy = 1.15; s.wave = 0; } mouth = s.commit > 0.5 && s.commit < 1.1 ? 0.7 : 0; if (s.commit < 0.6) { const [x, y] = commitSpot(); look = [clamp(x * 1.4, -1.2, 1.2), clamp((y - headY) * 0.9, -0.3, 0.5)]; } if (s.commit > 2.6) endCommit(); }
+    if (s.stunt >= 0) {
+      const a = s.stunt, b = (s.stunt += dt); moving = true;
+      if (b < SNEEZE) { const k = b < 0.55 ? ease(b / 0.45) * 0.5 : 0.5 + ease((b - 0.7) / 0.45) * 0.5; look = [0.62, 0.55 * k]; neck = [-0.03 * k, -0.07 * k]; mouth = 0.55 * k; wide = k; s.energy = Math.max(s.energy, k * 0.5); s.puff = 0.12 * k; }
+      if (a < SNEEZE && b >= SNEEZE) { say('Choo!', true); s.bare = bare = 1; s.neck[1] = 0.16; s.energy = 0; }
+      if (b >= SNEEZE && b < SNEEZE + 0.5) { look = [0.7, -0.5]; neck = [0.05, 0.13]; mouth = 1; s.puff = 0; }
+      if (b >= SNEEZE + 0.5 && b < BACK + 0.5) { const c = b - SNEEZE - 0.5; look = [c < 0.6 ? 0.45 : c < 1.25 ? -1.2 : c < 1.9 ? 1.2 : 0.42, c < 0.6 ? -0.5 : 0]; neck = [0, c < 0.6 ? 0.05 : 0]; hide = ease((c - 0.45) / 0.35); blush = ease((c - 0.4) / 0.5); wide = c > 0.5 ? 0.8 : 0.2; if (a - SNEEZE - 0.5 < 0.7 && c >= 0.7) say('Oh no.'); }
+      s.gust = b < SNEEZE ? 0 : b < BACK ? (b - SNEEZE) * 1.15 : Math.max(0, 1 - (b - BACK) / 0.95) ** 2 * 2.4;
+      if (b >= BACK + 0.72 && bare) { s.bare = bare = 0; s.energy = 1; s.wave = 0; say('You saw nothing.'); }
+      if (b >= END) { s.stunt = -1; s.gust = 0; say(''); }
+    }
+    s.bare = bare;
+    const k = 1 - Math.exp(-dt * (s.stunt >= 0 ? 13 : 6)), to = (key, goal) => { const v = goal - s[key]; s[key] += v * k; if (Math.abs(v) > 0.012) moving = true; };
+    to('yaw', look[0]); to('pitch', look[1]); to('mouth', mouth); to('wide', wide); to('hide', hide); to('blush', blush); to('puff', s.stunt >= 0 && s.stunt < SNEEZE ? s.puff : 0);
+    for (const i of [0, 1]) { const v = neck[i] - s.neck[i]; s.neck[i] += v * k; if (Math.abs(v) > 0.003) moving = true; }
+    // the picture steps aside when something stands on the right
+    const pan = panGoal(); if (Math.abs(pan - s.pan) > 0.5) { s.pan += (pan - s.pan) * (1 - Math.exp(-dt * 6)); moving = true; } else s.pan = pan;
+    const walk = walkGoal(); if (Math.abs(walk - s.walk) > 0.5) { s.walk += (walk - s.walk) * (1 - Math.exp(-dt * 4)); moving = true; } else s.walk = walk;
+    const zoom = zoomGoal(); if (Math.abs(zoom - s.zoom) > 0.001) { s.zoom += (zoom - s.zoom) * (1 - Math.exp(-dt * 6)); moving = true; } else s.zoom = zoom;
+    // shaking dies away; eyelids run through the fan as a wave
+    s.energy = s.energy > 0.02 ? s.energy * Math.exp(-dt * 1.9) : 0; if (s.energy) moving = true; s.wing = s.energy * 0.16;
+    if (s.wave >= 0) { s.wave += dt * 1.5; if (s.wave > 2) s.wave = -1; moving = true; }
+    for (const f of feathers) { const from = Math.abs(Math.sin(f.a)) * 0.5 + f.l * 0.5, x = s.wave < 0 ? 0 : clamp(1 - Math.abs(s.wave - 0.25 - from) / 0.24); const goal = f === s.wink ? 1 : ease(x); if (Math.abs(goal - f.lid) > 0.02) moving = true; f.lid += (goal - f.lid) * Math.min(1, dt * 20); }
+    if (s.clock > s.nextBlink) { s.blink = 1; s.nextBlink = s.clock + 2.4 + Math.random() * 3; } s.blink = Math.max(0, s.blink - dt * 6);
+    return moving;
+  }
+
+  /* ---- drawing ---- */
+  const STEP = 16, poses = new Float32Array(STEP * Math.max(feathers.length, weeks.length, 24));
+  function fly(f, i, out) {                            // the flight of a feather while everything is blown away
+    const g = state.gust; if (!g) { out.fill(0, i + 12, i + 16); return; }
+    const a = f.a + (f.seed - 0.5) * 0.5, far = g * (1.3 + f.seed * 1.3); out[i + 12] = Math.sin(a) * far; out[i + 13] = Math.cos(a) * far * 0.9 + g * 0.1; out[i + 14] = (f.seed - 0.5) * g * 5; out[i + 15] = 0;
+  }
+  function instances(list, part, tex, common, count) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, art.poses); gl.bufferSubData(gl.ARRAY_BUFFER, 0, poses.subarray(0, count * STEP));
+    use(art.feather, { ...common, uPart: part, uColour: tex.maps[0], uAlong: tex.maps[1], uCols: COLS, uRows: SHEET_ROWS, ...list });
+    gl.bindVertexArray(art.long); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, art.stripCount, count);
+  }
+  const TINTS = {}; const tintOf = (lang) => TINTS[lang] ||= rgb(eyeColours(lang)[3]).map((c) => 0.35 + 0.65 * c);
+
+  function drawTail(common, F, shadowOnly) {
+    const s = state, edge = baseEdge(); let n = 0;
+    // the rim: one plain feather for each week with work
+    const plain = weeks.filter((w) => w <= s.t), down = plan ? 0.8 : 1;
+    plain.forEach((w, i) => {
+      const seed = (i * 0.618) % 1, at = plain.length > 1 ? (i / (plain.length - 1)) * 2 - 1 : 0, a = angleOf(at, s.open) + s.energy * 0.012 * Math.sin(s.clock * (38 + seed * 12) + i);
+      const young = ease((s.t - w) / 0.1 + (s.t >= LAST ? 1 : 0)), l = oval(a) * F * mix(0.7, 0.965 + 0.05 * seed, clamp(plain.length / 20)) * down * mix(0.4, 1, young), o = n++ * STEP;
+      poses.set([a, l, 0.088 * mix(1.5, 1, clamp(plain.length / 90)) * F, -at * 0.05 + (1 - s.open) * 0.2 - s.openV * 0.06 * (1 - at) + s.energy * 0.02 * Math.sin(s.clock * 41 + i * 2.1), 0, plan ? 0.55 : 0, 0, seed, 0.5, 0.62, 0.45, (seed - 0.5) * 0.4], o);
+      fly({ a, seed }, o, poses);
+    });
+    if (n) instances({ uFrom: [0.3, 1] }, 2, art.plume, common, n);
+    // the projects: long ones behind, short ones in front, chosen ones on top
+    const shown = feathers.filter((f) => f.w > 0.012).sort((a, b) => (b.dim > 0.5) - (a.dim > 0.5) || (a === s.hover || a === s.chosen) - (b === s.hover || b === s.chosen) || b.l - a.l);
+    shown.forEach((f, i) => { poses.set([f.a, Math.max(f.l, f.w * 1.3), f.w, f.b, f.i, f.dim, f.lid, f.seed, ...tintOf(f.p.lang), (f.seed - 0.5) * 0.3], i * STEP); fly(f, i * STEP, poses); });
+    if (shown.length) { if (!shadowOnly) instances({ uFrom: [edge * 0.55, 0.72] }, 1, art.stem, common, shown.length); instances({}, 0, art.eyes, common, shown.length); }
+    // the scales
+    const count = totalAt(s.t), first = scales.count - count, rows = scales.rowsFor(count);
+    use(art.scale, { ...common, uFan: [s.open, CLOSED, FOLD], uOval: [view.wide, 1], uRow: (edge * F) / Math.max(rows, HOLE + 1) ** GROW * mix(1.1, 1, grownAt(s.t)), uEdge: rows, uTime: s.clock, uShake: s.energy, uGust: s.gust, uPointer: s.over ? s.near : [9, 9], uColour: art.scaleArt.maps[0], uAlong: art.scaleArt.maps[1], uDim: plan ? 1 : 0 });
+    gl.bindVertexArray(art.small); gl.bindBuffer(gl.ARRAY_BUFFER, art.scales); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 16, first * 16); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
+  }
+  let head = null;
+  function drawBody(common, flat, lite) {
+    const s = state, grown = grownAt(s.t), breath = s.puff + 0.012 * Math.sin(s.clock * 1.7);
+    if (!flat || !head) {
+      head = buildBird({ grown: ease(grown * 1.04), bare: s.bare, scale: mix(0.92, 1, grown), neck: s.neck, yaw: s.yaw, pitch: s.pitch, mouth: s.mouth, wide: s.wide, hide: s.hide, puff: breath + s.energy * 0.03 * Math.sin(s.clock * 50), wing: s.wing });
+      gl.bindVertexArray(art.skin); gl.bindBuffer(gl.ARRAY_BUFFER, art.mesh); gl.bufferSubData(gl.ARRAY_BUFFER, 0, mesh.data.subarray(0, mesh.v * 13)); gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, 0, mesh.index.subarray(0, mesh.i));
+    }
+    const fluff = s.bare ? 0 : mix(0.03, 0.007, clamp(grown * 1.6)), shells = flat || s.bare ? 1 : lite ? 4 : grown < 0.5 ? 9 : 4;
+    gl.enable(gl.DEPTH_TEST); gl.clear(gl.DEPTH_BUFFER_BIT); gl.bindVertexArray(art.skin);
+    use(art.body, { ...common, uFluff: fluff, uShells: shells, uLid: s.blink > 0 ? Math.sin(Math.min(1, s.blink) * Math.PI) : 0, uFace: art.face, uBare: s.bare, uBlush: s.blush });
+    gl.drawElementsInstanced(gl.TRIANGLES, mesh.i, gl.UNSIGNED_SHORT, 0, shells); gl.disable(gl.DEPTH_TEST);
+    // the crown; the sneeze leaves two of its feathers
+    const n = s.bare ? 2 : Math.round(mix(0, 13, clamp((grown - 0.12) * 1.6))), tall = mix(0.05, 0.15, grown), c = head.crown;
+    for (let i = 0; i < n; i++) {
+      const u = n > 1 ? i / (n - 1) - 0.5 : 0, dir = V.unit(V.add(V.add(head.up, head.fwd, -u * 2.3 - 0.25), head.side, -u * 0.3)), l = Math.hypot(dir[0], dir[1]) * tall * (1 - u * u * 0.9), buzz = s.energy * 0.2 * Math.sin(s.clock * 47 + i);
+      poses.set([Math.atan2(dir[0], dir[1]) + buzz, l, tall * 0.2, s.bare ? 0.7 : u * 0.12, 0, 0, 0, 0.5, 0.6, 0.6, 0.6, 0, c[0] - u * head.fwd[0] * head.h * 0.7, c[1] - 0.012 - u * head.fwd[1] * head.h * 0.7, 0, 0], i * STEP);
+    }
+    if (n) instances({ uFrom: [0, 1] }, 3, art.crest, common, n);
+  }
+
+  function draw({ dt, w, h, px, still, lite }) {
+    if (!art || gl.isContextLost()) return false;
+    let moving = still ? false : move(dt); moving = pose(dt, still) || moving;
+    const s = state, F = fanSize(), cam = camera(s.pan + s.walk, s.zoom), warm = [s.pointer[0] * 0.28 - 0.42, 0.62 + (s.pointer[1] - 0.5) * 0.22, 0.5];
+    const common = { uCam: cam, uLight: warm, uFlat: 0, uGrown: grownAt(s.t) };
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    // the shadow, small and soft
+    gl.bindFramebuffer(gl.FRAMEBUFFER, art.shade.box); gl.viewport(0, 0, art.shade.w, art.shade.h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); drawTail({ ...common, uFlat: 1 }, F, true); drawBody({ ...common, uFlat: 1 }, true);
+    gl.bindTexture(gl.TEXTURE_2D, art.shade.maps[0]); gl.generateMipmap(gl.TEXTURE_2D);
+    // the picture
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.disable(gl.BLEND);
+    const z = s.zoom, foot = [(cam[2] + 1) / 2, (-0.198 * cam[1] + cam[3] + 1) / 2], grown = grownAt(s.t);
+    use(art.back, { uArea: [0, 0, 1, 1], uWall: art.wallArt.maps[0], uShade: art.shade.maps[0], uMove: [1 / z / WALL.w, 1 / z / WALL.h, ((view.x - (view.x - s.pan) / z) / w + WALL.left) / WALL.w, 1 - ((view.y + (h - view.y) / z) / h + WALL.top) / WALL.h], uShift: [-0.018 * (h / w) * 1.6, 0.03], uFoot: [foot[0], foot[1], mix(0.12, 0.2, grown) * view.U * z / w, w / h] });
+    gl.bindVertexArray(art.flat); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.enable(gl.BLEND);
+    drawTail(common, F); drawBody(common, false, lite); drawCommit(common); labels(moving);
+    return moving || (s.open > 0.5 && !lite && dt < 0.04 ? 'idle' : false); // it breathes, but not on a slow computer
+  }
+  /* ==== 6. Playing with it ==== */
+  const scene = $('#scene'), tag = $('#tag'), sayBox = $('#say'), proof = $('#proof'), box = $('#panel');
+  let stage = { wake() {}, redraw() {}, w: 0, h: 0 }, sayEnd = 0;
+  const calm = () => G.calm.matches;
+  function go() {                                      // something changed: move there, or simply show it when motion is not wanted
+    if (!calm()) return stage.wake();
+    Object.assign(state, { t: state.goal, open: state.want, openV: 0, energy: 0, wave: -1, pan: panGoal(), zoom: zoomGoal(), walk: walkGoal(), snap: true }); stage.redraw();
+  }
+  const beside = () => !small.matches && !flatPhone.matches && (state.lang || !box.hidden);
+  const freeWidth = () => view.w - parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--column')) - parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--margin')) - 16;
+  const zoomGoal = () => (state.bare ? 1.5 : beside() ? clamp(freeWidth() / (2 * view.wide * view.U * 1.04), 0.74, 1) : 1);
+  const panGoal = () => (beside() ? -(view.w - freeWidth() / 2 - view.x) : 0);
+  const walkGoal = () => (state.want || small.matches ? 0 : view.w * 0.15);   // a closed tail needs room on the right, so the bird steps to the left
+
+  function say(text, loud = false, seconds = 2.4) { sayBox.textContent = text; sayBox.hidden = !text; sayBox.classList.toggle('loud', loud); clearTimeout(sayEnd); if (text) sayEnd = setTimeout(() => { sayBox.hidden = true; }, seconds * 1000); }
+  const onScreen = (x, y) => [view.x - state.pan - state.walk + x * view.U * state.zoom, view.y - y * view.U * state.zoom];
+  const eyeSpot = (f, back = 0.5) => { const l = Math.max(f.l, f.w * 1.3), v = 1 - (f.w * 1.25 * back) / l, s = Math.sin(f.a), c = Math.cos(f.a); return [s * (l * v + 0.03) + c * l * f.b * v * v, c * (l * v + 0.03) - s * l * f.b * v * v]; };
+  function labels() {
+    if (!sayBox.hidden && head) { const [x, y] = onScreen(head.mid[0], head.mid[1]), w = sayBox.offsetWidth; sayBox.style.transform = `translate(${clamp(x + 52 * state.zoom, 8, view.w - w - 8)}px, ${Math.max(8, y - sayBox.offsetHeight - 44)}px)`; }
+    const f = state.hover; tag.hidden = !f; if (!f) return;
+    if (tag.dataset.of !== f.p.id) { tag.dataset.of = f.p.id; tag.textContent = `${f.p.name}, ${G.many(f.p.n, 'commit')}`; }
+    const [x, y] = onScreen(...eyeSpot(f, -0.02)), w = tag.offsetWidth, h = tag.offsetHeight; let top = y - h - 6; if (top < 6) top = onScreen(...eyeSpot(f, 0.95))[1] + 6;
+    tag.style.transform = `translate(${clamp(x - w / 2, 8, view.w - w - 8)}px, ${Math.min(top, view.h - h - 6)}px)`;
+  }
+
+  /* ---- the pointer ---- */
+  const unit = (e) => { const b = canvas.getBoundingClientRect(); return [(e.clientX - b.left - view.x + state.pan + state.walk) / view.U / state.zoom, (view.y - e.clientY + b.top) / view.U / state.zoom]; };
+  function under([x, y], reach = 1) {                  // what lies there: a feather, the bird, or the scales
+    let best = null, near = 1;
+    for (const f of feathers) { if (f.w < 0.012) continue; const [a, b] = eyeSpot(f, 0.43), d = Math.hypot(a - x, b - y) / Math.max(f.w * 0.42, (reach * 18) / view.U) + f.dim * 0.35 - (f === state.hover ? 0.4 : 0); if (d < near) { near = d; best = f; } }
+    const g = grownAt(state.t), body = Math.hypot(x / mix(0.12, 0.15, g), (y - mix(-0.03, 0.03, g)) / mix(0.12, 0.17, g)) < 1 || (Math.abs(x) < 0.07 && y > 0 && y < mix(0.25, 0.58, g));
+    if (body) return { bird: true };
+    if (best) return { feather: best };
+    const r = Math.hypot(x, y), a = Math.atan2(x, y); if (Math.abs(a) < 1.8 && r < baseEdge() * fanSize() * oval(a) && state.open > 0.6) return { gold: true };
+    return {};
+  }
+  let down = null;
+  scene.addEventListener('pointerdown', (e) => { if (e.button || !view.U) return; const p = unit(e); down = { x: e.clientX, y: e.clientY, a: Math.atan2(p[0], Math.max(0.12, p[1])), open: state.open, id: e.pointerId, drag: false }; });
+  scene.addEventListener('pointermove', (e) => {
+    if (!view.U) return;                               // the picture has no size yet
+    const p = unit(e), before = state.hover; state.pointer = p; state.near = p; state.over = state.stunt < 0;
+    if (down && down.id === e.pointerId) {
+      const dx = e.clientX - down.x, dy = e.clientY - down.y;
+      if (!down.drag && Math.abs(dx) > 7 && Math.abs(dx) > Math.abs(dy) * 0.7) { down.drag = true; scene.setPointerCapture(e.pointerId); scene.classList.add('drag'); }
+      if (down.drag) { state.held = { fan: clamp(down.open - (Math.atan2(p[0], Math.max(0.12, p[1])) - down.a) / 1.55, 0.0001, 1.07) }; state.hover = null; if (!calm()) go(); return; }
+    }
+    if (e.pointerType === 'mouse') { const f = under(p).feather || null; if (f !== state.hover) { state.hover = f; state.wink = null; } scene.classList.toggle('on', !!(f || under(p).gold || under(p).bird)); clearTimeout(scene.wait); if (f) scene.wait = setTimeout(() => { if (state.hover !== f) return; state.wink = f; go(); setTimeout(() => { state.wink = null; go(); }, 260); }, 1300); }
+    if (!calm() || state.hover !== before) go();
+  });
+  const letGo = (e) => {
+    if (!down || down.id !== e.pointerId) return; const { drag, open } = down; down = null; scene.classList.remove('drag');
+    if (drag) { const at = state.held?.fan ?? state.open; state.held = null; state.want = at + state.openV * 0.12 > (open > 0.5 ? 0.72 : 0.28) ? 1 : 0; nameFold(); return go(); }
+    if (e.type !== 'pointerup') return;
+    const p = unit(e), hit = state.hover ? { feather: state.hover } : under(p, e.pointerType === 'mouse' ? 1 : 1.25); state.pointer = p;
+    if (hit.feather) openProject(hit.feather.p.id); else if (hit.bird) poke(); else if (hit.gold) openPrivate(); else if (panel.isOpen) panel.close(); else { state.near = p; state.energy = Math.max(state.energy, 0.35); go(); }
+  };
+  scene.addEventListener('pointerup', letGo); scene.addEventListener('pointercancel', letGo);
+  scene.addEventListener('pointerleave', () => { if (down?.drag) return; state.over = false; state.hover = null; scene.classList.remove('on'); go(); });
+
+  const nameFold = () => { $('#fold').textContent = state.want ? 'Close the tail' : 'Open the fan'; };
+  $('#fold').addEventListener('click', () => { state.want = state.want ? 0 : 1; state.openV += state.want ? 0.8 : -0.5; nameFold(); go(); });
+
+  // The small secret: poke it three times and it is so scared that it becomes a chick again.
+  let pokes = 0;
+  function poke() {
+    if (state.stunt >= 0) return; pokes++; state.energy = 0.9; state.wave = 0;
+    if (pokes % 3 || state.goal !== LAST || calm()) say(pokes % 3 === 1 ? 'Hey!' : 'That tickles.');
+    else { say(`You scared me back to ${G.first}.`, false, 3); state.goal = 1; setTimeout(() => { if (state.goal === 1 && !state.playing) { state.goal = LAST; go(); } }, 2200); }
+    go();
+  }
+
+  /* ---- time ---- */
+  const playKey = $('#play'), icon = (d) => `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="${d}"/></svg>`;
+  const yearKeys = YEARS.map((y, k) => {
+    const n = clamp(Math.round(plans[k].size ** 0.62), 3, 15), r = mix(9, 21, clamp(grownAt(k + 1))); // a small fan that grows like the bird
+    const ribs = Array.from({ length: n }, (_, i) => { const a = (i / (n - 1) - 0.5) * 3; return `<path d="M24 23L${(24 + Math.sin(a) * r).toFixed(1)} ${(23 - Math.cos(a) * r).toFixed(1)}"/><circle cx="${(24 + Math.sin(a) * r).toFixed(1)}" cy="${(23 - Math.cos(a) * r).toFixed(1)}" r="1.9"/>`; }).join('');
+    const key = G.el('button', { className: 'key' }); key.dataset.year = y; key.innerHTML = `<svg width="48" height="28" viewBox="0 0 48 28" fill="currentColor" stroke="currentColor" stroke-width="1.2" aria-hidden="true">${ribs}</svg>${y}`;
+    key.setAttribute('aria-label', `${y}: ${G.many(D.years[y], 'contribution')}`);
+    key.addEventListener('click', () => { setPlaying(false); chooseSkill(null); state.goal = k + 1; showTime(k + 1); go(); });
+    return key;
+  });
+  $('#years').append(...yearKeys);
+  let shownYear = '';
+  function showTime(t) {
+    const k = clamp(Math.ceil(t) - 1, 0, LAST - 1), n = totalAt(t), lines = [`${G.many(n, 'contribution')} by ${YEARS[k]}.`, `${G.num(scales.goldIn(n))} private, in gold.`], text = lines.join(' ');
+    if (text === shownYear) return; shownYear = text; $('#count').replaceChildren(...lines.map((x) => G.el('span', {}, `${x} `))); yearKeys.forEach((b, i) => b.setAttribute('aria-pressed', i === k));
+    canvas.setAttribute('aria-label', `A peacock. Each eye in its tail is a public project, each gold scale is a piece of private work. ${text}`);
+  }
+  let calmPlay = 0;
+  function setPlaying(on) {
+    state.playing = on; clearInterval(calmPlay); playKey.setAttribute('aria-pressed', on); playKey.innerHTML = on ? `${icon('M3 2h4v12H3zM9 2h4v12H9z')}Stop` : `${icon('M3 1l11 7-11 7z')}Play the years`;
+    if (!on) { state.goal = Math.min(LAST, Math.max(0.01, state.t)); return; }
+    chooseSkill(null); panel.close(false); state.want = 1; nameFold(); state.t = state.goal = 0.02; showTime(state.t);
+    if (calm()) { let k = 0; const next = () => { if (k >= LAST) return setPlaying(false); state.goal = ++k; showTime(k); go(); }; next(); calmPlay = setInterval(next, 2200); } else go();
+  }
+  playKey.addEventListener('click', () => setPlaying(!state.playing));
+
+  /* ---- skills ---- */
+  const skillKeys = G.langs.map((l) => {
+    const picture = G.el('canvas', { width: 80, height: 100 }), key = G.el('button', { className: 'key' }, picture, l.name === 'Other' ? 'Other files' : l.name); picture.setAttribute('aria-hidden', 'true');
+    key.dataset.lang = l.name; key.setAttribute('aria-pressed', 'false'); key.addEventListener('click', () => chooseSkill(state.lang === l.name ? null : l.name)); return key;
+  });
+  $('#skills').append(...skillKeys);
+  function chooseSkill(name) {
+    if (name === state.lang) return;
+    state.lang = name; plan = name ? skillPlan(name) : null; state.hover = null; skillKeys.forEach((b) => b.setAttribute('aria-pressed', b.dataset.lang === name));
+    proof.hidden = !name; $('#hero').classList.toggle('beside', !!name || panel.isOpen);
+    if (name) {
+      if (state.playing) setPlaying(false); panel.close(false); state.goal = LAST; showTime(LAST); state.want = 1; nameFold(); state.energy = Math.max(state.energy, 0.5);
+      const l = G.langs.find((x) => x.name === name), list = [...l.projects].sort((a, b) => b.n - a.n);
+      proof.replaceChildren(G.el('h2', {}, `${name === 'Other' ? 'Other files' : name}: ${G.many(list.length, 'project')}`), G.el('ul', {}, ...list.map((p) => {
+        const b = G.el('button', {}, p.name, G.el('span', {}, G.num(p.n))), f = byProject[p.id], point = (on) => () => { state.hover = on ? f : null; go(); };
+        b.setAttribute('aria-label', `${p.name}, ${G.many(p.n, 'commit')}`); b.addEventListener('click', () => openProject(p.id, b)); b.addEventListener('pointerenter', point(true)); b.addEventListener('pointerleave', point(false)); return G.el('li', {}, b);
+      }))); proof.scrollTop = 0;
+    }
+    go();
+  }
+
+  /* ---- the panel ---- */
+  const addressId = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; } };
+  const panel = G.panel(box, { onclose() { state.chosen = null; $('#hero').classList.toggle('beside', !!state.lang); if (byProject[addressId()]) history.replaceState(null, '', location.pathname + location.search); go(); } });
+  function showPanel(from, ...content) {
+    const shut = G.el('button', { id: 'shut', onclick: () => panel.close() }); shut.setAttribute('aria-label', 'Close'); shut.innerHTML = '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
+    box.replaceChildren(...content.filter(Boolean), shut); box.scrollTop = 0; panel.open(from); $('#hero').classList.add('beside'); go();
+  }
+  function openProject(id, from) {
+    const f = byProject[id]; if (!f) return; const p = f.p;
+    if (state.goal < LAST && f.born > state.goal) { setPlaying(false); state.goal = LAST; showTime(LAST); }
+    if (state.lang && state.lang !== p.lang) chooseSkill(null);
+    state.chosen = f; state.hover = null; state.want = 1; nameFold(); state.energy = Math.max(state.energy, 0.3);
+    const picture = art && G.el('canvas', { width: 256, height: 320 }); if (picture) { picture.setAttribute('aria-hidden', 'true'); feathersInto([[f, picture]]); }
+    showPanel(from, G.el('div', { className: 'top' }, picture, G.el('div', {}, G.el('h2', {}, p.name), G.el('p', { className: 'lang' }, p.lang === 'Other' ? 'Other files' : p.lang))),
+      p.text && G.el('p', {}, p.text), G.el('p', { className: 'facts' }, `${G.many(p.n, 'commit')}, ${p.from === p.to ? G.date(p.from) : `${G.date(p.from)} to ${G.date(p.to)}`}`),
+      G.el('p', { className: 'links' }, p.live && G.el('a', { className: 'key', href: p.live }, `Open ${p.name}`), G.el('a', { className: 'key', href: p.repo }, 'See the code')));
+    if (addressId() !== id) history.replaceState(null, '', `#${encodeURIComponent(id)}`);
+  }
+  function openPrivate(from) {
+    state.chosen = null;
+    showPanel(from, G.el('h2', {}, `${G.num(G.private)} private`), G.el('p', {}, `Of ${G.num(G.total)} contributions since ${G.first}, ${G.num(G.private)} are in private projects. Each one is a gold scale on the bird. What they are stays private.`),
+      G.el('table', {}, G.el('tbody', {}, ...YEARS.map((y) => { const bar = G.el('span', { className: 'share' }, G.el('i')); bar.style.setProperty('--part', D.priv[y] / Math.max(1, D.years[y])); return G.el('tr', {}, G.el('th', { scope: 'row' }, String(y)), G.el('td', { width: '45%' }, bar), G.el('td', {}, `${G.num(D.priv[y])} of ${G.num(D.years[y])}`)); }))));
+  }
+  const privateKey = $('#private'); privateKey.append(G.el('span', { className: 'grain' }), `${G.num(G.private)} private`); privateKey.addEventListener('click', () => openPrivate(privateKey));
+  const fromAddress = () => { const id = addressId(); if (byProject[id]) openProject(id); };
+  addEventListener('hashchange', fromAddress);
+
+  /* ---- one new commit: a scale flies in, lands, and the whole bird shakes with pride ---- */
+  const newest = feathers.reduce((a, b) => (b.p.to >= a.p.to ? b : a));
+  function commitSpot() {
+    const u = clamp(state.commit / 0.55), a = -0.2, r = baseEdge() * fanSize() * oval(a) * 0.98, to = [Math.sin(a) * r, Math.cos(a) * r], from = [-1.15 * view.wide, 0.92], e = u * u * (3 - 2 * u);
+    return [mix(from[0], to[0], e), mix(from[1], to[1], e) + Math.sin(u * Math.PI) * 0.16];
+  }
+  function drawCommit(common) {
+    if (state.commit < 0 || !art) return; const u = clamp(state.commit / 0.55), [x, y] = commitSpot(), l = mix(0.2, 0.09, u) * (1 - 0.86 * ease((state.commit - 1.7) / 0.7)), turn = (1 - u) * 7 - 0.2;
+    poses.set([turn, l, l * 0.8, 0, 0, 0, 0, 1, 0.625, 0.625, 0.625, 0, x - (Math.sin(turn) * l) / 2, y - (Math.cos(turn) * l) / 2, 0, 0], 0); instances({ uFrom: [0, 1] }, 4, art.scaleArt, common, 1);
+  }
+  function endCommit() { state.commit = -1; state.commitOn = null; }
+  $('#demo').addEventListener('click', () => {
+    if (state.stunt >= 0) return; if (state.playing) setPlaying(false); chooseSkill(null); panel.close(false); state.goal = LAST; showTime(LAST); state.want = 1; nameFold();
+    if (calm()) { say(`One commit: a new scale, and ${newest.p.name} grows.`, false, 5); state.hover = newest; go(); return; }
+    state.commit = 0; state.commitOn = newest; say(`One commit: a new scale, and ${newest.p.name} grows.`, false, 4); go();
+  });
+
+  // The stunt: a sneeze that blows every feather off the screen.
+  G.crazy(() => { if (state.stunt >= 0 || !art) return; setPlaying(false); chooseSkill(null); panel.close(false); endCommit(); state.goal = LAST; showTime(LAST); state.want = 1; nameFold(); state.hover = null; state.over = false; state.stunt = 0; say('Ah... ah...', false, 1.3); scrollTo({ top: 0 }); go(); });
+
+  /* ==== 7. Start ==== */
+  if (gl) {
+    makeArt(); canvas.classList.remove('wait');
+    stage = G.stage(canvas, { draw(o) { const moving = draw(o); if (state.playing) showTime(state.t); return moving; }, size, gl });
+    canvas.addEventListener('webglcontextrestored', () => { art = null; makeArt(); size({ w: view.w, h: view.h, px: canvas.width / view.w }); stage.redraw(); });
+    feathersInto(G.langs.map((l, i) => [byProject[[...l.projects].sort((a, b) => b.n - a.n)[0].id], skillKeys[i].querySelector('canvas')]));
+    stage.start();
+  } else $('#plain').hidden = false;                    // no 3D: the keys, the panel and the list still tell everything
+  showTime(LAST); setPlaying(false);
+  G.list($('#list')); G.footer($('#footer')); fromAddress();
+  if (!gl) G.ready();
+}
+</script>
+</body>
+</html>
