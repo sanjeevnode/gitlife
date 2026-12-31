@@ -1,0 +1,2040 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Work in liquid metal</title>
+<meta name="claude:search" content="Sanjeev's public code projects as drops of coloured liquid metal in a lilac dish, with one gold pool for his private work. Visitors pull the metal apart, cut it, pick a skill and pour the years.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Onest:wght@400;700&display=swap">
+<style>
+/* Hallmark · v2.0.0 · theme: custom · idea: "four years of work is metal that never sets, so you can pull it apart and it runs back" · vibe: "electric lilac, sharp chrome, heavy gold, play"
+   paper: lilac enamel · display: Michroma · body: Onest · posture: mid/geometric-wide/chromatic · hero: the dish itself */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V5 · weakest: R, the private total stood three times on the first screen; the button now says only what it opens */
+:root {
+  color-scheme: light;
+  --ground: #b584ff; --pale: #ecdcff; --ink: #1c0a33; --well: #a26deb; --line: #8a55d6;
+  --gold: #ffb300; --silver: #e6e3f0;
+  --display: "Michroma", "Eurostile Extended", "Segoe UI", sans-serif;
+  --body: "Onest", "Segoe UI", system-ui, sans-serif;
+  --t1: 14px; --t2: 16px; --t3: 20px; --t4: 28px;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px; --s9: 96px;
+  --edge: var(--s7);
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { overflow-x: clip; }
+html { background: var(--ground); }
+body { font: 400 var(--t2)/1.5 var(--body); color: var(--ink); font-synthesis: none; -webkit-text-size-adjust: 100%; }
+[hidden] { display: none !important; }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.25; overflow-wrap: break-word; text-wrap: balance; min-width: 0; }
+a { color: inherit; text-underline-offset: 3px; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+/* first screen */
+.hero { min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(300px, 1fr) auto; padding-block: var(--s5) var(--s6); }
+.top { display: flex; justify-content: space-between; align-items: end; gap: var(--s6); padding-inline: var(--edge); }
+h1 { font-size: var(--t4); margin-bottom: var(--s2); }
+#count { text-align: right; font-variant-numeric: tabular-nums; }
+#count b { display: block; font: 400 var(--t3)/1.25 var(--display); margin-bottom: var(--s2); }
+#say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.scene { position: relative; }
+.no-picture { padding: var(--s7) var(--edge); }
+#metal { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: crosshair; -webkit-user-select: none; user-select: none; }
+#metal.on-metal { cursor: grab; }
+#metal.pulling { cursor: grabbing; }
+#names { position: absolute; inset: 0; pointer-events: none; overflow: clip; font-size: var(--t1); line-height: 16px; font-weight: 700; }
+#names span { position: absolute; left: 0; top: 0; white-space: nowrap; transition: opacity .25s; }
+#names span.off { opacity: 0; }
+#names .group-name { text-align: center; font-weight: 400; }
+#names .group-name b { display: block; font: 400 var(--t3)/1.25 var(--display); margin-bottom: var(--s1); }
+#tag { position: absolute; left: 0; top: 0; pointer-events: none; background: var(--pale); border-radius: var(--s3); padding: var(--s2) var(--s3); font-size: var(--t1); line-height: 1.4; white-space: nowrap; }
+#tag b { display: block; font-size: var(--t2); }
+
+/* controls */
+.controls { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); padding-inline: var(--edge); }
+.row { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.group { display: flex; gap: var(--s2); }
+.main-row { justify-content: space-between; gap: var(--s5); }
+.metal-button, .chip { position: relative; isolation: isolate; min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); border-radius: 22px; padding: var(--s2) var(--s5); font-weight: 700; text-decoration: none; white-space: nowrap; }
+.metal-button { background: var(--silver); transition: transform .12s; }
+.metal-button.gold { background: var(--gold); }
+#play { min-width: 160px; }
+.chip { background: var(--well); padding-inline: var(--s3) var(--s4); transition: background-color .15s; }
+.skin { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+.bead { width: 24px; height: 24px; flex: none; }
+.chip small { font-size: var(--t1); font-weight: 400; }
+.chip[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--ink); }
+.chip[aria-pressed="true"] .bead { display: none; }
+.chip[aria-pressed="true"]::before { content: ""; width: 10px; height: 10px; margin: 0 var(--s2) 0 var(--s1); border-radius: 50%; background: var(--ink); flex: none; }
+@media (hover: hover) {
+  .metal-button:hover { transform: translateY(-2px); }
+  .chip:hover { background: var(--line); }
+}
+.metal-button:active, .chip:active { transform: translateY(1px); }
+
+/* proof of a skill */
+#proof.beside { position: absolute; display: grid; align-content: center; pointer-events: none; }
+#proof.below { padding: 0 var(--edge) var(--s6); }
+#proof .title { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--s4); margin-bottom: var(--s2); }
+#proof h2 { font-size: var(--t3); }
+#proof ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); column-gap: var(--s3); }
+#proof li { display: grid; }
+#proof li button { pointer-events: auto; width: 100%; min-height: 44px; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: var(--s2); border-bottom: 1px solid var(--line); font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+#proof li small { white-space: nowrap; font-size: var(--t1); font-weight: 400; font-variant-numeric: tabular-nums; }
+@media (hover: hover) { #proof li button:hover { background: var(--well); } }
+
+/* one panel for a project or the private work */
+#panel { position: absolute; z-index: 3; top: 50%; right: var(--edge); transform: translateY(-50%); width: 400px; max-height: calc(100% - var(--s4)); overflow: auto; background: var(--pale); border-radius: var(--s6); padding: var(--s5); }
+#panel.left { right: auto; left: var(--edge); }
+#panel:focus { outline: none; }
+#panel h2 { font-size: var(--t3); padding-right: var(--s7); }
+#panel .emblem { width: 112px; height: 112px; display: block; margin: 0 0 var(--s3) calc(-1 * var(--s2)); }
+#panel p { margin-top: var(--s3); }
+#panel table { width: 100%; border-collapse: collapse; margin-top: var(--s4); font-variant-numeric: tabular-nums; }
+#panel th, #panel td { text-align: right; padding: var(--s1) 0; font-weight: 400; border-bottom: 1px solid var(--ground); }
+#panel th:first-child, #panel td:first-child { text-align: left; }
+#panel tbody th, #panel .strong { font-weight: 700; }
+.links { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s5); }
+.close { position: absolute; top: var(--s4); right: var(--s4); width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--ground); }
+.close svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; }
+
+/* all projects */
+.all { background: var(--pale); padding: var(--s8) var(--edge) var(--s9); }
+.all > h2 { font-size: var(--t4); margin-bottom: var(--s7); }
+#list { columns: 4 300px; column-gap: var(--s7); }
+.g-group { margin-bottom: var(--s7); }
+.g-group h3 { font-size: var(--t3); break-after: avoid; margin-bottom: var(--s3); }
+.g-group h3 small { margin-left: var(--s1); font: 400 var(--t1)/1.5 var(--body); }
+.g-group ul { list-style: none; padding: 0; }
+.g-group li { break-inside: avoid; position: relative; padding: var(--s2) 0 var(--s2) var(--s8); min-height: 64px; }
+.g-group li .emblem { position: absolute; left: -4px; top: 6px; width: 56px; height: 56px; }
+.g-group li a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; margin-block: calc(-1 * var(--s2)); font-weight: 700; overflow-wrap: anywhere; }
+.g-group li a.g-live { font-weight: 400; margin-block: calc(-1 * var(--s1)); }
+.g-facts { font-size: var(--t1); font-variant-numeric: tabular-nums; }
+footer { padding: var(--s6) var(--edge) var(--s7); display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s3); }
+footer a { display: inline-flex; align-items: center; min-height: 44px; margin-right: var(--s5); font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none; animation: none; } }
+@media (max-width: 1500px) { .chip { padding-inline: var(--s2) var(--s3); gap: var(--s1); } }
+@media (max-width: 1100px) { :root { --edge: var(--s6); } }
+@media (max-width: 760px) {
+  :root { --edge: var(--s4); --t4: 19px; --t3: 19px; }
+  .hero { grid-template-rows: auto minmax(430px, 58svh) auto; padding-block: var(--s4) var(--s6); min-height: 0; }
+  .top { display: block; }
+  #count { text-align: left; margin-top: var(--s3); }
+  .main-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
+  #years { display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr)); }
+  #play { grid-column: 1 / -1; }
+  #years .chip { padding-inline: var(--s1); }
+  #years .bead, #years .chip::before { display: none; }
+  #actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  #actions .metal-button { padding-inline: var(--s4); }
+}
+@media (max-height: 520px) and (min-width: 761px) {
+  :root { --t4: 19px; --t3: 19px; }
+  .hero { padding-top: var(--s3); }
+  h1 { margin-bottom: 0; }
+  #count { display: none; }
+}
+@media (max-width: 1100px) {
+  #panel, #panel.left { position: fixed; top: auto; bottom: var(--s4); left: var(--s4); right: var(--s4); width: auto; max-width: 520px; max-height: 76svh; margin-inline: auto; transform: none; }
+}
+</style>
+</head>
+<body>
+<main>
+  <section class="hero" aria-label="Playable picture">
+    <header class="top">
+      <div>
+        <h1>Sanjeev’s work in liquid metal</h1>
+        <p id="hint"></p>
+      </div>
+      <p id="count" role="status"></p>
+      <p id="say" role="status"></p>
+    </header>
+    <div class="scene" id="scene">
+      <canvas id="metal" role="img"></canvas>
+      <div id="names" aria-hidden="true"></div>
+      <div id="tag" hidden></div>
+      <div id="proof" hidden></div>
+      <aside id="panel" aria-labelledby="panel-title" role="dialog" hidden></aside>
+    </div>
+    <div class="controls" id="controls">
+      <div class="row main-row">
+        <div class="group" id="years"></div>
+        <div class="group" id="actions"></div>
+      </div>
+      <div class="row" id="skills" role="group" aria-label="Pick a skill"></div>
+    </div>
+  </section>
+  <section class="all" aria-labelledby="all-title">
+    <h2 id="all-title">All public projects</h2>
+    <div id="list"></div>
+  </section>
+</main>
+<footer id="footer"></footer>
+<script src="data.js"></script>
+<script src="about.js"></script>
+<script src="gitlife.js"></script>
+<script>
+// Every project is a drop of metal, the private work is one pool of gold. A small group of soft circles ("beads") makes
+// each drop; a shader adds the circles up and draws the sum as one mirror surface. Beads move by springs, so metal
+// can be pulled apart and always runs home.
+{
+  const { el, num, many, date } = G;
+  const $ = (id) => document.getElementById(id);
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const smooth = (a, b, v) => {
+    const t = clamp((v - a) / (b - a));
+    return t * t * (3 - 2 * t);
+  };
+  const linear = (hex) => [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2);
+
+  const TINTS = {
+    TypeScript: '#1f86ff',
+    JavaScript: '#ff3d9a',
+    Java: '#ff3a22',
+    Python: '#58e000',
+    Dart: '#00d6c4',
+    'C++': '#f2f4ff',
+    Go: '#6fdcff',
+    Rust: '#d9632c',
+    AutoHotkey: '#00a862',
+    Kotlin: '#d92bff',
+    HTML: '#ff8552',
+    Other: '#8d8ba8',
+  };
+  const GOLD = '#ffb200',
+    SILVER = '#eeecf7';
+  const tintOf = (lang) => G.pick(TINTS, lang);
+
+  /* ---- signs: each described project carries a drawing of what it does. [lines, filled parts] in a 100 x 100 box ---- */
+  const dot = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
+  const SIGNS = {
+    privacyglass: ['M10 16H90V72H46L26 90V72H10Z', 'M26 32h12v9h-12zM44 32h12v9h-12zM62 32h12v9h-12zM26 49h12v9h-12zM44 49h12v9h-12z'],
+    'emergent-world': [
+      dot(50, 50, 22) + 'M50 28V14M67 36L80 24M72 54L88 58M62 70L70 86M38 70L30 86M28 54L12 58M33 36L20 24',
+      dot(42, 48, 5) + dot(58, 48, 5) + dot(50, 9, 5) + dot(84, 20, 5) + dot(16, 20, 5),
+    ],
+    authforge: ['M50 8A42 42 0 1 1 13 30', dot(32, 40, 6) + dot(50, 40, 6) + dot(68, 40, 6) + dot(32, 60, 6) + dot(50, 60, 6) + dot(68, 60, 6)],
+    'authforge-server': [
+      'M50 7L87 20V50C87 72 70 86 50 94C30 86 13 72 13 50V20Z',
+      'M50 32a10 10 0 0 1 5 18.500L60 68H40L45 50.500A10 10 0 0 1 50 32Z',
+    ],
+    'authforge-client': ['M28 92V38A22 22 0 0 1 72 38V92ZM6 60H54M40 44L56 60L40 76', ''],
+    win_rewrite_app: ['M8 20H62M8 42H46M8 64H34M46 88L52 68L82 28L94 38L64 80Z', ''],
+    'droid-rewrite': ['M26 6H74V94H26ZM38 28H62M38 46H62M38 64H52', dot(50, 82, 4)],
+    airtone: ['M12 8V92M30 8V92M50 8C70 36 70 64 50 92M50 8C30 36 30 64 50 92M70 8V92M88 8V92', ''],
+    Locraft: ['M20 6H58L82 30V94H20ZM58 6V30H82M64 62A15 15 0 1 1 56 47M58 36V49H45', ''],
+    handyman: ['M80 6L48 48M27 46L60 72M27 46L8 78L44 94L60 72M24 84L34 66M40 90L48 74', ''],
+    vanishcam: ['M10 40V30H24M38 30L43 18H57L62 30H72M84 30H90V42M90 56V70M90 84H74M60 84H42M28 84H10V72M10 58V52' + dot(50, 56, 15), ''],
+    autoflow: ['M86 50A36 36 0 1 1 74 23M76 6V25H57', dot(50, 50, 14)],
+    easyrelay: ['M8 32H88M70 14L88 32L70 50M92 68H12M30 50L12 68L30 86', ''],
+    'easyrelay-ui': ['M8 22H92M8 50H92M8 78H92', dot(66, 22, 11) + dot(32, 50, 11) + dot(72, 78, 11)],
+    mypassword: [dot(32, 32, 22) + 'M48 48L90 90M72 72L86 58M60 60L70 50', ''],
+    secure_note: ['M16 44H84V94H16ZM32 44V28A18 18 0 0 1 68 28V44M32 62H68M32 78H54', ''],
+    myblog: ['M50 95L22 44L38 8H62L78 44ZM50 95V58', dot(50, 50, 8)],
+    'sanjeevnode.github.io': ['M6 50L50 10L94 50M20 42V92H80V42M41 92V64H59V92', ''],
+    Trimly: [dot(24, 76, 14) + dot(76, 76, 14) + 'M32 64L72 6M68 64L28 6', ''],
+    KManager: ['M10 10H90V90H10Z' + dot(50, 50, 17) + 'M50 18V33M50 67V82M18 50H33M67 50H82', ''],
+    kagazz: ['M4 58H96L76 88H24ZM50 10L26 58M50 10L74 58M50 10V58', ''],
+    'blog-api': ['M14 20A36 12 0 1 0 86 20A36 12 0 1 0 14 20V80A36 12 0 0 0 86 80V20M14 50A36 12 0 0 0 86 50', ''],
+    fetchnow: [
+      'M30 8Q18 8 18 24V38Q18 50 8 50Q18 50 18 62V76Q18 92 30 92M70 8Q82 8 82 24V38Q82 50 92 50Q82 50 82 62V76Q82 92 70 92M50 22V72M35 58L50 74L65 58',
+      '',
+    ],
+    IndiCraze: ['M60 6C96 22 96 90 50 92C12 92 6 46 38 42C60 40 64 64 46 66M60 6C56 24 38 28 28 46', ''],
+    'rms-microservices': ['M6 72H94M16 72A34 34 0 0 1 84 72M50 38V26M40 24H60M22 88H78', ''],
+    TicTacToe: ['M36 8V92M64 8V92M8 36H92M8 64H92', dot(50, 50, 8)],
+    SnakeGame: ['M12 20H72A13 13 0 0 1 72 50H28A14 14 0 0 0 28 82H84', dot(88, 82, 8)],
+    SnakeLadder: ['M30 6V94M70 6V94M30 24H70M30 42H70M30 60H70M30 78H70', ''],
+    SpaceInvader: [
+      '',
+      'M26 14h12v12h-12zM62 14h12v12h-12zM20 28h60v14h-60zM8 42h22v14h-22zM42 42h16v14h-16zM70 42h22v14h-22zM8 56h84v12h-84zM20 70h14v14h-14zM66 70h14v14h-14z',
+    ],
+    GraphicalPassword: [
+      'M20 20L50 50L80 20V80',
+      dot(20, 20, 9) +
+        dot(50, 20, 6) +
+        dot(80, 20, 9) +
+        dot(20, 50, 6) +
+        dot(50, 50, 9) +
+        dot(80, 50, 9) +
+        dot(20, 80, 6) +
+        dot(50, 80, 6) +
+        dot(80, 80, 9),
+    ],
+    'go-video-downloader': ['M50 6V60M30 42L50 62L70 42M10 66V92H90V66', ''],
+    'fitness-app': ['M30 50H70M26 24V76M10 36V64M74 24V76M90 36V64', ''],
+    'mail-service': ['M8 20H92V80H8ZM8 20L50 58L92 20', ''],
+    gotask: ['M10 52L38 80L92 20', ''],
+    Datastructures: [
+      'M50 16L24 50L10 84M50 16L76 50L90 84M24 50L40 84',
+      dot(50, 16, 9) + dot(24, 50, 9) + dot(76, 50, 9) + dot(10, 86, 8) + dot(40, 86, 8) + dot(90, 86, 8),
+    ],
+    BankManagementSystem: ['M8 36L50 8L92 36ZM24 36V78M50 36V78M76 36V78M8 92H92', ''],
+    PlantDiseaseClassification: ['M14 88C6 30 50 8 92 10C94 58 66 92 22 78M12 92L62 40', ''],
+    diabetes_predict_api: ['M50 6C72 36 82 50 82 64A32 32 0 0 1 18 64C18 50 28 36 50 6Z', ''],
+    diabetes_predict_web_app: ['M50 6C72 36 82 50 82 64A32 32 0 0 1 18 64C18 50 28 36 50 6ZM36 66H64M50 52V80', ''],
+    'mango-chat': ['M12 18H88V68H50L32 88V68H12ZM30 36H70M30 50H56', ''],
+    'mango-chat-client': ['M12 18H88V68H50L32 88V68H12Z', dot(34, 43, 6) + dot(50, 43, 6) + dot(66, 43, 6)],
+    terminal_error_sound: ['M10 22L38 46L10 70M48 74H90', ''],
+  };
+  const CELL = 96,
+    COLUMNS = 9,
+    ROWS = Math.ceil(G.projects.length / COLUMNS);
+  // The relief of all signs as slopes (red, green) and the inlaid part (blue). A project without a sign gets rings and
+  // rays of its own, like sand on a sounding plate.
+  const relief = (() => {
+    const W = CELL * COLUMNS,
+      H = CELL * ROWS,
+      c = Object.assign(document.createElement('canvas'), { width: W, height: H });
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.fillStyle = g.strokeStyle = '#fff';
+    g.lineWidth = 10;
+    g.lineJoin = g.lineCap = 'round';
+    G.projects.forEach((p, i) => {
+      const sign = SIGNS[p.id];
+      if (!sign) return;
+      const s = CELL * 0.0084,
+        m = CELL * 0.08;
+      g.setTransform(s, 0, 0, s, (i % COLUMNS) * CELL + m, Math.floor(i / COLUMNS) * CELL + m);
+      g.stroke(new Path2D(sign[0]));
+      g.fill(new Path2D(sign[1]));
+    });
+    const ink = g.getImageData(0, 0, W, H).data,
+      height = new Float32Array(W * H),
+      out = new Uint8Array(W * H * 4);
+    for (let i = 0; i < W * H; i++) height[i] = ink[i * 4 + 3] / 255;
+    G.projects.forEach((p, i) => {
+      if (SIGNS[p.id]) return;
+      const rnd = G.random(p.id),
+        rays = 3 + Math.floor(rnd() * 6),
+        rings = 5 + rnd() * 8,
+        turn = rnd() * 6;
+      for (let y = 0; y < CELL; y++)
+        for (let x = 0; x < CELL; x++) {
+          const u = ((x + 0.5) / CELL) * 2 - 1,
+            v = ((y + 0.5) / CELL) * 2 - 1,
+            d = Math.hypot(u, v),
+            a = Math.atan2(v, u);
+          height[(Math.floor(i / COLUMNS) * CELL + y) * W + (i % COLUMNS) * CELL + x] =
+            d < 1 ? 0.42 * Math.cos(d * rings) * (0.5 + 0.5 * Math.cos(a * rays + turn) * smooth(0, 0.5, d)) * smooth(1, 0.7, d) : 0;
+        }
+    });
+    const soft = new Float32Array(W * H);
+    for (let pass = 0; pass < 2; pass++) {
+      const step = pass ? W : 1;
+      for (let i = 2 * W; i < W * (H - 2); i++)
+        soft[i] = (height[i - 2 * step] + 4 * height[i - step] + 6 * height[i] + 4 * height[i + step] + height[i + 2 * step]) / 16;
+      height.set(soft);
+    }
+    for (let i = W; i < W * (H - 1); i++) {
+      out[i * 4] = clamp(128 + (height[i + 1] - height[i - 1]) * 200, 0, 255);
+      out[i * 4 + 1] = clamp(128 + (height[i + W] - height[i - W]) * 200, 0, 255);
+      out[i * 4 + 2] = SIGNS[G.projects[Math.floor(Math.floor(i / W) / CELL) * COLUMNS + Math.floor((i % W) / CELL)]?.id]
+        ? clamp(height[i] * 255, 0, 255)
+        : 0;
+      out[i * 4 + 3] = 255;
+    }
+    for (let i = 0; i < W; i++)
+      for (const k of [i, W * (H - 1) + i]) {
+        out[k * 4] = out[k * 4 + 1] = 128;
+        out[k * 4 + 3] = 255;
+      }
+    return { data: out, W, H };
+  })();
+
+  /* ---- shaders ---- */
+  const REACH = 2; // a bead's soft circle ends at 2 times its radius
+  const EDGE = (1 - 1 / REACH ** 2) ** 3; // the sum of all circles at the edge of the metal
+  const QUAD = `#version 300 es
+void main() { gl_Position = vec4(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1., 0, 1); }`;
+  const HEAD = `#version 300 es
+precision highp float;
+`;
+  // The studio around the dish, seen in a mirror ball from above: middle = ceiling, edge = the lilac table.
+  const ROOM =
+    HEAD +
+    `
+uniform float uSide; out vec4 o;
+float box(vec2 p, vec2 a, vec2 b, float s) { vec2 k = smoothstep(a - s, a + s, p) * (1. - smoothstep(b - s, b + s, p)); return k.x * k.y; }
+void main() {
+  vec2 n = gl_FragCoord.xy / uSide * 2. - 1.; float l = min(dot(n, n), 1.), z = sqrt(1. - l);
+  vec3 r = vec3(2. * z * n, 2. * z * z - 1.); float s = 4. / uSide;
+  vec3 wall = vec3(1.7, 1.3, 1.), t = vec3(wall.xy / max(abs(r.xy), 1e-4), r.z > 0. ? 1. / r.z : -.3 / min(r.z, -1e-4));
+  float hit = min(min(t.x, t.y), t.z); vec3 p = r * hit, c;
+  if (hit == t.z && r.z > 0.) {                       // ceiling: peach to violet, two soft boxes, lamps and dark beams
+    c = mix(vec3(1.05, .62, .5), vec3(.6, .36, .5), smoothstep(-1.1, 1., p.x + p.y * .5));
+    c = mix(c, vec3(.03, .012, .05), box(p.xy, vec2(-1.3, -1.02), vec2(-.05, .3), s));
+    c = mix(c, mix(vec3(1.9, 1.85, 1.8), vec3(1.05, 1., 1.1), smoothstep(-.9, .3, p.y)), box(p.xy, vec2(-1.24, -.95), vec2(-.7, .23), s) + box(p.xy, vec2(-.64, -.95), vec2(-.12, .23), s));
+    c = mix(c, vec3(.05, .015, .09), box(p.xy, vec2(.2, -1.3), vec2(.44, 1.3), s));
+    c = mix(c, vec3(3.4), box(p.xy, vec2(.29, -1.3), vec2(.35, 1.3), s));
+    c = mix(c, vec3(.05, .015, .09), box(p.xy, vec2(-.9, .56), vec2(1.7, .66), s));
+    c = mix(c, mix(vec3(1.7, 1.6, 1.9), vec3(.8, .75, 1.1), smoothstep(-.8, .3, p.y)), box(p.xy, vec2(.72, -.85), vec2(1.35, .32), s));
+  } else if (hit == t.x) {                            // left: tall windows; right: a dark curtain with a coral screen
+    vec2 q = vec2(p.y, p.z); float pane = step(.1, fract(q.x * 1.6)) * step(.08, fract(q.y * 2.2));
+    c = r.x < 0. ? mix(vec3(.5, .42, .6), vec3(2.4, 2.6, 2.9) * mix(.03, 1., pane), box(q, vec2(-1.1, .08), vec2(.9, .93), s))
+                 : mix(vec3(.05, .02, .08), vec3(1.6, .45, .3), box(q, vec2(-.8, .15), vec2(.1, .8), s));
+  } else {                                            // back: pink paper; front: deep violet with a long lamp
+    vec2 q = vec2(p.x, p.z);
+    c = r.y < 0. ? mix(vec3(1.1, .35, .8), vec3(3.), box(q, vec2(-.5, .5), vec2(.9, .72), s))
+                 : mix(vec3(.09, .025, .2), vec3(2.4), box(q, vec2(-1.2, .3), vec2(.3, .5), s));
+  }
+  if (r.z <= 0. && hit == t.z) c = vec3(.8, .42, 1.1) * mix(1.1, .12, smoothstep(.1, 1., -r.z));
+  o = vec4(sqrt(clamp(c / 4., 0., 1.)), 1);
+}`;
+  // The dish: lilac enamel with a rolled rim and a lip where the metal is poured in.
+  const DISH =
+    HEAD +
+    `
+uniform vec2 uSize; uniform vec4 uDish; uniform vec3 uGround; uniform float uPx, uRim, uLip; out vec4 o;
+const float N = 3.6;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float side(vec2 p) {                                  // distance to the rim, inside is negative
+  p -= uDish.xy; p.y += p.y < 0. ? uRim * 1.8 * exp(-pow((p.x - uLip) / (uRim * 3.4), 2.)) * smoothstep(.6, 1., -p.y / uDish.w) : 0.;
+  vec2 q = abs(p) / uDish.zw; float e = pow(pow(q.x, N) + pow(q.y, N), 1. / N);
+  vec2 g = pow(q / max(e, 1e-4), vec2(N - 1.)) / uDish.zw; return (e - 1.) / max(length(g), 1e-5);
+}
+void main() {
+  vec2 p = vec2(gl_FragCoord.x, uSize.y * uPx - gl_FragCoord.y) / uPx; float d = side(p);
+  vec2 n = normalize(vec2(side(p + vec2(1, 0)) - side(p - vec2(1, 0)), side(p + vec2(0, 1)) - side(p - vec2(0, 1))) + 1e-5);
+  vec2 light = normalize(vec2(-.55, -.8)); float lit = dot(n, light);
+  vec3 g = uGround * uGround;
+  float outside = side(p + light * uRim * 1.1);       // the rim's shadow on the table
+  vec3 c = g * mix(1., .5, (1. - smoothstep(-uRim, uRim * 1.7, outside)) * smoothstep(0., 2., d));
+  float inner = side(p + light * uRim * 1.6);         // inside: darker near the lit rim, brighter far from it
+  vec3 floorc = g * vec3(.80, .74, .92) * mix(.55, 1.07, smoothstep(-uRim * .2, -uRim * 5., inner));
+  vec2 w = (p - uDish.xy) / uDish.w; w.x += w.y * .35;   // the window, dull in the enamel
+  vec2 pane = smoothstep(.02, .1, abs(fract(w * vec2(1.6, 1.9)) - .02)) * smoothstep(vec2(-2.1, -.86), vec2(-1.95, -.72), w) * (1. - smoothstep(vec2(-.5, .1), vec2(-.3, .3), w));
+  floorc += vec3(.16, .13, .18) * pane.x * pane.y;
+  vec2 cell = floor(p / 5.); float r = hash(cell);    // fine specks in the enamel
+  vec2 at = (cell + .3 + .4 * vec2(hash(cell + 7.), hash(cell + 13.))) * 5.;
+  floorc *= 1. - .3 * step(.955, r) * (1. - smoothstep(.4, 1.3, length(p - at)));
+  float k = clamp(d / uRim, -1., 1.), h = sqrt(max(0., 1. - k * k));  // the rim is half a tube
+  float shade = .72 + .5 * lit * k + .3 * h;
+  vec3 rim = g * shade * 1.12 + vec3(1.) * pow(max(0., dot(normalize(vec3(n * k, h + .001)), normalize(vec3(light, 1.1)))), 34.) * .75;
+  float cover = smoothstep(-.75, .75, uRim - abs(d));
+  c = mix(d < 0. ? floorc : c, rim, cover);
+  o = vec4(sqrt(clamp(c, 0., 1.)), 1);
+}`;
+  const BEADS =
+    HEAD +
+    `
+layout(location = 0) in vec3 aBead; layout(location = 1) in vec4 aTint; uniform vec2 uSize; out vec2 q; flat out vec4 tint; flat out float r;
+void main() {
+  q = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.; tint = aTint; r = aBead.z;
+  vec2 p = (aBead.xy + q * r * ${REACH.toFixed(1)}) / uSize; gl_Position = vec4(p.x * 2. - 1., 1. - p.y * 2., 0, 1);
+}`;
+  const SUM =
+    HEAD +
+    `
+in vec2 q; flat in vec4 tint; flat in float r; layout(location = 0) out vec4 a; layout(location = 1) out vec4 b;
+void main() {
+  float u = 1. - dot(q, q); if (u <= 0.) discard; float k = u * u * u;
+  a = vec4(k, -6. * u * u * q / (r * ${REACH.toFixed(1)}), k * r); b = vec4(tint.rgb * k, k) * tint.a;  // the gold is what is missing in the second sum
+}`;
+  const PLATE =
+    HEAD +
+    `
+layout(location = 0) in vec3 aAt; layout(location = 1) in vec2 aCell; uniform vec2 uSize, uShape; out vec2 uv, q; flat out float power;
+void main() {
+  q = vec2(gl_VertexID & 1, gl_VertexID >> 1); uv = (vec2(mod(aCell.x, uShape.x), floor(aCell.x / uShape.x)) + q) / uShape; power = aCell.y;
+  vec2 p = (aAt.xy + (q * 2. - 1.) * aAt.z * vec2(1, uShape.x == 1. ? uShape.y : 1.)) / uSize; if (uShape.x == 1.) uv = q;
+  gl_Position = vec4(p.x * 2. - 1., 1. - p.y * 2., 0, 1);
+}`;
+  const SIGN =
+    HEAD +
+    `
+in vec2 uv, q; flat in float power; uniform sampler2D uArt; uniform bool uText; out vec4 o;
+void main() {
+  if (uText) {                                        // the number in the gold: dark inlay with a sharp step around it
+    vec2 e = 1.2 / vec2(textureSize(uArt, 0)); float m = texture(uArt, uv).a; vec2 k = pow(abs(q - .5) * 2., vec2(2.7));
+    o = vec4(texture(uArt, uv + vec2(e.x, 0)).a - texture(uArt, uv - vec2(e.x, 0)).a, texture(uArt, uv + vec2(0, e.y)).a - texture(uArt, uv - vec2(0, e.y)).a, -smoothstep(1., .6, pow(k.x + k.y, .37)), m) * power;
+  } else { vec4 t = texture(uArt, uv); o = vec4(vec2(t.xy * 255. - 128.) / 100., t.z, 0) * power; }
+}`;
+  const METAL =
+    HEAD +
+    `
+uniform sampler2D uField, uTint, uRelief, uGround, uRoom; uniform vec2 uSize; uniform float uPx, uTime, uUnit;
+uniform vec3 uGold; uniform vec4 uMagnet, uRing[4]; out vec4 o;
+const float T = ${EDGE.toFixed(5)}, E = ${(REACH ** 2).toFixed(5)};
+vec3 spikes(vec2 p) {                                 // slope and height of the crown that the magnet pulls up
+  vec2 q = p - uMagnet.xy; float w = uMagnet.w * (1. - smoothstep(.3, 1.05, length(q) / uMagnet.z)); if (w <= 0.) return vec3(0);
+  float s = uMagnet.z * .27; q *= 1. + .3 * length(q) / uMagnet.z;
+  vec2 c = vec2(1., 1.7320508) * s, a = mod(q + .5 * c, c) - .5 * c, b = mod(q, c) - .5 * c, g = dot(a, a) < dot(b, b) ? a : b;
+  float e = length(g) / (.56 * s), k = max(0., 1. - e - .75 * (1. - w)); return vec3(-g / max(length(g), .01) * (.55 + 1.5 * k) * smoothstep(0., .3, k) * smoothstep(0., .24, e), k);
+}
+vec2 waves(vec2 p) {                                  // slow swell on the open metal
+  p /= uUnit;
+  float a = p.x * .0125 + p.y * .008 + uTime * .55 + 1.9 * sin(p.y * .011 - uTime * .31), b = p.y * .0165 - p.x * .0055 - uTime * .43 + 1.6 * sin(p.x * .0085 + uTime * .27);
+  vec2 w = .13 * vec2(cos(a), .7 * cos(a)) + .11 * vec2(-.4 * sin(b), sin(b));
+  if (uRing[0].z > 0.) for (int i = 0; i < 4; i++) {                       // rings where something landed
+    vec2 q = p - uRing[i].xy / uUnit; float d = length(q), t = d - uRing[i].z * 330.;
+    w += q / max(d, 1.) * uRing[i].w * exp(-t * t / 2600.) * sin(t * .085);
+  }
+  return w;
+}
+void main() {
+  vec2 uv = gl_FragCoord.xy / (uSize * uPx), p = vec2(gl_FragCoord.x, uSize.y * uPx - gl_FragCoord.y) / uPx;
+  vec4 a = texture(uField, uv), art = texture(uRelief, uv); vec3 sp = spikes(p) * (1. - .85 * clamp(art.z + art.w, 0., 1.));
+  float f = a.x + sp.z * .3 * smoothstep(.02, T, a.x), rad = a.w / max(a.x, 1e-4); vec2 df = a.yz + sp.xy * .006 * smoothstep(.02, T, a.x);
+  float cover = clamp((f - T) / max(length(df), 1e-5) * uPx + .5, 0., 1.);
+
+  float root = pow(clamp(f, .02, 1.), 1. / 3.), t = clamp((1. - root) * E, 0., .955); vec2 dt = f < 1. ? -E * df / (3. * root * root) : vec2(0);
+  vec2 swell = waves(p); float calm = max(-art.z, 0.) * (1. + 2.6 * swell.x - 2. * swell.y), silver = max(art.z, 0.);         // calm: a still place around the number
+  vec2 slope = -rad * t * dt * 1.15 / sqrt(1. - t * t);          // round shoulder, flat top: heavy metal
+  vec4 b = texture(uTint, uv); float line = b.a * 5. - a.x, across = line / max(fwidth(line), 1e-5), drop = clamp(across + .5, 0., 1.);  // gold or a coloured drop, with a clean border
+  vec3 own = mix(uGold, b.rgb / max(b.a, 1e-6), drop);
+  slope += (swell * (1. - .5 * drop) - mix(.035, .2, drop) * rad * df) * (1. - t) * (1. - .7 * max(calm, silver)) + sp.xy * (1. - t) * .9 + art.xy * .9;
+  vec3 n = normalize(vec3(-slope, 1.)), v = normalize(vec3((.5 * uSize - p) * (1. - t), 1.15 * max(uSize.x, uSize.y)));
+  vec3 r = reflect(-v, n); vec2 at = mix(.5 + .5 * r.xy / sqrt(2. * (1.001 + r.z)), vec2(.413, .418), smoothstep(.05, .8, calm)), gx = dFdx(at), gy = dFdy(at);
+
+  vec3 c = texture(uGround, uv).rgb; c *= c;
+  if (cover < 1.) {                                   // what the metal does to the dish: shadow, contact, coloured light
+    vec2 far = vec2(.55, -.8) * 16. * uUnit / uSize; float low = texture(uField, uv - far).x, near = texture(uField, uv - far * .45).x;
+    float lit = max(0., dot(df / max(length(df), 1e-5), vec2(.55, .8)));
+    c *= 1. - .3 * smoothstep(.03, .5, low) - .3 * smoothstep(.06, .5, near) - .3 * smoothstep(.12, T, f);
+    c += own * .5 * lit * lit * smoothstep(.02, .25, f) * (1. - smoothstep(.25, T, f));
+  }
+  if (cover > 0.) {
+    vec3 tint = mix(own, dot(own, vec3(.21, .72, .07)) > .58 ? vec3(.03, .01, .07) : vec3(.93, .94, 1.), silver * .88);  // silver signs, dark ones on pale metal
+    vec3 room = textureGrad(uRoom, at, gx, gy).rgb; room = mix(room * room * 4., vec3(1.45, 1.35, 1.3), silver * .45);
+    vec3 m = room * mix(tint, vec3(1), pow(1. - max(dot(n, v), 0.), 5.)) + max(room - .9, 0.) * .2;
+    m = mix(m, vec3(.012, .003, .03) + room * .012, art.w);
+    m *= 1. - .75 * exp(-across * across / (3. * uPx * uPx)) * step(.02, a.x - b.a) * step(.02, b.a);
+    m *= 1. - .55 * smoothstep(.8, 1.02, (1. - root) * E); m *= 1. - .5 * uMagnet.w * (1. - smoothstep(.0, .35, sp.z)) * (1. - smoothstep(.3, .75, length(p - uMagnet.xy) / uMagnet.z));
+    c = mix(c, m, cover);
+  }
+  o = vec4(pow(min(c, 1.), vec3(1. / 2.2)), 1);
+}`;
+
+  /* ---- the graphics chip ---- */
+  const canvas = $('metal');
+  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' });
+  let gpu = null,
+    room = null; // room = a small copy of the studio for the metal of the buttons
+  function prepare() {
+    if (!gl?.getExtension('EXT_color_buffer_float') && !gl?.getExtension('EXT_color_buffer_half_float')) return null;
+    const program = (vs, fs) => {
+      const p = gl.createProgram();
+      for (const [type, text] of [
+        [gl.VERTEX_SHADER, vs],
+        [gl.FRAGMENT_SHADER, fs],
+      ]) {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, text);
+        gl.compileShader(s);
+        gl.attachShader(p, s);
+      }
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS))
+        throw new Error(
+          gl.getProgramInfoLog(p) +
+            gl
+              .getAttachedShaders(p)
+              .map((s) => gl.getShaderInfoLog(s))
+              .join(' '),
+        );
+      const at = {};
+      return { use: () => gl.useProgram(p), at: (name) => (at[name] ??= gl.getUniformLocation(p, name)) };
+    };
+    const texture = (filter = gl.LINEAR, small = filter) => {
+      const t = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, small);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      return t;
+    };
+    const target = (...textures) => {
+      const f = gl.createFramebuffer();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+      textures.forEach((t, i) => gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, t, 0));
+      gl.drawBuffers(textures.map((_, i) => gl.COLOR_ATTACHMENT0 + i));
+      return f;
+    };
+    const instances = (count, ...sizes) => {
+      const vao = gl.createVertexArray(),
+        buffer = gl.createBuffer(),
+        stride = sizes.reduce((a, b) => a + b);
+      let offset = 0;
+      gl.bindVertexArray(vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(gl.ARRAY_BUFFER, count * stride * 4, gl.DYNAMIC_DRAW);
+      sizes.forEach((n, i) => {
+        gl.enableVertexAttribArray(i);
+        gl.vertexAttribPointer(i, n, gl.FLOAT, false, stride * 4, offset * 4);
+        gl.vertexAttribDivisor(i, 1);
+        offset += n;
+      });
+      return {
+        data: new Float32Array(count * stride),
+        draw(n) {
+          gl.bindVertexArray(vao);
+          gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+          gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.data, 0, n * stride);
+          gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n);
+        },
+      };
+    };
+    const u = {
+      empty: gl.createVertexArray(),
+      beads: instances(total, 3, 4),
+      plates: instances(G.projects.length + 1, 3, 2),
+      sum: program(BEADS, SUM),
+      sign: program(PLATE, SIGN),
+      dish: program(QUAD, DISH),
+      metal: program(QUAD, METAL),
+      roomMap: texture(gl.LINEAR, gl.LINEAR_MIPMAP_LINEAR),
+      signs: texture(gl.LINEAR, gl.LINEAR_MIPMAP_LINEAR),
+      text: texture(gl.LINEAR, gl.LINEAR_MIPMAP_LINEAR),
+      field: texture(),
+      tint: texture(),
+      relief: texture(),
+      ground: texture(),
+    };
+    // the studio, drawn once: large for the picture, small for the buttons
+    const paintRoom = program(QUAD, ROOM),
+      side = 1024;
+    const drawRoom = (n) => {
+      gl.viewport(0, 0, n, n);
+      paintRoom.use();
+      gl.uniform1f(paintRoom.at('uSide'), n);
+      gl.bindVertexArray(u.empty);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+    gl.bindTexture(gl.TEXTURE_2D, u.roomMap);
+    gl.texStorage2D(gl.TEXTURE_2D, 11, gl.RGBA8, side, side);
+    const f = target(u.roomMap);
+    room = { side: 96, data: new Uint8Array(96 * 96 * 4) };
+    drawRoom(96);
+    gl.readPixels(0, 0, 96, 96, gl.RGBA, gl.UNSIGNED_BYTE, room.data);
+    drawRoom(side);
+    gl.deleteFramebuffer(f);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    const sharp = gl.getExtension('EXT_texture_filter_anisotropic');
+    if (sharp) gl.texParameterf(gl.TEXTURE_2D, sharp.TEXTURE_MAX_ANISOTROPY_EXT, 4);
+    gl.bindTexture(gl.TEXTURE_2D, u.signs);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, relief.W, relief.H, 0, gl.RGBA, gl.UNSIGNED_BYTE, relief.data);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    u.resize = (w, h, px) => {
+      const W = canvas.width,
+        H = canvas.height,
+        fw = Math.ceil(W / 2),
+        fh = Math.ceil(H / 2);
+      const fit = (t, a, b, inner, type) => {
+        gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.texImage2D(gl.TEXTURE_2D, 0, inner, a, b, 0, gl.RGBA, type, null);
+      };
+      fit(u.field, fw, fh, gl.RGBA16F, gl.HALF_FLOAT);
+      fit(u.tint, fw, fh, gl.RGBA16F, gl.HALF_FLOAT);
+      fit(u.relief, W, H, gl.RGBA16F, gl.HALF_FLOAT);
+      fit(u.ground, W, H, gl.RGBA8, gl.UNSIGNED_BYTE);
+      u.sumTo ??= target(u.field, u.tint);
+      u.reliefTo ??= target(u.relief);
+      u.groundTo ??= target(u.ground);
+      u.fw = fw;
+      u.fh = fh;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, u.groundTo);
+      gl.viewport(0, 0, W, H);
+      u.dish.use();
+      gl.uniform2f(u.dish.at('uSize'), w, h);
+      gl.uniform1f(u.dish.at('uPx'), px);
+      gl.uniform4f(u.dish.at('uDish'), dish.x, dish.y, dish.a, dish.b);
+      gl.uniform1f(u.dish.at('uRim'), dish.rim);
+      gl.uniform1f(u.dish.at('uLip'), dish.lip - dish.x);
+      gl.uniform3f(u.dish.at('uGround'), ...linear(GROUND).map(Math.sqrt));
+      gl.disable(gl.BLEND);
+      gl.bindVertexArray(u.empty);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+    return u;
+  }
+  const GROUND = getComputedStyle(document.documentElement).getPropertyValue('--ground').trim();
+
+  /* ---- metal for buttons and emblems: the same mirror, painted once by the processor ---- */
+  function mirror(out, at, nx, ny, nz, tint, dark, cover, calm = 0) {
+    const s = room.side,
+      u = clamp((0.5 + nx * 0.49) * s - 1, 0, s - 2),
+      v = clamp((0.5 + ny * 0.49) * s - 1, 0, s - 2),
+      k = (Math.floor(v) * s + Math.floor(u)) * 4,
+      a = u % 1,
+      b = v % 1,
+      d = room.data;
+    const f = (1 - nz) ** 5;
+    for (let c = 0; c < 3; c++) {
+      const near = (d[k + c] * (1 - a) + d[k + 4 + c] * a) * (1 - b) + (d[k + s * 4 + c] * (1 - a) + d[k + s * 4 + 4 + c] * a) * b,
+        r = (near / 255) ** 2 * 4,
+        l = r + (1.35 - r) * calm;
+      out[at + c] = 255 * Math.min(1, (l * (tint[c] + (1 - tint[c]) * f) + Math.max(l - 0.9, 0) * 0.2) * dark) ** (1 / 2.2);
+    }
+    out[at + 3] = 255 * cover;
+  }
+  function paintBar(c, hex) {
+    // a flat bar of metal: chrome shoulders, a calm bright top for the words
+    const w = c.clientWidth,
+      h = c.clientHeight;
+    if (!w || !room) return;
+    const px = Math.max(2, devicePixelRatio || 1),
+      W = (c.width = Math.round(w * px)),
+      H = (c.height = Math.round(h * px)),
+      g = c.getContext('2d'),
+      img = g.createImageData(W, H);
+    const tint = linear(hex),
+      top = tint.map((v) => 255 * Math.min(1, 0.3 + v * 0.75) ** (1 / 2.2)),
+      R = h / 2,
+      bevel = Math.min(10, w * 0.1);
+    for (let y = 0; y < H; y++)
+      for (let x = 0; x < W; x++) {
+        const u = (x + 0.5) / px,
+          v = (y + 0.5) / px,
+          dx = u < R ? u - R : u > w - R ? u - w + R : 0,
+          dy = v - R,
+          d = Math.hypot(dx, dy) || 1e-3,
+          inside = R - d;
+        if (inside <= -0.5) continue;
+        const t = clamp(1 - inside / bevel, 0, 0.96),
+          slope = (1.1 * t) / Math.sqrt(1 - t * t),
+          nz = 1 / Math.hypot(1, slope),
+          i = (y * W + x) * 4;
+        mirror(img.data, i, (dx / d) * slope * nz, (dy / d) * slope * nz, nz, tint, 1, clamp(inside * px + 0.5));
+        const calm = 1 - smooth(0.1, 0.55, t);
+        for (let k = 0; k < 3; k++) img.data[i + k] += (top[k] * (1.04 - (0.1 * v) / h) - img.data[i + k]) * calm;
+      }
+    g.putImageData(img, 0, 0);
+  }
+  function paintDrop(c, hex, project, share = 1) {
+    // one drop from above, with the relief of its project
+    const s = c.clientWidth;
+    if (!s || !room) return;
+    const px = Math.max(2, devicePixelRatio || 1),
+      S = (c.width = c.height = Math.round(s * px)),
+      g = c.getContext('2d'),
+      img = g.createImageData(S, S),
+      tint = linear(hex);
+    const R = s * 0.42 * share,
+      mid = s * 0.47,
+      cell = project ? G.projects.findIndex((p) => p.id === project) : -1,
+      ink = linear('#1c0a33'),
+      sign = tint[0] * 0.21 + tint[1] * 0.72 + tint[2] * 0.07 > 0.58 ? 0.03 : 0.94;
+    for (let y = 0; y < S; y++)
+      for (let x = 0; x < S; x++) {
+        const dx = (x + 0.5) / px - mid,
+          dy = (y + 0.5) / px - mid,
+          d = Math.hypot(dx, dy),
+          i = (y * S + x) * 4;
+        const shade = 0.42 * smooth(1.16, 0.82, Math.hypot(dx - R * 0.13, dy - R * 0.18) / R);
+        for (let k = 0; k < 3; k++) img.data[i + k] = 255 * ink[k] ** (1 / 2.2);
+        img.data[i + 3] = 255 * shade;
+        if (d > R + 0.7) continue;
+        const t = Math.min(0.997, (d / R) ** 2),
+          k = (1.5 * t) / R / Math.sqrt(1.05 - t * t);
+        let sx = dx * k,
+          sy = dy * k,
+          white = 0;
+        if (cell >= 0) {
+          const u = Math.floor(((dx / R / 0.74) * 0.5 + 0.5) * CELL),
+            v = Math.floor(((dy / R / 0.74) * 0.5 + 0.5) * CELL);
+          if (u >= 0 && v >= 0 && u < CELL && v < CELL) {
+            const j = ((Math.floor(cell / COLUMNS) * CELL + v) * relief.W + (cell % COLUMNS) * CELL + u) * 4;
+            sx -= (relief.data[j] - 128) / 150;
+            sy -= (relief.data[j + 1] - 128) / 150;
+            white = (relief.data[j + 2] / 255) * 0.88;
+          }
+        }
+        const nz = 1 / Math.hypot(1, sx, sy),
+          cover = clamp((R - d) * px + 0.5);
+        mirror(
+          img.data,
+          i,
+          clamp(sx * nz - 0.1, -1),
+          clamp(sy * nz - 0.08, -1),
+          nz,
+          tint.map((v) => v + (sign - v) * white),
+          1 - 0.55 * smooth(0.9, 1, t),
+          Math.max(cover, shade),
+          white * 0.75,
+        );
+      }
+    g.putImageData(img, 0, 0);
+  }
+  const skin = (hex) => el('canvas', { className: 'skin', ariaHidden: 'true', tint: hex });
+  const emblem = (className, ...what) => el('canvas', { className, ariaHidden: 'true', what });
+  const paintSkins = (box) => {
+    for (const c of box.querySelectorAll('.skin')) paintBar(c, c.tint);
+    for (const c of box.querySelectorAll('.bead')) paintDrop(c, ...c.what);
+  };
+
+  /* ---- the metal: beads, their homes and their bodies ---- */
+  const dish = { x: 0, y: 0, a: 1, b: 1, rim: 14, lip: 0, unit: 1, w: 0, h: 0 };
+  const N = 3.6;
+  const wall = (x, y) => {
+    // how far inside the rim a point is, and the way back in
+    const u = (x - dish.x) / dish.a,
+      v = (y - dish.y) / dish.b,
+      e = (Math.abs(u) ** N + Math.abs(v) ** N) ** (1 / N) || 1e-6;
+    const gx = (Math.sign(u) * (Math.abs(u) / e) ** (N - 1)) / dish.a,
+      gy = (Math.sign(v) * (Math.abs(v) / e) ** (N - 1)) / dish.b,
+      l = Math.hypot(gx, gy) || 1e-6;
+    return { d: (1 - e) / l - dish.rim, nx: -gx / l, ny: -gy / l };
+  };
+  // The area that beads [x, y, r] cover together, measured on a grid, so that every size on the picture is true.
+  function areaOf(beads, step) {
+    const lo = [1e9, 1e9],
+      hi = [-1e9, -1e9];
+    for (const [x, y, r] of beads) {
+      lo[0] = Math.min(lo[0], x - r * 1.3);
+      lo[1] = Math.min(lo[1], y - r * 1.3);
+      hi[0] = Math.max(hi[0], x + r * 1.3);
+      hi[1] = Math.max(hi[1], y + r * 1.3);
+    }
+    let n = 0;
+    for (let y = lo[1]; y < hi[1]; y += step)
+      for (let x = lo[0]; x < hi[0]; x += step) {
+        let f = 0;
+        for (const b of beads) {
+          const u = 1 - ((b[0] - x) ** 2 + (b[1] - y) ** 2) / (b[2] * REACH) ** 2;
+          if (u > 0) f += u * u * u;
+        }
+        if (f > EDGE) n++;
+      }
+    return n * step * step;
+  }
+  const fitBeads = (points, area, r) => {
+    let lo = r * 0.2,
+      hi = r * 2;
+    for (let i = 0; i < 11; i++) {
+      r = (lo + hi) / 2;
+      if (
+        areaOf(
+          points.map((p) => [p[0], p[1], r * (p[2] || 1)]),
+          Math.sqrt(area) / 46,
+        ) > area
+      )
+        hi = r;
+      else lo = r;
+    }
+    return r;
+  };
+  // Shapes of a drop with radius 1: from two beads in a bean to a round cake of eight.
+  const ring = (n, radius, turn = 0) =>
+    Array.from({ length: n }, (_, i) => [radius * Math.cos(turn + (i / n) * 6.2832), radius * Math.sin(turn + (i / n) * 6.2832)]);
+  const SHAPES = [
+    ring(2, 0.42),
+    ring(3, 0.42),
+    [
+      [0, 0, 1.5],
+      [0.72, 0.1, 0.8],
+    ],
+    ring(4, 0.46),
+    [
+      [0, 0, 1.6],
+      [-0.6, 0.3, 0.9],
+      [0.5, 0.5, 0.8],
+    ],
+    [[0, 0, 1.9], ...ring(5, 0.5)],
+    [[0, 0, 2.1], ...ring(7, 0.5)],
+  ].map((points) => ({ points, r: fitBeads(points, Math.PI, 0.7) }));
+
+  const GOLD_BEADS = 132;
+  const bodies = G.projects.map((p) => {
+    const rnd = G.random(p.id),
+      kind = p.n >= 14 ? 6 : p.n >= 7 ? 5 : Math.floor(rnd() * 5);
+    return { p, tint: linear(tintOf(p.lang)), shape: SHAPES[kind], turn: rnd() * 6.28, had: p.n };
+  });
+  bodies.push({ gold: true, tint: linear(GOLD), count: GOLD_BEADS });
+  let total = 0;
+  for (const b of bodies) {
+    b.first = total;
+    b.count ??= b.shape.points.length;
+    total += b.count;
+  }
+  const goldBody = bodies.at(-1),
+    SPARE = total++; // one spare bead for the demo commit
+  const F = () => new Float32Array(total);
+  const x = F(),
+    y = F(),
+    vx = F(),
+    vy = F(),
+    hx = F(),
+    hy = F(),
+    r = F(),
+    tr = F(),
+    loose = F(),
+    delay = F(),
+    ox = F(),
+    oy = F(),
+    owner = new Uint16Array(total),
+    held = new Uint8Array(total);
+  bodies.forEach((b, i) => {
+    for (let j = b.first; j < b.first + b.count; j++) owner[j] = i;
+  });
+  owner[SPARE] = 65535;
+  let springs = [];
+
+  /* ---- where everything lies: at rest, or with one skill in the middle ---- */
+  const state = { year: G.now, lang: null };
+  const share = () => (dish.a > dish.b * 1.3 ? 0.47 : 0.44);
+  const LABELLED = () =>
+    [...G.projects]
+      .filter((p) => p.text || p.live)
+      .sort((a, b) => b.n - a.n)
+      .slice(0, clamp(Math.round((dish.a * dish.b) / 11500), 4, 24));
+  const textWidth = (() => {
+    const g = document.createElement('canvas').getContext('2d');
+    g.font = '700 14px Onest, "Segoe UI", sans-serif';
+    return (t) => g.measureText(t).width * 1.12 + 8;
+  })();
+  const plans = new Map();
+  function plan(lang) {
+    const key = `${lang}`;
+    if (plans.has(key)) return plans.get(key);
+    const wide = dish.a > dish.b * 1.3,
+      area = 3.72 * dish.a * dish.b * share(),
+      goldArea = (area * G.private) / G.total;
+    const size = Math.sqrt((area - goldArea) / Math.PI / G.projects.reduce((s, p) => s + p.n ** (2 / 3), 0)); // volume by commits: radius = cube root
+    const out = { size, goldArea, drops: {}, gold: [], free: null };
+    const gap = Math.sqrt(goldArea / GOLD_BEADS / 0.866);
+    out.bead = gap / 1.42;
+    if (!lang) {
+      // the gold river
+      const bends = wide
+        ? [
+            [-0.72, -0.3, 0.34],
+            [-0.45, -0.1, 0.52],
+            [-0.14, 0.14, 0.62],
+            [0.16, 0.1, 0.6],
+            [0.43, -0.08, 0.52],
+            [0.68, 0.18, 0.4],
+            [0.84, 0.42, 0.2],
+          ]
+        : [
+            [-0.45, -0.74, 0.34],
+            [-0.1, -0.44, 0.52],
+            [0.12, -0.04, 0.62],
+            [-0.02, 0.34, 0.52],
+            [0.3, 0.72, 0.36],
+          ];
+      const all = [],
+        rnd = G.random('gold'),
+        k = wide ? dish.b : dish.a;
+      for (let j = -30; j <= 30; j++)
+        for (let i = -40; i <= 40; i++) {
+          const u0 = (i + (j & 1) / 2) * gap,
+            v0 = j * gap * 0.866,
+            px = dish.x + u0 * 0.94 - v0 * 0.342 + (rnd() - 0.5) * gap * 0.2,
+            py = dish.y + u0 * 0.342 + v0 * 0.94 + (rnd() - 0.5) * gap * 0.2;
+          if (wall(px, py).d < gap * 0.72) continue;
+          all.push([
+            px,
+            py,
+            -Math.log(
+              bends.reduce((sum, [u, v, s]) => sum + Math.exp((-7 * Math.hypot(px - dish.x - u * dish.a, py - dish.y - v * dish.b)) / s / k), 0),
+            ),
+          ]);
+        }
+      out.text = [dish.x + (wide ? 0.01 : 0.096) * dish.a, dish.y + (wide ? 0.12 : -0.04) * dish.b];
+      out.gold = all
+        .sort((a, b) => a[2] - b[2])
+        .slice(0, GOLD_BEADS)
+        .sort((a, b) => Math.hypot(a[0] - out.text[0], a[1] - out.text[1]) - Math.hypot(b[0] - out.text[0], b[1] - out.text[1]));
+      placeDrops(out);
+    } else {
+      // the gold flows to the rim in two rows, other drops sit in it like stones
+      const lines = [gap * 0.62, gap * 1.42].map((inset) => rimPath(inset)),
+        long = lines[0].length + lines[1].length;
+      let left = GOLD_BEADS;
+      lines.forEach((path, k) => {
+        const n = k ? left : Math.round((GOLD_BEADS * path.length) / long);
+        left -= n;
+        for (let i = 0; i < n; i++) out.gold.push(path.at((i + k / 2) / n));
+      });
+      const rest = G.projects.filter((p) => p.lang !== lang),
+        path = rimPath(gap * 1.05),
+        sum = rest.reduce((s, p) => s + p.n ** (1 / 3) + 0.6, 0);
+      let run = 0;
+      const order = [...rest].sort((a, b) => G.hash(a.id) - G.hash(b.id));
+      for (const p of order) {
+        const step = p.n ** (1 / 3) + 0.6;
+        out.drops[p.id] = path.at((run + step / 2) / sum);
+        run += step;
+      }
+      const inset = gap * 2.15 + dish.rim,
+        own = G.langs.find((l) => l.name === lang).projects,
+        m = { w: 2 * dish.a - 2 * inset - dish.b * 0.1, h: 2 * dish.b - 2 * inset };
+      const cluster = packGroup(own, size),
+        tall = Math.max(1, Math.floor((m.h - 50) / 45)),
+        most = Math.floor((m.w - cluster.w - 28) / 196),
+        rows = tall > 2 && Math.ceil(own.length / (tall - 1)) <= most ? tall - 1 : tall,
+        columns = Math.min(Math.ceil(own.length / rows), most),
+        need = Math.max(340, columns * 196 - 12);
+      ((out.beside = dish.w >= 1000 && m.h > 160 && columns > 0 && need + cluster.w + 40 <= m.w),
+        (out.fits = columns * rows),
+        (out.titled = !out.beside && m.h > cluster.h + 56));
+      const full = cluster.w + (out.beside ? 40 + need : 0),
+        cx = out.beside ? dish.x - full / 2 + cluster.w / 2 : dish.x,
+        cy = dish.y - (out.titled ? 26 : 0);
+      for (const [id, a, b] of cluster.at) out.drops[id] = [cx + a, cy + b];
+      out.free = { x: cx + cluster.w / 2 + 40, y: dish.y - m.h / 2, w: need, h: m.h, under: cy + cluster.h / 2 + 8 };
+    }
+    const spot = wide
+      ? [dish.x + 0.62 * dish.a, dish.y + (lang ? 0.9 : 0.1) * dish.b]
+      : [dish.x + 0.05 * dish.a, dish.y + (lang ? 0.95 : 0.42) * dish.b];
+    out.magnet = out.gold.reduce((a, b) => (Math.hypot(a[0] - spot[0], a[1] - spot[1]) < Math.hypot(b[0] - spot[0], b[1] - spot[1]) ? a : b));
+    plans.set(key, out);
+    return out;
+  }
+  function rimPath(inset) {
+    // points at even steps along a line that follows the rim
+    const pts = [],
+      lens = [0];
+    for (let i = 0; i <= 720; i++) {
+      const a = -Math.PI / 2 + (i / 720) * 6.28318,
+        c = Math.cos(a),
+        s = Math.sin(a),
+        px = dish.x + dish.a * Math.sign(c) * Math.abs(c) ** (2 / N),
+        py = dish.y + dish.b * Math.sign(s) * Math.abs(s) ** (2 / N),
+        w = wall(px, py),
+        k = dish.rim + inset;
+      pts.push([px + w.nx * k, py + w.ny * k]);
+      if (i) lens.push(lens[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    }
+    const length = lens.at(-1);
+    return {
+      length,
+      at: (t) => {
+        const s = (t % 1) * length;
+        let i = 1;
+        while (lens[i] < s) i++;
+        const k = (s - lens[i - 1]) / (lens[i] - lens[i - 1] || 1);
+        return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * k, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * k];
+      },
+    };
+  }
+  function packGroup(own, size) {
+    // the drops of one skill, side by side so that they run together
+    const at = [];
+    const room = Math.min(dish.a, dish.b * 1.5);
+    for (const p of [...own].sort((a, b) => b.n - a.n)) {
+      const R = size * p.n ** (1 / 3) * 1.03;
+      let spot = [0, 0];
+      for (let k = 0; k < 3000; k++) {
+        const a = k * 2.39996,
+          d = (Math.sqrt(k) * 2.4 * room) / 300;
+        spot = [Math.cos(a) * d * 1.12, Math.sin(a) * d * 0.9];
+        if (at.every((o) => Math.hypot(o[1] - spot[0], o[2] - spot[1]) >= o[3] + R)) break;
+      }
+      at.push([p.id, ...spot, R]);
+    }
+    const lo = Math.min(...at.map((o) => o[1] - o[3])),
+      hi = Math.max(...at.map((o) => o[1] + o[3])),
+      up = Math.min(...at.map((o) => o[2] - o[3])),
+      down = Math.max(...at.map((o) => o[2] + o[3]));
+    for (const o of at) {
+      o[1] -= (lo + hi) / 2;
+      o[2] -= (up + down) / 2;
+    }
+    return { at, w: hi - lo, h: down - up };
+  }
+  function placeDrops(out) {
+    // each drop and its name get a free place on the enamel
+    const names = new Map(LABELLED().map((p) => [p.id, textWidth(p.name)])),
+      boxes = [],
+      rnd = G.random('places'),
+      edge = out.bead * 0.98;
+    const space = (cx, cy, w, h) => {
+      // free space around a box; below 0 it touches something
+      let s = 1e9;
+      for (const b of boxes) s = Math.min(s, Math.max(Math.abs(cx - b[0]) - w - b[2], Math.abs(cy - b[1]) - h - b[3]));
+      if (s < -4) return s;
+      for (const [gx, gy] of out.gold) s = Math.min(s, Math.hypot(Math.max(0, Math.abs(cx - gx) - w), Math.max(0, Math.abs(cy - gy) - h)) - edge);
+      for (const [sx, sy] of [
+        [-1, -1],
+        [1, -1],
+        [-1, 1],
+        [1, 1],
+      ])
+        s = Math.min(s, wall(cx + sx * w * 0.86, cy + sy * h * 0.86).d - 2);
+      return s;
+    };
+    const order = [...G.projects].sort((a, b) => names.has(b.id) - names.has(a.id) || b.n - a.n);
+    for (const p of order) {
+      const R = out.size * p.n ** (1 / 3) * 1.04,
+        pad = 5 * Math.min(1, dish.unit * 1.2);
+      let name = names.get(p.id),
+        w = Math.max(R, name ? name / 2 : 0),
+        h = R + (name ? 10 : 0),
+        best = null;
+      for (let i = 0; i < 700; i++) {
+        if (i > 240 && best[0] > -9) break; // no room for the name: look for a place without it
+        if (i === 420 && name) {
+          names.delete(p.id);
+          name = 0;
+          w = h = R;
+          best = null;
+        }
+        const cx = dish.x + (rnd() * 2 - 1) * dish.a,
+          cy = dish.y + (rnd() * 2 - 1) * dish.b,
+          s = Math.min(space(cx, cy, w, h) - pad, 26) - 5 * rnd();
+        if (!best || s > best[0]) best = [s, cx, cy];
+      }
+      boxes.push([best[1], best[2], w, h]);
+      out.drops[p.id] = [best[1], best[2] - (name ? 10 : 0)];
+    }
+    out.names = names;
+  }
+
+  /* ---- moving to another year or skill ---- */
+  let demo = null,
+    textShown = 0,
+    textWanted = 0;
+  const spout = () => [dish.lip, dish.y - dish.b - dish.rim * 0.6];
+  function setState(next, { pour = 1.1, snap = G.calm.matches } = {}) {
+    Object.assign(state, next);
+    demo = null;
+    tr[SPARE] = 0;
+    if (!gpu) {
+      showControls();
+      return;
+    }
+    const p = plan(state.lang),
+      then = G.at(state.year),
+      had = Object.fromEntries(then.projects.map((q) => [q.id, q.had])),
+      fresh = [];
+    const home = (i, px, py, size) => {
+      hx[i] = px;
+      hy[i] = py;
+      if (size > 0 && tr[i] === 0 && r[i] < 0.5) fresh.push(i);
+      tr[i] = size;
+      if (size > 0) {
+        delay[i] = 0;
+      }
+    };
+    for (const b of bodies)
+      if (!b.gold) {
+        b.had = had[b.p.id] || 0;
+        const at = p.drops[b.p.id],
+          R = p.size * b.had ** (1 / 3);
+        b.R = R;
+        b.shape.points.forEach(([u, v, thick = 1], j) => {
+          const c = Math.cos(b.turn),
+            s = Math.sin(b.turn);
+          home(b.first + j, at[0] + (u * c - v * s) * R, at[1] + (u * s + v * c) * R, b.shape.r * R * thick);
+        });
+      }
+    const goldArea = Math.max((p.goldArea * then.private) / G.private, Math.PI * p.size ** 2 * then.private ** (2 / 3)),
+      count = clamp(Math.round((GOLD_BEADS * then.private) / G.private), then.private ? 1 : 0, GOLD_BEADS);
+    p.fit ??= {};
+    const size =
+      count >= 16
+        ? p.bead
+        : count
+          ? (p.fit[state.year] ??= fitBeads(
+              p.gold.slice(0, count).map(([a, b]) => [a, b]),
+              goldArea,
+              count === 1 ? Math.sqrt(goldArea / Math.PI) : p.bead,
+            ))
+          : 0;
+    p.gold.forEach(([px, py], j) => home(goldBody.first + j, px, py, j < count ? size : 0));
+    textWanted = !state.lang && count > 90 ? 1 : 0;
+
+    springs = [];
+    for (const b of bodies)
+      for (let i = b.first; i < b.first + b.count; i++)
+        for (let j = i + 1; j < b.first + b.count; j++) {
+          const d = Math.hypot(hx[i] - hx[j], hy[i] - hy[j]);
+          if (tr[i] && tr[j] && d < Math.max(tr[i], tr[j]) * (b.gold ? 1.75 : 2.4)) springs.push(i, j, d);
+        }
+
+    if (snap) {
+      for (let i = 0; i < total; i++) {
+        x[i] = hx[i];
+        y[i] = hy[i];
+        r[i] = tr[i];
+        vx[i] = vy[i] = loose[i] = delay[i] = 0;
+      }
+      textShown = textWanted;
+    } else {
+      const rnd = G.random(`pour${state.year}`),
+        [sx, sy] = spout();
+      fresh
+        .map((i) => [i, owner[i] === bodies.length - 1 ? rnd() : rnd() * 0.9])
+        .sort((a, b) => a[1] - b[1])
+        .forEach(([i], k) => {
+          delay[i] = 0.02 + (k / fresh.length) * pour;
+          x[i] = sx + (rnd() - 0.5) * 14 * dish.unit;
+          y[i] = sy;
+          r[i] = 0;
+          vx[i] = (rnd() - 0.5) * 50;
+          vy[i] = 260;
+          loose[i] = 0.35;
+        });
+    }
+    showControls();
+    stage.redraw();
+    if (!snap) stage.wake();
+  }
+
+  /* ---- movement ---- */
+  const pointer = { x: 0, y: 0, over: false, mode: null, vx: 0, vy: 0, body: -1, time: 0, far: 0 };
+  const magnet = { x: 0, y: 0, w: 0 },
+    rings = [];
+  const ringAt = (px, py, s) => {
+    rings.unshift({ x: px, y: py, t: 0, s });
+    rings.length = Math.min(rings.length, 4);
+  };
+  function step(h) {
+    let fast = 0;
+    const pull = pointer.mode === 'pull',
+      unit = dish.unit;
+    for (let k = 0; k < springs.length; k += 3) {
+      // metal holds together, up to the point where the neck breaks
+      const i = springs[k],
+        j = springs[k + 1],
+        d0 = springs[k + 2];
+      if (delay[i] > 0 || delay[j] > 0 || r[i] < 1 || r[j] < 1 || loose[i] > 0.5 || loose[j] > 0.5) continue;
+      const dx = x[j] - x[i],
+        dy = y[j] - y[i],
+        d = Math.hypot(dx, dy) || 1e-3;
+      if (d > d0 * 2.7 + 6) continue;
+      const s = ((d - d0) / d) * 55 * h,
+        c = Math.min(3.5 * h, 0.4),
+        ax = dx * s + (vx[j] - vx[i]) * c,
+        ay = dy * s + (vy[j] - vy[i]) * c;
+      vx[i] += ax;
+      vy[i] += ay;
+      vx[j] -= ax;
+      vy[j] -= ay;
+    }
+    for (let i = 0; i < total; i++) {
+      if (delay[i] > 0) {
+        delay[i] -= h;
+        fast = 99;
+        continue;
+      }
+      if (!r[i] && !tr[i]) continue;
+      r[i] += (tr[i] - r[i]) * (1 - Math.exp(-9 * h));
+      if (Math.abs(tr[i] - r[i]) > 0.3) fast = Math.max(fast, 20);
+      if (!tr[i] && r[i] < 0.6) {
+        r[i] = 0;
+        continue;
+      }
+      loose[i] = Math.max(0, loose[i] - h / 1.5);
+      if (held[i]) {
+        vx[i] += ((pointer.x + ox[i] - x[i]) * 420 - vx[i] * 34) * h;
+        vy[i] += ((pointer.y + oy[i] - y[i]) * 420 - vy[i] * 34) * h;
+      } else {
+        // a part that nobody holds stays at home, so a drop comes apart
+        const g = (1 - loose[i]) ** 2,
+          stay = pull && owner[i] === pointer.body && !bodies[pointer.body].gold ? 5 : 1,
+          k = 36 * g * stay,
+          c = 1.6 + 7.4 * g * Math.sqrt(stay);
+        vx[i] += ((hx[i] - x[i]) * k - vx[i] * c) * h;
+        vy[i] += ((hy[i] - y[i]) * k - vy[i] * c) * h;
+        if (pointer.over && !pointer.mode && !G.touch.matches) {
+          const dx = pointer.x - x[i],
+            dy = pointer.y - y[i],
+            d = Math.hypot(dx, dy);
+          if (d < 130 * unit && d > 4) {
+            const s = (420 * unit * (1 - d / 130 / unit) * h) / d;
+            vx[i] += dx * s;
+            vy[i] += dy * s;
+          }
+        }
+      }
+      x[i] += vx[i] * h;
+      y[i] += vy[i] * h;
+      if (r[i] > tr[i] * 0.7 && tr[i]) {
+        const w = wall(x[i], y[i]),
+          need = Math.min(r[i] * 0.95, 60) - w.d;
+        if (need > 0 && (loose[i] > 0 || held[i])) {
+          x[i] += w.nx * need;
+          y[i] += w.ny * need;
+          const s = vx[i] * w.nx + vy[i] * w.ny;
+          if (s < 0) {
+            vx[i] -= 1.6 * s * w.nx;
+            vy[i] -= 1.6 * s * w.ny;
+          }
+        }
+      }
+      fast = Math.max(fast, Math.abs(vx[i]) + Math.abs(vy[i]));
+    }
+    if (pull || pointer.mode === 'free')
+      for (let i = 0; i < total; i++)
+        if ((held[i] || loose[i] > 0.25) && r[i] > 2)
+          for (let j = 0; j < total; j++) {
+            // thrown metal pushes other drops aside
+            if (owner[i] === owner[j] || held[j] || r[j] < 2 || delay[j] > 0) continue;
+            const dx = x[j] - x[i],
+              dy = y[j] - y[i],
+              reach = (r[i] + r[j]) * 1.02,
+              d2 = dx * dx + dy * dy;
+            if (d2 > reach * reach || d2 < 1) continue;
+            const d = Math.sqrt(d2),
+              s = ((reach - d) / d) * 150 * h;
+            vx[j] += dx * s;
+            vy[j] += dy * s;
+          }
+    return fast;
+  }
+  function animate(dt) {
+    const n = Math.min(5, Math.max(1, Math.ceil(dt * 90))),
+      h = Math.min(1 / 40, dt / n);
+    let fast = 0;
+    for (let i = 0; i < n; i++) fast = step(h);
+    for (const g of rings) g.t += dt;
+    while (rings.length && rings.at(-1).t > 1.6) rings.pop();
+    if (demo && !demo.landed && delay[SPARE] <= 0 && Math.hypot(x[SPARE] - hx[SPARE], y[SPARE] - hy[SPARE]) < demo.near) land();
+    const p = plan(state.lang),
+      onMetal = pointer.over && pointer.mode !== 'cut',
+      goal = onMetal ? pointer : { x: p.magnet[0], y: p.magnet[1] },
+      near = Math.hypot(goal.x - magnet.x, goal.y - magnet.y);
+    const want = onMetal ? (pointer.body >= 0 && !bodies[pointer.body].gold ? 0.3 : 1) : pointer.over || state.lang ? 0 : 1;
+    if (near > 60 * dish.unit && !onMetal) {
+      magnet.w = Math.max(0, magnet.w - dt * 5);
+      if (!magnet.w) {
+        magnet.x = goal.x;
+        magnet.y = goal.y;
+      }
+    } else {
+      const k = 1 - Math.exp(-14 * dt);
+      magnet.x += (goal.x - magnet.x) * k;
+      magnet.y += (goal.y - magnet.y) * k;
+      magnet.w += (want - magnet.w) * (1 - Math.exp(-7 * dt));
+    }
+    textShown += clamp(textWanted - textShown, -dt * 5, dt * 2.5);
+    if (pointer.mode === 'free' && fast < 30) pointer.mode = null;
+    return (
+      fast > 5 ||
+      rings.length > 0 ||
+      pointer.mode === 'pull' ||
+      pointer.mode === 'cut' ||
+      Math.abs(want - magnet.w) > 0.02 ||
+      near > 1 ||
+      Math.abs(textWanted - textShown) > 0.01
+    );
+  }
+
+  /* ---- one picture ---- */
+  let time = 4,
+    textSize = [1, 1];
+  function paint(px) {
+    const { w, h } = dish,
+      beads = gpu.beads.data,
+      plates = gpu.plates.data;
+    let n = 0,
+      k = 0;
+    for (let i = 0; i < total; i++)
+      if (r[i] > 0.4 && delay[i] <= 0) {
+        const b = i === SPARE ? demo?.body : bodies[owner[i]];
+        if (!b) continue;
+        const a = n++ * 7;
+        beads[a] = x[i];
+        beads[a + 1] = y[i];
+        beads[a + 2] = r[i];
+        beads[a + 3] = b.tint[0];
+        beads[a + 4] = b.tint[1];
+        beads[a + 5] = b.tint[2];
+        beads[a + 6] = b.gold ? 0 : 1;
+      }
+    bodies.forEach((b, cell) => {
+      if (b.gold) return;
+      let cx = 0,
+        cy = 0,
+        away = 0,
+        size = 0;
+      for (let i = b.first; i < b.first + b.count; i++) {
+        cx += x[i];
+        cy += y[i];
+        size += delay[i] > 0 ? 0 : r[i] / (tr[i] || 1);
+        away = Math.max(away, Math.abs(x[i] - hx[i]) + Math.abs(y[i] - hy[i]));
+      }
+      b.x = cx / b.count;
+      b.y = cy / b.count;
+      b.whole = b.had ? (1 - smooth(0.35, 1.1, away / (b.R || 1))) * smooth(0.6, 0.95, size / b.count) : 0;
+      if (b.whole > 0.01) {
+        const a = k++ * 5;
+        plates[a] = b.x;
+        plates[a + 1] = b.y;
+        plates[a + 2] = b.R * 0.74;
+        plates[a + 3] = cell;
+        plates[a + 4] = b.whole * (SIGNS[b.p.id] ? 1 : smooth(20, 44, b.R));
+      }
+    });
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, gpu.sumTo);
+    gl.viewport(0, 0, gpu.fw, gpu.fh);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gpu.sum.use();
+    gl.uniform2f(gpu.sum.at('uSize'), w, h);
+    gpu.beads.draw(n);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, gpu.reliefTo);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gpu.sign.use();
+    gl.uniform2f(gpu.sign.at('uSize'), w, h);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.uniform1i(gpu.sign.at('uArt'), 0);
+    gl.bindTexture(gl.TEXTURE_2D, gpu.signs);
+    gl.uniform1i(gpu.sign.at('uText'), 0);
+    gl.uniform2f(gpu.sign.at('uShape'), COLUMNS, ROWS);
+    gpu.plates.draw(k);
+    const power = textShown * calmGold();
+    if (power > 0.01) {
+      const at = plan(state.lang).text || [0, 0];
+      plates.set([at[0], at[1], textSize[0] / 2, 0, power]);
+      gl.bindTexture(gl.TEXTURE_2D, gpu.text);
+      gl.uniform1i(gpu.sign.at('uText'), 1);
+      gl.uniform2f(gpu.sign.at('uShape'), 1, textSize[1] / textSize[0]);
+      gpu.plates.draw(1);
+    }
+    gl.disable(gl.BLEND);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gpu.metal.use();
+    [
+      ['uField', gpu.field],
+      ['uTint', gpu.tint],
+      ['uRelief', gpu.relief],
+      ['uGround', gpu.ground],
+      ['uRoom', gpu.roomMap],
+    ].forEach(([name, t], i) => {
+      gl.activeTexture(gl.TEXTURE0 + i);
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.uniform1i(gpu.metal.at(name), i);
+    });
+    gl.uniform2f(gpu.metal.at('uSize'), w, h);
+    gl.uniform1f(gpu.metal.at('uPx'), px);
+    gl.uniform1f(gpu.metal.at('uTime'), time);
+    gl.uniform1f(gpu.metal.at('uUnit'), dish.unit);
+    gl.uniform3f(gpu.metal.at('uGold'), ...goldBody.tint);
+    gl.uniform4f(gpu.metal.at('uMagnet'), magnet.x, magnet.y, 105 * dish.unit, magnet.w);
+    const q = new Float32Array(16);
+    rings.forEach((g, i) => q.set([g.x, g.y, g.t, g.s * Math.exp(-g.t * 2.2)], i * 4));
+    gl.uniform4fv(gpu.metal.at('uRing[0]'), q);
+    gl.bindVertexArray(gpu.empty);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    placeNames();
+  }
+  function calmGold() {
+    // the number melts away while the gold under it is pulled about
+    const p = plan(state.lang);
+    if (!p.text) return 0;
+    let away = 0,
+      n = 0;
+    for (let j = 0; j < 9; j++) {
+      const i = goldBody.first + j;
+      away += Math.hypot(x[i] - hx[i], y[i] - hy[i]) + (delay[i] > 0 || r[i] < tr[i] * 0.8 ? 99 : 0);
+      n++;
+    }
+    return 1 - smooth(0.25, 0.8, away / n / p.bead);
+  }
+  function drawNumber() {
+    // the amount of private work, cut into the gold
+    const wide = dish.a > dish.b * 1.3,
+      size = wide ? Math.max(30, 78 * dish.unit) : clamp(dish.a * 0.155, 22, 60),
+      small = Math.max(14, size * 0.32),
+      k = 2;
+    const c = document.createElement('canvas'),
+      g = c.getContext('2d'),
+      text = num(G.at(state.year).private);
+    g.font = `${size * k}px Michroma, sans-serif`;
+    textSize = [g.measureText(text).width / k + size * 2.4, size * 2.2 + small * 1.9];
+    c.width = textSize[0] * k;
+    c.height = textSize[1] * k;
+    g.font = `${size * k}px Michroma, sans-serif`;
+    g.textAlign = 'center';
+    g.textBaseline = 'alphabetic';
+    g.fillText(text, c.width / 2, size * 1.5 * k);
+    g.font = `${small * k}px Michroma, sans-serif`;
+    g.fillText('private work', c.width / 2, (size * 1.5 + small * 1.75) * k);
+    gl.bindTexture(gl.TEXTURE_2D, gpu.text);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, c);
+    gl.generateMipmap(gl.TEXTURE_2D);
+  }
+
+  /* ---- names on the enamel ---- */
+  const nameOf = new Map(G.projects.map((p) => [p.id, el('span', { textContent: p.name, className: 'off' })]));
+  function placeNames() {
+    const p = plan(state.lang);
+    for (const b of bodies)
+      if (!b.gold) {
+        const e = nameOf.get(b.p.id),
+          on = p.names?.has(b.p.id) && b.whole > 0.6;
+        if (on !== b.named) {
+          b.named = on;
+          if (on && !e.isConnected) $('names').append(e);
+          e.classList.toggle('off', !on);
+        }
+        if (on) e.style.transform = `translate(${b.x.toFixed(1)}px, ${(b.y + b.R * 1.04 + 3).toFixed(1)}px) translateX(-50%)`;
+      }
+  }
+
+  /* ---- the picture's size ---- */
+  const layout = ({ w, h }) => {
+    if (w === dish.w && h === dish.h) return false;
+    const phone = w < 760,
+      side = phone ? 14 : w < 1100 ? 30 : 46;
+    dish.w = w;
+    dish.h = h;
+    dish.rim = phone ? 8 : 13;
+    dish.a = w / 2 - side;
+    dish.b = h / 2 - (phone ? 18 : 30);
+    dish.x = w / 2;
+    dish.y = h / 2 + (phone ? 2 : 6);
+    dish.unit = Math.sqrt((dish.a * dish.b) / 270000);
+    dish.lip = dish.x + dish.a * 0.24;
+    plans.clear();
+    for (const lang of [null, ...(state.lang ? [state.lang] : [])]) plan(lang);
+    return true;
+  };
+  let heavy = 0;
+  const stage = G.stage(canvas, {
+    gl,
+    size({ w, h, px }) {
+      if (!gpu) return;
+      const fresh = layout({ w, h });
+      gpu.resize(w, h, px);
+      if (fresh) {
+        drawNumber();
+        setState({}, { snap: true });
+        const m = plan(state.lang).magnet;
+        magnet.x = m[0];
+        magnet.y = m[1];
+        magnet.w = 1;
+      }
+    },
+    draw({ dt, px, still }) {
+      if (!gpu || gl.isContextLost()) return false;
+      const goes = !still && animate(dt);
+      if (!still) time += dt * 0.9;
+      paint(px);
+      if (goes) heavy = 0;
+      else if (dt > 0.028) heavy++;
+      return goes || (heavy < 3 && 'idle'); // the slow swell is only for computers that do it with ease
+    },
+  });
+
+  /* ---- pull, cut, flick, tap ---- */
+  const place = (e) => {
+    const b = canvas.getBoundingClientRect();
+    return [e.clientX - b.left, e.clientY - b.top];
+  };
+  function pick(px, py, slack = 6) {
+    // the drop under the pointer; small drops win over the gold
+    let best = -1,
+      near = 1e9;
+    for (let i = 0; i < SPARE; i++) {
+      if (r[i] < 2 || delay[i] > 0) continue;
+      const gold = owner[i] === bodies.length - 1,
+        d = Math.hypot(x[i] - px, y[i] - py) - r[i] * (gold ? 1.05 : 1) - (gold ? 0 : slack) + (gold ? 1e3 : 0);
+      if (d < (gold ? 1e3 : 0) && d < near) {
+        near = d;
+        best = owner[i];
+      }
+    }
+    return best;
+  }
+  function grab(body, px, py) {
+    const b = bodies[body],
+      reach = b.gold ? 74 * dish.unit : 1e3,
+      all = [];
+    for (let i = b.first; i < b.first + b.count; i++) {
+      const d = Math.hypot(x[i] - px, y[i] - py);
+      if (r[i] > 1 && d < reach) all.push([d, i]);
+    }
+    all.sort((a, c) => a[0] - c[0]);
+    if (!b.gold) all.length = Math.max(1, Math.floor(all.length / 2));
+    for (const [, i] of all) {
+      held[i] = 1;
+      ox[i] = (x[i] - px) * 0.8;
+      oy[i] = (y[i] - py) * 0.8;
+    }
+  }
+  function cut(x0, y0, x1, y1) {
+    // a blade: beads step aside, left and right of the line
+    const dx = x1 - x0,
+      dy = y1 - y0,
+      l2 = dx * dx + dy * dy || 1;
+    for (let i = 0; i < SPARE; i++) {
+      if (r[i] < 1 || delay[i] > 0) continue;
+      const t = clamp(((x[i] - x0) * dx + (y[i] - y0) * dy) / l2),
+        ax = x[i] - x0 - dx * t,
+        ay = y[i] - y0 - dy * t,
+        d = Math.hypot(ax, ay) || 0.1,
+        open = r[i] + 20 * dish.unit;
+      if (d < open) {
+        const s = (open - d) / d;
+        x[i] += ax * s * 0.7;
+        y[i] += ay * s * 0.7;
+        vx[i] += (ax / d) * 150 * dish.unit;
+        vy[i] += (ay / d) * 150 * dish.unit;
+        loose[i] = 1;
+      }
+    }
+  }
+  function release() {
+    const fast = Math.hypot(pointer.vx, pointer.vy),
+      k = Math.min(1, 2200 / (fast || 1));
+    let any = false;
+    for (let i = 0; i < total; i++)
+      if (held[i]) {
+        held[i] = 0;
+        any = true;
+        loose[i] = fast > 260 ? 1 : 0.6;
+        vx[i] = pointer.vx * k;
+        vy[i] = pointer.vy * k;
+      }
+    if (any && pointer.far > 7) ringAt(hx[bodies[pointer.body].first], hy[bodies[pointer.body].first], 0.25);
+    pointer.mode = pointer.far > 7 ? 'free' : null;
+    canvas.classList.remove('pulling');
+    stage.wake();
+  }
+  canvas.addEventListener('pointerdown', (e) => {
+    if (!gpu || (e.pointerType === 'mouse' && e.button)) return;
+    [pointer.x, pointer.y] = place(e);
+    Object.assign(pointer, {
+      over: true,
+      vx: 0,
+      vy: 0,
+      far: 0,
+      time: e.timeStamp,
+      startX: pointer.x,
+      startY: pointer.y,
+      body: pick(pointer.x, pointer.y, e.pointerType === 'mouse' ? 5 : 16),
+    });
+    hideTag();
+    if (G.calm.matches) return;
+    if (pointer.body >= 0) {
+      pointer.mode = 'pull';
+      grab(pointer.body, pointer.x, pointer.y);
+      canvas.classList.add('pulling');
+    } else pointer.mode = 'cut';
+    canvas.setPointerCapture(e.pointerId);
+    stage.wake();
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!gpu) return;
+    const [px, py] = place(e),
+      dt = Math.max(0.004, (e.timeStamp - (pointer.last || 0)) / 1000),
+      k = Math.min(1, dt * 22);
+    pointer.last = e.timeStamp;
+    pointer.vx += ((px - pointer.x) / dt - pointer.vx) * k;
+    pointer.vy += ((py - pointer.y) / dt - pointer.vy) * k;
+    if (pointer.mode === 'cut') cut(pointer.x, pointer.y, px, py);
+    pointer.x = px;
+    pointer.y = py;
+    pointer.over = true;
+    if (pointer.mode === 'pull' || pointer.mode === 'cut') pointer.far = Math.max(pointer.far, Math.hypot(px - pointer.startX, py - pointer.startY));
+    else {
+      const body = pick(px, py);
+      if (body !== pointer.body) {
+        pointer.body = body;
+        canvas.classList.toggle('on-metal', body >= 0);
+        if (body >= 0) tagFor(bodies[body]);
+        else hideTag();
+      }
+      if (body >= 0 && bodies[body].gold) moveTag(px, py - 18);
+    }
+    if (!G.calm.matches) stage.wake();
+  });
+  canvas.addEventListener('pointerup', (e) => {
+    const tap = pointer.far < 7 && e.timeStamp - pointer.time < 600,
+      b = bodies[pick(...place(e), e.pointerType === 'mouse' ? 5 : 16)];
+    if (pointer.mode) release();
+    if (e.pointerType !== 'mouse') pointer.over = false;
+    if (tap && b) {
+      ringAt(pointer.x, pointer.y, 0.3);
+      if (b.gold) openPrivate();
+      else openProject(b.p.id);
+    }
+  });
+  canvas.addEventListener('pointercancel', () => {
+    release();
+    pointer.over = false;
+  });
+  canvas.addEventListener('pointerleave', () => {
+    if (pointer.mode === 'pull' || pointer.mode === 'cut') return;
+    pointer.over = false;
+    pointer.body = -1;
+    hideTag();
+    if (!G.calm.matches && gpu) stage.wake();
+  });
+
+  const tag = $('tag');
+  const moveTag = (px, py) => {
+    const w = tag.offsetWidth,
+      h = tag.offsetHeight,
+      above = py - h;
+    tag.style.transform = `translate(${Math.round(clamp(px - w / 2, 8, dish.w - w - 8))}px, ${Math.round(above > 0 ? above : py + 48)}px)`;
+  };
+  const hideTag = () => {
+    tag.hidden = true;
+  };
+  function tagFor(b, title, text) {
+    if (b.gold) tag.replaceChildren(el('b', {}, 'Private work'), `${num(G.at(state.year).private)} of ${num(G.at(state.year).total)} contributions`);
+    else tag.replaceChildren(el('b', {}, title || b.p.name), text || `${b.p.lang === 'Other' ? 'Other files' : b.p.lang}, ${many(b.had, 'commit')}`);
+    tag.hidden = false;
+    if (!b.gold) moveTag(b.x, b.y - b.R - 8);
+  }
+
+  /* ---- a new commit lands (demo) ---- */
+  const newest = [...G.projects].sort((a, b) => (a.to < b.to) - (a.to > b.to) || b.n - a.n)[0];
+  function commit() {
+    panel.close(false);
+    play(false);
+    $('say').textContent = `One new commit lands in ${newest.name}.`;
+    if (!gpu) return;
+    if (state.year !== G.now || (state.lang && state.lang !== newest.lang)) setState({ year: G.now, lang: null }, { pour: 0.6 });
+    const b = bodies.find((c) => c.p === newest),
+      i = SPARE;
+    demo = { body: b, near: b.R * 0.8 + 4, landed: false };
+    hx[i] = hx[b.first];
+    hy[i] = hy[b.first];
+    tr[i] = Math.max(8, plan(state.lang).size * 0.85);
+    r[i] = tr[i];
+    [x[i], y[i]] = spout();
+    vx[i] = 0;
+    vy[i] = 240;
+    loose[i] = 0.5;
+    delay[i] = 0.01;
+    if (G.calm.matches) {
+      delay[i] = 0;
+      land();
+      stage.redraw();
+    } else stage.wake();
+  }
+  function land() {
+    // the drop takes it in, grows by one commit and trembles
+    const b = demo.body,
+      grow = ((b.had + 1) / Math.max(1, b.had)) ** (1 / 3);
+    demo.landed = true;
+    tr[SPARE] = 0;
+    b.had++;
+    b.R *= grow;
+    for (let j = b.first; j < b.first + b.count; j++) {
+      tr[j] *= grow;
+      const dx = hx[j] - hx[b.first],
+        dy = hy[j] - hy[b.first],
+        d = Math.hypot(dx, dy) || 1;
+      vx[j] += (dx / d) * 170 * dish.unit;
+      vy[j] += (dy / d) * 170 * dish.unit;
+    }
+    if (G.calm.matches) {
+      r[SPARE] = 0;
+      for (let j = b.first; j < b.first + b.count; j++) {
+        r[j] = tr[j];
+        vx[j] = vy[j] = 0;
+      }
+    } else ringAt(hx[b.first], hy[b.first], 0.6);
+    b.x = hx[b.first];
+    b.y = hy[b.first];
+    tagFor(b, `One new commit in ${b.p.name}`, `${num(b.had - 1)} commits and one more`);
+    clearTimeout(land.timer);
+    land.timer = setTimeout(hideTag, 4500);
+  }
+
+  /* ---- play the years ---- */
+  let playing = 0;
+  function play(on) {
+    if (!on === !playing) return;
+    clearInterval(playing);
+    playing = 0;
+    $('play').setAttribute('aria-pressed', on);
+    $('play').lastChild.data = on ? 'Stop' : 'Pour the years';
+    if (!on) return;
+    panel.close(false);
+    hideTag();
+    const start = performance.now(),
+      slot = 12000 / G.years.length;
+    let shown = -1;
+    const tick = () => {
+      const i = Math.floor((performance.now() - start) / slot);
+      if (i >= G.years.length) {
+        play(false);
+        return;
+      }
+      if (i !== shown) {
+        shown = i;
+        setState({ year: G.years[i], lang: null }, { pour: (slot / 1000) * 0.62 });
+      }
+    };
+    playing = setInterval(tick, 100);
+    tick();
+  }
+
+  /* ---- the panel ---- */
+  const box = $('panel');
+  const panel = G.panel(box, {
+    onclose() {
+      if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    },
+  });
+  const cross = () => {
+    const b = el('button', { type: 'button', className: 'close', ariaLabel: 'Close', onclick: () => panel.close() });
+    b.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2 14 14M14 2 2 14"/></svg>';
+    return b;
+  };
+  const metalLink = (href, text, hex) => el('a', { href, className: 'metal-button' }, skin(hex), text);
+  function openPanel(left, from, ...content) {
+    hideTag();
+    box.replaceChildren(cross(), ...content);
+    box.classList.toggle('left', left);
+    box.scrollTop = 0;
+    panel.open(from);
+    paintSkins(box);
+    for (const c of box.querySelectorAll('.emblem')) paintDrop(c, ...c.what);
+    if (getComputedStyle(box).position === 'absolute' && $('scene').getBoundingClientRect().bottom < 200) scrollTo({ top: 0 });
+  }
+  function openProject(id, from) {
+    const p = G.byId[id];
+    if (!p) return;
+    const b = bodies.find((c) => c.p === p);
+    play(false);
+    if (!b.had) setState({ year: G.now });
+    const rows = [
+      ['Language', p.lang === 'Other' ? 'Other files' : p.lang],
+      p.langs.length > 1 && ['Also uses', p.langs.filter((l) => l !== p.lang).join(', ')],
+      ['Commits', num(p.n)],
+      ['First commit', date(p.from)],
+      ['Last commit', date(p.to)],
+    ].filter(Boolean);
+    openPanel(
+      !!gpu && plan(state.lang).drops[id][0] > dish.x,
+      from,
+      emblem('emblem', tintOf(p.lang), id),
+      el('h2', { id: 'panel-title' }, p.name),
+      p.text && el('p', {}, p.text),
+      el('table', {}, el('tbody', {}, ...rows.map(([k, v]) => el('tr', {}, el('td', {}, k), el('td', { className: 'strong' }, v))))),
+      el('div', { className: 'links' }, p.live && metalLink(p.live, 'Open it', tintOf(p.lang)), metalLink(p.repo, 'Code on GitHub', SILVER)),
+    );
+    if (location.hash.slice(1) !== id) history.replaceState(null, '', `#${id}`);
+  }
+  function openPrivate(from) {
+    play(false);
+    openPanel(
+      true,
+      from,
+      emblem('emblem', GOLD),
+      el('h2', { id: 'panel-title' }, `${num(G.private)} of ${num(G.total)}`),
+      el('p', {}, 'The gold is private work. Its size is true, compared with the coloured drops. What it is stays private.'),
+      el(
+        'table',
+        {},
+        el('thead', {}, el('tr', {}, ...['Year', 'Private', 'All'].map((t) => el('th', { scope: 'col' }, t)))),
+        el(
+          'tbody',
+          {},
+          ...G.years.map((y) =>
+            el('tr', {}, el('th', { scope: 'row' }, y), el('td', { className: 'strong' }, num(D.priv[y])), el('td', {}, num(D.years[y]))),
+          ),
+        ),
+      ),
+    );
+  }
+  const fromAddress = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (G.byId[id]) openProject(id);
+  };
+  addEventListener('hashchange', fromAddress);
+
+  /* ---- controls ---- */
+  const watch = new ResizeObserver((all) => all.forEach((e) => paintSkins(e.target)));
+  const most = Math.max(...Object.values(D.years)),
+    pressed = (b, on) => b.setAttribute('aria-pressed', on);
+  const button = (props, ...inside) => {
+    const b = el('button', { type: 'button', ...props }, ...inside);
+    watch.observe(b);
+    return b;
+  };
+  $('years').append(
+    button({ id: 'play', className: 'metal-button', onclick: () => play(!playing) }, skin(SILVER), 'Pour the years'),
+    ...G.years.map((y) => {
+      const b = button(
+        {
+          className: 'chip',
+          onclick: () => {
+            play(false);
+            setState({ year: y });
+          },
+        },
+        emblem('bead', SILVER, null, Math.max(0.24, (D.years[y] / most) ** (1 / 3))),
+        String(y),
+      );
+      b.dataset.year = y;
+      return b;
+    }),
+  );
+  pressed($('play'), false);
+  $('actions').append(
+    button({ id: 'private', className: 'metal-button gold', onclick: () => openPrivate($('private')) }, skin(GOLD), 'Private work'),
+    button({ id: 'demo', className: 'metal-button', onclick: commit }, skin(SILVER), 'Play single commit'),
+  );
+  $('skills').append(
+    ...G.langs.map((l) => {
+      const b = button(
+        {
+          className: 'chip',
+          onclick: () => {
+            play(false);
+            panel.close(false);
+            setState({ lang: state.lang === l.name ? null : l.name });
+          },
+        },
+        emblem('bead', tintOf(l.name)),
+        l.name === 'Other' ? 'Other files' : l.name,
+      );
+      b.dataset.lang = l.name;
+      return b;
+    }),
+  );
+  $('years').style.setProperty('--count', G.years.length);
+  const groupName = el('span', { className: 'group-name off' });
+  $('names').append(groupName);
+  let numberOf = 0;
+  function showControls() {
+    for (const b of document.querySelectorAll('[data-year], [data-lang]')) {
+      const on = b.dataset.year ? +b.dataset.year === state.year : b.dataset.lang === state.lang;
+      pressed(b, on);
+      const old = b.querySelector('.skin');
+      if (on && !old) {
+        const s = skin(b.dataset.year ? SILVER : tintOf(b.dataset.lang));
+        b.prepend(s);
+        paintBar(s, s.tint);
+      } else if (!on) old?.remove();
+    }
+    const then = G.at(state.year),
+      all = state.year === G.now,
+      month = new Date(D.days[0][0]).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+    $('count').replaceChildren(
+      el('b', {}, many(then.total, 'contribution')),
+      `${all ? `since ${month}` : `by the end of ${state.year}`}, ${num(then.private)} of them private`,
+    );
+    canvas.setAttribute(
+      'aria-label',
+      `A lilac dish with ${many(then.projects.length, 'drop')} of coloured liquid metal, one for each public project, and a pool of gold for ${num(then.private)} private contributions. All projects are listed below.`,
+    );
+    if (gpu && numberOf !== state.year) {
+      numberOf = state.year;
+      drawNumber();
+    }
+    const proof = $('proof'),
+      l = state.lang && G.langs.find((o) => o.name === state.lang);
+    proof.hidden = !l;
+    groupName.classList.add('off');
+    if (!l) return;
+    const own = then.projects.filter((p) => p.lang === l.name).sort((a, b) => b.had - a.had),
+      free = gpu ? plan(state.lang) : {},
+      name = l.name === 'Other' ? 'Other files' : l.name;
+    const shown = free.beside && own.length > free.fits ? own.slice(0, free.fits - 1) : own,
+      group = document.querySelectorAll('.g-group')[G.langs.indexOf(l)];
+    proof.replaceChildren(
+      el(
+        'div',
+        { className: 'title' },
+        el('h2', {}, name),
+        el(
+          'p',
+          {},
+          own.length
+            ? `${many(own.length, 'project')}, ${many(
+                own.reduce((s, p) => s + p.had, 0),
+                'commit',
+              )}${all ? '' : ` by the end of ${state.year}`}`
+            : `Nothing yet by the end of ${state.year}`,
+        ),
+      ),
+      el(
+        'ul',
+        {},
+        ...shown.map((p) => {
+          const b = el(
+            'button',
+            {
+              type: 'button',
+              onclick: () => openProject(p.id, b),
+              onpointerenter: () => {
+                const d = bodies.find((c) => c.p.id === p.id);
+                if (gpu && !G.calm.matches) {
+                  ringAt(d.x, d.y, 0.5);
+                  stage.wake();
+                }
+              },
+            },
+            el('span', {}, p.name.replace(/[_-]|[a-z](?=[A-Z])/g, '$&\u200b')),
+            el('small', {}, num(p.had)),
+          );
+          return el('li', {}, b);
+        }),
+        shown.length < own.length
+          ? el('li', {}, el('button', { type: 'button', onclick: () => group.scrollIntoView() }, `${own.length - shown.length} more in the list`))
+          : null,
+      ),
+    );
+    proof.className = free.beside ? 'beside' : 'below';
+    if (free.beside) $('scene').append(proof);
+    else document.querySelector('.hero').after(proof);
+    proof.style.cssText = free.beside ? `left:${free.free.x}px;top:${free.free.y}px;width:${free.free.w}px;height:${free.free.h}px` : '';
+    if (gpu && free.titled) {
+      groupName.replaceChildren(
+        el('b', {}, name),
+        `${many(own.length, 'project')}, ${many(
+          own.reduce((s, p) => s + p.had, 0),
+          'commit',
+        )}`,
+      );
+      groupName.classList.remove('off');
+      groupName.style.transform = `translate(${dish.x}px, ${free.free.under}px) translateX(-50%)`;
+    }
+  }
+  $('hint').textContent = G.calm.matches
+    ? 'Click a drop to open the project.'
+    : G.touch.matches
+      ? 'Pull the metal sideways and it runs back. Tap a drop to open the project.'
+      : 'Pull the metal apart and it runs back. Drag beside it to cut. Click a drop to open the project.';
+
+  /* ---- list, footer, start ---- */
+  G.list($('list'));
+  G.footer($('footer'));
+  gpu = prepare();
+  if (gpu) {
+    const lazy = new IntersectionObserver(
+      (all) =>
+        all.forEach((e) => {
+          if (e.isIntersecting) {
+            paintDrop(e.target, ...e.target.what);
+            lazy.unobserve(e.target);
+          }
+        }),
+      { rootMargin: '400px' },
+    );
+    for (const a of document.querySelectorAll('#list .g-name')) {
+      const p = G.byId[a.href.split('/').pop()],
+        c = emblem('emblem', tintOf(p.lang), p.id);
+      a.closest('li').prepend(c);
+      lazy.observe(c);
+    }
+    canvas.addEventListener('webglcontextrestored', () => location.reload());
+    stage.start();
+    document.fonts.load('40px Michroma').then(() => {
+      drawNumber();
+      stage.redraw();
+    });
+  } else {
+    canvas.hidden = true;
+    $('scene').append(el('p', { className: 'no-picture' }, 'This picture needs WebGL 2. All projects are in the list below.'));
+    showControls();
+    G.ready();
+  }
+  fromAddress();
+}
+</script>
+</body>
+</html>
