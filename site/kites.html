@@ -1,0 +1,2725 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kites over the roofs</title>
+<meta name="claude:search" content="The kite festival seen from a roof terrace: every public project of Sanjeev is a paper fighter kite, and private work flies as gold foil. Visitors steer kites, cut their lines, pick a spool of thread for a language and play the years.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind:wght@400;600&family=Rammetto+One&display=swap">
+<style>
+/* Hallmark · custom · idea: "a year of code is a sky full of kites, and you hold the lines" · vibe: "winter sun, tissue paper, hot roofs" */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V5 · weakest: R, the names stay on the spools and out of the sky */
+:root {
+  color-scheme: light;
+  --sky: #cfe9f8; --sky-deep: #1a72bd; --ink: #0b2947; --ink-soft: #2b4865;
+  --paper: #fff8ea; --lime: #f1dcb6; --clay: #94381f; --clay-dark: #5b1d10; --string: #ffe9c4;
+  --gold-pale: #ffeeb8; --gold: #c98a00; --gold-dark: #4a2b00;
+  --shade: rgba(60, 16, 20, .45); --hair: rgba(11, 41, 71, .22);
+  --display: "Rammetto One", "Arial Black", sans-serif; --body: "Hind", "Segoe UI", sans-serif;
+  --t-small: 14px; --t-body: 17px; --t-mid: 22px; --t-big: 40px;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px; --s9: 96px;
+  --edge: 56px;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { overflow-x: clip; }
+body { background: var(--sky); color: var(--ink); font: 400 var(--t-body)/1.5 var(--body); }
+h1, h2, h3 { font: 400 var(--t-mid)/1.2 var(--display); overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+a { color: inherit; text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 2px var(--paper); border-radius: 4px; }
+
+/* ---- the scene: the air, and the wall of the terrace in front of it ---- */
+.scene { display: grid; grid-template-rows: minmax(330px, 1fr) auto; min-height: 100vh; min-height: 100svh; }
+.air { position: relative; min-width: 0; background: var(--sky-deep); }
+.air > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#sky { touch-action: pan-y; cursor: crosshair; }
+#sky.over { cursor: grab; }
+#sky.held { cursor: grabbing; }
+.title { position: absolute; left: var(--edge); top: var(--s6); width: 480px; color: var(--paper); pointer-events: none; }
+.title h1 { font-size: var(--t-big); line-height: 1.1; }
+.title p { margin-top: var(--s3); max-width: 430px; }
+#tag { position: absolute; left: 0; top: 0; padding: var(--s1) var(--s3); background: var(--paper); font-weight: 600; white-space: nowrap; pointer-events: none; border-radius: 3px; box-shadow: 0 3px 0 var(--shade); }
+#tag small { font-size: var(--t-small); font-weight: 400; margin-left: var(--s2); }
+
+/* ---- the top of the wall: whitewashed, with one spool of thread for each language ---- */
+.wall { position: relative; z-index: 1; background: var(--clay); color: var(--paper); }
+.ledge { display: flex; gap: var(--s2); padding: 0 var(--edge) var(--s3); background-color: var(--lime); color: var(--ink); box-shadow: inset 0 3px 0 var(--paper), inset 0 -5px 6px -3px var(--shade), 0 10px 14px var(--shade); position: relative; }
+.spool { flex: 1 1 0; min-width: 0; display: grid; justify-items: center; align-content: start; line-height: 1.25; text-align: center; padding-bottom: var(--s1); }
+.spool canvas { width: 112px; max-width: 100%; aspect-ratio: 112 / 72; margin-top: -32px; transition: transform .25s; }
+.spool b { font-weight: 600; font-size: var(--t-body); }
+.spool span { font-size: var(--t-small); color: var(--ink-soft); }
+.spool:hover canvas { transform: translateY(-4px); }
+.spool:active canvas { transform: translateY(1px); }
+.spool[aria-pressed="true"] canvas, .spool[aria-expanded="true"] canvas { transform: translateY(-10px) scale(1.12); }
+.spool b { border-bottom: 4px solid transparent; }
+.spool[aria-pressed="true"] b, .spool[aria-expanded="true"] b { border-color: var(--ink); }
+
+/* ---- the side of the wall: the years hang on a string ---- */
+.face { display: flex; align-items: center; gap: var(--s6); padding: var(--s5) var(--edge); }
+#play { flex: none; display: flex; align-items: center; gap: var(--s3); min-height: 64px; font-weight: 600; min-width: 196px; text-align: left; }
+#play svg { width: 64px; height: 64px; transition: transform .25s; }
+#play:hover svg { transform: rotate(-8deg); }
+#play .stop, #play[aria-pressed="true"] .go { display: none; }
+#play[aria-pressed="true"] .stop { display: block; }
+.string { position: relative; display: flex; gap: var(--s3); padding: 0 var(--s4); }
+.string::before { content: ""; position: absolute; left: calc(-1 * var(--s6)); right: 0; top: 6px; height: 2px; background: var(--string); }
+.year { position: relative; isolation: isolate; width: 80px; height: 68px; padding: var(--s3) 0 var(--s2); color: var(--ink); line-height: 1.2; transform-origin: 50% 6px; transition: transform .25s; }
+.year::before { content: ""; position: absolute; inset: 4px 0 0; z-index: -1; background: var(--sky); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 10px), 0 100%); }
+.year b { display: block; font: 400 var(--t-body)/1.2 var(--display); }
+.year span { font-size: var(--t-small); }
+.year:hover { transform: rotate(-3deg); }
+.year[aria-pressed="true"] { transform: scale(1.14); z-index: 1; }
+.year[aria-pressed="true"]::before { background: var(--paper); }
+.year[aria-pressed="true"]::after { content: ""; position: absolute; left: calc(50% - 6px); top: -2px; width: 12px; height: 12px; background: var(--clay-dark); border: 2px solid var(--string); transform: rotate(45deg); }
+#status { flex: 1; min-width: 0; }
+.button { position: relative; isolation: isolate; flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: var(--s2) var(--s5); color: var(--ink); font-weight: 600; text-decoration: none; transition: transform .15s; }
+.button::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--paper); clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%); }
+.button:hover { transform: translateY(-2px); text-decoration: underline; }
+.button:active { transform: translateY(1px); }
+.wall :focus-visible { outline-color: var(--ink); }
+
+/* ---- the proof of a skill: its projects as tags above the wall ---- */
+#proof { position: absolute; left: var(--edge); right: var(--edge); bottom: var(--s7); display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s2); pointer-events: none; }
+.chip { pointer-events: auto; display: flex; align-items: center; gap: var(--s2); min-height: 48px; padding: var(--s1) var(--s4) var(--s1) var(--s1); background: var(--paper); border-radius: 3px; font-weight: 600; box-shadow: 0 3px 0 var(--shade); white-space: nowrap; transition: transform .15s; }
+.chip canvas { width: 40px; height: 40px; }
+.chip small { font-size: var(--t-small); font-weight: 400; color: var(--ink-soft); }
+.chip:hover { transform: translateY(-3px); }
+
+/* ---- the panel: a sheet of the same paper as the opened kite ---- */
+#panel { --m: var(--gold); --l: var(--gold-pale); --d: var(--gold-dark); position: absolute; z-index: 2; right: var(--edge); top: var(--s6); width: 400px; max-height: calc(100% - var(--s7)); overflow: auto; overscroll-behavior: contain; padding: var(--s7) var(--s5) var(--s5); color: var(--d); background: conic-gradient(from 135deg at 50% 0, var(--m) 90deg, transparent 0) 0 0 / 24px 12px repeat-x, var(--l); border-radius: 3px; box-shadow: 0 10px 0 -4px var(--shade); }
+#panel:focus-visible { outline: none; box-shadow: 0 10px 0 -4px var(--shade); border-radius: 3px; }
+#panel :focus-visible { outline-color: var(--d); }
+#panel h2 { padding-right: var(--s8); }
+#panel p { margin-top: var(--s3); }
+#panel .number { font: 400 var(--t-big)/1.1 var(--display); margin-top: var(--s4); }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: var(--s2) var(--s5); margin-top: var(--s5); }
+.facts dd { font-weight: 600; font-variant-numeric: tabular-nums; }
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s5); margin-top: var(--s5); }
+.links .button { color: var(--l); }
+.links .button::before { background: var(--d); }
+.links .plain { display: inline-flex; align-items: center; min-height: 48px; font-weight: 600; }
+.close { position: absolute; right: var(--s3); top: var(--s6); width: 48px; height: 48px; }
+.close svg { display: block; margin: auto; width: 20px; height: 20px; }
+#panel table { width: 100%; margin-top: var(--s4); border-collapse: collapse; font-variant-numeric: tabular-nums; }
+#panel th, #panel td { padding: var(--s1) 0; text-align: right; font-weight: 400; border-bottom: 1px solid var(--m); }
+#panel th:first-child { text-align: left; }
+#panel thead th { font-size: var(--t-small); }
+#panel td:nth-child(2) { font-weight: 600; }
+
+/* ---- below: everything as plain text ---- */
+.eave { height: 40px; background-repeat: repeat-x; background-size: 256px 40px; }
+.all { padding: var(--s8) var(--edge) var(--s9); }
+.g-group { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--s4) var(--s6); padding: var(--s6) 0; border-top: 2px solid var(--hair); }
+.all h2 { margin-bottom: var(--s6); }
+.g-group h3 small { display: block; margin-top: var(--s1); font: 400 var(--t-small)/1.4 var(--body); color: var(--ink-soft); }
+.g-group ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: var(--s5) var(--s6); }
+.g-group li { display: grid; grid-template-columns: 56px minmax(0, 1fr); column-gap: var(--s3); align-content: start; }
+.g-group li canvas { width: 56px; height: 56px; grid-row: 1 / span 4; }
+.g-group li > * { grid-column: 2; } .g-group li > canvas { grid-column: 1; }
+.g-name, .g-live { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; justify-self: start; min-width: 44px; overflow-wrap: anywhere; }
+.g-facts { font-size: var(--t-small); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.g-group p { line-height: 1.4; max-width: 44ch; }
+footer { background: var(--clay-dark); color: var(--paper); padding: var(--s6) var(--edge) var(--s7); display: flex; flex-wrap: wrap; gap: var(--s4) var(--s7); justify-content: space-between; align-items: center; }
+footer a { display: inline-flex; align-items: center; min-height: 44px; margin-right: var(--s5); }
+footer :focus-visible { outline-color: var(--paper); box-shadow: none; }
+
+@media (max-width: 1500px) { .spool b { font-size: var(--t-small); } .face { gap: var(--s5); } }
+@media (max-width: 1180px) {
+  :root { --edge: 24px; --t-big: 32px; }
+  .title { width: 360px; }
+  .ledge { flex-wrap: wrap; row-gap: var(--s6); }
+  .spool { flex-basis: calc(100% / 7 - var(--s2)); order: 2; }
+  .spool:nth-child(-n+3) { order: 0; } .spool.gold { order: 1; } /* the gold spool stays in the middle of the first row */
+  .face { flex-wrap: wrap; }
+  #status { order: 5; flex-basis: 100%; }
+}
+@media (max-width: 940px) {
+  .title { width: 320px; }
+  .face { justify-content: space-between; row-gap: var(--s4); }
+  .string { order: 3; flex: 1 0 100%; min-width: 0; padding: 0; }
+  .string::before { left: calc(-1 * var(--edge)); right: calc(-1 * var(--edge)); }
+}
+@media (max-width: 700px) {
+  :root { --edge: 16px; --t-big: 28px; --s6: 24px; }
+  .scene { grid-template-rows: max(52vh, 370px) auto; min-height: 0; }
+  .title { top: var(--s4); right: var(--edge); width: auto; }
+  .title p { margin-top: var(--s2); font-size: var(--t-small); line-height: 1.35; max-width: 34ch; }
+  .ledge { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s1) 0; padding-bottom: var(--s2); }
+  .spool { padding-bottom: 0; line-height: 1.15; } .spool:nth-child(3) { order: 2; }
+  .spool canvas { width: 66px; margin-top: 0; }
+  .spool b { border-bottom-width: 3px; }
+  .spool span { display: none; }
+  .face { gap: var(--s3); padding: var(--s3) var(--edge) var(--s5); }
+  #play { min-width: 0; flex: 1; gap: var(--s2); white-space: nowrap; }
+  #play svg { width: 48px; height: 52px; }
+  .string { gap: var(--s1); }
+  .year { flex: 1; width: auto; min-width: 0; }
+  .year b { font-size: var(--t-small); line-height: 1.4; }
+  .year[aria-pressed="true"] { transform: scale(1.06); }
+  #status { min-height: 3em; }
+  #demo { padding-inline: var(--s3); white-space: nowrap; }
+  #proof { left: 0; right: 0; bottom: var(--s3); flex-wrap: nowrap; justify-content: start; overflow-x: auto; padding: var(--s1) var(--edge); pointer-events: auto; scrollbar-width: none; }
+  .chip { flex: none; }
+  #panel { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; top: auto; width: auto; max-height: 62vh; max-height: 62svh; }
+  .g-group { grid-template-columns: minmax(0, 1fr); }
+  .g-group ul { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-height: 480px) and (min-width: 701px) {
+  :root { --t-big: 22px; }
+  .title { top: var(--s4); width: 440px; }
+  .title p { margin-top: var(--s1); font-size: var(--t-small); max-width: 330px; }
+  .spool canvas { width: 80px; }
+  #panel { position: fixed; z-index: 5; top: var(--s2); max-height: calc(100vh - var(--s4)); }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="scene">
+    <section class="air" aria-label="The sky full of kites">
+      <canvas id="view" aria-hidden="true"></canvas>
+      <canvas id="sky" role="img" aria-label="Paper kites and gold kites over the roofs of an old town. The list further down holds the same projects as text."></canvas>
+      <div class="title">
+        <h1>Sanjeev’s code is up in the air</h1>
+        <p>Each paper kite is a public project. Drag a kite to steer it. Swipe across the lines to cut them.</p>
+      </div>
+      <div id="tag" aria-hidden="true" hidden></div>
+      <div id="proof" role="group" hidden></div>
+      <section id="panel" role="dialog" aria-label="About this kite" hidden></section>
+    </section>
+    <section class="wall" aria-label="Skills and years">
+      <div class="ledge" role="group" aria-label="Spools of thread, one for each language"></div>
+      <div class="face">
+        <button id="play" aria-pressed="false">
+          <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 2 62 29 32 56 2 29Z" fill="var(--paper)"/><path d="M32 2V56M4 29Q32 0 60 29" fill="none" stroke="var(--gold)" stroke-width="2"/><path d="M26 63 32 53l6 10-6-3Z" fill="var(--string)"/><path class="go" d="M25 19 43 30 25 41Z" fill="var(--clay-dark)"/><path class="stop" d="M23 21H41V39H23Z" fill="var(--clay-dark)"/></svg>
+          <span>Play the years</span>
+        </button>
+        <div class="string" role="group" aria-label="Years"></div>
+        <p id="status" aria-live="polite"></p>
+        <button id="demo" class="button">Play single commit</button>
+      </div>
+    </section>
+  </div>
+  <div class="eave"></div>
+  <section class="all" aria-labelledby="all-title">
+    <h2 id="all-title"></h2>
+    <div id="list"></div>
+  </section>
+</main>
+<div class="eave"></div>
+<footer id="footer"></footer>
+<script src="data.js"></script>
+<script src="about.js"></script>
+<script src="gitlife.js"></script>
+<script>
+{
+  /* ================= colours: one family of tissue paper for each language =================
+   [main, second, light, dark] */
+  const FAMILY = {
+    TypeScript: ['#ee1b84', '#8a1fb0', '#ffcfe4', '#54093f'],
+    Dart: ['#2937d0', '#19c3cf', '#cde6ff', '#0f1557'],
+    Python: ['#12994a', '#cbe41c', '#eefbb0', '#05391f'],
+    'C++': ['#7c33e6', '#ff9acb', '#e4d1ff', '#2d0a62'],
+    JavaScript: ['#ff6410', '#ffd01a', '#ffe7a0', '#6e1c00'],
+    Java: ['#dc1829', '#ff9166', '#ffd8c0', '#580611'],
+    Rust: ['#087f79', '#ff8053', '#c6f2e0', '#04312f'],
+    AutoHotkey: ['#262433', '#f0372c', '#fae6c4', '#14121c'],
+    Go: ['#f7f4ea', '#1f1d2b', '#ffffff', '#1f1d2b'],
+    HTML: ['#ffdf0c', '#e8322b', '#fff39a', '#651800'],
+    Kotlin: ['#ff5870', '#4a27c8', '#ffd4ca', '#360b58'],
+    Other: ['#e6e0cd', '#51677a', '#ffffff', '#26333f'],
+  };
+  const SPARES = [
+    ['#a4d411', '#7b1660', '#ecfbb4', '#3d0a30'],
+    ['#c2185b', '#23c4a0', '#ffd0de', '#4d0522'],
+    ['#0b5fae', '#ffb52b', '#cbe4ff', '#06294d'],
+    ['#b5480f', '#7fd6d0', '#ffdcbd', '#431700'],
+  ];
+  const family = (lang) => G.pick(FAMILY, lang, SPARES);
+
+  /* ================= the printed pictures =================
+   Each one is a few cut shapes in a box from -1 to 1: [path, colour, width of the line if it is a line].
+   Colours: d = dark, m = main, s = second, l = light. */
+  const dot = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+  const bar = (x, y, w, h) => `M${x} ${y}h${w}v${h}h${-w}Z`;
+  const LOCK = [
+    ['M-.42-.1V-.45a.42.42 0 0 1 .84 0V-.1', 'd', 0.2],
+    [bar(-0.72, -0.12, 1.44, 1.02), 'm'],
+    [dot(0, 0.28, 0.17), 'd'],
+    [bar(-0.07, 0.3, 0.14, 0.34), 'd'],
+  ];
+  const MANGO = [
+    ['M-.1-.72C.5-.95 1 -.3.86.25.7.85-.1 1-.55.7-1 .4-.85-.2-.5-.35-.25-.45-.35-.6-.1-.72Z', 'm'],
+    ['M.3-.45C.7-.35.75.1.55.4', 'l', 0.12],
+    ['M-.05-.75C.1-1.1.55-1.15.85-.98.65-.7.3-.62-.05-.75Z', 's'],
+  ];
+  const EMBLEM = {
+    privacyglass: [
+      ['M-1 0Q0-1.15 1 0Q0 1.15-1 0Z', 'd'],
+      [dot(-0.12, 0, 0.42), 'l'],
+      [dot(-0.12, 0, 0.2), 'd'],
+      [bar(0.12, -0.62, 0.3, 0.3) + bar(0.42, -0.32, 0.3, 0.3) + bar(0.12, -0.02, 0.3, 0.3) + bar(0.42, 0.28, 0.3, 0.3) + bar(0.72, -0.02, 0.3, 0.3), 's'],
+      [bar(0.42, -0.62, 0.3, 0.3) + bar(0.12, -0.32, 0.3, 0.3) + bar(0.42, -0.02, 0.3, 0.3) + bar(0.12, 0.28, 0.3, 0.3) + bar(0.72, -0.32, 0.3, 0.3), 'l'],
+    ],
+    'emergent-world': [
+      ['M-1 .62Q0 .1 1 .62Q.6 1-.6 1Z', 's'],
+      ['M-.62.42C-.9-.5-.3-.95.05-.9.6-.85.8-.2.6.42Q0 .62-.62.42Z', 'm'],
+      [dot(-0.22, -0.3, 0.24) + dot(0.32, -0.3, 0.24), 'l'],
+      [dot(-0.17, -0.26, 0.11) + dot(0.37, -0.26, 0.11), 'd'],
+      ['M-.2.1Q.08.32.36.1', 'd', 0.09],
+      ['M0-.88Q-.1-1.2-.4-1.2M.05-.88Q.2-1.2.5-1.15', 'd', 0.09],
+    ],
+    authforge: [
+      ['M0-1L.85-.68V0C.85.55.4.85 0 1-.4.85-.85.55-.85 0V-.68Z', 'm'],
+      [dot(-0.45, -0.18, 0.12) + dot(-0.15, -0.18, 0.12) + dot(0.15, -0.18, 0.12) + dot(-0.15, 0.2, 0.12) + dot(0.15, 0.2, 0.12) + dot(0.45, 0.2, 0.12), 'l'],
+    ],
+    'authforge-server': [
+      [bar(-0.85, -0.85, 1.7, 0.48) + bar(-0.85, -0.25, 1.7, 0.48) + bar(-0.85, 0.35, 1.7, 0.48), 'd'],
+      [dot(-0.55, -0.61, 0.11) + dot(-0.55, -0.01, 0.11) + dot(-0.55, 0.59, 0.11), 's'],
+      ['M-.15-.61H.6M-.15-.01H.6M-.15.59H.6', 'l', 0.12],
+    ],
+    'authforge-client': [
+      ['M-.7 1V-.3a.7.7 0 0 1 1.4 0V1Z', 'd'],
+      ['M-.48 1V-.28a.48.48 0 0 1 .96 0V1Z', 's'],
+      [dot(0, 0.12, 0.17) + 'M-.1.15h.2l.08.5h-.36Z', 'd'],
+    ],
+    win_rewrite_app: [
+      [bar(-0.95, -0.85, 0.8, 0.7) + bar(-0.95, -0.05, 0.8, 0.7), 's'],
+      [bar(-0.05, -0.85, 0.8, 0.7), 's'],
+      ['M.95-.1L1.15.15 .3 1-.02 1.08.05.75Z', 'l'],
+      ['M.82.02L.97.2.27.88-.02 1.08.05.75Z', 's'],
+    ],
+    'droid-rewrite': [
+      ['M-.6-1H.6V1H-.6Z', 'd'],
+      [bar(-0.44, -0.72, 0.88, 1.36), 'l'],
+      ['M-.28-.42H.28M-.28-.1H.28M-.28.22H.02', 'd', 0.12],
+      ['M.75-.1L1 .1.3.85.02.92.08.65Z', 's'],
+    ],
+    airtone: [
+      ['M-.75-1Q-.45 0-.75 1M-.38-1Q.1 0-.38 1M0-1Q-.4 0 0 1M.38-1Q.6 0 .38 1M.75-1V1', 'd', 0.1],
+      [dot(-0.14, 0.02, 0.24), 's'],
+      [bar(-0.95, -1.05, 1.9, 0.2) + bar(-0.95, 0.88, 1.9, 0.2), 'm'],
+    ],
+    Locraft: [
+      ['M-1-.65H-.2L0-.4H1V.8H-1Z', 'd'],
+      ['M-1-.18H1V.8H-1Z', 's'],
+      ['M-.5.55L.12-.02', 'l', 0.2],
+      [dot(0.24, -0.08, 0.27), 'l'],
+      ['M.24-.08L.62-.42', 's', 0.2],
+    ],
+    handyman: [
+      ['M-.75.75L.3-.3', 'd', 0.3],
+      ['M.05-.35A.52.52 0 1 1 .5.05L.35-.32.75-.72', 'd', 0.24],
+      ['M.75.75L-.35-.35', 's', 0.17],
+      ['M-.85-.6L-.6-.85-.25-.5-.5-.25Z', 's'],
+    ],
+    vanishcam: [
+      [bar(-0.95, -0.55, 1.9, 1.3), 'd'],
+      [bar(-0.4, -0.85, 0.8, 0.35), 'd'],
+      [dot(0, 0.1, 0.52), 'l'],
+      ['M0-.35A.45.45 0 0 0 0 .55Z', 's'],
+      ['M.12-.28L.12-.3M.3-.18V-.2M.42 0V-.02M.42.22V.2M.3.4V.38M.12.5V.48', 'd', 0.12],
+    ],
+    autoflow: [
+      ['M.7-.45A.85.85 0 1 0 .84.2', 'd', 0.22],
+      ['M.95-.95L.92-.15.3-.55Z', 'd'],
+      ['M-.25-.4L.45.05.12.12.28.5.08.58-.08.2-.3.42Z', 's'],
+    ],
+    easyrelay: [
+      ['M-1-.45H.35', 'd', 0.24],
+      ['M.25-.9L1-.45.25 0Z', 'd'],
+      ['M1 .5H-.35', 's', 0.24],
+      ['M-.25.05L-1 .5-.25.95Z', 's'],
+    ],
+    'easyrelay-ui': [
+      ['M-.6-.9V.9M0-.9V.9M.6-.9V.9', 'd', 0.14],
+      [bar(-0.85, -0.5, 0.5, 0.32) + bar(-0.25, 0.25, 0.5, 0.32) + bar(0.35, -0.15, 0.5, 0.32), 's'],
+    ],
+    mypassword: LOCK,
+    secure_note: [
+      [bar(-0.8, -1, 1.3, 1.75), 'l'],
+      ['M-.55-.65H.25M-.55-.3H.25M-.55.05H-.1', 'd', 0.12],
+      ['M.12.2V0A.3.3 0 0 1 .72 0V.2', 'd', 0.15],
+      [bar(-0.08, 0.18, 1, 0.75), 's'],
+      [dot(0.42, 0.55, 0.14), 'd'],
+    ],
+    myblog: [
+      ['M0 1.05L-.62-.1-.4-.8H.4L.62-.1Z', 'd'],
+      ['M0 1.05V.1', 'l', 0.09],
+      [dot(0, 0, 0.17), 'l'],
+      [bar(-0.45, -1.08, 0.9, 0.3), 's'],
+    ],
+    'sanjeevnode.github.io': [
+      ['M0-1.05L1.05-.1H.78V.9H-.78V-.1H-1.05Z', 'd'],
+      [bar(-0.5, 0, 0.42, 0.42), 's'],
+      ['M.1.9V.1H.52V.9Z', 'l'],
+      [bar(0.42, -0.95, 0.24, 0.45), 'd'],
+    ],
+    Trimly: [
+      ['M-.42.4L.55-1M.42.4L-.55-1', 'd', 0.2],
+      [dot(-0.48, 0.62, 0.3) + dot(0.48, 0.62, 0.3), 's', 0.2],
+    ],
+    KManager: [
+      [dot(-0.42, -0.3, 0.42), 'd', 0.24],
+      ['M-.12 0L.8.85M.45.52L.75.22M.72.78L.98.52', 'd', 0.22],
+    ],
+    kagazz: [
+      ['M-1.05.15H1.05L.62.85H-.62Z', 'd'],
+      ['M0-.95L.62.15H-.62Z', 's'],
+      ['M0-.95L0 .15H-.62Z', 'l'],
+      ['M-1.05.15L-.3.15-.62.85Z', 'm'],
+    ],
+    'blog-api': [
+      ['M-.4-.95Q-.75-.95-.75-.55V-.25Q-.75 0-1 0-.75 0-.75.25V.55Q-.75.95-.4.95M.4-.95Q.75-.95.75-.55V-.25Q.75 0 1 0 .75 0 .75.25V.55Q.75.95.4.95', 'd', 0.17],
+      ['M-.35-.3H.35M-.35.05H.35M-.35.4H.1', 's', 0.17],
+    ],
+    fetchnow: [
+      ['M0-1V.25', 'd', 0.28],
+      ['M-.55-.05L0 .6.55-.05Z', 'd'],
+      ['M-.9.4V.9H.9V.4', 's', 0.22],
+    ],
+    IndiCraze: [
+      ['M.1-1.05C1-.7 1.05.4.35.8-.35 1.15-1 .6-.72 0-.5-.45 0-.3.1-.6.15-.8.05-.95.1-1.05Z', 's'],
+      ['M.18-.55C.6-.25.55.35.15.52-.25.7-.55.4-.42.12-.3-.12.05-.08.18-.55Z', 'l'],
+      [dot(0.02, 0.24, 0.16), 'd'],
+    ],
+    'rms-microservices': [
+      [dot(0, 0, 1), 'd'],
+      [dot(0, 0, 0.84), 'l'],
+      [dot(-0.36, -0.3, 0.27), 's'],
+      [dot(0.36, -0.3, 0.27), 'm'],
+      [dot(0, 0.35, 0.3), 'd'],
+      [dot(0, 0.35, 0.18), 's'],
+    ],
+    // From here on the name of the project says what it is.
+    SnakeGame: [
+      ['M-.8.7H.5Q.85.7.85.35T.5 0H-.45Q-.8 0-.8-.35T-.45-.7H.55', 'd', 0.3],
+      [dot(0.6, -0.7, 0.26), 's'],
+      [dot(0.68, -0.76, 0.08), 'd'],
+    ],
+    SnakeLadder: [
+      ['M-.75-1V1M-.15-1V1M-.75-.6H-.15M-.75-.2H-.15M-.75.2H-.15M-.75.6H-.15', 'd', 0.14],
+      ['M.75-.8Q.1-.5.5-.1T.45.85', 's', 0.24],
+      [dot(0.76, -0.82, 0.2), 's'],
+    ],
+    TicTacToe: [
+      ['M-.33-1V1M.33-1V1M-1-.33H1M-1 .33H1', 'd', 0.13],
+      ['M-.85-.85L-.5-.5M-.5-.85L-.85-.5M-.17-.17L.17.17M.17-.17L-.17.17M.5.5L.85.85M.85.5L.5.85', 's', 0.14],
+      [dot(0.67, -0.67, 0.18) + dot(-0.67, 0.67, 0.18), 'm', 0.13],
+    ],
+    SpaceInvader: [
+      [
+        bar(-0.55, -0.6, 1.1, 0.95) +
+          bar(-0.95, -0.1, 0.4, 0.45) +
+          bar(0.55, -0.1, 0.4, 0.45) +
+          bar(-0.75, -0.9, 0.24, 0.3) +
+          bar(0.51, -0.9, 0.24, 0.3) +
+          bar(-0.95, 0.35, 0.22, 0.35) +
+          bar(0.73, 0.35, 0.22, 0.35) +
+          bar(-0.5, 0.35, 0.24, 0.45) +
+          bar(0.26, 0.35, 0.24, 0.45),
+        'd',
+      ],
+      [bar(-0.35, -0.3, 0.22, 0.28) + bar(0.13, -0.3, 0.22, 0.28), 's'],
+    ],
+    'Rock-Paper-Scisors': [
+      [dot(-0.5, -0.4, 0.42), 'd'],
+      [bar(0.12, -0.85, 0.72, 0.85), 's'],
+      ['M-.35.15L.3.95M.3.15L-.35.95', 'd', 0.16],
+    ],
+    'bounce-ball': [
+      ['M-1 .8Q-.75-.4-.45.8Q-.2-.1.05.8', 'd', 0.1],
+      [dot(0.4, -0.25, 0.46), 's'],
+      ['M.1-.55Q.5-.35.55.15', 'l', 0.1],
+      ['M-1 .9H1', 'd', 0.12],
+    ],
+    'mail-service': [
+      [bar(-1, -0.65, 2, 1.35), 'd'],
+      ['M-.9-.55L0 .2.9-.55', 'l', 0.13],
+      [dot(0, 0.3, 0.2), 's'],
+    ],
+    'mango-chat': MANGO,
+    'mango-chat-client': [...MANGO, [dot(-0.25, 0.2, 0.1) + dot(0.05, 0.2, 0.1) + dot(0.35, 0.2, 0.1), 'd']],
+    'fitness-app': [
+      ['M-.6 0H.6', 'd', 0.2],
+      [bar(-0.78, -0.6, 0.28, 1.2) + bar(0.5, -0.6, 0.28, 1.2), 'd'],
+      [bar(-1.05, -0.38, 0.24, 0.76) + bar(0.81, -0.38, 0.24, 0.76), 's'],
+    ],
+    gotask: [
+      [bar(-0.85, -0.85, 1.7, 1.7), 'd'],
+      ['M-.48 0L-.12.38.52-.4', 'l', 0.24],
+    ],
+    'go-video-downloader': [
+      [bar(-1, -0.7, 2, 1.4), 'd'],
+      ['M-.32-.42L.48 0-.32.42Z', 's'],
+    ],
+    PlantDiseaseClassification: [
+      ['M0 1C-1 .5-.95-.45 0-1.05.95-.45 1 .5 0 1Z', 's'],
+      ['M0 1.1V-.7M0-.1L.45-.4M0-.1L-.45-.4M0 .4L.5.1M0 .4L-.5.1', 'd', 0.1],
+    ],
+    diabetes_predict_api: [
+      ['M0-1.05C.5-.35.75 0 .75.35A.75.7 0 0 1-.75.35C-.75 0-.5-.35 0-1.05Z', 's'],
+      ['M-.4.4A.4.4 0 0 0 0 .8', 'l', 0.12],
+    ],
+    diabetes_predict_web_app: [
+      ['M0-1.05C.5-.35.75 0 .75.35A.75.7 0 0 1-.75.35C-.75 0-.5-.35 0-1.05Z', 'd'],
+      ['M-.42.3H-.15L0 0 .15.55.28.3H.45', 'l', 0.11],
+    ],
+    matrix_client: [
+      [[-0.7, 0, 0.7].map((x) => [-0.7, 0, 0.7].map((y) => dot(x, y, 0.2)).join('')).join(''), 'd'],
+      [dot(0, 0, 0.3), 's'],
+    ],
+    'mysql-monitoring': [['M-1 .1H-.5L-.25-.7.1.75.38-.1H1', 'd', 0.17]],
+    terminal_error_sound: [
+      [bar(-1, -0.75, 2, 1.5), 'd'],
+      ['M-.65-.35L-.25 0-.65.35', 's', 0.17],
+      ['M0 .35H.6', 'l', 0.17],
+    ],
+    BankManagementSystem: [
+      [dot(0, 0, 0.95), 'd'],
+      [dot(0, 0, 0.72), 's'],
+      ['M-.35-.4H.35M-.35-.12H.35M-.3-.4Q.25-.4.2-.1T-.3.15L.2.55', 'd', 0.11],
+    ],
+    Listenit: [
+      ['M-.75.35V0A.75.75 0 0 1 .75 0V.35', 'd', 0.17],
+      [bar(-0.95, 0.1, 0.4, 0.7) + bar(0.55, 0.1, 0.4, 0.7), 's'],
+    ],
+    Datastructures: [
+      ['M0-.65L-.6.05M0-.65L.6.05M-.6.05L-.85.7M-.6.05L-.25.7M.6.05L.85.7', 'd', 0.1],
+      [dot(0, -0.65, 0.25) + dot(-0.6, 0.05, 0.22) + dot(0.6, 0.05, 0.22), 's'],
+      [dot(-0.85, 0.72, 0.17) + dot(-0.25, 0.72, 0.17) + dot(0.85, 0.72, 0.17), 'd'],
+    ],
+  };
+
+  /* ================= one paper kite, in a box from -1 to 1 ================= */
+  // Four ways to cut the sheet: place of the side tips, swell of the upper and the lower edges, width of the foot.
+  const CUTS = [
+    { tip: -0.12, up: 0, low: 0, fin: 0.2 },
+    { tip: -0.2, up: 0.05, low: -0.13, fin: 0.3 },
+    { tip: -0.06, up: 0.07, low: 0.04, fin: 0.14 },
+    { tip: -0.16, up: -0.03, low: 0.07, fin: 0.24 },
+  ];
+  const NOSE = -0.95,
+    FOOT = 0.8;
+  function outline({ tip, up, low }) {
+    const p = new Path2D();
+    p.moveTo(0, NOSE);
+    p.quadraticCurveTo(0.49 + up, (NOSE + tip) / 2 - up, 0.97, tip);
+    p.quadraticCurveTo(0.49 + low, (FOOT + tip) / 2 + low, 0, FOOT);
+    p.quadraticCurveTo(-0.49 - low, (FOOT + tip) / 2 + low, -0.97, tip);
+    p.quadraticCurveTo(-0.49 - up, (NOSE + tip) / 2 - up, 0, NOSE);
+    p.closePath();
+    return p;
+  }
+  const shape = (...pts) => {
+    const p = new Path2D();
+    pts.forEach(([x, y], i) => (i ? p.lineTo(x, y) : p.moveTo(x, y)));
+    p.closePath();
+    return p;
+  };
+
+  // Tissue is glued sheet on sheet: every cut piece gets a darker seam where two papers lie on each other.
+  function cut(c, path, colour, seam = 0.03) {
+    c.fillStyle = colour;
+    c.fill(path);
+    c.save();
+    c.clip(path);
+    c.globalCompositeOperation = 'multiply';
+    c.strokeStyle = 'rgba(70,20,60,.3)';
+    c.lineWidth = seam * 2;
+    c.stroke(path);
+    c.restore();
+  }
+  // The big patterns. m, s and l are colours of the family, tip is the height of the cross.
+  const PATTERNS = [
+    (c, { s, l }) => {
+      for (let i = 0; i < 4; i++) {
+        const y = -0.75 + i * 0.46;
+        cut(c, shape([-1.1, y], [0, y + 0.8], [1.1, y], [1.1, y + 0.2], [0, y + 1], [-1.1, y + 0.2]), i % 2 ? l : s);
+      }
+    },
+    (c, { s, l }, tip) => {
+      const n = 8;
+      for (let i = 0; i < n; i++) {
+        const a = (i * 2 * Math.PI) / n,
+          b = a + Math.PI / n;
+        cut(c, shape([0, tip], [Math.cos(a) * 1.7, tip + Math.sin(a) * 1.7], [Math.cos(b) * 1.7, tip + Math.sin(b) * 1.7]), i % 2 ? s : l);
+      }
+    },
+    (c, { s, l }) => {
+      cut(c, shape([0, -1], [1.1, -1], [1.1, 1], [0, 1]), s);
+      cut(c, shape([-0.5, -1], [-0.28, -1], [-0.28, 1], [-0.5, 1]), l);
+      cut(c, shape([0.28, -1], [0.5, -1], [0.5, 1], [0.28, 1]), l);
+    },
+    (c, { s, l }, tip) => {
+      cut(c, shape([0, tip], [0, -1], [-1.1, -1], [-1.1, tip]), s);
+      cut(c, shape([0, tip], [0, 1], [1.1, 1], [1.1, tip]), s);
+      cut(c, shape([0, tip - 0.34], [0.34, tip], [0, tip + 0.34], [-0.34, tip]), l);
+    },
+    (c, { s, l }) => {
+      const q = 0.31;
+      for (let i = -4; i < 5; i++)
+        for (let j = -4; j < 5; j++)
+          if ((i + j) % 2 === 0) {
+            const x = i * q,
+              y = j * q;
+            cut(c, shape([x, y - q], [x + q, y], [x, y + q], [x - q, y]), j % 4 === 0 ? l : s, 0.02);
+          }
+    },
+    (c, { s, l }) => {
+      for (let i = -3; i < 4; i++) {
+        const x = i * 0.42;
+        cut(c, shape([x - 0.8, -1], [x - 0.6, -1], [x + 0.8, 1], [x + 0.6, 1]), i % 2 ? s : l);
+      }
+    },
+    (c, { s, l }, tip) => {
+      cut(c, shape([0, -0.72], [0.74, tip], [0, 0.6], [-0.74, tip]), l);
+      cut(c, shape([0, -0.5], [0.5, tip], [0, 0.38], [-0.5, tip]), s);
+    },
+    (c, { m, s, l }) => {
+      const q = 0.24;
+      for (let j = 5; j > -5; j--)
+        for (let i = -5; i < 6; i++) {
+          const p = new Path2D();
+          p.arc((i + (j % 2 ? 0.5 : 0)) * q * 2, j * q * 0.95, q, 0, Math.PI * 2);
+          cut(c, p, [m, s, l][(((i + j) % 3) + 3) % 3], 0.02);
+        }
+    },
+    (c, { s, l }) => {
+      for (let i = 0; i < 5; i++) {
+        const y = -0.7 + i * 0.36,
+          p = new Path2D();
+        p.moveTo(-1.1, y);
+        for (let k = 0; k < 6; k++) p.quadraticCurveTo(-1.1 + k * 0.4 + 0.2, y + (k % 2 ? 0.2 : -0.2), -1.1 + (k + 1) * 0.4, y);
+        p.lineTo(1.3, y + 0.16);
+        for (let k = 5; k >= 0; k--) p.quadraticCurveTo(-1.1 + k * 0.4 + 0.2, y + 0.16 + (k % 2 ? 0.2 : -0.2), -1.1 + k * 0.4, y + 0.16);
+        p.closePath();
+        cut(c, p, i % 2 ? l : s);
+      }
+    },
+    (c, { s, l }, tip) => {
+      for (const x of [-0.42, 0.42]) {
+        const o = new Path2D(dot(x, tip + 0.06, 0.29)),
+          i = new Path2D(dot(x, tip + 0.06, 0.15));
+        cut(c, o, l);
+        cut(c, i, s);
+      }
+      cut(c, shape([-0.32, 0.36], [0.32, 0.36], [0, 0.72]), s);
+      cut(c, shape([-0.3, -0.62], [0.3, -0.62], [0, -1]), s);
+    },
+    (c, { s, l }) => {
+      for (const [x, y, q] of [
+        [-0.35, -0.42, 0.13],
+        [0.35, -0.42, 0.13],
+        [0, -0.68, 0.1],
+        [-0.7, -0.12, 0.1],
+        [0.7, -0.12, 0.1],
+        [-0.42, 0.22, 0.13],
+        [0.42, 0.22, 0.13],
+        [0, 0.55, 0.12],
+      ])
+        cut(c, new Path2D(dot(x, y, q)), l, 0.02);
+      cut(c, new Path2D(dot(0, -0.08, 0.36)), s);
+    },
+    (c, { s, l }, tip) => {
+      cut(c, new Path2D('M.12-.62A.56.56 0 1 0 .12.44.43.43 0 1 1 .12-.62Z'), l);
+      cut(c, new Path2D(dot(0.24, -0.1, 0.17)), s);
+      cut(c, shape([-1, tip], [-0.72, tip - 0.28], [-0.72, tip + 0.28]), s);
+      cut(c, shape([1, tip], [0.72, tip - 0.28], [0.72, tip + 0.28]), s);
+    },
+  ];
+  const CALM = [1, 6, 0, 3, 5, 2]; // these leave a quiet middle for a picture
+  const HALO = [
+    dot(0, 0, 0.52),
+    'M0-.66L.62 0 0 .66-.62 0Z',
+    'M-.46-.46H.46V.46H-.46Z',
+    'M0-.62L.16-.4.44-.44.4-.16.62 0 .4.16.44.44.16.4 0 .62-.16.4-.44.44-.4.16-.62 0-.4-.16-.44-.44-.16-.4Z',
+  ];
+
+  const fibres = (() => {
+    // the long fibres and little clouds of tissue paper
+    const f = Object.assign(document.createElement('canvas'), { width: 256, height: 256 }),
+      c = f.getContext('2d'),
+      r = G.random('fibres');
+    for (let i = 0; i < 900; i++) {
+      const x = r() * 256,
+        y = r() * 256,
+        a = r() * 7,
+        q = 4 + r() * 22;
+      c.strokeStyle = i % 2 ? `rgba(255,255,255,${0.05 + r() * 0.16})` : `rgba(60,10,40,${0.04 + r() * 0.1})`;
+      c.lineWidth = 0.5 + r() * 0.9;
+      c.beginPath();
+      c.moveTo(x, y);
+      c.quadraticCurveTo(x + Math.cos(a) * q * 0.6, y + Math.sin(a) * q * 0.6 + 3, x + Math.cos(a) * q, y + Math.sin(a) * q);
+      c.stroke();
+    }
+    return f;
+  })();
+
+  function paintKite(c, S, project) {
+    // S = pixels of the square picture
+    const r = G.random(project.id),
+      [m, s, l, d] = family(project.lang),
+      colours = { m, s, l, d };
+    const form = CUTS[G.hash(project.lang) % CUTS.length],
+      edge = outline(form),
+      tip = form.tip,
+      picture = EMBLEM[project.id];
+    const place = G.langs.find((x) => x.name === project.lang).projects.findIndex((x) => x.id === project.id),
+      start = G.hash(project.lang); // neighbours never get the same pattern
+    c.setTransform(S / 2.04, 0, 0, S / 2.04, S / 2, S / 2);
+    c.clearRect(-2, -2, 4, 4);
+    c.lineJoin = c.lineCap = 'round';
+    cut(c, shape([0, FOOT - 0.28], [form.fin, 0.98], [0, 0.9], [-form.fin, 0.98]), s);
+    c.save();
+    c.clip(edge);
+    c.fillStyle = m;
+    c.fillRect(-1, -1, 2, 2);
+    PATTERNS[picture ? CALM[(start + place) % CALM.length] : (start + place * 5) % PATTERNS.length](c, colours, tip);
+    if (picture) {
+      const night = (start + place) % 3 === 1,
+        ink = night ? { ...colours, d: l, l: d } : colours; // every third picture is light on dark
+      const halo = new Path2D();
+      halo.addPath(new Path2D(HALO[(start + place * 3) % HALO.length]), { a: 1.12, d: 1.12, f: tip + 0.06 });
+      cut(c, halo, ink.l, 0.05);
+      c.strokeStyle = night ? s : m;
+      c.lineWidth = 0.05;
+      c.stroke(halo);
+      c.save();
+      c.translate(0, tip + 0.06);
+      c.scale(0.37, 0.37);
+      for (const [path, key, width] of picture) {
+        const p = new Path2D(path);
+        if (width) {
+          c.strokeStyle = ink[key];
+          c.lineWidth = width;
+          c.stroke(p);
+        } else {
+          c.fillStyle = ink[key];
+          c.fill(p);
+        }
+      }
+      c.restore();
+    }
+    // light through the paper: brighter where the wind fills it, darker at the sticks and the rim
+    let g = c.createRadialGradient(0.3, -0.25, 0.05, 0.1, 0, 1.1);
+    g.addColorStop(0, 'rgba(255,250,225,.42)');
+    g.addColorStop(0.5, 'rgba(255,240,200,.06)');
+    g.addColorStop(1, 'rgba(50,0,50,.26)');
+    c.fillStyle = g;
+    c.fillRect(-1, -1, 2, 2);
+    g = c.createLinearGradient(-0.2, 0, 0.2, 0);
+    g.addColorStop(0, 'rgba(40,0,40,0)');
+    g.addColorStop(0.49, 'rgba(40,0,40,.2)');
+    g.addColorStop(0.51, 'rgba(255,255,240,.22)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = g;
+    c.fillRect(-1, -1, 2, 2);
+    for (let i = 0; i < 6; i++) {
+      // soft folds that run from the pulled tips
+      const side = i % 2 ? 1 : -1,
+        y = tip + (i - 2) * 0.16,
+        fold = c.createLinearGradient(side * 0.97, 0, side * 0.2, 0);
+      fold.addColorStop(0, i % 4 < 2 ? 'rgba(255,255,255,.3)' : 'rgba(50,0,50,.2)');
+      fold.addColorStop(1, 'rgba(255,255,255,0)');
+      c.fillStyle = fold;
+      c.fill(shape([side * 0.97, tip], [side * 0.15, y - 0.05], [side * 0.15, y + 0.07]));
+    }
+    c.save();
+    c.scale(1 / 128, 1 / 128);
+    c.globalAlpha = 0.9;
+    c.drawImage(fibres, -128, -128);
+    c.restore();
+    // the hem, folded over a thread
+    c.globalCompositeOperation = 'multiply';
+    c.strokeStyle = 'rgba(80,20,50,.42)';
+    c.lineWidth = 0.1;
+    c.stroke(edge);
+    c.globalCompositeOperation = 'source-over';
+    c.strokeStyle = 'rgba(255,255,255,.55)';
+    c.lineWidth = 0.022;
+    c.stroke(edge);
+    // bamboo: the bow from tip to tip and the spine
+    const bow = new Path2D(`M-.95 ${tip}Q0 ${tip - 0.98} .95 ${tip}`),
+      spine = new Path2D(`M0 ${NOSE + 0.03}V${FOOT - 0.02}`);
+    for (const stick of [bow, spine]) {
+      c.lineCap = 'round';
+      c.strokeStyle = 'rgba(60,28,6,.75)';
+      c.lineWidth = 0.044;
+      c.stroke(stick);
+      c.strokeStyle = '#d9a758';
+      c.lineWidth = 0.026;
+      c.stroke(stick);
+      c.strokeStyle = 'rgba(255,240,200,.9)';
+      c.lineWidth = 0.008;
+      c.stroke(stick);
+    }
+    c.restore();
+    // little squares of paper hold the sticks
+    for (const [x, y, q] of [
+      [0, tip - 0.49, 0.075],
+      [0, 0.56, 0.06],
+      [-0.86, tip - 0.03, 0.05],
+      [0.86, tip - 0.03, 0.05],
+    ])
+      cut(c, shape([x, y - q], [x + q, y], [x, y + q], [x - q, y]), l, 0.014);
+  }
+
+  /* ================= gold foil: not a picture but a surface, so that it can catch the light =================
+   red and green = slope, blue = how worn it is, alpha = the sheet */
+  function paintFoil(S, seed) {
+    const r = G.random('foil' + seed),
+      make = () => Object.assign(document.createElement('canvas'), { width: S, height: S }).getContext('2d', { willReadFrequently: true });
+    const c = make();
+    c.setTransform(S / 2.04, 0, 0, S / 2.04, S / 2, S / 2);
+    c.lineJoin = c.lineCap = 'round';
+    const edge = outline(CUTS[seed % 2]),
+      tip = CUTS[seed % 2].tip;
+    c.fillStyle = '#808080';
+    c.fillRect(-2, -2, 4, 4);
+    for (let i = 0; i < 46; i++) {
+      // folds of crumpled foil: facets with one light and one dark side
+      const x = r() * 2 - 1,
+        y = r() * 2 - 1,
+        a = r() * 6.3,
+        q = 0.15 + r() * 0.5,
+        g = c.createLinearGradient(x, y, x + Math.cos(a) * q, y + Math.sin(a) * q),
+        v = r() > 0.5 ? 255 : 0;
+      g.addColorStop(0, `rgba(${v},${v},${v},${0.16 + r() * 0.2})`);
+      g.addColorStop(1, `rgba(${v},${v},${v},0)`);
+      c.fillStyle = g;
+      c.fill(
+        shape(
+          [x, y],
+          [x + Math.cos(a - 0.9) * q, y + Math.sin(a - 0.9) * q],
+          [x + Math.cos(a) * q * 1.4, y + Math.sin(a) * q * 1.4],
+          [x + Math.cos(a + 0.9) * q, y + Math.sin(a + 0.9) * q],
+        ),
+      );
+    }
+    const press = (path, w) => {
+      for (let i = 4; i > 0; i--) {
+        c.strokeStyle = 'rgba(255,255,255,.3)';
+        c.lineWidth = (w * i) / 4;
+        c.stroke(path);
+      }
+    };
+    press(edge, 0.13);
+    press(new Path2D(`M-.95 ${tip}Q0 ${tip - 0.98} .95 ${tip}`), 0.07);
+    press(new Path2D(`M0 ${NOSE}V${FOOT}`), 0.07);
+    c.save();
+    c.translate(0, tip + 0.1); // a pressed sun, the same on every gold kite: it says "sealed", nothing more
+    press(new Path2D(dot(0, 0, 0.24)), 0.07);
+    for (let i = 0; i < 16; i++) {
+      const a = (i * Math.PI) / 8,
+        q = i % 2 ? 0.5 : 0.42;
+      press(new Path2D(`M${Math.cos(a) * 0.32} ${Math.sin(a) * 0.32}L${Math.cos(a) * q} ${Math.sin(a) * q}`), 0.05);
+    }
+    c.restore();
+    const h = c.getImageData(0, 0, S, S).data,
+      at = (x, y) => h[(Math.min(S - 1, Math.max(0, y)) * S + Math.min(S - 1, Math.max(0, x))) * 4];
+    const m = make(),
+      sheet = new Path2D();
+    sheet.addPath(edge);
+    sheet.addPath(shape([0, FOOT - 0.28], [0.22, 0.98], [0, 0.9], [-0.22, 0.98]));
+    m.setTransform(S / 2.04, 0, 0, S / 2.04, S / 2, S / 2);
+    m.fill(sheet);
+    const out = m.getImageData(0, 0, S, S);
+    for (let y = 0; y < S; y++)
+      for (let x = 0; x < S; x++) {
+        const i = (y * S + x) * 4;
+        out.data[i] = 128 + 3.2 * (at(x + 1, y) - at(x - 1, y));
+        out.data[i + 1] = 128 + 3.2 * (at(x, y + 1) - at(x, y - 1));
+        out.data[i + 2] = at(x, y);
+      }
+    return out;
+  }
+
+  /* ================= the view from the terrace: sky, clouds and the roofs of the old town. Painted once for each size. ================= */
+  const SUN = { x: 0.655, y: 0.2 }; // where it stands, as a share of the picture; on a phone lower, clear of the title
+  const tiles = (() => {
+    // eight clay tiles, lit from the right
+    const r = G.random('tiles'),
+      T = 40,
+      t = Object.assign(document.createElement('canvas'), { width: T * 8, height: T * 2 }),
+      c = t.getContext('2d');
+    for (let i = 0; i < 8; i++) {
+      const hue = 10 + r() * 12,
+        light = 40 + r() * 14,
+        g = c.createLinearGradient(i * T, 0, (i + 1) * T, 0);
+      g.addColorStop(0, `hsl(${hue - 8} 60% ${light * 0.38}%)`);
+      g.addColorStop(0.3, `hsl(${hue} 66% ${light * 0.78}%)`);
+      g.addColorStop(0.66, `hsl(${hue + 8} 78% ${light * 1.28}%)`);
+      g.addColorStop(0.82, `hsl(${hue + 4} 70% ${light}%)`);
+      g.addColorStop(1, `hsl(${hue - 6} 60% ${light * 0.5}%)`);
+      c.fillStyle = 'rgba(50,8,20,.5)';
+      c.beginPath();
+      c.roundRect(i * T, 0, T, T * 1.42, [0, 0, T * 0.5, T * 0.5]);
+      c.fill();
+      c.fillStyle = g;
+      c.beginPath();
+      c.roundRect(i * T + 1, 0, T - 2, T * 1.28, [0, 0, T * 0.46, T * 0.46]);
+      c.fill();
+      c.strokeStyle = 'rgba(255,220,170,.5)';
+      c.lineWidth = 2;
+      c.beginPath();
+      c.moveTo(i * T + T * 0.45, T * 1.25);
+      c.quadraticCurveTo(i * T + T * 0.8, T * 1.25, i * T + T - 4, T * 0.9);
+      c.stroke();
+      for (let k = 0; k < 14; k++) {
+        c.fillStyle = `rgba(${r() > 0.5 ? '40,10,20' : '255,220,180'},${r() * 0.22})`;
+        c.fillRect(i * T + r() * T, r() * T, 1 + r() * 3, 1 + r() * 2);
+      }
+    }
+    return { canvas: t, T };
+  })();
+
+  function paintView(canvas, w, h, title) {
+    // title = the place of the words, where the sky stays deep and calm
+    const px = Math.max(1, Math.min(1.5, devicePixelRatio || 1)),
+      c = canvas.getContext('2d'),
+      r = G.random('view');
+    canvas.width = Math.round(w * px);
+    canvas.height = Math.round(h * px);
+    c.setTransform(px, 0, 0, px, 0, 0);
+    c.lineJoin = c.lineCap = 'round';
+    const sx = SUN.x * w,
+      sy = SUN.y * h,
+      far = Math.max(w, h),
+      between = (a, b) => a + r() * (b - a);
+    let g = c.createLinearGradient(0, 0, 0, h);
+    [
+      ['#1566b0', 0],
+      ['#2488d6', 0.3],
+      ['#6fbdec', 0.56],
+      ['#b9e0f2', 0.72],
+      ['#ffe6bd', 0.86],
+      ['#ffcf97', 1],
+    ].forEach(([k, at]) => g.addColorStop(at, k));
+    c.fillStyle = g;
+    c.fillRect(0, 0, w, h);
+    g = c.createRadialGradient(sx, sy, 0, sx, sy, far * 0.55);
+    g.addColorStop(0, 'rgba(255,253,238,1)');
+    g.addColorStop(0.034, 'rgba(255,252,232,.98)');
+    g.addColorStop(0.05, 'rgba(255,248,226,.62)');
+    g.addColorStop(0.16, 'rgba(240,248,255,.36)');
+    g.addColorStop(0.45, 'rgba(214,238,255,.14)');
+    g.addColorStop(1, 'rgba(214,238,255,0)');
+    c.fillStyle = g;
+    c.fillRect(0, 0, w, h);
+
+    /* clouds: dabs of gouache with a hard edge, shade below, sun on the side */
+    const dab = (rgb) => {
+      const d = Object.assign(document.createElement('canvas'), { width: 64, height: 64 }),
+        k = d.getContext('2d'),
+        q = k.createRadialGradient(32, 32, 0, 32, 32, 32);
+      q.addColorStop(0, `rgba(${rgb},1)`);
+      q.addColorStop(0.7, `rgba(${rgb},.92)`);
+      q.addColorStop(1, `rgba(${rgb},0)`);
+      k.fillStyle = q;
+      k.fillRect(0, 0, 64, 64);
+      return d;
+    };
+    const shade = dab('150,192,225'),
+      white = dab('240,247,250'),
+      lit = dab('255,250,232');
+    const cloud = (x, y, s) => {
+      const puffs = Array.from({ length: 15 }, (_, i) => {
+        const u = i / 14 - 0.5;
+        return [x + u * 260 * s + between(-9, 9) * s, y - Math.cos(u * 3) * between(10, 58) * s, between(20, 42) * s * (1.15 - Math.abs(u))];
+      });
+      const put = (d, dx, dy, k) => puffs.forEach(([px, py, q]) => c.drawImage(d, px + dx * q - q * k, py + dy * q - q * k * 0.86, q * 2 * k, q * 2 * k * 0.86));
+      c.globalAlpha = 0.85;
+      put(shade, -0.12, 0.34, 1.08);
+      c.globalAlpha = 0.9;
+      put(white, 0, 0, 1);
+      c.globalAlpha = 0.95;
+      put(lit, 0.26, -0.22, 0.62);
+      c.globalAlpha = 1;
+    };
+    const k = Math.min(1.15, Math.max(0.62, h / 700)); // size of the town
+    cloud(w * 0.12, h - 225 * k, 0.9 * k);
+    cloud(w * 0.44, h - 262 * k, 0.62 * k);
+    cloud(w * 0.66, h - 222 * k, 1.05 * k);
+    cloud(w * 0.97, h - 270 * k, 0.8 * k);
+    c.globalAlpha = 0.13;
+    for (let i = 0; i < 26; i++) {
+      const y = between(0.04, 0.5) * h;
+      c.drawImage(white, between(-0.1, 1) * w, y, between(180, 520), between(6, 22));
+    }
+    c.globalAlpha = 1;
+    c.save();
+    c.translate(0, 0);
+    c.scale(title.r * 1.5, title.b * 1.55);
+    g = c.createRadialGradient(0, 0, 0, 0, 0, 1);
+    [
+      [0, 1],
+      [0.62, 0.94],
+      [0.8, 0.6],
+      [1, 0],
+    ].forEach(([at, a]) => g.addColorStop(at, `rgba(20,101,174,${a})`));
+    c.fillStyle = g;
+    c.fillRect(0, 0, 1, 1);
+    c.restore();
+
+    const haze = (top, a) => {
+      const q = c.createLinearGradient(0, top, 0, h);
+      q.addColorStop(0, `rgba(255,226,190,0)`);
+      q.addColorStop(0.35, `rgba(255,222,186,${a})`);
+      q.addColorStop(1, `rgba(250,196,160,${a})`);
+      c.fillStyle = q;
+      c.fillRect(0, top, w, h - top);
+    };
+
+    /* far away: domes, spires and towers, one flat tone with a lit side */
+    const skyline = (base, s, tone, bright) => {
+      const lump = (path, x, wide) => {
+        c.fillStyle = tone;
+        c.fill(path);
+        c.save();
+        c.clip(path);
+        const q = c.createLinearGradient(x, 0, x + wide, 0);
+        q.addColorStop(0.55, 'rgba(255,240,210,0)');
+        q.addColorStop(1, bright);
+        c.fillStyle = q;
+        c.fillRect(x - 40, 0, wide + 80, h);
+        c.restore();
+      };
+      for (let x = -30; x < w; x += between(34, 92) * s) {
+        const kind = r(),
+          b = base + between(-4, 10) * s,
+          p = new Path2D();
+        let wide = 50 * s;
+        if (kind < 0.13) {
+          p.rect(x, b - 30 * s, 50 * s, 90 * s);
+          p.moveTo(x + 4 * s, b - 30 * s);
+          p.bezierCurveTo(x - 6 * s, b - 62 * s, x + 22 * s, b - 66 * s, x + 25 * s, b - 82 * s);
+          p.bezierCurveTo(x + 28 * s, b - 66 * s, x + 56 * s, b - 62 * s, x + 46 * s, b - 30 * s);
+          for (const q of [-10, 54]) {
+            p.rect(x + q * s, b - 74 * s, 7 * s, 120 * s);
+            p.rect(x + (q - 2) * s, b - 60 * s, 11 * s, 4 * s);
+            p.ellipse(x + (q + 3.5) * s, b - 76 * s, 5 * s, 7 * s, 0, 0, 7);
+          }
+        } else if (kind < 0.26) {
+          wide = 40 * s;
+          p.moveTo(x, b + 60);
+          p.lineTo(x, b - 20 * s);
+          p.quadraticCurveTo(x + 4 * s, b - 70 * s, x + 18 * s, b - 88 * s);
+          p.lineTo(x + 20 * s, b - 98 * s);
+          p.lineTo(x + 22 * s, b - 88 * s);
+          p.quadraticCurveTo(x + 36 * s, b - 70 * s, x + 40 * s, b - 20 * s);
+          p.lineTo(x + 40 * s, b + 60);
+        } else if (kind < 0.5) {
+          for (let i = 0; i < 6; i++) p.ellipse(x + between(0, 50) * s, b - between(0, 24) * s, between(12, 22) * s, between(10, 18) * s, 0, 0, 7);
+          p.rect(x, b, 50 * s, 60 * s);
+        } else {
+          wide = between(34, 70) * s;
+          const t = between(14, 48) * s;
+          p.rect(x, b - t, wide, t + 60 * s);
+          p.rect(x + wide * 0.15, b - t - 10 * s, wide * 0.3, 12 * s);
+          if (r() > 0.6) p.rect(x + wide * 0.62, b - t - 14 * s, wide * 0.2, 15 * s);
+        }
+        lump(p, x, wide);
+      }
+    };
+    skyline(h - 176 * k, 0.72 * k, '#a9c3d8', 'rgba(255,236,205,.75)');
+    haze(h - 260 * k, 0.45);
+    skyline(h - 150 * k, 0.95 * k, '#8fa6c4', 'rgba(255,226,190,.7)');
+    haze(h - 230 * k, 0.4);
+
+    /* the houses */
+    const WALLS = ['#e8bd7c', '#d9855a', '#5fb0b6', '#e58f93', '#f0e2c6', '#7f9fd4', '#c76544', '#e9a63f', '#f4eee0'];
+    const tileField = (x, y, wide, high, s) => {
+      const tw = 9.5 * s,
+        th = 9 * s,
+        n = Math.ceil(wide / tw),
+        m = Math.ceil(high / th);
+      for (let j = m - 1; j >= 0; j--)
+        for (let i = 0; i < n; i++) c.drawImage(tiles.canvas, Math.floor(r() * 8) * tiles.T, 0, tiles.T, tiles.T * 1.45, x + i * tw, y + j * th, tw + 0.4, th * 1.55);
+    };
+    const windowAt = (x, y, wide, high, s) => {
+      const arch = r() > 0.5 ? wide / 2 : 0,
+        wood = ['#22616b', '#7a3318', '#2f5a3a', '#3b3f7a'][Math.floor(r() * 4)];
+      c.fillStyle = 'rgba(255,240,214,.75)';
+      c.beginPath();
+      c.roundRect(x - 1.8 * s, y - 1.8 * s, wide + 3.6 * s, high + 3.6 * s, [arch, arch, 0, 0]);
+      c.fill();
+      c.fillStyle = '#2a1a2e';
+      c.beginPath();
+      c.roundRect(x, y, wide, high, [arch, arch, 0, 0]);
+      c.fill();
+      c.fillStyle = wood;
+      c.fillRect(x - wide * 0.42, y + arch * 0.5, wide * 0.42, high - arch * 0.5);
+      c.fillRect(x + wide, y + arch * 0.5, wide * 0.42, high - arch * 0.5);
+      c.fillStyle = 'rgba(255,230,190,.35)';
+      c.fillRect(x + wide * 1.34, y + arch * 0.5, wide * 0.08, high - arch * 0.5);
+      c.fillStyle = 'rgba(255,240,214,.5)';
+      c.fillRect(x - 3 * s, y + high + 1.6 * s, wide + 6 * s, 2.4 * s);
+    };
+    const wall = (x, y, wide, s) => {
+      const tone = WALLS[Math.floor(r() * WALLS.length)];
+      c.fillStyle = tone;
+      c.fillRect(x, y, wide, h - y);
+      let q = c.createLinearGradient(x, 0, x + wide, 0);
+      q.addColorStop(0, 'rgba(72,40,110,.5)');
+      q.addColorStop(0.8, 'rgba(90,50,110,.22)');
+      q.addColorStop(1, 'rgba(255,220,170,.25)');
+      c.fillStyle = q;
+      c.fillRect(x, y, wide, h - y);
+      for (let i = 0; i < 9; i++) {
+        c.fillStyle = `rgba(${r() > 0.5 ? '255,240,215' : '70,25,50'},.09)`;
+        c.fillRect(x + r() * wide, y + r() * 60 * s, between(6, 40) * s, between(2, 16) * s);
+      }
+      const n = Math.max(1, Math.floor(wide / (30 * s)));
+      for (let i = 0; i < n; i++) windowAt(x + (wide / n) * (i + 0.5) - 5 * s, y + 17 * s, 10 * s, 19 * s, s);
+    };
+    const tiled = (x, top, wide, s) => {
+      const high = between(40, 58) * s,
+        inset = between(0.04, 0.15) * wide,
+        over = 7 * s;
+      wall(x + 2, top + high - 4 * s, wide - 4, s);
+      c.fillStyle = 'rgba(50,10,40,.5)';
+      c.fillRect(x, top + high, wide, 9 * s);
+      const roof = shape([x + inset, top], [x + wide - inset, top], [x + wide + over, top + high], [x - over, top + high]);
+      c.save();
+      c.clip(roof);
+      tileField(x - over, top, wide + over * 2, high, s);
+      let q = c.createLinearGradient(x, 0, x + wide, 0);
+      q.addColorStop(0, 'rgba(96,22,58,.62)');
+      q.addColorStop(0.45, 'rgba(140,40,40,.16)');
+      q.addColorStop(1, 'rgba(255,196,110,.3)');
+      c.fillStyle = q;
+      c.fillRect(x - over, top, wide + over * 2, high);
+      c.fillStyle = 'rgba(80,16,50,.42)';
+      c.fill(shape([x + inset, top], [x + inset + high * 0.3, top + high], [x - over, top + high])); // the hip in the shade
+      c.restore();
+      for (const [x1, y1, x2, y2, on] of [
+        [x + inset, top, x + wide - inset, top, 1],
+        [x + wide - inset, top, x + wide + over, top + high, 1],
+        [x + inset, top, x - over, top + high, 0],
+      ]) {
+        const n = Math.ceil(Math.hypot(x2 - x1, y2 - y1) / (8 * s));
+        for (let i = 0; i < n; i++) {
+          const u = (i + 0.5) / n,
+            a = x1 + (x2 - x1) * u,
+            b = y1 + (y2 - y1) * u;
+          c.fillStyle = '#6d2415';
+          c.beginPath();
+          c.ellipse(a, b + 0.8 * s, 5 * s, 3.6 * s, 0, 0, 7);
+          c.fill();
+          c.fillStyle = on ? '#e58a55' : '#a8472d';
+          c.beginPath();
+          c.ellipse(a + 0.6 * s, b - 0.4 * s, 4 * s, 2.5 * s, 0, 0, 7);
+          c.fill();
+          if (on) {
+            c.fillStyle = '#ffd9a0';
+            c.beginPath();
+            c.ellipse(a + 1.4 * s, b - 1.5 * s, 2.4 * s, 0.9 * s, 0, 0, 7);
+            c.fill();
+          }
+        }
+      }
+    };
+    const terrace = (x, top, wide, s) => {
+      const y = top + between(16, 34) * s;
+      if (r() > 0.35) {
+        const tx = x + between(0.1, 0.6) * wide,
+          tw = 22 * s,
+          th = 20 * s,
+          q = c.createLinearGradient(tx, 0, tx + tw, 0);
+        q.addColorStop(0, '#15151d');
+        q.addColorStop(0.7, '#3b3d4a');
+        q.addColorStop(0.88, '#e8cfae');
+        q.addColorStop(1, '#4a4650');
+        c.fillStyle = q;
+        c.beginPath();
+        c.roundRect(tx, y - th - 8 * s, tw, th, 4 * s);
+        c.fill();
+        c.fillStyle = '#23232d';
+        c.fillRect(tx + tw * 0.35, y - th - 11 * s, tw * 0.3, 4 * s);
+        c.fillStyle = 'rgba(255,255,255,.18)';
+        for (let i = 1; i < 4; i++) c.fillRect(tx, y - th - 8 * s + i * 5 * s, tw, 0.9 * s);
+        c.fillStyle = '#5a3322';
+        c.fillRect(tx + 2 * s, y - 8 * s, 3 * s, 9 * s);
+        c.fillRect(tx + tw - 5 * s, y - 8 * s, 3 * s, 9 * s);
+      }
+      if (wide > 80 * s) {
+        const bx = x + wide * between(0.55, 0.7),
+          bw = 30 * s,
+          bh = 26 * s;
+        c.fillStyle = '#e7c79a';
+        c.fillRect(bx, y - bh, bw, bh);
+        c.fillStyle = 'rgba(80,40,100,.42)';
+        c.fillRect(bx, y - bh, bw * 0.8, bh);
+        c.fillStyle = '#2d1b2e';
+        c.fillRect(bx + 8 * s, y - 18 * s, 10 * s, 18 * s);
+        c.fillStyle = '#ffe3b5';
+        c.fillRect(bx - 2 * s, y - bh - 3 * s, bw + 4 * s, 3.4 * s);
+      }
+      wall(x, y, wide, s);
+      c.fillStyle = '#ffe4b8';
+      c.fillRect(x - 2 * s, y - 3 * s, wide + 4 * s, 3.6 * s);
+      c.fillStyle = 'rgba(60,20,60,.45)';
+      c.fillRect(x, y + 0.6 * s, wide, 3 * s);
+      c.fillStyle = 'rgba(50,16,46,.62)';
+      for (let q = x + 6 * s; q < x + wide - 8 * s; q += 8 * s) {
+        c.beginPath();
+        c.arc(q + 2 * s, y + 8 * s, 2 * s, Math.PI, 0);
+        c.lineTo(q + 4 * s, y + 13 * s);
+        c.lineTo(q, y + 13 * s);
+        c.fill();
+      }
+    };
+    const tree = (x, y, s) => {
+      for (let i = 0; i < 260; i++) {
+        const a = r() * 6.3,
+          q = Math.sqrt(r()),
+          u = Math.cos(a) * q,
+          v = Math.sin(a) * q,
+          bright = Math.max(0, 0.5 + u * 0.45 - v * 0.6 + (r() - 0.5) * 0.4);
+        c.fillStyle = `hsl(${96 - bright * 34} ${44 + bright * 26}% ${12 + bright * 38}%)`;
+        c.beginPath();
+        c.ellipse(x + u * 34 * s + Math.sin(v * 7) * 4 * s, y + v * 26 * s, between(1.6, 4.4) * s, between(1, 2.2) * s, a, 0, 7);
+        c.fill();
+      }
+    };
+    for (const [up, s, mist] of [
+      [142, 0.62, 0.34],
+      [112, 0.86, 0.2],
+      [70, 1.2, 0.07],
+      [26, 1.7, 0],
+    ]) {
+      for (let x = -between(10, 70) * k; x < w + 20; ) {
+        const wide = between(84, 176) * s * k,
+          top = h - (up + between(-13, 17) * s) * k;
+        if (r() < 0.14) tree(x + 10 * k, top + 26 * s * k, s * k);
+        (r() < 0.68 ? tiled : terrace)(x, top, wide, s * k);
+        x += wide + (r() < 0.25 ? between(6, 26) * s * k : -4);
+      }
+      if (mist) haze(h - (up + 60) * k, mist);
+    }
+    // sun over everything, and a soft foot so that the wall stands in front
+    c.save();
+    c.translate(sx, h);
+    c.scale(1, 0.36);
+    const reach = w * 0.5;
+    g = c.createRadialGradient(0, 0, 0, 0, 0, reach);
+    g.addColorStop(0, 'rgba(255,205,120,.34)');
+    g.addColorStop(1, 'rgba(255,205,120,0)');
+    c.fillStyle = g;
+    c.fillRect(-reach, -reach, reach * 2, reach);
+    c.restore();
+  }
+
+  /* ================= WebGL: every sheet is a small grid that bends in the wind; every line is a thin strip ================= */
+  const canvas = document.getElementById('sky');
+  const gl = canvas.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true });
+  const PAPER = 0,
+    GOLD = 1,
+    TAIL = 2,
+    DISC = 3;
+  const SHEET_VS = `#version 300 es
+layout(location=0) in vec2 grid;
+layout(location=1) in vec4 a; // place, half the width, turn in the plane (tail: first direction)
+layout(location=2) in vec4 b; // pitch, yaw, phase, belly (tail: last direction, half width, phase, wave)
+layout(location=3) in vec4 c; // layer, kind, alpha, length of a tail
+layout(location=4) in vec4 d; // colour of a tail, brightness
+uniform vec2 size; uniform float t;
+out vec2 uv; out vec3 normal; out vec2 pos; flat out vec4 info; flat out vec4 tint; out float turn;
+vec3 sheet(vec2 l) {
+  float z = -b.w * l.x * l.x * .5 + .05 * sin(5. * l.x + 8. * l.y - t * 8. + b.z) * smoothstep(-.3, 1., l.y) + .03 * sin(l.x * 11. - t * 6. + b.z);
+  vec3 p = vec3(l, z);
+  float s = sin(b.y), k = cos(b.y); p = vec3(p.x * k + p.z * s, p.y, p.z * k - p.x * s);
+  s = sin(b.x); k = cos(b.x); p = vec3(p.x, p.y * k - p.z * s, p.y * s + p.z * k);
+  s = sin(a.w); k = cos(a.w); return vec3(p.x * k - p.y * s, p.x * s + p.y * k, p.z);
+}
+void main() {
+  info = c; tint = d; turn = 1.; vec2 p;
+  if (c.y == 2.) {
+    float v = grid.y, len = c.w;
+    vec2 d1 = vec2(cos(a.w), sin(a.w)), d2 = vec2(cos(b.x), sin(b.x));
+    vec2 way = normalize(mix(d1, d2, v)), side = vec2(-way.y, way.x);
+    p = a.xy + len * (d1 * v * (1. - .5 * v) + d2 * v * v * .5) + side * sin(v * 8.5 - t * 6.5 + b.z) * v * len * b.w;
+    turn = cos(v * 6. - t * 2.6 + b.z * 1.7);
+    p += (side * (grid.x - .5) * 2. * b.y) * (.3 + .7 * abs(turn)) * (1. - .25 * v);
+    uv = grid; normal = vec3(0., 0., 1.);
+  } else {
+    vec2 l = grid * 2. - 1.; vec3 q = sheet(l), n = cross(sheet(l + vec2(.05, 0.)) - q, sheet(l + vec2(0., .05)) - q);
+    normal = normalize(n); p = a.xy + q.xy * a.z * 1.02 / (1. + q.z * .2); uv = grid;
+  }
+  pos = p; gl_Position = vec4(p.x / size.x * 2. - 1., 1. - p.y / size.y * 2., 0., 1.);
+}`;
+  const SHEET_FS = `#version 300 es
+precision highp float; precision highp sampler2DArray;
+uniform sampler2DArray papers, foils; uniform sampler2D big; uniform vec2 size, sun;
+in vec2 uv; in vec3 normal; in vec2 pos; flat in vec4 info; flat in vec4 tint; in float turn;
+out vec4 o;
+void main() {
+  vec2 toSun = sun - pos; float near = exp(-dot(toSun, toSun) / (size.x * size.x * .09)); vec2 way = toSun / (length(toSun) + size.y * .5);
+  vec3 n = normalize(normal); if (n.z < 0.) n = -n;
+  if (info.y == 1.) {
+    vec4 f = texture(foils, vec3(uv, info.x)); if (f.a < .02) discard;
+    vec3 m = normalize(n + vec3((f.xy - .5) * 2.6, 0.)); vec3 r = reflect(vec3(0., 0., -1.), m);
+    // what the foil mirrors: hot roofs below, a pale horizon, blue above, and the sun
+    float up = -r.y, band = smoothstep(-.75, -.1, up) * (1. - .55 * smoothstep(.12, .85, up));
+    float glint = pow(max(dot(r, normalize(vec3(way * 1.1, .75))), 0.), 22.);
+    vec3 col = mix(vec3(.36, .14, .015), vec3(.98, .66, .09), band); col = mix(col, vec3(1., .86, .36), smoothstep(.62, 1., band) * .65);
+    col += vec3(.02, .05, .12) * smoothstep(.3, .9, up); col += vec3(1., .9, .6) * glint * 1.15 + vec3(.3, .2, .05) * near;
+    o = vec4(min(col, 1.) * tint.w, 1.) * f.a * info.z; return;
+  }
+  if (info.y == 2.) {
+    if (uv.y > .9 && abs(uv.x - .5) * 2. < (uv.y - .9) * 10.) discard;
+    float strip = step(.5, fract(uv.y * info.x)); vec3 col = mix(tint.rgb, mix(tint.rgb, vec3(1.), .55), strip * step(.5, info.x));
+    col *= (turn > 0. ? 1.05 : .74) + .22 * near; col += .16 * pow(abs(turn), 6.); col *= 1. - .25 * smoothstep(.3, .5, abs(uv.x - .5));
+    o = vec4(min(col, 1.), 1.) * info.z; return;
+  }
+  if (info.y == 3.) { float q = length(uv - .5) * 2.; float a = smoothstep(1., .93, q) * smoothstep(.14, .2, q); vec3 col = mix(vec3(1., .98, .92), tint.rgb, step(.62, q) * step(q, .84)); o = vec4(col, 1.) * a; return; }
+  vec4 s = info.x < 0. ? texture(big, uv) : texture(papers, vec3(uv, info.x)); if (s.a < .02) discard;
+  // sun behind the paper: it glows where the sheet faces the light, and each half of the bent sheet has its own tone
+  float through = abs(dot(n, normalize(vec3(way * .9, 1.)))); float side = dot(n.xy, way);
+  vec3 col = s.rgb * (.83 + .22 * through * through + .34 * side + .1 * near);
+  col += vec3(1., .97, .9) * pow(max(dot(n, normalize(vec3(way * .9, .9))), 0.), 40.) * .12 * s.a;
+  o = vec4(min(col, s.a) * tint.w, s.a * .97) * info.z;
+}`;
+  const LINE_VS = `#version 300 es
+layout(location=0) in vec2 grid;
+layout(location=1) in vec4 a; layout(location=2) in vec4 b; layout(location=3) in vec4 c; layout(location=4) in vec4 d; // start and bend, end and part of the way, width and shiver, colour
+uniform vec2 size; uniform float t, px;
+out vec4 col; out float side;
+vec2 way(float v) { return mix(mix(a.xy, a.zw, v), mix(a.zw, b.xy, v), v); }
+void main() {
+  float v = mix(b.z, b.w, grid.y); vec2 p = way(v), n = normalize(way(v + .01) - way(v - .01)); n = vec2(-n.y, n.x);
+  p += n * sin(v * 3.1416) * c.y * sin(t * 46. + v * 9.);
+  float wide = c.x + 1.2 / px; side = (grid.x - .5) * 2. * wide / c.x; p += n * (grid.x - .5) * wide;
+  col = d; gl_Position = vec4(p.x / size.x * 2. - 1., 1. - p.y / size.y * 2., 0., 1.);
+}`;
+  const LINE_FS = `#version 300 es
+precision mediump float; in vec4 col; in float side; out vec4 o;
+void main() { float a = col.a * (1. - smoothstep(.55, 1.5, abs(side))); o = vec4(col.rgb * a, a); }`;
+
+  const draws =
+    gl &&
+    (() => {
+      const program = (vs, fs) => {
+        const p = gl.createProgram();
+        for (const [type, text] of [
+          [gl.VERTEX_SHADER, vs],
+          [gl.FRAGMENT_SHADER, fs],
+        ]) {
+          const s = gl.createShader(type);
+          gl.shaderSource(s, text);
+          gl.compileShader(s);
+          gl.attachShader(p, s);
+        }
+        gl.linkProgram(p);
+        if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'shader');
+        return { p, at: (n) => gl.getUniformLocation(p, n) };
+      };
+      // one grid of nx by ny cells, drawn once for each instance
+      const layer = (prog, nx, ny, most) => {
+        const pts = [],
+          ids = [];
+        for (let y = 0; y <= ny; y++) for (let x = 0; x <= nx; x++) pts.push(x / nx, y / ny);
+        for (let y = 0; y < ny; y++)
+          for (let x = 0; x < nx; x++) {
+            const i = y * (nx + 1) + x;
+            ids.push(i, i + 1, i + nx + 1, i + 1, i + nx + 2, i + nx + 1);
+          }
+        const vao = gl.createVertexArray(),
+          data = new Float32Array(most * 16),
+          buffer = gl.createBuffer();
+        gl.bindVertexArray(vao);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pts), gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(0);
+        gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ids), gl.STATIC_DRAW);
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+        gl.bufferData(gl.ARRAY_BUFFER, data.byteLength, gl.DYNAMIC_DRAW);
+        for (let i = 0; i < 4; i++) {
+          gl.enableVertexAttribArray(i + 1);
+          gl.vertexAttribPointer(i + 1, 4, gl.FLOAT, false, 64, i * 16);
+          gl.vertexAttribDivisor(i + 1, 1);
+        }
+        let n = 0;
+        return {
+          add(...v) {
+            if (n < most) {
+              data.set(v, n * 16);
+              n++;
+            }
+          },
+          flush(set) {
+            gl.useProgram(prog.p);
+            set(prog.at);
+            gl.bindVertexArray(vao);
+            gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+            gl.bufferSubData(gl.ARRAY_BUFFER, 0, data, 0, n * 16);
+            gl.drawElementsInstanced(gl.TRIANGLES, ids.length, gl.UNSIGNED_SHORT, 0, n);
+            n = 0;
+          },
+        };
+      };
+      return { sheets: layer(program(SHEET_VS, SHEET_FS), 8, 16, 600), lines: layer(program(LINE_VS, LINE_FS), 1, 28, 500) };
+    })();
+  const PAPER_PX = G.touch.matches ? 192 : 320,
+    FOIL_PX = G.touch.matches ? 160 : 256;
+  const sketch = document.createElement('canvas');
+  sketch.width = sketch.height = PAPER_PX;
+  const sketchPad = sketch.getContext('2d', { willReadFrequently: true });
+  const thumbs = {}; // the same pictures, small, for the buttons and the list
+  const smooth = (target) => {
+    gl.texParameteri(target, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(target, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(target, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(target, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.generateMipmap(target);
+  };
+  const stack = (unit, S, n) => {
+    gl.activeTexture(gl.TEXTURE0 + unit);
+    gl.bindTexture(gl.TEXTURE_2D_ARRAY, gl.createTexture());
+    gl.texStorage3D(gl.TEXTURE_2D_ARRAY, Math.floor(Math.log2(S)) + 1, gl.RGBA8, S, S, n);
+  };
+  if (gl) {
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    stack(0, PAPER_PX, G.projects.length);
+  }
+  G.projects.forEach((p, i) => {
+    paintKite(sketchPad, PAPER_PX, p);
+    if (gl) gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, PAPER_PX, PAPER_PX, 1, gl.RGBA, gl.UNSIGNED_BYTE, sketch);
+    const t = (thumbs[p.id] = Object.assign(document.createElement('canvas'), { width: 88, height: 88 }));
+    t.getContext('2d').drawImage(sketch, 0, 0, 88, 88);
+  });
+  if (gl) {
+    smooth(gl.TEXTURE_2D_ARRAY);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    stack(1, FOIL_PX, 3);
+    for (let i = 0; i < 3; i++) gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, FOIL_PX, FOIL_PX, 1, gl.RGBA, gl.UNSIGNED_BYTE, paintFoil(FOIL_PX, i));
+    smooth(gl.TEXTURE_2D_ARRAY);
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  }
+  function paintBig(project) {
+    // the opened kite is shown large, so it gets its own, finer picture
+    const S = 768,
+      c = Object.assign(document.createElement('canvas'), { width: S, height: S });
+    paintKite(c.getContext('2d', { willReadFrequently: true }), S, project);
+    gl.activeTexture(gl.TEXTURE2);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+    smooth(gl.TEXTURE_2D);
+  }
+  const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+
+  /* ================= time: 0 is the first of January of the first year, END is the last evening of this one ================= */
+  const END = G.years.length;
+  const timeOf = (iso) => {
+    const y = +iso.slice(0, 4),
+      from = Date.UTC(y, 0, 1);
+    return y - G.first + (Date.parse(iso + 'T12:00Z') - from) / (Date.UTC(y + 1, 0, 1) - from);
+  };
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v)),
+    mix = (a, b, t) => a + (b - a) * t,
+    ease = (t) => t * t * (3 - 2 * t);
+
+  const kites = G.projects.map((p, i) => {
+    const r = G.random('kite' + p.id);
+    return {
+      p,
+      lang: G.langs.find((l) => l.name === p.lang),
+      layer: i,
+      colours: family(p.lang).map(rgb),
+      events: Object.entries(p.by)
+        .map(([d, n]) => [timeOf(d), n])
+        .sort((a, b) => a[0] - b[0]),
+      ph: r() * 6.28,
+      lean: (r() - 0.5) * 0.3,
+      long: 2.4 + r() * 1.8,
+      bands: r() > 0.5 ? 5 + Math.floor(r() * 5) : 0,
+      had: p.n,
+      extra: 0,
+      x: 0,
+      y: 0,
+      vx: 0,
+      vy: 0,
+      roll: 0,
+      spin: 0,
+      out: 1,
+      want: 1,
+      mode: 'up',
+      size: 0,
+      goal: { x: 0, y: 0, size: 0 },
+      pull: 0,
+    };
+  });
+  const kiteOf = Object.fromEntries(kites.map((k) => [k.p.id, k]));
+
+  /* Gold: one kite stands for a fixed amount of private work. The amount is chosen so that the sky can hold them. */
+  const GOLD_EACH = [10, 20, 25, 50, 100, 200, 250, 500, 1000].find((n) => G.private / n <= (innerWidth < 700 ? 38 : 78)) || 2000;
+  const trains = G.years
+    .flatMap((year, i) => {
+      const days = D.days.filter(([d]) => +d.slice(0, 4) === year),
+        other = days.map(([, all, open]) => Math.max(0, all - open)),
+        whole = G.sum(other) || 1;
+      const n = Math.ceil(D.priv[year] / GOLD_EACH),
+        per = Math.ceil(n / Math.ceil(n / 19));
+      let j = 0,
+        run = 0;
+      const born = Array.from({ length: n }, (_, k) => {
+        while (j < days.length - 1 && run + other[j] < (whole * k) / n + 0.001) run += other[j++];
+        return days.length ? timeOf(days[j][0]) : i + 0.5;
+      });
+      return Array.from({ length: Math.ceil(n / per) || 0 }, (_, k) => ({ units: born.slice(k * per, (k + 1) * per) }));
+    })
+    .map((train, i) => {
+      train.ph = i * 1.7;
+      train.dx = train.dy = train.vx = train.vy = 0;
+      train.from = { x: 0, y: 0 };
+      train.bend = { x: 0, y: 0 };
+      train.top = { x: 0, y: 0 };
+      train.units = train.units.map((born, j) => {
+        const r = G.random(`gold${i}/${j}`);
+        return {
+          gold: true,
+          train,
+          j,
+          born,
+          layer: (i + j) % 3,
+          ph: r() * 6.28,
+          lean: (r() - 0.5) * 0.16,
+          out: 1,
+          want: 1,
+          mode: 'up',
+          x: 0,
+          y: 0,
+          vx: 0,
+          vy: 0,
+          ox: 0,
+          oy: 0,
+          ovx: 0,
+          ovy: 0,
+          roll: 0,
+          spin: 0,
+          size: 0,
+          at: 1,
+        };
+      });
+      return train;
+    });
+  const gold = trains.flatMap((t) => t.units);
+
+  let W = 0,
+    H = 0,
+    time = END,
+    playing = 0,
+    lang = null,
+    opened = null,
+    clock = 3,
+    zoom = 1,
+    unit = 1,
+    goldSize = 40;
+  let held = null,
+    blade = null,
+    hover = null,
+    runner = null,
+    guest = null; // a kite in the hand, the cutting thread, the kite under the pointer, the paper disc of the demo and its kite
+  const wind = { x: -999, y: -999, vx: 0, vy: 0 },
+    scraps = [];
+  const spoolOf = {}; // language -> its button, filled with the controls
+  const visible = (k) => k.events[0][0] <= time && (!lang || k.p.lang === lang);
+  const hadBy = (k, t) => k.events.reduce((a, [at, n]) => a + (at <= t ? n : 0), 0);
+  const halfWidth = (n) => (17 + 5.6 * Math.sqrt(n)) * unit;
+
+  /* ================= who flies where ================= */
+  // The gold spool stands in the middle and its lines rise like a fountain, longest first: end and bend as shares of the sky.
+  const ARCS = [
+    [0.945, 0.1, 0.55, -0.2],
+    [0.13, 0.42, 0.43, 0.2],
+    [0.87, 0.42, 0.6, 0.2],
+    [0.33, 0.09, 0.47, -0.16],
+    [0.5, 0.1, 0.505, 0.5],
+    [0.585, 0.3, 0.52, 0.5],
+    [0.42, 0.36, 0.48, 0.55],
+    [0.66, 0.5, 0.53, 0.55],
+  ];
+  // The spools: the languages share both sides of the gold one so that each side holds about as many kites.
+  const seats = (() => {
+    const left = [],
+      right = [],
+      count = (side) => side.reduce((a, l) => a + l.projects.length, 0);
+    for (const l of [...G.langs].sort((a, b) => b.projects.length - a.projects.length)) (count(left) <= count(right) ? left : right).push(l);
+    return [...left, null, ...right.reverse()];
+  })();
+  function anchorOf(button, i, n) {
+    // the line comes out of the spool, or from behind the wall if the spool stands lower
+    const c = canvas.getBoundingClientRect(),
+      b = button?.getBoundingClientRect();
+    if (!b?.width) return { x: ((i + 0.5) / n) * W, y: H + 20 };
+    return { x: b.left - c.left + b.width / 2, y: Math.min(H + 24, b.top - c.top + 26) };
+  }
+  function titleBox() {
+    const c = canvas.getBoundingClientRect(),
+      t = document.querySelector('.title').getBoundingClientRect();
+    return { r: t.right - c.left + 16, b: t.bottom - c.top + 12 };
+  }
+  function layout() {
+    unit = clamp(Math.sqrt((W * H) / (1905 * 690)), 0.47, 1.16);
+    const title = titleBox(),
+      narrow = W < 700;
+    let goldAnchor;
+    seats.forEach((l, i) => {
+      const a = anchorOf(spoolOf[l ? l.name : 'gold'], i, seats.length);
+      if (l) l.anchor = a;
+      else goldAnchor = a;
+    });
+
+    // the gold covers the same share of the paper in the sky as private work has in the total
+    const open = kites.reduce((a, k) => a + halfWidth(k.p.n) ** 2, 0);
+    goldSize = Math.sqrt((open * G.private) / Math.max(1, G.total - G.private) / Math.max(1, gold.length));
+
+    // the gold lines rise at the right and lean over the whole sky, the longest one on the outside
+    const long = [...trains].sort((a, b) => b.units.length - a.units.length);
+    long.forEach((train, i) => {
+      const r = G.random('arc' + i),
+        [tx, ty, bx, by] = ARCS[i] || [0.2 + r() * 0.6, 0.2 + r() * 0.3, 0.5, 0.4],
+        y0 = narrow ? title.b - 10 : 0;
+      train.from = goldAnchor;
+      train.top = { x: clamp(W * tx, ty < 0.3 && !narrow ? title.r + goldSize : goldSize, W - goldSize - 6), y: y0 + goldSize * 0.6 + (H - y0) * ty };
+      train.bend = { x: W * bx, y: y0 + (H - y0) * by };
+      if (!narrow && train.top.x < title.r) {
+        train.top.y = Math.max(train.top.y, title.b + goldSize * 1.4);
+        train.bend.y = Math.max(train.bend.y, title.b);
+      } // both stay clear of the words
+      else if (!narrow) train.bend.x = Math.max(train.bend.x, title.r + goldSize);
+      const road = [0];
+      let old = along(train, 0);
+      for (let j = 1; j <= 40; j++) {
+        const p = along(train, j / 40);
+        road.push(road[j - 1] + Math.hypot(p.x - old.x, p.y - old.y));
+        old = p;
+      }
+      const gap = Math.min(goldSize * 1.5, (road[40] * 0.8) / Math.max(1, train.units.length - 1));
+      train.units.forEach((g, j) => {
+        const far = road[40] - (train.units.length - 1 - j) * gap,
+          k = Math.max(
+            1,
+            road.findIndex((q) => q >= far - 0.01),
+          );
+        g.at = (k - 1 + (far - road[k - 1]) / (road[k] - road[k - 1])) / 40;
+      });
+    });
+    // each language flies above its own spool, but the neighbours mix at the edges
+    let before = 0;
+    const placed = [],
+      share = (l) => Math.pow(l.projects.length, 0.6),
+      wide = G.langs.reduce((a, l) => a + share(l), 0),
+      top = narrow ? title.b + 8 : 40,
+      low = H - (narrow ? 84 : 150) * Math.min(1, H / 640);
+    const span = {};
+    seats.filter(Boolean).forEach((l) => {
+      span[l.name] = [before, share(l) / wide];
+      before += share(l) / wide;
+    });
+    const foil = gold.map((g) => along(g.train, g.at));
+    for (const k of [...kites].sort((a, b) => b.p.n - a.p.n)) {
+      const r = G.random('home' + k.p.id),
+        q = halfWidth(k.p.n),
+        [start, part] = span[k.p.lang];
+      let best = null;
+      for (let i = 0; i < 70; i++) {
+        const u = start + part * r() + (r() - 0.5) * 0.24,
+          x = clamp(mix(0.02, 0.98, u) * W, q + 14, W - q - 14),
+          y = mix(top + q, low - q * 0.6, Math.pow(r(), 0.8));
+        if (x - q < title.r && y - q < title.b) continue;
+        let room = 60;
+        for (const o of placed) room = Math.min(room, Math.hypot((x - o.x) * 0.92, y - o.y) - (q + o.q) * 0.92);
+        for (const p of foil) {
+          room = Math.min(room, Math.hypot(x - p.x, y - p.y) - (q + goldSize) * 0.7 + 26);
+        } // rather in the free sky than in front of the gold
+        const score = room - Math.abs(u - start - part / 2) * 70;
+        if (!best || score > best.score) best = { x, y, q, score };
+      }
+      best ||= { x: W * 0.6, y: (top + low) / 2, q };
+      placed.push(best);
+      k.home = { x: best.x, y: best.y };
+    }
+
+    aim();
+  }
+  const along = (t, s) => {
+    const a = (1 - s) * (1 - s),
+      b = 2 * s * (1 - s),
+      c = s * s;
+    return { x: t.from.x * a + t.bend.x * b + t.top.x * c, y: t.from.y * a + t.bend.y * b + t.top.y * c };
+  };
+
+  // Where everything wants to be now: after a new year, a chosen skill, an opened project or a new size.
+  function aim() {
+    const up = kites.filter(visible),
+      few = up.length / kites.length;
+    zoom = lang ? 1 : mix(1.6, 1, Math.sqrt(few));
+    for (const k of kites) {
+      k.want = visible(k) ? 1 : 0;
+      k.had = (k.want ? hadBy(k, time) : k.had) + k.extra;
+      k.goal = { x: k.home.x, y: k.home.y, size: halfWidth(k.had) * zoom };
+    }
+    for (const g of gold) g.want = !lang && g.born <= time ? 1 : 0;
+    if (lang && up.length) spread(up);
+    if (opened) {
+      Object.assign(opened.goal, openSpot());
+      opened.want = 1;
+    }
+    if (guest) Object.assign(guest.goal, { x: W * (W < 700 ? 0.5 : 0.7), y: H * 0.56, size: Math.max(guest.goal.size, 84 * Math.min(1, unit * 1.2)) }); // the kite of the demo comes to the front
+  }
+  function spread(up) {
+    // the chosen kites come to the front in rows that use the whole sky
+    const title = titleBox(),
+      side = W > 800;
+    const x0 = side ? title.r : 12,
+      y0 = side ? 24 : title.b,
+      x1 = W - (side ? 40 : 12),
+      y1 = H - shelfHeight() - 40,
+      n = up.length;
+    let rows = 1,
+      best = 0;
+    for (let q = 1; q <= 8; q++) {
+      const s = Math.min((x1 - x0) / Math.ceil(n / q), ((y1 - y0) / q) * 1.05);
+      if (s > best) {
+        best = s;
+        rows = q;
+      }
+    }
+    const most = Math.max(...up.map((k) => halfWidth(k.had))),
+      cols = Math.ceil(n / rows),
+      byPlace = [...up].sort((a, b) => a.home.x - b.home.x);
+    byPlace.forEach((k, i) => {
+      const row = Math.floor(i / cols),
+        here = Math.min(cols, n - row * cols),
+        col = i - row * cols;
+      k.goal = {
+        x: mix(x0, x1, (col + 0.5) / here),
+        y: mix(y0, y1, (row + 0.5) / rows) + (col % 2 ? 1 : -1) * best * 0.06,
+        size: Math.min(150, best * 0.47) * mix(0.62, 1, halfWidth(k.had) / most),
+      };
+    });
+  }
+  function rest() {
+    // everything at its place at once: the first picture, and every picture for people who want no movement
+    for (const k of kites) {
+      k.out = k.want;
+      k.mode = 'up';
+      k.size = k.goal.size;
+      const p = target(k);
+      k.x = p.x;
+      k.y = p.y;
+      k.vx = k.vy = k.spin = 0;
+      k.roll = turnOf(k);
+    }
+    for (const g of gold) {
+      g.out = g.want;
+      g.mode = 'up';
+      g.ox = g.oy = g.ovx = g.ovy = g.spin = 0;
+      g.size = goldSize * zoom;
+      const p = goldPlace(g);
+      g.x = p.x;
+      g.y = p.y;
+      g.roll = g.lean;
+    }
+    scraps.length = 0;
+  }
+
+  /* ================= how they move ================= */
+  const anchor = (k) => k.lang.anchor;
+  function target(k) {
+    const e = ease(k.out),
+      a = anchor(k),
+      low = H + k.size * 2.5 + 30;
+    const sway = held?.kite === k ? 0 : (10 + k.size * 0.12) * e;
+    return { x: mix(a.x, k.goal.x, e) + Math.sin(clock * 0.62 + k.ph) * sway, y: mix(low, k.goal.y, e) + Math.sin(clock * 0.9 + k.ph * 2) * sway * 0.6 };
+  }
+  const turnOf = (k) => {
+    const a = anchor(k);
+    return clamp(Math.atan2(k.x - a.x, Math.max(60, a.y - k.y)) * (lang ? 0.24 : 0.5), -0.7, 0.7) + k.lean + Math.sin(clock * 0.8 + k.ph) * 0.05;
+  };
+  function goldPlace(g) {
+    const e = ease(g.out),
+      t = g.train,
+      p = along(t, g.at * e),
+      s = g.at * e,
+      wave = Math.sin(clock * 1.1 + t.ph - g.at * 7);
+    return { x: p.x + t.dx * s * s + wave * 7 * s, y: p.y + t.dy * s * s + Math.cos(clock * 0.9 + t.ph - g.at * 6) * 9 * s };
+  }
+  function gustAt(x, y, reach) {
+    const dx = x - wind.x,
+      dy = y - wind.y,
+      f = Math.exp(-(dx * dx + dy * dy) / (reach * reach));
+    return [wind.vx * f, wind.vy * f];
+  }
+
+  function step(dt) {
+    let moving = false;
+    const reach = Math.max(130, W * 0.13);
+    for (const k of kites) {
+      if (k.mode === 'loose') {
+        fall(k, dt);
+        moving = true;
+        continue;
+      }
+      if (k.mode === 'gone') {
+        k.wait -= dt;
+        moving = true;
+        if (k.wait > 0) continue;
+        k.mode = 'up';
+        k.out = 0;
+        k.x = anchor(k).x;
+        k.y = H + k.size * 3;
+        k.vx = k.vy = k.spin = 0;
+      }
+      if (k.out !== k.want) {
+        k.out = clamp(k.out + (Math.sign(k.want - k.out) * dt) / 1.25, 0, 1);
+        moving = true;
+      }
+      if (Math.abs(k.goal.size - k.size) > 0.4) moving = true;
+      k.size += (k.goal.size - k.size) * Math.min(1, dt * 5);
+      let p = target(k),
+        strong = 9,
+        damp = 4.4;
+      const holding = held?.kite === k;
+      if (holding) {
+        p = { x: held.x, y: held.y };
+        strong = 70;
+        damp = 13;
+      }
+      const [gx, gy] = holding || k === opened ? [0, 0] : gustAt(k.x, k.y, reach);
+      k.vx += ((p.x - k.x) * strong - k.vx * damp + gx * 6) * dt;
+      k.vy += ((p.y - k.y) * strong - k.vy * damp + gy * 6) * dt;
+      k.x += k.vx * dt;
+      k.y += k.vy * dt;
+      const fast = Math.hypot(k.vx, k.vy);
+      let to = k === opened ? 0 : turnOf(k) + clamp(k.vx * 0.0014, -0.5, 0.5);
+      if (holding && fast > 160) to = mix(to, Math.atan2(k.vx, -k.vy), clamp((fast - 160) / 700, 0, 0.8)); // a fighter kite darts where its nose points
+      const turn = Math.atan2(Math.sin(to - k.roll), Math.cos(to - k.roll));
+      k.spin += (turn * 46 - k.spin * 9) * dt;
+      k.roll += k.spin * dt;
+      k.pull *= Math.exp(-dt * 3.2);
+      if (fast > 26 || k.pull > 0.05) moving = true;
+    }
+    for (const t of trains) {
+      const mine = held?.kite.gold && held.kite.train === t,
+        wx = mine ? held.dx * 0.55 : 0,
+        wy = mine ? held.dy * 0.55 : 0; // the gold pulls back
+      t.vx += ((wx - t.dx) * 16 - t.vx * 5) * dt;
+      t.vy += ((wy - t.dy) * 16 - t.vy * 5) * dt;
+      t.dx += t.vx * dt;
+      t.dy += t.vy * dt;
+      if (Math.hypot(t.vx, t.vy) > 12) moving = true;
+    }
+    for (const g of gold) {
+      if (g.mode === 'loose') {
+        fall(g, dt);
+        moving = true;
+        continue;
+      }
+      if (g.mode === 'gone') {
+        g.wait -= dt;
+        moving = true;
+        if (g.wait > 0) continue;
+        g.mode = 'up';
+        g.out = 0;
+        g.ox = g.oy = g.ovx = g.ovy = g.spin = 0;
+      }
+      if (g.out !== g.want) {
+        g.out = clamp(g.out + (Math.sign(g.want - g.out) * dt) / 1.6, 0, 1);
+        moving = true;
+      }
+      g.size += (goldSize * zoom - g.size) * Math.min(1, dt * 5);
+      const [gx, gy] = gustAt(g.x, g.y, reach);
+      g.ovx += (-g.ox * 26 - g.ovx * 4.6 + gx * 5) * dt;
+      g.ovy += (-g.oy * 26 - g.ovy * 4.6 + gy * 5) * dt;
+      g.ox += g.ovx * dt;
+      g.oy += g.ovy * dt;
+      const p = goldPlace(g);
+      g.x = p.x + g.ox;
+      g.y = p.y + g.oy;
+      const to = g.lean - 0.1 + clamp((g.ovx + g.train.vx) * 0.002, -0.5, 0.5) + Math.sin(clock * 1.1 + g.train.ph - g.at * 7) * 0.09;
+      g.spin += ((to - g.roll) * 40 - g.spin * 8) * dt;
+      g.roll += g.spin * dt;
+      if (Math.hypot(g.ovx, g.ovy) > 14) moving = true;
+    }
+    for (const s of scraps) {
+      s.life -= dt / 1.3;
+      s.vy += 420 * dt;
+      s.vx *= 1 - dt;
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+    }
+    while (scraps[0]?.life <= 0) scraps.shift();
+    if (blade) {
+      for (const b of blade.trail) b.life -= dt * 3.4;
+      blade.trail = blade.trail.filter((b) => b.life > 0);
+      if (!blade.down && !blade.trail.length) blade = null;
+    }
+    wind.vx *= Math.exp(-dt * 5);
+    wind.vy *= Math.exp(-dt * 5);
+    if (runner) {
+      runner.at += dt / 1.8;
+      if (runner.at >= 1) arrive();
+    }
+    return moving || scraps.length > 0 || !!blade || !!held || !!runner || Math.hypot(wind.vx, wind.vy) > 30;
+  }
+  function fall(k, dt) {
+    // a loose kite swings down like a leaf, turning over as it goes
+    k.age += dt;
+    k.vy += (150 + k.size * 1.1 - k.vy) * 2.2 * dt;
+    k.vx += (-46 + Math.sin(k.age * 3.1 + k.ph) * 210 - k.vx) * 2 * dt;
+    k.x += k.vx * dt;
+    k.y += (k.vy - Math.abs(Math.cos(k.age * 3.1 + k.ph)) * 60) * dt;
+    k.roll += k.tumble * dt;
+    if (k.y > H + k.size * 2.6) {
+      k.mode = 'gone';
+      k.wait = 0.45 + (k.j || 0) * 0.05;
+    }
+  }
+
+  /* ================= cutting ================= */
+  const lineOf = (k) => {
+    // three points of the curve from the hand to the kite
+    const a = anchor(k),
+      dx = k.x - a.x,
+      dy = k.y - a.y,
+      len = Math.hypot(dx, dy) || 1,
+      sag = len * (held?.kite === k ? 0.015 : 0.075) * clamp(dx / 80, -1, 1);
+    return [a.x, a.y, (a.x + k.x) / 2 - (dy / len) * sag, (a.y + k.y) / 2 + (dx / len) * sag, k.x, k.y - k.size * 0.12];
+  };
+  const onLine = ([ax, ay, bx, by, cx, cy], s) => [
+    (1 - s) * (1 - s) * ax + 2 * s * (1 - s) * bx + s * s * cx,
+    (1 - s) * (1 - s) * ay + 2 * s * (1 - s) * by + s * s * cy,
+  ];
+  const trainLine = (t) => [t.from.x, t.from.y, t.bend.x + t.dx * 0.25, t.bend.y + t.dy * 0.25, t.top.x + t.dx, t.top.y + t.dy];
+  function crossing(line, x1, y1, x2, y2) {
+    // where a stroke of the pointer crosses the curve, or -1
+    let [px, py] = onLine(line, 0);
+    for (let i = 1; i <= 16; i++) {
+      const [qx, qy] = onLine(line, i / 16),
+        d = (x2 - x1) * (qy - py) - (y2 - y1) * (qx - px);
+      if (d) {
+        const u = ((px - x1) * (qy - py) - (py - y1) * (qx - px)) / d,
+          v = ((px - x1) * (y2 - y1) - (py - y1) * (x2 - x1)) / d;
+        if (u >= 0 && u <= 1 && v >= 0 && v <= 1) return (i - 1 + v) / 16;
+      }
+      px = qx;
+      py = qy;
+    }
+    return -1;
+  }
+  function setLoose(k, vx, vy) {
+    k.mode = 'loose';
+    k.age = 0;
+    k.tumble = (Math.random() > 0.5 ? 1 : -1) * (1.2 + Math.random() * 2.6);
+    k.vx = vx;
+    k.vy = vy;
+  }
+  function cutAlong(x1, y1, x2, y2) {
+    const push = clamp((x2 - x1) * 6, -260, 260);
+    let free = [];
+    for (const k of kites) {
+      if (k.mode !== 'up' || k.out < 0.6 || k === opened) continue;
+      const line = lineOf(k),
+        s = crossing(line, x1, y1, x2, y2);
+      if (s < 0) continue;
+      const [x, y] = onLine(line, s);
+      scraps.push({ line, x, y, vx: push * 0.4, vy: -40, life: 1, colour: k.colours[0] });
+      k.rope = clamp(Math.hypot(k.x - x, k.y - y), 20, 150);
+      setLoose(k, push + (Math.random() - 0.5) * 60, -70);
+      free.push(k);
+    }
+    for (const t of trains) {
+      const line = trainLine(t),
+        s = crossing(line, x1, y1, x2, y2);
+      if (s < 0) continue;
+      const off = t.units.filter((g) => g.mode === 'up' && g.out > 0.6 && g.at >= s);
+      if (!off.length) continue;
+      const [x, y] = onLine(line, s);
+      scraps.push({ line, x, y, vx: push * 0.4, vy: -40, life: 1, colour: [1, 0.86, 0.4] });
+      off.forEach((g) => setLoose(g, push + (Math.random() - 0.5) * 220, -90 - Math.random() * 60));
+      free = free.concat(off);
+    }
+    if (free.length) onCut(free);
+  }
+
+  /* ================= one picture ================= */
+  const order = [...kites];
+  function draw({ dt, w, h, px }) {
+    let moving = false;
+    if (dt) {
+      clock += dt;
+      if (playing) advance(dt);
+      const n = clamp(Math.ceil(dt * 60), 1, 5);
+      for (let i = 0; i < n; i++) moving = step(dt / n) || moving;
+    }
+    const { sheets, lines } = draws;
+    /* lines */
+    const thread = (l, s0, s1, wide, shiver, c, a) => lines.add(l[0], l[1], l[2], l[3], l[4], l[5], s0, s1, wide, shiver, 0, 0, c[0], c[1], c[2], a);
+    const white = [1, 0.97, 0.9];
+    for (const t of trains) {
+      let far = 0;
+      for (const g of t.units) if (g.mode === 'up') far = Math.max(far, g.at * ease(g.out));
+      if (far > 0.01) thread(trainLine(t), 0, far, 1.7, 0, [1, 0.9, 0.55], 0.95);
+    }
+    for (const k of kites) {
+      if (k.mode === 'up' && k.out > 0.02)
+        thread(
+          lineOf(k),
+          0,
+          1,
+          k === held?.kite || k === hover || k === opened ? 2 : 1.15,
+          k.pull * 5,
+          k === held?.kite || k === hover ? white : k.colours[0].map((v) => mix(v, 1, 0.55)),
+          k === opened || k === hover ? 1 : 0.8,
+        );
+      if (k.mode === 'loose')
+        thread([k.x, k.y, k.x - k.vx * 0.12, k.y + k.rope * 0.5, k.x - k.vx * 0.3 + Math.sin(k.age * 5) * 18, k.y + k.rope], 0, 1, 1.15, 0, white, 0.9);
+    }
+    for (const s of scraps)
+      thread(
+        [s.line[0], s.line[1], mix(s.line[0], s.x, 0.6) + 20, Math.max(s.line[3], s.y), s.x, s.y],
+        0,
+        1,
+        1.15,
+        0,
+        s.colour.map((v) => mix(v, 1, 0.5)),
+        s.life,
+      );
+
+    /* sheets, from the back to the front */
+    const ribbon = (k, dir, length, wide, c, bands, ph) => {
+      const s = Math.sin(k.roll),
+        q = Math.cos(k.roll);
+      sheets.add(
+        k.x - s * 0.86 * k.size,
+        k.y + q * 0.86 * k.size,
+        k.size,
+        k.roll + Math.PI / 2 + dir,
+        Math.PI / 2 + 0.55 + clamp(k.vx * -0.004, -1.2, 1.2) + dir * 0.6,
+        wide,
+        k.ph + ph,
+        0.12,
+        bands,
+        TAIL,
+        1,
+        length,
+        c[0],
+        c[1],
+        c[2],
+        1,
+      );
+    };
+    for (const g of gold) {
+      if (g.mode === 'gone' || g.out < 0.02) continue;
+      if (g === g.train.units.at(-1)) {
+        ribbon(g, 0.25, g.size * 4.4, 2.6 * unit, [1, 0.8, 0.22], 0, 0);
+        ribbon(g, -0.2, g.size * 3.6, 2.6 * unit, [0.93, 0.2, 0.16], 0, 2);
+      }
+      const loose = g.mode === 'loose';
+      sheets.add(
+        g.x,
+        g.y,
+        g.size,
+        g.roll,
+        loose ? Math.sin(g.age * 4 + g.ph) * 1.3 : 0.16 + Math.sin(clock * 0.8 + g.ph) * 0.12,
+        loose ? g.age * 3 + g.ph : Math.sin(clock * 0.7 + g.ph) * 0.3 + clamp(g.ovx * 0.004, -0.6, 0.6),
+        g.ph,
+        0.34,
+        g.layer,
+        GOLD,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+      );
+    }
+    const front = (k) => (k === opened ? 3 : k === held?.kite ? 2 : k === guest ? 1 : 0);
+    order.sort((a, b) => front(a) - front(b) || a.size - b.size);
+    for (const k of order) {
+      if (k.mode === 'gone' || (k.mode === 'up' && k.out < 0.02)) continue;
+      const [m, s] = k.colours,
+        loose = k.mode === 'loose',
+        long = k.size * k.long * (lang ? 0.7 : 1),
+        wide = 1.4 + Math.min(k.size, 70) * 0.055 + Math.max(0, k.size - 70) * 0.025;
+      ribbon(k, 0.16, long, wide, s, k.bands, 0);
+      if (k.had > 13) ribbon(k, -0.22, long * 0.78, wide, m, 0, 2.4);
+      sheets.add(
+        k.x,
+        k.y,
+        k.size * (1 + k.pull * 0.12),
+        k.roll,
+        loose ? Math.sin(k.age * 3.6 + k.ph) * 1.2 : 0.2 + Math.sin(clock * 0.75 + k.ph) * 0.1,
+        loose ? k.age * 2.7 + k.ph : Math.sin(clock * 0.6 + k.ph) * 0.34 + clamp(k.vx * 0.0016, -0.7, 0.7),
+        k.ph,
+        0.55,
+        k === opened ? -1 : k.layer,
+        PAPER,
+        1,
+        0,
+        0,
+        0,
+        0,
+        k === hover ? 1.08 : 1,
+      );
+    }
+    if (runner) {
+      const [x, y] = onLine(lineOf(runner.kite), ease(clamp(runner.at, 0, 1)));
+      sheets.add(x, y, 24, Math.sin(clock * 9) * 0.3, 0.5, Math.sin(clock * 7) * 0.6, 0, 0.2, 0, DISC, 1, 0, ...runner.kite.colours[0], 1);
+    }
+
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    lines.flush((at) => {
+      gl.uniform2f(at('size'), w, h);
+      gl.uniform1f(at('t'), clock);
+      gl.uniform1f(at('px'), px);
+    });
+    sheets.flush((at) => {
+      gl.uniform2f(at('size'), w, h);
+      gl.uniform2f(at('sun'), SUN.x * w, SUN.y * h);
+      gl.uniform1f(at('t'), clock);
+      gl.uniform1i(at('papers'), 0);
+      gl.uniform1i(at('foils'), 1);
+      gl.uniform1i(at('big'), 2);
+    });
+    if (blade?.trail.length > 1) {
+      for (let i = 1; i < blade.trail.length; i++) {
+        const a = blade.trail[i - 1],
+          b = blade.trail[i];
+        thread([a.x, a.y, (a.x + b.x) / 2, (a.y + b.y) / 2, b.x, b.y], 0, 1, 1 + 3.4 * b.life, 0, white, b.life);
+      }
+      lines.flush((at) => {
+        gl.uniform2f(at('size'), w, h);
+        gl.uniform1f(at('t'), clock);
+        gl.uniform1f(at('px'), px);
+      });
+    }
+    moveTag();
+    return moving || playing ? true : G.calm.matches ? false : 'idle';
+  }
+
+  /* ================= the wall and what stands on it ================= */
+  const $ = (sel) => document.querySelector(sel);
+  const plain = (name) => (name === 'Other' ? 'Other files' : name);
+  function paintSpool(c, w, h, colour, second, full) {
+    // a wooden spool with thread, lying on the wall; full = 0..1
+    const r = G.random(colour + second),
+      mid = h * 0.52,
+      R = h * mix(0.24, 0.36, full),
+      disc = h * 0.42;
+    let g;
+    g = c.createRadialGradient(0, 0, 0, 0, 0, 1);
+    g.addColorStop(0, 'rgba(70,30,20,.6)');
+    g.addColorStop(0.6, 'rgba(70,30,20,.35)');
+    g.addColorStop(1, 'rgba(70,30,20,0)');
+    c.save();
+    c.translate(w * 0.46, h * 0.93);
+    c.scale(w * 0.44, h * 0.1);
+    c.fillStyle = g;
+    c.fillRect(-1, -1, 2, 2);
+    c.restore();
+    const wood = (y0, y1) => {
+      const q = c.createLinearGradient(0, y0, 0, y1);
+      q.addColorStop(0, '#ffe2ae');
+      q.addColorStop(0.25, '#d99a4e');
+      q.addColorStop(0.7, '#a35c26');
+      q.addColorStop(1, '#5a2a12');
+      return q;
+    };
+    for (const [x0, x1] of [
+      [0.02, 0.24],
+      [0.76, 0.98],
+    ]) {
+      // turned handles with a knob
+      c.fillStyle = wood(mid - h * 0.08, mid + h * 0.08);
+      c.beginPath();
+      c.roundRect(w * x0, mid - h * 0.065, w * (x1 - x0), h * 0.13, h * 0.05);
+      c.fill();
+      const k = x0 < 0.5 ? x0 + 0.035 : x1 - 0.035;
+      c.fillStyle = wood(mid - h * 0.11, mid + h * 0.11);
+      c.beginPath();
+      c.ellipse(w * k, mid, w * 0.034, h * 0.11, 0, 0, 7);
+      c.fill();
+      c.fillStyle = 'rgba(70,25,10,.5)';
+      for (const q of [0.4, 0.55]) c.fillRect(w * mix(x0, x1, q), mid - h * 0.065, 1.2, h * 0.13);
+    }
+    const wheel = (x) => {
+      c.fillStyle = '#5a2a12';
+      c.beginPath();
+      c.ellipse(x + w * 0.016, mid, w * 0.052, disc, 0, 0, 7);
+      c.fill();
+      c.fillStyle = wood(mid - disc, mid + disc);
+      c.beginPath();
+      c.ellipse(x, mid, w * 0.05, disc, 0, 0, 7);
+      c.fill();
+      c.strokeStyle = second;
+      c.lineWidth = h * 0.045;
+      c.beginPath();
+      c.ellipse(x, mid, w * 0.035, disc * 0.78, 0, 0, 7);
+      c.stroke();
+      c.strokeStyle = 'rgba(255,240,205,.7)';
+      c.lineWidth = 1;
+      c.beginPath();
+      c.ellipse(x, mid, w * 0.05, disc, 0, -2.6, -0.6);
+      c.stroke();
+    };
+    wheel(w * 0.74);
+    const x0 = w * 0.27,
+      x1 = w * 0.73,
+      barrel = new Path2D();
+    barrel.moveTo(x0, mid - R * 0.86);
+    barrel.quadraticCurveTo(w * 0.5, mid - R * 1.24, x1, mid - R * 0.86);
+    barrel.lineTo(x1, mid + R * 0.86);
+    barrel.quadraticCurveTo(w * 0.5, mid + R * 1.24, x0, mid + R * 0.86);
+    barrel.closePath();
+    c.save();
+    c.clip(barrel);
+    c.fillStyle = colour;
+    c.fillRect(0, 0, w, h);
+    for (let x = x0 - 6; x < x1 + 4; x += 1.7) {
+      c.strokeStyle = r() > 0.5 ? `rgba(255,255,255,${0.1 + r() * 0.3})` : `rgba(30,0,30,${0.1 + r() * 0.28})`;
+      c.lineWidth = 0.9;
+      const lean = (r() - 0.5) * 9;
+      c.beginPath();
+      c.moveTo(x + lean, mid - h * 0.5);
+      c.quadraticCurveTo(x + 3, mid, x + 4 - lean, mid + h * 0.5);
+      c.stroke();
+    }
+    g = c.createLinearGradient(0, mid - R, 0, mid + R);
+    g.addColorStop(0, 'rgba(255,255,240,.15)');
+    g.addColorStop(0.2, 'rgba(255,255,240,.62)');
+    g.addColorStop(0.42, 'rgba(255,255,255,0)');
+    g.addColorStop(1, 'rgba(40,0,40,.6)');
+    c.fillStyle = g;
+    c.fillRect(0, 0, w, h);
+    c.restore();
+    wheel(w * 0.26);
+  }
+  const most = Math.max(...G.langs.map((l) => l.commits));
+  for (const l of seats) {
+    const [m, s] = l ? family(l.name) : ['#f0ab12', '#dc1829'],
+      face = Object.assign(document.createElement('canvas'), { width: 224, height: 144 }),
+      c = face.getContext('2d');
+    c.scale(2, 2);
+    paintSpool(c, 112, 72, m, l?.name === 'Go' ? '#9aa3ad' : s, l ? Math.sqrt(l.commits / most) : 1);
+    const b = l
+      ? G.el('button', { className: 'spool' }, face, G.el('b', {}, plain(l.name)), G.el('span', {}, G.many(l.projects.length, 'kite')))
+      : G.el('button', { className: 'spool gold', id: 'private' }, face, G.el('b', {}, 'Private work'), G.el('span', {}, G.num(G.private)));
+    if (l) {
+      b.dataset.lang = l.name;
+      b.setAttribute('aria-pressed', 'false');
+      b.onclick = () => choose(lang === l.name ? null : l.name);
+    } else {
+      b.setAttribute('aria-expanded', 'false');
+      b.onclick = () => openPrivate(b);
+    }
+    spoolOf[l ? l.name : 'gold'] = b;
+    $('.ledge').append(b);
+  }
+  for (const [i, y] of G.years.entries()) {
+    const b = G.el('button', { className: 'year' }, G.el('b', {}, String(y)), G.el('span', {}, G.num(D.years[y])));
+    b.dataset.year = y;
+    b.setAttribute('aria-label', `${y}: ${G.many(D.years[y], 'contribution')}`);
+    b.onclick = () => {
+      stop();
+      time = i + 1;
+      go();
+      mark();
+    };
+    $('.string').append(b);
+  }
+  const say = (text) => {
+    if ($('#status').textContent !== text) $('#status').textContent = text;
+  };
+  function mark() {
+    // which year and which skill are chosen, and one sentence about it
+    const i = clamp(Math.ceil(time) - 1, 0, END - 1),
+      year = G.years[i],
+      then = G.at(year);
+    for (const b of document.querySelectorAll('[data-year]')) b.setAttribute('aria-pressed', String(+b.dataset.year === year));
+    for (const l of G.langs) spoolOf[l.name].setAttribute('aria-pressed', String(l.name === lang));
+    if (lang) {
+      const own = kites.filter(visible);
+      say(
+        own.length
+          ? `${plain(lang)}: ${G.many(own.length, 'project')} and ${G.many(
+              own.reduce((a, k) => a + hadBy(k, time), 0),
+              'public commit',
+            )}${i < END - 1 ? ` by the end of ${year}` : ''}.`
+          : `No ${plain(lang)} yet by the end of ${year}.`,
+      );
+    } else
+      say(
+        `${i < END - 1 ? `By the end of ${year}` : 'Until now'}: ${G.many(then.total, 'contribution')}, ${G.num(then.private)} of them private, and ${G.many(then.projects.length, 'public project')}.`,
+      );
+  }
+
+  /* ---- skill ---- */
+  const proof = $('#proof');
+  const shelfHeight = () => (proof.hidden ? 0 : proof.offsetHeight + 24);
+  const picture = (id) => {
+    const c = Object.assign(document.createElement('canvas'), { width: 88, height: 88 });
+    c.getContext('2d').drawImage(thumbs[id], 0, 0);
+    return c;
+  };
+  function shelve() {
+    const own = lang ? kites.filter(visible).sort((a, b) => b.p.n - a.p.n) : [];
+    proof.hidden = !own.length;
+    proof.setAttribute('aria-label', `Projects in ${plain(lang || '')}`);
+    proof.scrollLeft = 0;
+    proof.replaceChildren(
+      ...own.map((k) => {
+        const b = G.el('button', { className: 'chip', onclick: () => openProject(k.p.id, b) }, picture(k.p.id), k.p.name, G.el('small', {}, G.num(hadBy(k, time))));
+        return b;
+      }),
+    );
+  }
+  function choose(name) {
+    stop();
+    lang = name;
+    go();
+    mark();
+  }
+  function go() {
+    shelve();
+    aim();
+    if (G.calm.matches) {
+      rest();
+      stage.redraw();
+    } else stage.wake();
+  }
+
+  /* ---- playing the years ---- */
+  const PLAY = clamp(END * 2.4, 10, 14); // seconds for all years
+  function stop() {
+    if (!playing) return;
+    playing = 0;
+    $('#play').setAttribute('aria-pressed', 'false');
+    $('#play span').textContent = 'Play the years';
+  }
+  $('#play').onclick = () => {
+    if (playing) {
+      stop();
+      time = Math.ceil(time);
+      go();
+      mark();
+      return;
+    }
+    sheet.close(false);
+    lang = null;
+    playing = 0.0001;
+    time = 0;
+    $('#play').setAttribute('aria-pressed', 'true');
+    $('#play span').textContent = 'Stop';
+    shelve();
+    aim();
+    mark();
+    stage.wake();
+  };
+  function advance(dt) {
+    const before = Math.ceil(time);
+    playing += dt;
+    const t = Math.min(END, (playing / PLAY) * END);
+    time = G.calm.matches ? Math.ceil(t) : t;
+    aim();
+    if (Math.ceil(time) !== before) {
+      if (G.calm.matches) rest();
+      mark();
+    }
+    if (t >= END) {
+      stop();
+      time = END;
+      aim();
+      mark();
+    }
+  }
+
+  /* ---- the panel ---- */
+  const box = $('#panel'),
+    sheet = G.panel(box, {
+      onclose() {
+        opened = null;
+        $('#private').setAttribute('aria-expanded', 'false');
+        address('');
+        go();
+      },
+    });
+  const address = (id) => {
+    if (location.hash.slice(1) !== id) history.replaceState(null, '', id ? '#' + id : location.pathname + location.search);
+  };
+  const closeButton = () => {
+    const b = G.el('button', { className: 'close', onclick: () => sheet.close() });
+    b.setAttribute('aria-label', 'Close');
+    b.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3 17 17M17 3 3 17" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
+    return b;
+  };
+  const facts = (...rows) => G.el('dl', { className: 'facts' }, ...rows.flatMap(([a, b]) => [G.el('dt', {}, a), G.el('dd', {}, b)]));
+  function openSpot() {
+    // the opened kite hangs beside the panel, or above it on a phone
+    const p = box.getBoundingClientRect(),
+      c = canvas.getBoundingClientRect();
+    if (p.width > innerWidth * 0.9) {
+      const top = Math.max($('.title').offsetTop + $('.title').offsetHeight, -c.top),
+        room = p.top - c.top - top,
+        size = clamp(room * 0.42, 46, 130);
+      return { x: W / 2, y: top + room / 2, size };
+    }
+    const size = Math.min(190, H * 0.31, (p.left - c.left) * 0.36);
+    return { x: p.left - c.left - size - 40, y: Math.max(size + 24, H * 0.42), size };
+  }
+  function openProject(id, from) {
+    const k = kiteOf[id];
+    if (!k) return;
+    const p = k.p,
+      [m, , l, d] = family(p.lang);
+    stop();
+    if (!visible(k)) {
+      time = END;
+      if (lang) lang = null;
+    }
+    box.style.setProperty('--m', m);
+    box.style.setProperty('--l', l);
+    box.style.setProperty('--d', d);
+    box.setAttribute('aria-label', p.name);
+    $('#private').setAttribute('aria-expanded', 'false');
+    box.replaceChildren(
+      closeButton(),
+      G.el('h2', {}, p.name),
+      p.text && G.el('p', {}, p.text),
+      facts(
+        ['Language', plain(p.lang)],
+        ['Commits', G.num(p.n)],
+        ...(p.from === p.to
+          ? [['Made on', G.date(p.from)]]
+          : [
+              ['First commit', G.date(p.from)],
+              ['Last commit', G.date(p.to)],
+            ]),
+      ),
+      G.el(
+        'div',
+        { className: 'links' },
+        p.live && G.el('a', { className: 'button', href: p.live }, `Open ${p.name}`),
+        G.el('a', { className: p.live ? 'plain' : 'button', href: p.repo }, 'See the code'),
+      ),
+    );
+    if (gl) paintBig(p);
+    opened = k;
+    if (k.mode !== 'up') {
+      k.mode = 'up';
+      k.out = 0;
+    }
+    sheet.open(from || canvas);
+    box.scrollTop = 0;
+    address(id);
+    go();
+    mark();
+  }
+  function openPrivate(from) {
+    if (sheet.isOpen && !opened) {
+      sheet.close();
+      return;
+    }
+    stop();
+    opened = null;
+    address('');
+    for (const v of ['--m', '--l', '--d']) box.style.removeProperty(v);
+    box.setAttribute('aria-label', 'Private work');
+    const row = (...cells) => G.el('tr', {}, ...cells);
+    box.replaceChildren(
+      closeButton(),
+      G.el('h2', {}, 'Private work'),
+      G.el('p', { className: 'number' }, G.num(G.private)),
+      G.el('p', {}, `of ${G.num(G.total)} contributions are in private projects. Here you see how much. What it is stays private.`),
+      G.el(
+        'table',
+        {},
+        G.el('thead', {}, row(G.el('th', { scope: 'col' }, 'Year'), G.el('th', { scope: 'col' }, 'Private'), G.el('th', { scope: 'col' }, 'All'))),
+        G.el('tbody', {}, ...G.years.map((y) => row(G.el('th', { scope: 'row' }, String(y)), G.el('td', {}, G.num(D.priv[y])), G.el('td', {}, G.num(D.years[y]))))),
+      ),
+      G.el('p', {}, `One gold kite is up to ${GOLD_EACH} contributions. In the sky, gold has the same share of the paper.`),
+    );
+    sheet.open(from);
+    $('#private').setAttribute('aria-expanded', 'true');
+    for (const g of gold) {
+      g.ovy -= 160 + 120 * g.at;
+    }
+    go();
+  }
+  const fromAddress = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (kiteOf[id]) openProject(id);
+  };
+  addEventListener('hashchange', fromAddress);
+
+  /* ---- a new commit: kite flyers send a paper disc up the line, and the wind carries it to the kite ---- */
+  const latest = [...kites].sort((a, b) => b.p.to.localeCompare(a.p.to))[0];
+  $('#demo').onclick = () => {
+    if (runner) return;
+    stop();
+    sheet.close(false);
+    if (lang || time < END) {
+      lang = null;
+      time = END;
+    }
+    if (latest.mode !== 'up') {
+      latest.mode = 'up';
+      latest.out = 1;
+    }
+    runner = { kite: latest, at: 0 };
+    guest = latest;
+    guestUntil = 0;
+    go();
+    mark();
+    say(`A new commit climbs the line to ${latest.p.name}.`);
+    if (G.calm.matches) {
+      arrive();
+      stage.redraw();
+    }
+  };
+  function arrive() {
+    const k = runner.kite;
+    runner = null;
+    k.extra++;
+    k.pull = 1;
+    k.vy -= 420;
+    k.spin += 5;
+    aim();
+    hover = k;
+    guestUntil = clock + 3.5;
+    if (G.calm.matches) rest();
+    say(`Demo: ${k.p.name} grows from ${G.num(k.p.n + k.extra - 1)} to ${G.many(k.p.n + k.extra, 'commit')}. Real commits show up here within the hour.`);
+  }
+
+  /* ---- the name of the kite under the pointer ---- */
+  const tag = $('#tag');
+  let tagged = null,
+    guestUntil = 0;
+  function moveTag() {
+    if (guestUntil && clock > guestUntil) {
+      guestUntil = 0;
+      hover = guest = null;
+      aim();
+    }
+    const k = held?.kite || hover;
+    if (!k || blade || k === opened || k.mode !== 'up') {
+      if (!tag.hidden) tag.hidden = true;
+      tagged = null;
+      return;
+    }
+    const text = k.gold ? 'Private work' : k.p.name;
+    if (tagged !== text + k.extra) {
+      tagged = text + k.extra;
+      tag.replaceChildren(text, G.el('small', {}, k.gold ? `up to ${GOLD_EACH} contributions` : G.many(k.p.n + k.extra, 'commit')));
+    }
+    tag.hidden = false;
+    const wide = tag.offsetWidth;
+    tag.style.transform = `translate(${Math.round(clamp(k.x - wide / 2, 8, W - wide - 8))}px, ${Math.round(k.y - k.size - 42 < 4 ? k.y + k.size + 12 : k.y - k.size - 42)}px)`;
+  }
+
+  /* ================= the pointer: wind, a hand on a line, or a sharp thread ================= */
+  let last = null,
+    press = null; // press = what began with the button or finger down
+  const place = (e) => {
+    const c = canvas.getBoundingClientRect();
+    return { x: e.clientX - c.left, y: e.clientY - c.top, t: e.timeStamp };
+  };
+  function kiteAt(x, y, extra) {
+    const hit = (k) => {
+      if (k.mode !== 'up' || k.out < 0.5) return false;
+      const s = Math.sin(-k.roll),
+        c = Math.cos(-k.roll),
+        dx = x - k.x,
+        dy = y - k.y,
+        q = Math.max(k.size, 14) + extra;
+      return Math.abs(dx * c - dy * s) / q + Math.abs(dx * s + dy * c) / (q * 0.92) < 1;
+    };
+    return order.findLast(hit) || gold.findLast(hit) || null;
+  }
+  function lineNear(x, y) {
+    for (const k of order) {
+      if (k.mode !== 'up' || k.out < 0.9) continue;
+      const l = lineOf(k);
+      let [px, py] = onLine(l, 0);
+      for (let i = 1; i <= 14; i++) {
+        const [qx, qy] = onLine(l, i / 14),
+          dx = qx - px,
+          dy = qy - py,
+          u = clamp(((x - px) * dx + (y - py) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+        if (Math.hypot(x - px - dx * u, y - py - dy * u) < 6) return k;
+        px = qx;
+        py = qy;
+      }
+    }
+    return null;
+  }
+  function grab(kite, p) {
+    held = { kite, x: kite.x, y: kite.y, ox: kite.x - p.x, oy: kite.y - p.y, sx: p.x, sy: p.y, dx: 0, dy: 0 };
+    kite.pull = 0.6;
+    canvas.classList.add('held');
+  }
+  function onCut(free) {
+    const paper = free.filter((k) => !k.gold),
+      foil = free.length - paper.length;
+    blade && (blade.count += free.length);
+    say(
+      `Kai po che, cut! ${blade?.count > free.length ? `${blade.count} kites are loose now.` : paper.length === 1 && !foil ? `You cut ${paper[0].p.name} loose.` : foil && !paper.length ? `You cut ${G.many(foil, 'gold kite')} loose.` : `You cut ${G.many(free.length, 'kite')} loose.`} New ones rise in a moment.`,
+    );
+  }
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.button) return;
+    const p = place(e),
+      kite = kiteAt(p.x, p.y, e.pointerType === 'touch' ? 12 : 3);
+    last = p;
+    press = { p, kite, line: kite ? null : lineNear(p.x, p.y), far: 0 };
+    if (kite && kite !== opened) grab(kite, p);
+    else if (!kite && !press.line) blade = { down: true, count: 0, trail: [{ ...p, life: 1 }] };
+    if (press.line) press.line.pull = 1;
+    canvas.setPointerCapture(e.pointerId);
+    stage.wake();
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    const p = place(e),
+      old = last || p,
+      ms = Math.max(4, p.t - old.t),
+      dx = p.x - old.x,
+      dy = p.y - old.y;
+    last = p;
+    if (press) press.far = Math.max(press.far, Math.hypot(p.x - press.p.x, p.y - press.p.y));
+    if (press?.line && press.far > 14) {
+      // a slow pull steers the kite, a quick stroke cuts the line
+      const quick = press.far / Math.max(1, p.t - press.p.t) > 0.45;
+      if (quick) {
+        blade = { down: true, count: 0, trail: [{ ...press.p, life: 1 }] };
+        cutAlong(press.p.x - (p.x - press.p.x) * 0.6, press.p.y, p.x, p.y);
+      } else grab(press.line, press.p);
+      press.line = null;
+    }
+    if (held) {
+      held.x = p.x + held.ox;
+      held.y = Math.min(H - 10, p.y + held.oy);
+      held.dx = p.x - held.sx;
+      held.dy = p.y - held.sy;
+    } else if (blade?.down) {
+      cutAlong(old.x, old.y, p.x, p.y);
+      blade.trail.push({ ...p, life: 1 });
+    }
+    if (!held) {
+      wind.x = p.x;
+      wind.y = p.y;
+      wind.vx = mix(wind.vx, clamp((dx / ms) * 1000, -1300, 1300), 0.4);
+      wind.vy = mix(wind.vy, clamp((dy / ms) * 1000, -1300, 1300), 0.4);
+      if (G.calm.matches) wind.vx = wind.vy = 0;
+    }
+    if (!press && !guest && e.pointerType !== 'touch') {
+      hover = kiteAt(p.x, p.y, 3);
+      canvas.classList.toggle('over', !!hover);
+    }
+    stage.wake();
+  });
+  function release(tapped) {
+    const { kite, far } = press || {};
+    press = null;
+    held = null;
+    if (blade) blade.down = false;
+    canvas.classList.remove('held');
+    if (tapped && kite && far < 8) {
+      hover = null;
+      if (kite.gold) openPrivate(canvas);
+      else openProject(kite.p.id, canvas);
+    } else if (G.calm.matches) go();
+    stage.wake();
+  }
+  canvas.addEventListener('pointerup', () => release(true));
+  canvas.addEventListener('pointercancel', () => release(false));
+  canvas.addEventListener('pointerleave', () => {
+    if (!press) {
+      hover = null;
+      last = null;
+      canvas.classList.remove('over');
+      stage.wake();
+    }
+  });
+
+  /* ================= the rest of the page ================= */
+  const tile = (w, h, paint) => {
+    const c = Object.assign(document.createElement('canvas'), { width: w, height: h });
+    paint(c.getContext('2d'));
+    return `url(${c.toDataURL()})`;
+  };
+  const plaster = (light, dark, seed) =>
+    tile(256, 256, (c) => {
+      const r = G.random(seed);
+      for (let i = 0; i < 420; i++) {
+        const x = r() * 256,
+          y = r() * 256,
+          q = 1 + r() * r() * 26,
+          on = r() > 0.5;
+        c.fillStyle = on ? light : dark;
+        for (const ox of [-256, 0, 256])
+          for (const oy of [-256, 0, 256]) {
+            c.beginPath();
+            c.ellipse(x + ox, y + oy, q * 1.6, q * 0.7, 0.2, 0, 7);
+            c.fill();
+          }
+      }
+    });
+  $('.wall').style.backgroundImage = plaster('rgba(170,72,44,.05)', 'rgba(50,8,10,.04)', 'wall');
+  $('.ledge').style.backgroundImage = plaster('rgba(255,250,235,.09)', 'rgba(170,110,60,.03)', 'ledge');
+  const eave = tile(512, 80, (c) => {
+    for (let i = 0; i < 16; i++) c.drawImage(tiles.canvas, ((i * 5) % 8) * tiles.T, 0, tiles.T, tiles.T * 1.45, i * 32, 0, 32, 78);
+  });
+  for (const e of document.querySelectorAll('.eave')) e.style.backgroundImage = eave;
+  $('#all-title').textContent = `All ${G.num(G.projects.length)} public projects`;
+  G.list($('#list'));
+  G.footer($('#footer'));
+  for (const a of document.querySelectorAll('.g-name')) a.before(picture(a.href.split('/').pop()));
+
+  if (!gl) $('.title p').textContent = 'This browser cannot draw the kites. Pick a spool, or read the list below.';
+  const stage = gl
+    ? G.stage(canvas, {
+        gl,
+        draw,
+        size({ w, h }) {
+          if (w === W && h === H) return;
+          W = w;
+          H = h;
+          SUN.x = w < 700 ? 0.84 : 0.655;
+          SUN.y = w < 700 ? 0.46 : 0.2;
+          paintView($('#view'), w, h, titleBox());
+          layout();
+          rest();
+        },
+      })
+    : { wake() {}, redraw() {}, start() {} };
+  canvas.addEventListener('webglcontextrestored', () => location.reload());
+  mark();
+  stage.start();
+  if (!gl) {
+    W = canvas.clientWidth;
+    H = canvas.clientHeight;
+    paintView($('#view'), W, H, titleBox());
+    layout();
+    G.ready();
+  }
+  fromAddress();
+}
+</script>
+</body>
+</html>

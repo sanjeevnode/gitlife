@@ -1,0 +1,3040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sanjeev’s koi pond</title>
+<meta name="claude:search" content="A playable jade green koi pond seen from above, where every public GitHub project of Sanjeev is a koi with its own painted pattern and private work swims below as large gold carp. Visitors drop food, call a shoal to the surface by language, and fill the pond year by year.">
+<meta name="description" content="Sanjeev’s GitHub work as a koi pond: feed the fish, call a shoal by language, and read about the project behind each koi.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Hallmark · genre: playful · theme: custom · idea: "every project is a koi you can feed, and the work nobody may see is the gold carp in the deep" · vibe: "jade water, bright fish, slow gold, wet light" · paper #0b7d66 · accent #c9105c · display Dela Gothic One · body Zen Kaku Gothic New · hero: the pond itself, edge to edge · nav: none, lily pads at the rim · footer: one line on the jade · posture: drenched, the owner asked for a jade green ground */
+/* Hallmark · pre-emit critique: P5 H4 E4 S5 R4 V5 · weakest: H, 68 bright fish against one title; the title got its own giant leaf and the only pink button */
+/* Hallmark · waive 23 · the whole ground is jade green water · the owner fixed this ground colour for the koi design */
+:root {
+  color-scheme: light;
+  --jade: #0b7d66;
+  --jade-deep: #07523f;
+  --jade-dark: #053c30;
+  --cream: #fffbea;
+  --ink: #0b2a1e;
+  --leaf: #c3e06a;
+  --leaf-light: #dcf08f;
+  --wine: #7d1540;
+  --lotus: #c9105c;
+  --lotus-light: #e2246f;
+  --lotus-deep: #97073f;
+  --sun: #ffd447;
+  --font-display: "Dela Gothic One", "Arial Black", Impact, sans-serif;
+  --font-body: "Zen Kaku Gothic New", "Segoe UI", system-ui, sans-serif;
+  --t-small: 14px;
+  --t-body: 17px;
+  --t-lead: 22px;
+  --t-title: 38px;
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 64px;
+  --s9: 96px;
+  --slip: 4px 20px 4px 20px;
+  --edge: 64px;
+}
+@media (max-width: 1599px) {
+  :root { --edge: 48px; }
+}
+@media (max-width: 899px) {
+  :root { --edge: 24px; --t-title: 32px; }
+}
+@media (max-width: 639px) {
+  :root { --edge: 16px; }
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { overflow-x: clip; }
+body { background: var(--jade-deep); color: var(--cream); font: 500 var(--t-body) / 1.5 var(--font-body); }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 400; line-height: 1.15; overflow-wrap: break-word; min-width: 0; }
+h2 { font-size: var(--t-lead); }
+ul { list-style: none; padding: 0; }
+small { font-size: inherit; font-weight: 500; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; box-shadow: 0 0 0 3px var(--ink); }
+
+/* ---- the pond ---- */
+.pond {
+  position: relative; display: grid; gap: var(--s5) var(--s6); padding: var(--s6) var(--edge) var(--s7);
+  grid: "side time" auto "side open" minmax(0, 1fr) "skills skills" auto / 352px minmax(0, 1fr);
+  min-height: max(100svh, 700px); overflow: clip; background: var(--jade); touch-action: pan-y; user-select: none; -webkit-user-select: none;
+}
+#water { position: absolute; inset: 0; width: 100%; height: 100%; }
+#rim { position: absolute; inset: 0; pointer-events: none; }
+#rim canvas { position: absolute; width: var(--d); height: var(--d); }
+.side { grid-area: side; display: flex; flex-direction: column; gap: var(--s5); }
+.side, .time, .open, .skills { position: relative; pointer-events: none; }
+.sign, .pad, #proof button, #panel { pointer-events: auto; }
+
+.sign { position: relative; color: var(--ink); padding: var(--s2) var(--s6) var(--s6) 0; }
+.sign > canvas { position: absolute; left: calc(-1 * var(--edge) - 24px); top: calc(-1 * var(--s6) - 24px); width: calc(100% + var(--edge) + 24px); height: calc(100% + var(--s6) + 24px); }
+.sign > :not(canvas) { position: relative; }
+h1 { font-size: var(--t-title); text-wrap: balance; }
+#status { margin: var(--s3) 0 var(--s4); min-height: 4.5em; }
+.main { min-height: 48px; padding: var(--s2) var(--s5); border-radius: 6px 24px 6px 24px; background: var(--lotus); color: var(--cream); font-weight: 700; }
+.main:hover { background: var(--lotus-light); }
+.main:active { background: var(--lotus-deep); translate: 0 1px; }
+
+/* a lily pad that is a button: chosen, it turns over, shows its red back and carries a flower */
+.pad { position: relative; flex: none; width: var(--d); height: var(--d); padding: 0; border-radius: 50%; color: var(--ink); display: grid; place-content: center; justify-items: center; text-align: center; font-size: var(--t-small); font-weight: 700; line-height: 1.2; perspective: 600px; }
+.pad > * { position: relative; }
+.pad .turn { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.3, 1); }
+.pad .turn canvas { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden; }
+.pad .turn canvas + canvas { transform: rotateY(180deg); }
+.pad[aria-pressed="true"] { color: var(--cream); }
+.pad[aria-pressed="true"] .turn { transform: rotateY(180deg); }
+.pad::after { content: ""; position: absolute; right: 0; top: 0; width: 38%; height: 38%; background: var(--flower) center / contain no-repeat; transform: scale(0) rotate(-80deg); transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.3, 1); }
+.pad[aria-pressed="true"]::after { transform: none; }
+.pad:hover .turn { transform: rotate(-7deg); }
+.pad[aria-pressed="true"]:hover .turn { transform: rotateY(180deg) rotate(7deg); }
+:disabled { opacity: 0.55; cursor: not-allowed; }
+.pad:active .turn { transform: scale(0.96); }
+.pad[aria-pressed="true"]:active .turn { transform: rotateY(180deg) scale(0.96); }
+.pad b { font: 400 var(--t-body) / 1.2 var(--font-display); }
+#play b { font: inherit; }
+.pad svg { width: 24px; height: 24px; fill: currentColor; }
+
+.time { grid-area: time; display: flex; align-items: center; justify-content: flex-end; gap: var(--s2); }
+.extra { display: flex; align-items: center; gap: var(--s3); }
+.skills { grid-area: skills; display: grid; grid-template-columns: repeat(var(--count), minmax(0, 124px)); justify-content: space-between; align-items: center; }
+.skills .pad { width: 100%; height: auto; aspect-ratio: 1; }
+.skills .pad:nth-child(3n) { translate: 0 -6px; }
+.skills .pad:nth-child(3n + 1) { translate: 0 6px; }
+.skills .koi { width: 66%; height: auto; aspect-ratio: 2 / 1; margin-top: calc(-1 * var(--s2)); }
+
+/* ---- open water: the called shoal takes these places ---- */
+.open { grid-area: open; display: grid; }
+#proof { display: grid; grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr)); gap: var(--s2); }
+#proof li { display: flex; align-items: flex-end; justify-content: center; min-width: 0; }
+#proof button { min-height: 44px; max-width: 100%; padding: var(--s1) var(--s4); border-radius: var(--slip); background: var(--leaf); color: var(--ink); font-size: var(--t-small); font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+#proof button:hover { background: var(--leaf-light); }
+#proof button:active { background: var(--sun); }
+#tag { position: absolute; left: 0; top: 0; pointer-events: none; max-width: 260px; padding: var(--s1) var(--s4); border-radius: var(--slip); background: var(--ink); color: var(--cream); font-size: var(--t-small); font-weight: 700; line-height: 1.3; }
+
+/* ---- the panel: a giant leaf with a dish of water ---- */
+#panel { position: absolute; right: 0; top: 50%; translate: 0 -50%; z-index: 3; width: min(660px, 100%); display: grid; grid-template-columns: 184px minmax(0, 1fr); gap: var(--s5); padding: var(--s6) var(--s7) var(--s6) var(--s6); color: var(--ink); user-select: text; -webkit-user-select: text; }
+#panel:focus { outline: none; box-shadow: none; }
+#panel > .tray { position: absolute; inset: 0; width: 100%; height: 100%; }
+#panel > :not(.tray) { position: relative; }
+#panel .dish { width: 100%; height: 100%; min-height: 300px; }
+#panel h2 { padding-right: var(--s7); }
+#panel p { margin-top: var(--s2); }
+#panel dl, #panel table { margin: var(--s4) 0; font-size: var(--t-body); }
+#panel dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s1) var(--s4); }
+#panel dd, #panel td, #panel th:not(:first-child) { font-variant-numeric: tabular-nums; }
+#panel dd { margin: 0; font-weight: 700; }
+#panel table { border-collapse: collapse; }
+#panel th, #panel td { padding: 0 var(--s5) var(--s1) 0; text-align: right; }
+#panel th:first-child { text-align: left; padding-right: var(--s6); }
+#panel .links { display: flex; flex-wrap: wrap; gap: var(--s3); }
+#panel .links a { display: grid; place-content: center; min-height: 44px; padding: var(--s1) var(--s4); border-radius: var(--slip); background: var(--ink); color: var(--cream); font-weight: 700; text-decoration: none; }
+#panel .links a:hover { background: var(--wine); }
+#panel .links a:active { translate: 0 1px; }
+#panel .close { position: absolute; right: var(--s5); top: var(--s5); width: 44px; height: 44px; display: grid; place-content: center; border-radius: 50%; }
+#panel .close:hover { background: var(--wine); color: var(--cream); }
+#panel .close svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
+
+#bank { display: block; position: relative; width: 100%; height: 72px; margin: -40px 0 -32px; pointer-events: none; }
+
+/* ---- all koi by name ---- */
+.all { padding: var(--s8) var(--edge) var(--s9); max-width: 1905px; margin: 0 auto; }
+.all > p { max-width: 60ch; }
+.all h2 { font-size: var(--t-title); margin-bottom: var(--s3); }
+.g-group { margin-top: var(--s7); }
+.g-group h3 { font-size: var(--t-lead); color: var(--sun); }
+.g-group h3 small { font: 500 var(--t-body) var(--font-body); color: var(--cream); margin-left: var(--s2); }
+.g-group ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: var(--s5) var(--s6); margin-top: var(--s4); }
+.g-group li { display: grid; grid-template-columns: 128px minmax(0, 1fr); column-gap: var(--s4); align-content: start; }
+.g-group li canvas { grid-row: 1 / span 5; width: 128px; height: 72px; }
+.g-group li > :not(canvas) { grid-column: 2; }
+.g-name, .g-live { display: inline-grid; align-content: center; justify-self: start; min-width: 44px; min-height: 44px; font-weight: 700; color: var(--cream); overflow-wrap: anywhere; text-decoration: underline; text-decoration-color: var(--sun); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.g-live { color: var(--sun); }
+.g-name:hover, .g-live:hover, footer a:hover { text-decoration-thickness: 4px; }
+.g-group p { max-width: 45ch; }
+.g-facts { font-size: var(--t-small); font-variant-numeric: tabular-nums; }
+footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2) var(--s6); padding: var(--s5) var(--edge) var(--s6); background: var(--jade-dark); color: var(--cream); }
+footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5); color: var(--cream); font-weight: 700; text-decoration-color: var(--sun); text-underline-offset: 4px; }
+
+/* ---- small screens: title, open water, then the pads ---- */
+@media (max-width: 899px) and (min-width: 640px) {
+  .pond { grid-template-columns: 288px minmax(0, 1fr); gap: var(--s4); padding-block: var(--s5); min-height: max(100svh, 760px); }
+  .skills { grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); gap: var(--s2); }
+  #panel { grid-template-columns: minmax(0, 1fr); }
+  #panel .dish { display: none; }
+}
+@media (max-width: 899px) {
+  .time { gap: var(--s1); }
+  .time .pad { flex: 0 1 72px; width: auto; height: auto; aspect-ratio: 1; min-width: 44px; }
+  .time .pad b { font: 700 var(--t-body) / 1.2 var(--font-body); }
+  .time .pad small { display: none; }
+  #play b { position: absolute; opacity: 0; }
+}
+@media (max-width: 639px) {
+  .pond { grid: "sign" auto "open" minmax(504px, auto) "time" auto "skills" auto "extra" auto / minmax(0, 1fr); gap: var(--s4); padding-block: var(--s4) var(--s6); min-height: 0; }
+  .side { display: contents; }
+  .sign { grid-area: sign; padding: 0 0 var(--s5); }
+  .sign > canvas { left: calc(-1 * var(--s6)); width: calc(100% + 64px); }
+  #status { margin: var(--s2) 0 var(--s3); min-height: 4.5em; }
+  .extra { grid-area: extra; position: relative; pointer-events: none; justify-content: center; gap: var(--s5); }
+  .time { justify-content: space-between; }
+  .skills { grid-template-columns: repeat(4, minmax(0, 88px)); gap: var(--s1); }
+  .skills .koi { margin-top: calc(-1 * var(--s4)); }
+  #proof { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s1) var(--s2); align-content: start; }
+  #proof li { align-items: center; justify-content: flex-start; padding-left: 68px; min-height: 44px; }
+  #proof button { padding-inline: var(--s2); text-align: left; }
+  #panel { position: fixed; inset: auto var(--s2) var(--s2); translate: none; width: auto; max-height: 86svh; overflow: auto; grid-template-columns: minmax(0, 1fr); gap: var(--s3); padding: var(--s6); }
+  #panel .dish { height: 128px; min-height: 0; width: calc(100% - 48px); }
+  .g-group li { grid-template-columns: 96px minmax(0, 1fr); }
+  .g-group li canvas { width: 96px; height: 54px; }
+  .g-group ul { row-gap: var(--s3); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pad .turn, .pad::after { transition: none; }
+}
+</style>
+</head>
+<body>
+<main>
+  <section class="pond" id="pond" aria-labelledby="title">
+    <canvas id="water" aria-hidden="true"></canvas>
+    <div id="rim" aria-hidden="true"></div>
+    <div class="side">
+      <header class="sign">
+        <canvas data-tray="sign" aria-hidden="true"></canvas>
+        <h1 id="title">Sanjeev’s koi pond</h1>
+        <p id="status" aria-live="polite"></p>
+        <button class="main" id="feed" type="button">Feed the fish</button>
+      </header>
+      <div class="extra">
+        <button class="pad" id="private" type="button" data-leaf="gold" style="--d: 156px"></button>
+        <button class="pad" id="demo" type="button" data-leaf="leaf" style="--d: 128px"><span>Play single</span><span>commit</span></button>
+      </div>
+    </div>
+    <div class="time" id="time" role="group" aria-label="Years">
+      <button class="pad" id="play" type="button" data-leaf="both" aria-pressed="false" style="--d: 116px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17L21 12z"/></svg><b>Play the years</b></button>
+    </div>
+    <div class="open" id="open">
+      <ul id="proof" aria-label="Projects of the chosen skill"></ul>
+      <div id="panel" role="dialog" aria-labelledby="panel-name"></div>
+    </div>
+    <div class="skills" id="skills" role="group" aria-label="Skills"></div>
+    <p id="tag" hidden></p>
+  </section>
+  <canvas id="bank" aria-hidden="true"></canvas>
+  <section class="all" aria-labelledby="all-title">
+    <h2 id="all-title"></h2>
+    <p>One for each public project. A longer koi has more commits, and each language is a breed of its own.</p>
+    <div id="list"></div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script src="data.js"></script>
+<script src="about.js"></script>
+<script src="gitlife.js"></script>
+<script>
+{
+  const $ = (selector) => document.querySelector(selector);
+  const pond = $('#pond'),
+    water = $('#water'),
+    openBox = $('#open'),
+    proof = $('#proof'),
+    tag = $('#tag'),
+    status = $('#status');
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const wrap = (a) => a - Math.PI * 2 * Math.round(a / (Math.PI * 2));
+
+  /* ================= the painter: koi, leaves and flowers, drawn once into small canvases ================= */
+
+  /* Every language is a breed of koi. mark = colour of the markings, net = lines between the scales, fin = fins and tail. */
+  const BREEDS = {
+    TypeScript: { base: '#2f55d6', mark: ['#f4f8ff', '#ff6a2b'], net: ['light', 0.75], fin: '#dbe7ff', head: '#e6eeff', style: 'net' },
+    Python: { base: '#fff6ec', mark: ['#f2341c', '#f2341c'], net: ['dark', 0.2], fin: '#fff3ea', style: 'steps' },
+    JavaScript: { base: '#ffd614', mark: ['#1b1511', '#1b1511'], net: ['dark', 0.4], fin: '#fff0a0', style: 'bands' },
+    Java: { base: '#211719', mark: ['#f43f1d', '#fff1e2'], net: ['light', 0.35], fin: '#ffd9c6', style: 'bands' },
+    Dart: { base: '#ffe2ee', mark: ['#f0207a', '#8d1360'], net: ['dark', 0.2], fin: '#ffd3e6', style: 'steps' },
+    'C++': { base: '#f8f6ef', mark: ['#16171c', '#16171c'], net: ['dark', 0.2], fin: '#eef0ee', style: 'bands' },
+    Rust: { base: '#d04a12', mark: ['#4b1204', '#ffb066'], net: ['dark', 0.6], fin: '#ffc38f', style: 'steps' },
+    Go: { base: '#eafbff', mark: ['#18a9dd', '#0d5f94'], net: ['dark', 0.2], fin: '#dff7ff', style: 'steps' },
+    AutoHotkey: { base: '#d3f03c', mark: ['#26400e', '#26400e'], net: ['dark', 0.35], fin: '#f0ffb0', style: 'bands' },
+    Kotlin: { base: '#7a3df0', mark: ['#ffa02b', '#ffe2b0'], net: ['light', 0.45], fin: '#dcc9ff', style: 'steps' },
+    HTML: { base: '#ff7d1f', mark: ['#fff3e2', '#fff3e2'], net: ['dark', 0.35], fin: '#ffd9ae', style: 'bands' },
+    Other: { base: '#e9e0d0', mark: ['#7b5237', '#c08a55'], net: ['dark', 0.4], fin: '#f4ecdc', style: 'steps' },
+  };
+  const GOLD = { base: '#f7b21b', mark: ['#ffd95e', '#ffd95e'], net: ['gold', 1], fin: '#ffdf87', head: '#ffd35a', style: 'plain', seed: 'gold' };
+  const breedOf = (p) => ({ ...G.pick(BREEDS, p.lang), seed: p.id, motif: MOTIFS[p.id] });
+
+  /* Koi are measured in their own length: 0 is the nose, 1 the tip of the tail. This is half the width of the body. */
+  const PROFILE = [
+    [0, 0.01],
+    [0.012, 0.032],
+    [0.05, 0.06],
+    [0.1, 0.082],
+    [0.18, 0.105],
+    [0.28, 0.12],
+    [0.38, 0.121],
+    [0.5, 0.108],
+    [0.62, 0.083],
+    [0.72, 0.058],
+    [0.8, 0.04],
+    [0.86, 0.03],
+    [0.9, 0.017],
+    [0.92, 0],
+  ];
+  const half = (s) => {
+    const i = Math.max(
+        1,
+        PROFILE.findIndex(([x]) => x >= Math.min(s, 0.92)),
+      ),
+      [x0, y0] = PROFILE[i - 1],
+      [x1, y1] = PROFILE[i],
+      t = Math.min(1, (s - x0) / (x1 - x0));
+    return y0 + (y1 - y0) * (i === 1 ? Math.sqrt(Math.max(0, t)) : t);
+  };
+  const BODY = (() => {
+    const p = new Path2D(),
+      n = 70,
+      end = 0.92;
+    for (let i = 0; i <= n; i++) p.lineTo((i / n) ** 1.4 * end, -half((i / n) ** 1.4 * end));
+    for (let i = n; i >= 0; i--) p.lineTo((i / n) ** 1.4 * end, half((i / n) ** 1.4 * end));
+    p.closePath();
+    return p;
+  })();
+
+  const circle = (c, x, y, r) => {
+    c.beginPath();
+    c.arc(x, y, r, 0, 7);
+    c.fill();
+  };
+  const line = (c, points, width) => {
+    c.lineWidth = width;
+    c.beginPath();
+    points.forEach(([x, y]) => c.lineTo(x, y));
+    c.stroke();
+  };
+  const slab = (c, x, y, w, h, r = 0.006) => {
+    c.beginPath();
+    c.roundRect(x - w / 2, y - h / 2, w, h, r);
+    c.fill();
+  };
+  const cut = (c, paint) => {
+    c.save();
+    c.globalCompositeOperation = 'destination-out';
+    paint();
+    c.restore();
+  };
+  const ring = (c, x, y, r, width) => {
+    c.lineWidth = width;
+    c.beginPath();
+    c.arc(x, y, r, 0, 7);
+    c.stroke();
+  };
+  const chevron = (c, x, s = 0.05) =>
+    line(
+      c,
+      [
+        [x + s * 0.7, -s],
+        [x, 0],
+        [x + s * 0.7, s],
+      ],
+      0.024,
+    );
+
+  /* The marking that tells what a project does. The swimming direction is to the left, so arrows point to the nose. */
+  const MOTIFS = {
+    privacyglass: (c) => {
+      for (let i = 0; i < 9; i++)
+        for (let j = -2; j <= 2; j++) {
+          c.globalAlpha = 0.25 + (0.75 * ((i * 7 + j * j * 5 + i * j * 3) % 4)) / 3;
+          slab(c, 0.29 + i * 0.043, j * 0.043, 0.04, 0.04, 0.002);
+        }
+    },
+    'emergent-world': (c) => {
+      const at = [
+        [0.27, 0.02],
+        [0.33, -0.06],
+        [0.36, 0.06],
+        [0.42, -0.01],
+        [0.48, -0.065],
+        [0.5, 0.055],
+        [0.57, 0],
+        [0.64, -0.035],
+        [0.65, 0.04],
+      ];
+      c.globalAlpha = 0.8;
+      for (const [a, b] of [
+        [0, 1],
+        [0, 2],
+        [1, 3],
+        [2, 3],
+        [3, 4],
+        [3, 5],
+        [4, 6],
+        [5, 6],
+        [6, 7],
+        [6, 8],
+        [1, 4],
+        [2, 5],
+      ])
+        line(c, [at[a], at[b]], 0.007);
+      c.globalAlpha = 1;
+      at.forEach(([x, y], i) => circle(c, x, y, i % 3 ? 0.019 : 0.027));
+    },
+    authforge: (c) => [0.27, 0.335, 0.4, 0.5, 0.565, 0.63].forEach((x, i) => circle(c, x, 0, 0.03 - i * 0.0015)),
+    'authforge-server': (c) => {
+      c.beginPath();
+      c.moveTo(0.3, 0);
+      c.bezierCurveTo(0.32, -0.05, 0.31, -0.08, 0.34, -0.09);
+      c.quadraticCurveTo(0.5, -0.09, 0.62, 0);
+      c.quadraticCurveTo(0.5, 0.09, 0.34, 0.09);
+      c.bezierCurveTo(0.31, 0.08, 0.32, 0.05, 0.3, 0);
+      c.fill();
+      cut(c, () => {
+        circle(c, 0.4, 0, 0.026);
+        slab(c, 0.46, 0, 0.09, 0.022);
+      });
+    },
+    'authforge-client': (c) => {
+      c.beginPath();
+      c.moveTo(0.62, -0.075);
+      c.lineTo(0.4, -0.075);
+      c.arc(0.4, 0, 0.075, -Math.PI / 2, Math.PI / 2, true);
+      c.lineTo(0.62, 0.075);
+      c.fill();
+      cut(c, () => circle(c, 0.5, 0.045, 0.015));
+    },
+    win_rewrite_app: (c) => {
+      for (const y of [-0.055, 0, 0.055])
+        line(
+          c,
+          Array.from({ length: 50 }, (_, i) => [0.24 + i * 0.0085, y + Math.sin(i * 1.15 + y * 60) * 0.03 * Math.max(0, i / 25 - 0.8)]),
+          0.018,
+        );
+    },
+    'droid-rewrite': (c) => {
+      slab(c, 0.45, 0, 0.27, 0.075, 0.004);
+      circle(c, 0.31, 0.062, 0.026);
+      circle(c, 0.59, 0.062, 0.026);
+      cut(c, () => {
+        slab(c, 0.4, 0, 0.12, 0.016);
+        slab(c, 0.53, 0, 0.07, 0.016);
+      });
+    },
+    airtone: (c) => {
+      for (let j = 0; j < 5; j++)
+        line(
+          c,
+          Array.from({ length: 40 }, (_, i) => [0.2 + i * 0.0145, (j - 2) * 0.036 * (1 - i / 90) + Math.sin((i / 39) * Math.PI * (j + 2)) * 0.012]),
+          0.009,
+        );
+      circle(c, 0.24, 0.0, 0.016);
+    },
+    Locraft: (c) => {
+      for (let i = 0; i < 4; i++)
+        for (const j of [-1, 1]) {
+          const x = 0.27 + i * 0.1,
+            y = j * 0.043;
+          c.beginPath();
+          c.moveTo(x - 0.036, y - 0.032);
+          c.lineTo(x + 0.015, y - 0.032);
+          c.lineTo(x + 0.036, y - 0.012);
+          c.lineTo(x + 0.036, y + 0.032);
+          c.lineTo(x - 0.036, y + 0.032);
+          c.fill();
+          cut(c, () => slab(c, x - 0.004, y + 0.008, 0.04, 0.009));
+        }
+    },
+    handyman: (c) => {
+      for (const [x, y] of [
+        [0.35, -0.042],
+        [0.35, 0.042],
+        [0.435, -0.042],
+      ])
+        slab(c, x, y, 0.074, 0.074);
+      c.translate(0.49, 0.052);
+      c.rotate(0.4);
+      slab(c, 0, 0, 0.074, 0.074);
+    },
+    vanishcam: null, // this one fades away in the middle, see paintBody
+    autoflow: (c) => {
+      ring(c, 0.35, 0, 0.066, 0.018);
+      circle(c, 0.35, 0, 0.036);
+      chevron(c, 0.47);
+      chevron(c, 0.54, 0.044);
+      chevron(c, 0.61, 0.036);
+    },
+    easyrelay: (c) => [0.22, 0.3, 0.38, 0.46, 0.54, 0.62].forEach((x, i) => chevron(c, x, 0.078 - i * 0.007)),
+    'easyrelay-ui': (c) => {
+      chevron(c, 0.23, 0.06);
+      for (const y of [-0.055, 0, 0.055]) {
+        circle(c, 0.35, y, 0.017);
+        slab(c, 0.49, y, 0.21, 0.024);
+      }
+    },
+    mypassword: (c) => {
+      circle(c, 0.36, 0, 0.066);
+      c.beginPath();
+      c.moveTo(0.38, -0.022);
+      c.lineTo(0.61, -0.056);
+      c.lineTo(0.61, 0.056);
+      c.lineTo(0.38, 0.022);
+      c.fill();
+    },
+    secure_note: (c) => {
+      c.beginPath();
+      c.roundRect(0.33, -0.075, 0.17, 0.15, 0.02);
+      c.fill();
+      c.lineWidth = 0.022;
+      c.beginPath();
+      c.arc(0.33, 0, 0.05, Math.PI / 2, -Math.PI / 2);
+      c.stroke();
+      cut(c, () => {
+        circle(c, 0.4, 0, 0.018);
+        slab(c, 0.435, 0, 0.06, 0.014);
+      });
+      for (const y of [-0.035, 0, 0.035]) slab(c, 0.6, y, 0.12, 0.014);
+    },
+    myblog: (c) => {
+      [
+        [0.3, 0.13],
+        [0.3, 0.13],
+        [0.3, 0.09],
+      ].forEach(([, h], i) => slab(c, 0.26 + i * 0.035, (h - 0.13) / 2, 0.018, h));
+      slab(c, 0.45, 0, 0.09, 0.14, 0.01);
+      [0.12, 0.12, 0.07].forEach((h, i) => slab(c, 0.54 + i * 0.035, (h - 0.12) / 2, 0.018, h));
+    },
+    'sanjeevnode.github.io': (c) => {
+      for (let i = 0; i < 8; i++)
+        for (let j = -2; j <= 2; j++) {
+          const x = 0.68 - i * 0.06,
+            y = (j + (i % 2) / 2) * 0.07;
+          for (const r of [0.034, 0.02, 0.007]) {
+            c.lineWidth = 0.0075;
+            c.beginPath();
+            c.arc(x, y, r, Math.PI / 2, -Math.PI / 2);
+            c.stroke();
+          }
+        }
+    },
+    KManager: (c) => {
+      ring(c, 0.32, 0, 0.052, 0.026);
+      slab(c, 0.5, 0, 0.26, 0.026);
+      slab(c, 0.56, 0.03, 0.022, 0.05);
+      slab(c, 0.61, 0.036, 0.022, 0.062);
+    },
+    kagazz: (c) => {
+      c.beginPath();
+      c.moveTo(0.24, 0);
+      c.lineTo(0.62, -0.09);
+      c.lineTo(0.52, -0.01);
+      c.fill();
+      c.globalAlpha = 0.65;
+      c.beginPath();
+      c.moveTo(0.24, 0);
+      c.lineTo(0.62, 0.09);
+      c.lineTo(0.52, 0.015);
+      c.fill();
+    },
+    'blog-api': (c) => {
+      for (const [x, y] of [
+        [0.33, -0.044],
+        [0.33, 0.044],
+        [0.46, -0.044],
+        [0.46, 0.044],
+        [0.59, 0],
+      ]) {
+        slab(c, x, y, 0.115, 0.074);
+        cut(c, () => [-0.03, 0, 0.03].forEach((d) => slab(c, x + d, y, 0.008, 0.05, 0.001)));
+      }
+    },
+    fetchnow: (c) => {
+      for (const [y, d] of [
+        [-0.036, 1],
+        [0.036, -1],
+      ]) {
+        slab(c, 0.45, y, 0.26, 0.024);
+        line(
+          c,
+          [
+            [0.45 - d * 0.08, y - 0.034],
+            [0.45 - d * 0.13, y],
+            [0.45 - d * 0.08, y + 0.034],
+          ],
+          0.022,
+        );
+      }
+    },
+    IndiCraze: (c) =>
+      [0.27, 0.37, 0.47, 0.57].forEach((x, i) => {
+        c.beginPath();
+        c.moveTo(x - 0.045, 0);
+        c.lineTo(x, -0.08 + i * 0.008);
+        c.lineTo(x + 0.045, 0);
+        c.lineTo(x, 0.08 - i * 0.008);
+        c.fill();
+        cut(c, () => circle(c, x, 0, 0.014));
+      }),
+    'rms-microservices': (c) => {
+      [
+        [0.32, -0.036],
+        [0.32, 0.052],
+        [0.41, 0.008],
+        [0.5, -0.036],
+        [0.5, 0.05],
+        [0.59, 0.006],
+      ].forEach(([x, y]) => {
+        c.beginPath();
+        for (let i = 0; i < 6; i++) c.lineTo(x + Math.cos((i * Math.PI) / 3) * 0.048, y + Math.sin((i * Math.PI) / 3) * 0.048);
+        c.fill();
+      });
+    },
+    SnakeGame: (c) => {
+      line(
+        c,
+        Array.from({ length: 50 }, (_, i) => [0.24 + i * 0.0085, Math.sin(i * 0.42) * 0.055]),
+        0.028,
+      );
+      circle(c, 0.235, 0, 0.026);
+    },
+    SnakeLadder: (c) => {
+      for (const y of [-0.05, 0.05]) slab(c, 0.44, y, 0.42, 0.02);
+      for (let i = 0; i < 6; i++) slab(c, 0.27 + i * 0.068, 0, 0.02, 0.1);
+    },
+    TicTacToe: (c) => {
+      for (const x of [0.4, 0.49]) slab(c, x, 0, 0.014, 0.18);
+      for (const y of [-0.032, 0.032]) slab(c, 0.445, y, 0.27, 0.014);
+      ring(c, 0.35, 0, 0.018, 0.012);
+      ring(c, 0.445, 0, 0.018, 0.012);
+      ring(c, 0.54, 0, 0.018, 0.012);
+    },
+    SpaceInvader: (c) =>
+      ['0100010', '1011101', '1110111', '0111110', '0010100'].forEach((row, i) =>
+        [...row].forEach((on, j) => +on && slab(c, 0.34 + i * 0.045, (j - 3) * 0.026, 0.046, 0.027, 0)),
+      ),
+    Datastructures: (c) => {
+      const at = [
+        [0.28, 0],
+        [0.4, -0.05],
+        [0.4, 0.05],
+        [0.54, -0.07],
+        [0.54, -0.02],
+        [0.54, 0.045],
+      ];
+      for (const [a, b] of [
+        [0, 1],
+        [0, 2],
+        [1, 3],
+        [1, 4],
+        [2, 5],
+      ])
+        line(c, [at[a], at[b]], 0.011);
+      at.forEach(([x, y]) => circle(c, x, y, 0.024));
+    },
+    'mango-chat': (c) => {
+      slab(c, 0.35, -0.03, 0.17, 0.095, 0.035);
+      slab(c, 0.52, 0.03, 0.17, 0.08, 0.035);
+      cut(c, () => [0.31, 0.35, 0.39].forEach((x) => circle(c, x, -0.03, 0.011)));
+    },
+    gotask: (c) =>
+      line(
+        c,
+        [
+          [0.4, -0.06],
+          [0.52, 0.01],
+          [0.3, 0.07],
+        ],
+        0.032,
+      ),
+    'mail-service': (c) => {
+      slab(c, 0.45, 0, 0.2, 0.15, 0.012);
+      cut(c, () =>
+        line(
+          c,
+          [
+            [0.35, -0.07],
+            [0.46, 0],
+            [0.35, 0.07],
+          ],
+          0.012,
+        ),
+      );
+    },
+  };
+
+  /* A soft, uneven patch, as on a real koi */
+  function patch(c, rnd, x, y, rx, ry, colour) {
+    const n = 11,
+      wob = Array.from({ length: n }, () => 0.72 + rnd() * 0.5);
+    const shape = (grow) => {
+      const at = (i) => {
+        const a = (i / n) * Math.PI * 2,
+          r = wob[i % n] * grow;
+        return [x + Math.cos(a) * rx * r, y + Math.sin(a) * ry * r];
+      };
+      c.beginPath();
+      for (let i = 0; i < n; i++) {
+        const [ax, ay] = at(i),
+          [bx, by] = at(i + 1);
+        i ? 0 : c.moveTo((ax + bx) / 2, (ay + by) / 2);
+        const [dx, dy] = at(i + 2);
+        c.quadraticCurveTo(bx, by, (bx + dx) / 2, (by + dy) / 2);
+      }
+      c.fill();
+    };
+    c.fillStyle = colour;
+    c.globalAlpha = 0.35;
+    shape(1.1);
+    c.globalAlpha = 1;
+    shape(1);
+  }
+
+  /* The net of scales, the same for all koi, in three inks */
+  const SCALES = Object.fromEntries(
+    ['dark', 'light', 'gold'].map((ink) => {
+      const size = 900,
+        sheet = document.createElement('canvas'),
+        c = sheet.getContext('2d');
+      sheet.width = size;
+      sheet.height = size * 0.26;
+      c.scale(size, size);
+      c.translate(0, 0.13);
+      const g = ink === 'gold' ? 0.034 : 0.03;
+      for (let i = 25; i >= 0; i--)
+        for (let j = -6; j <= 6; j++) {
+          const s = 0.19 + i * g * 0.72,
+            lane = (j + (i % 2) / 2) / 4.4;
+          if (s > 0.84 || Math.abs(lane) > 1.05) continue;
+          const y = Math.sin(lane * 1.35) * half(s) * 1.02,
+            r = g * 0.62 * (0.45 + (0.55 * half(s)) / 0.116);
+          c.globalAlpha = Math.min(1, (s - 0.17) * 9) * Math.min(1, (0.86 - s) * 8);
+          if (ink === 'gold') {
+            c.fillStyle = '#ffe98f';
+            c.beginPath();
+            c.arc(s, y, r * 0.95, 0, 7);
+            c.fill();
+            c.fillStyle = '#e39a0c';
+            c.beginPath();
+            c.arc(s - r * 0.35, y, r * 0.86, 0, 7);
+            c.fill();
+          }
+          c.strokeStyle = ink === 'light' ? '#eaf4ff' : ink === 'gold' ? '#8f4e02' : '#3a1206';
+          c.lineWidth = ink === 'gold' ? 0.004 : 0.0055;
+          c.beginPath();
+          c.arc(s, y, r, -1.35, 1.35);
+          c.stroke();
+        }
+      return [ink, sheet];
+    }),
+  );
+
+  /* Body and tail, nose at (0, 0), length 1 */
+  function paintBody(c, breed) {
+    const rnd = G.random(breed.seed),
+      [first, second] = breed.mark;
+    c.lineCap = c.lineJoin = 'round';
+    // tail: two soft lobes with rays
+    const lean = (rnd() - 0.5) * 0.03,
+      tail = new Path2D();
+    tail.moveTo(0.8, -0.036);
+    tail.bezierCurveTo(0.87, -0.04, 0.89, -0.12, 0.965, -0.152 + lean);
+    tail.bezierCurveTo(0.99, -0.158 + lean, 1, -0.145 + lean, 0.996, -0.125 + lean);
+    tail.bezierCurveTo(0.985, -0.08, 0.965, -0.045, 0.94, -0.006);
+    tail.bezierCurveTo(0.96, 0.035, 0.975, 0.075, 0.978, 0.115 + lean);
+    tail.bezierCurveTo(0.978, 0.14 + lean, 0.965, 0.15 + lean, 0.945, 0.142 + lean);
+    tail.bezierCurveTo(0.89, 0.115, 0.87, 0.045, 0.8, 0.036);
+    const fill = c.createLinearGradient(0.8, 0, 1, 0);
+    fill.addColorStop(0, breed.base);
+    fill.addColorStop(0.45, breed.base);
+    fill.addColorStop(0.75, breed.fin);
+    fill.addColorStop(1, breed.fin + 'b0');
+    c.fillStyle = fill;
+    c.fill(tail);
+    c.save();
+    c.clip(tail);
+    c.strokeStyle = first;
+    c.globalAlpha = 0.34;
+    for (let i = -7; i <= 7; i++) {
+      const t = i / 7;
+      c.lineWidth = 0.0042;
+      c.beginPath();
+      c.moveTo(0.86, t * 0.024);
+      c.quadraticCurveTo(0.91, t * 0.06, 1, t * 0.155 + lean);
+      c.stroke();
+    }
+    c.restore();
+    // small fins at the belly
+    for (const side of [-1, 1]) {
+      c.fillStyle = breed.fin + 'd0';
+      c.beginPath();
+      c.moveTo(0.5, side * 0.09);
+      c.quadraticCurveTo(0.55, side * 0.165, 0.63, side * 0.152);
+      c.quadraticCurveTo(0.61, side * 0.1, 0.57, side * 0.08);
+      c.fill();
+      c.strokeStyle = first;
+      c.globalAlpha = 0.25;
+      for (const t of [0.12, 0.14, 0.155])
+        line(
+          c,
+          [
+            [0.52, side * 0.09],
+            [0.62, side * t],
+          ],
+          0.003,
+        );
+      c.globalAlpha = 1;
+    }
+    c.save();
+    c.clip(BODY);
+    c.fillStyle = breed.base;
+    c.fillRect(0, -0.2, 1, 0.4);
+    // markings
+    if (breed.style === 'net') {
+      for (const side of [-1, 1]) for (let x = 0.2; x < 0.8; x += 0.1 + rnd() * 0.05) patch(c, rnd, x, side * half(x) * 1.02, 0.07, 0.03, second);
+      patch(c, rnd, 0.06, 0, 0.13, 0.075, breed.head);
+      if (!breed.motif)
+        for (let i = 0, n = 2 + rnd() * 2; i < n; i++)
+          patch(c, rnd, 0.3 + i * 0.15 + rnd() * 0.04, (rnd() - 0.5) * 0.05, 0.03 + rnd() * 0.03, 0.025 + rnd() * 0.03, rnd() < 0.3 ? second : first);
+    } else if (breed.style === 'steps') {
+      if (rnd() < 0.75) patch(c, rnd, 0.09 + rnd() * 0.02, (rnd() - 0.5) * 0.03, 0.045 + rnd() * 0.02, 0.045 + rnd() * 0.02, first);
+      if (!breed.motif) {
+        let x = 0.27 + rnd() * 0.04;
+        while (x < 0.7) {
+          const r = 0.045 + rnd() * 0.055;
+          patch(c, rnd, x, (rnd() - 0.5) * 0.09, r, r * (0.8 + rnd() * 0.5), first);
+          x += r * 2 + 0.02 + rnd() * 0.03;
+        }
+      }
+      patch(c, rnd, 0.76, (rnd() - 0.5) * 0.02, 0.04, 0.04, breed.motif ? first : second);
+      if (second !== first)
+        for (let i = 0; i < 4; i++)
+          patch(c, rnd, 0.24 + rnd() * 0.46, (rnd() < 0.5 ? -1 : 1) * (0.05 + rnd() * 0.04), 0.016 + rnd() * 0.016, 0.012 + rnd() * 0.012, second);
+    } else if (breed.style === 'bands') {
+      patch(c, rnd, 0.1, -0.05 + rnd() * 0.1, 0.06, 0.04, first);
+      if (!breed.motif)
+        for (let x = 0.25 + rnd() * 0.05; x < 0.72; x += 0.12 + rnd() * 0.05) {
+          const side = rnd() < 0.5 ? -1 : 1;
+          patch(c, rnd, x, side * 0.05, 0.04 + rnd() * 0.025, 0.085 + rnd() * 0.03, first);
+          if (second !== first) patch(c, rnd, x + 0.055, -side * 0.055, 0.03 + rnd() * 0.02, 0.05 + rnd() * 0.02, second);
+        }
+      patch(c, rnd, 0.78, 0.01, 0.035, 0.06, second);
+    } else patch(c, rnd, 0.08, 0, 0.14, 0.09, breed.head);
+    if (breed.motif) {
+      // painted on its own sheet first, so that holes in the marking show the skin
+      const k = Math.hypot(c.getTransform().a, c.getTransform().b),
+        sheet = document.createElement('canvas'),
+        m = sheet.getContext('2d');
+      sheet.width = Math.ceil(k * 0.8);
+      sheet.height = Math.ceil(k * 0.26);
+      m.scale(k, k);
+      m.translate(0, 0.13);
+      m.lineCap = m.lineJoin = 'round';
+      m.fillStyle = m.strokeStyle = first;
+      breed.motif(m);
+      c.drawImage(sheet, 0, -0.13, 0.8, 0.26);
+    }
+    // scales, then the round body: darker to the sides
+    c.globalAlpha = breed.net[1];
+    c.drawImage(SCALES[breed.net[0]], 0, -0.13, 1, 0.26);
+    c.globalAlpha = 1;
+    c.strokeStyle = breed.net[0] === 'dark' ? '#7a2f12' : '#120a2e';
+    for (const [width, alpha] of [
+      [0.1, 0.03],
+      [0.09, 0.03],
+      [0.08, 0.03],
+      [0.07, 0.035],
+      [0.06, 0.035],
+      [0.05, 0.04],
+      [0.04, 0.05],
+      [0.03, 0.06],
+      [0.02, 0.08],
+      [0.011, 0.12],
+    ]) {
+      c.globalAlpha = alpha;
+      c.lineWidth = width;
+      c.stroke(BODY);
+    }
+    // gills, nose, mouth
+    c.strokeStyle = '#2a0f12';
+    c.globalAlpha = 0.42;
+    for (const side of [-1, 1]) {
+      c.lineWidth = 0.005;
+      c.beginPath();
+      c.moveTo(0.135, side * 0.03);
+      c.quadraticCurveTo(0.185, side * 0.055, 0.168, side * 0.1);
+      c.stroke();
+      circle(c, 0.03, side * 0.018, 0.0045);
+    }
+    c.lineWidth = 0.004;
+    c.beginPath();
+    c.arc(0.024, 0, 0.02, 2.2, 4.1);
+    c.stroke();
+    c.restore();
+    if (breed.seed === 'vanishcam')
+      cut(c, () => {
+        const g = c.createLinearGradient(0.24, 0, 0.74, 0);
+        g.addColorStop(0, '#0000');
+        g.addColorStop(0.3, '#000000e6');
+        g.addColorStop(0.7, '#000000e6');
+        g.addColorStop(1, '#0000');
+        c.fillStyle = g;
+        c.fillRect(0.2, -0.3, 0.6, 0.6);
+      });
+    // whiskers, eyes
+    c.strokeStyle = breed.fin;
+    c.lineWidth = 0.0055;
+    for (const side of [-1, 1]) {
+      c.beginPath();
+      c.moveTo(0.022, side * 0.036);
+      c.quadraticCurveTo(0.0, side * 0.06, 0.018, side * 0.082);
+      c.stroke();
+      c.fillStyle = '#fff4cf';
+      circle(c, 0.076, side * 0.07, 0.0135);
+      c.fillStyle = '#0d0a10';
+      circle(c, 0.075, side * 0.072, 0.0102);
+      c.fillStyle = '#ffffff';
+      circle(c, 0.071, side * 0.07, 0.0034);
+    }
+    // the fin on the back
+    if (breed.seed !== 'vanishcam') {
+      const back = new Path2D(),
+        w = breed.motif ? 0.5 : 1;
+      back.moveTo(0.35, 0);
+      back.bezierCurveTo(0.43, 0.034 * w, 0.58, 0.044 * w, 0.72, 0.024 * w);
+      back.quadraticCurveTo(0.58, 0.006, 0.35, 0);
+      c.globalAlpha = 0.18;
+      c.fillStyle = '#14060a';
+      c.translate(0.008, 0.012);
+      c.fill(back);
+      c.translate(-0.008, -0.012);
+      c.globalAlpha = 0.85;
+      c.fillStyle = breed.fin;
+      c.fill(back);
+      c.save();
+      c.clip(back);
+      c.globalAlpha = 0.4;
+      c.strokeStyle = first;
+      for (let i = 0; i < 12; i++)
+        line(
+          c,
+          [
+            [0.34 + i * 0.026, 0.004],
+            [0.375 + i * 0.028, 0.055],
+          ],
+          0.0035,
+        );
+      c.restore();
+      c.globalAlpha = 1;
+    }
+  }
+  /* One side fin, fixed at (0, 0), pointing to the right */
+  function paintFin(c, breed) {
+    const fan = new Path2D();
+    fan.moveTo(0, -0.016);
+    fan.bezierCurveTo(0.06, -0.05, 0.13, -0.1, 0.2, -0.105);
+    fan.quadraticCurveTo(0.207, -0.075, 0.222, -0.05);
+    fan.quadraticCurveTo(0.217, -0.02, 0.222, 0.012);
+    fan.quadraticCurveTo(0.203, 0.035, 0.192, 0.064);
+    fan.bezierCurveTo(0.12, 0.062, 0.05, 0.035, 0, 0.016);
+    const fill = c.createLinearGradient(0, 0, 0.22, 0);
+    fill.addColorStop(0, breed.style === 'steps' || breed.style === 'plain' ? breed.fin : breed.mark[0]);
+    fill.addColorStop(0.42, breed.fin);
+    fill.addColorStop(1, breed.fin + '9c');
+    c.fillStyle = fill;
+    c.fill(fan);
+    c.save();
+    c.clip(fan);
+    c.lineCap = 'round';
+    c.strokeStyle = breed.mark[0];
+    c.globalAlpha = 0.36;
+    for (let i = 0; i <= 11; i++) {
+      const t = i / 11;
+      c.lineWidth = 0.0042;
+      c.beginPath();
+      c.moveTo(0.01, (t - 0.5) * 0.022);
+      c.quadraticCurveTo(0.1, -0.045 + t * 0.08, 0.225, -0.115 + t * 0.19);
+      c.stroke();
+    }
+    c.restore();
+    c.strokeStyle = '#ffffff';
+    c.globalAlpha = 0.45;
+    c.lineWidth = 0.0045;
+    c.stroke(fan);
+    c.globalAlpha = 1;
+  }
+  /* A whole koi on a flat picture: list, leaves, panel. (x, y) is its middle, light comes from the upper left. */
+  function paintKoi(c, breed, { x, y, length, turn = 0, spread = 0.62 }) {
+    const picture = () => {
+      for (const side of [-1, 1]) {
+        c.save();
+        c.translate(0.225, side * 0.088);
+        c.scale(1, side);
+        c.rotate(spread);
+        paintFin(c, breed);
+        c.restore();
+      }
+      paintBody(c, breed);
+    };
+    c.save();
+    c.translate(x, y);
+    c.rotate(turn);
+    c.scale(length, length);
+    c.translate(-0.5, 0);
+    picture();
+    c.clip(BODY);
+    c.globalAlpha = 0.4;
+    c.strokeStyle = '#ffffff';
+    c.lineCap = 'round';
+    const up = Math.cos(turn) >= 0 ? -1 : 1;
+    c.lineWidth = 0.016;
+    c.beginPath();
+    for (let s = 0.07; s < 0.72; s += 0.05) c.lineTo(s, up * half(s) * 0.52);
+    c.stroke();
+    c.restore();
+  }
+
+  /* ---- leaves: a lily pad with its notch, seen from above. face: 'leaf', 'under' (its red back) or 'gold' ---- */
+  const FACES = {
+    leaf: [
+      ['#c4e05a', '#93c23a', '#5f9a2c'],
+      ['#b3d94f', '#7db638', '#48862b'],
+      ['#d6e766', '#a9c93c', '#7a9f2a'],
+    ],
+    under: [['#b62a5b', '#8c1847', '#650f35']],
+    gold: [['#ffe07a', '#f6b92a', '#cf7f0d']],
+  };
+  /* label = true: the notch stays short and at the top, so that no word crosses it */
+  function paintLeaf(c, size, { seed, face = 'leaf', drops = 0, label = false }) {
+    const rnd = G.random(seed),
+      R = size * 0.47,
+      notch = label ? -Math.PI / 2 + (rnd() < 0.5 ? -1 : 1) * (0.45 + rnd() * 0.35) : rnd() * Math.PI * 2,
+      apex = label ? 0.5 : 0.1,
+      mid = size / 2,
+      [light, main, deep] = FACES[face][Math.floor(rnd() * FACES[face].length)];
+    const wave = [rnd() * 7, rnd() * 7],
+      edge = (a) => R * (0.955 + 0.022 * Math.sin(a * 5 + wave[0]) + 0.014 * Math.sin(a * 9 + wave[1]));
+    const shape = new Path2D(),
+      gap = 0.17;
+    c.save();
+    c.translate(mid, mid);
+    c.rotate(notch);
+    shape.moveTo(R * apex, 0);
+    shape.quadraticCurveTo(R * (0.45 + apex), R * 0.06, edge(gap) * 0.94 * Math.cos(gap), edge(gap) * 0.94 * Math.sin(gap));
+    for (let i = 0; i <= 70; i++) {
+      const a = gap + 0.06 + (i / 70) * (Math.PI * 2 - gap * 2 - 0.12);
+      shape.lineTo(Math.cos(a) * edge(a), Math.sin(a) * edge(a));
+    }
+    shape.lineTo(edge(-gap) * 0.94 * Math.cos(gap), -edge(-gap) * 0.94 * Math.sin(gap));
+    shape.quadraticCurveTo(R * (0.45 + apex), -R * 0.06, R * apex, 0);
+    shape.closePath();
+    let g = c.createRadialGradient(0, 0, 0, 0, 0, R);
+    g.addColorStop(0, light);
+    g.addColorStop(0.62, main);
+    g.addColorStop(1, deep);
+    c.fillStyle = g;
+    c.fill(shape);
+    c.save();
+    c.clip(shape);
+    c.globalAlpha = 0.1;
+    for (let i = 0; i < 26; i++) {
+      c.fillStyle = i % 2 ? deep : light;
+      const a = rnd() * 7,
+        r = R * Math.sqrt(rnd());
+      c.beginPath();
+      c.ellipse(Math.cos(a) * r, Math.sin(a) * r, R * (0.05 + rnd() * 0.12), R * (0.03 + rnd() * 0.05), a, 0, 7);
+      c.fill();
+    }
+    // veins: they fork twice towards the edge
+    c.lineCap = 'round';
+    const vein = (a, from, to, width, forks) => {
+      const x = Math.cos(a) * from,
+        y = Math.sin(a) * from,
+        bend = a + (rnd() - 0.5) * 0.12,
+        tx = Math.cos(bend) * to,
+        ty = Math.sin(bend) * to;
+      for (const [colour, alpha, d] of [
+        [deep, 0.55, R * 0.012],
+        [light, 0.75, 0],
+      ]) {
+        c.strokeStyle = colour;
+        c.globalAlpha = alpha;
+        c.lineWidth = width;
+        c.beginPath();
+        c.moveTo(x + d, y + d);
+        c.lineTo(tx + d, ty + d);
+        c.stroke();
+      }
+      if (forks)
+        for (const side of [-1, 1]) {
+          const k = bend + side * 0.13;
+          c.strokeStyle = light;
+          c.globalAlpha = 0.5;
+          c.lineWidth = width * 0.6;
+          c.beginPath();
+          c.moveTo(tx, ty);
+          c.lineTo(Math.cos(k) * R * 0.97, Math.sin(k) * R * 0.97);
+          c.stroke();
+        }
+    };
+    const n = 15;
+    for (let i = 0; i < n; i++)
+      vein(gap * 1.6 + ((i + 0.5) / n) * (Math.PI * 2 - gap * 3.2), R * 0.05, R * (0.62 + rnd() * 0.12), Math.max(0.8, R * 0.013), true);
+    // waxy light and a turned-up edge
+    c.globalAlpha = 1;
+    g = c.createLinearGradient(Math.cos(-2.3 - notch) * R, Math.sin(-2.3 - notch) * R, Math.cos(0.84 - notch) * R, Math.sin(0.84 - notch) * R);
+    g.addColorStop(0, '#ffffff66');
+    g.addColorStop(0.36, '#ffffff00');
+    g.addColorStop(0.7, '#0a3a1c00');
+    g.addColorStop(1, '#0a3a1c4d');
+    c.fillStyle = g;
+    c.fillRect(-R, -R, R * 2, R * 2);
+    c.strokeStyle = face === 'under' ? '#f08aa8' : face === 'gold' ? '#8a4a05' : '#8b2a3f';
+    c.globalAlpha = 0.75;
+    c.lineWidth = R * 0.05;
+    c.stroke(shape);
+    c.strokeStyle = '#ffffff';
+    c.globalAlpha = 0.5;
+    c.lineWidth = R * 0.018;
+    c.stroke(shape);
+    c.restore();
+    c.restore();
+    for (let i = 0; i < drops; i++) {
+      const a = rnd() * 7,
+        r = R * (0.5 + rnd() * 0.32),
+        x = mid + Math.cos(a) * r,
+        y = mid + Math.sin(a) * r,
+        s = R * (0.035 + rnd() * 0.04);
+      paintDrop(c, x, y, s);
+    }
+  }
+  function paintDrop(c, x, y, r) {
+    c.fillStyle = '#0b3a2440';
+    circle(c, x + r * 0.3, y + r * 0.35, r);
+    const g = c.createRadialGradient(x + r * 0.3, y + r * 0.4, 0, x, y, r);
+    g.addColorStop(0, '#ffffffc0');
+    g.addColorStop(1, '#ffffff30');
+    c.fillStyle = g;
+    circle(c, x, y, r);
+    c.fillStyle = '#ffffff';
+    circle(c, x - r * 0.35, y - r * 0.38, r * 0.24);
+  }
+
+  /* The giant leaf with a raised red rim. It carries the title and the panel. */
+  function paintTray(c, w, h, seed) {
+    const rnd = G.random(seed),
+      rim = 15,
+      path = (d) => {
+        const p = new Path2D(),
+          n = 90,
+          k = 0.36;
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * Math.PI * 2,
+            x = Math.cos(a),
+            y = Math.sin(a);
+          p.lineTo(w / 2 + Math.sign(x) * Math.abs(x) ** k * (w / 2 - d), h / 2 + Math.sign(y) * Math.abs(y) ** k * (h / 2 - d));
+        }
+        p.closePath();
+        return p;
+      };
+    c.fillStyle = '#8f1d44';
+    c.fill(path(2));
+    let g = c.createLinearGradient(0, 0, w, h);
+    g.addColorStop(0, '#e8587f');
+    g.addColorStop(0.5, '#b72b58');
+    g.addColorStop(1, '#6d1036');
+    c.fillStyle = g;
+    c.fill(path(4));
+    const floor = path(rim);
+    c.fillStyle = '#4e8a2c';
+    c.fill(path(rim - 3));
+    c.save();
+    c.clip(floor);
+    g = c.createLinearGradient(0, 0, w * 0.7, h);
+    g.addColorStop(0, '#d3ea74');
+    g.addColorStop(0.5, '#b2d653');
+    g.addColorStop(1, '#93c043');
+    c.fillStyle = g;
+    c.fillRect(0, 0, w, h);
+    // the quilted surface: ribs from the middle, crossed by rings
+    const cx = w * 0.56,
+      cy = h * 0.52,
+      far = Math.hypot(w, h),
+      n = 26;
+    c.lineCap = 'round';
+    for (let i = 0; i < n; i++) {
+      const a = ((i + rnd() * 0.3) / n) * Math.PI * 2;
+      for (const [colour, alpha, d] of [
+        ['#6e9c2f', 0.34, 1.5],
+        ['#e6f5a0', 0.5, 0],
+      ]) {
+        c.strokeStyle = colour;
+        c.globalAlpha = alpha;
+        c.lineWidth = 1.6;
+        c.beginPath();
+        c.moveTo(cx + Math.cos(a) * 14 + d, cy + Math.sin(a) * 14 + d);
+        c.lineTo(cx + Math.cos(a) * far + d, cy + Math.sin(a) * far + d);
+        c.stroke();
+      }
+    }
+    for (let r = 34; r < far; r += 30)
+      for (let i = 0; i < n; i++) {
+        const a = ((i + 0.15) / n) * Math.PI * 2,
+          b = a + (Math.PI * 2) / n,
+          shift = (i % 2) * 13;
+        c.strokeStyle = '#7fab38';
+        c.globalAlpha = 0.24;
+        c.lineWidth = 1.1;
+        c.beginPath();
+        c.moveTo(cx + Math.cos(a) * (r + shift), cy + Math.sin(a) * (r + shift));
+        c.quadraticCurveTo(
+          cx + Math.cos((a + b) / 2) * (r + shift + 7),
+          cy + Math.sin((a + b) / 2) * (r + shift + 7),
+          cx + Math.cos(b) * (r + shift),
+          cy + Math.sin(b) * (r + shift),
+        );
+        c.stroke();
+      }
+    c.strokeStyle = '#2f5a17';
+    for (const [width, alpha] of [
+      [26, 0.1],
+      [12, 0.16],
+    ]) {
+      c.globalAlpha = alpha;
+      c.lineWidth = width;
+      c.stroke(floor);
+    }
+    c.restore();
+    c.globalAlpha = 0.55;
+    c.strokeStyle = '#ffd2dc';
+    c.lineWidth = 2;
+    c.save();
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.lineTo(w, 0);
+    c.lineTo(0, h);
+    c.clip();
+    c.stroke(path(5));
+    c.restore();
+    c.globalAlpha = 1;
+  }
+
+  /* A lotus from above, petal by petal */
+  function paintLotus(c, size, { seed = 'lotus', tip = '#f0287f', root = '#fff1f4', open = 1 } = {}) {
+    const rnd = G.random(seed),
+      R = size / 2;
+    c.save();
+    c.translate(R, R);
+    for (const [count, reach, wide] of [
+      [9, 0.98, 0.2],
+      [9, 0.82, 0.19],
+      [7, 0.62, 0.17],
+      [6, 0.42, 0.13],
+    ]) {
+      const start = rnd() * 7;
+      for (let i = 0; i < count; i++) {
+        const a = start + (i / count) * Math.PI * 2,
+          L = R * reach * open * (0.93 + rnd() * 0.07),
+          W = R * wide;
+        c.save();
+        c.rotate(a);
+        const petal = new Path2D();
+        petal.moveTo(R * 0.08, 0);
+        petal.bezierCurveTo(L * 0.35, -W * 1.25, L * 0.78, -W * 1.05, L, 0);
+        petal.bezierCurveTo(L * 0.78, W * 1.05, L * 0.35, W * 1.25, R * 0.08, 0);
+        c.save();
+        c.translate(R * 0.012, R * 0.02);
+        c.fillStyle = '#5c0a3a40';
+        c.fill(petal);
+        c.restore();
+        const g = c.createLinearGradient(R * 0.1, 0, L, 0);
+        g.addColorStop(0, root);
+        g.addColorStop(0.45, root);
+        g.addColorStop(1, tip);
+        c.fillStyle = g;
+        c.fill(petal);
+        c.clip(petal);
+        const lit = Math.cos(a + 2.3); // petals towards the light are brighter
+        c.fillStyle = lit > 0 ? `rgba(255,255,255,${lit * 0.28})` : `rgba(110,8,70,${-lit * 0.22})`;
+        c.fill(petal);
+        c.strokeStyle = tip;
+        c.globalAlpha = 0.3;
+        for (const v of [-0.6, -0.3, 0, 0.3, 0.6]) {
+          c.lineWidth = R * 0.008;
+          c.beginPath();
+          c.moveTo(R * 0.1, 0);
+          c.quadraticCurveTo(L * 0.55, v * W * 1.3, L * 0.97, 0);
+          c.stroke();
+        }
+        c.globalAlpha = 0.8;
+        c.strokeStyle = '#ffffff';
+        c.lineWidth = R * 0.012;
+        c.stroke(petal);
+        c.restore();
+      }
+    }
+    c.fillStyle = '#b8560a';
+    circle(c, 0, R * 0.01, R * 0.17);
+    c.fillStyle = '#ffc929';
+    circle(c, 0, 0, R * 0.155);
+    for (let i = 0; i < 26; i++) {
+      const a = i * 2.4,
+        r = R * 0.21 * Math.sqrt((i + 6) / 32);
+      c.fillStyle = i % 3 ? '#ffe37a' : '#f29c0f';
+      circle(c, Math.cos(a) * r, Math.sin(a) * r, R * 0.022);
+    }
+    c.restore();
+  }
+
+  /* ================= the water: WebGL2. Bed, shadows, gold carp, koi, then one pass that bends and lights it all ================= */
+
+  const STRIP = 0.18,
+    FIN = { x: -0.01, y: -0.12, w: 0.245, h: 0.2 }; // cut-outs of the koi pictures, in koi lengths
+  const gl = water.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
+
+  const FULL = `#version 300 es
+void main() { gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1., 0, 1); }`;
+  const HEAD = `#version 300 es
+precision highp float;
+out vec4 o;
+float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f *= f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y); }
+float cloud(vec2 p) { return noise(p) * .55 + noise(p * 2.1 + 7.) * .3 + noise(p * 4.3 + 3.) * .15; }
+`;
+  /* One tile that repeats: the net of sunlight (r) and the slopes of small waves (g, b) */
+  const TILE =
+    HEAD +
+    `
+const float T = 6.2831853;
+float net(vec2 uv) {                        // bright lines between warped cells
+  uv += .022 * vec2(sin(uv.y * T * 2.) + sin(uv.x * T * 3. + 1.), sin(uv.x * T * 2. + 2.) + sin(uv.y * T * 3.));
+  vec2 p = uv * 6., cell = floor(p), f = fract(p); float a = 9., b = 9.;
+  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(x, y), n = mod(cell + g, 6.); float d = length(g + .5 + .46 * (vec2(hash(n + 2.), hash(n + 40.)) * 2. - 1.) - f); if (d < a) { b = a; a = d; } else if (d < b) b = d; }
+  float e = b - a;
+  return .72 * exp(-e * e * 190.) + .28 * exp(-e * 5.5);
+}
+float wave(vec2 uv) { uv *= T; return sin(uv.x * 2. + sin(uv.y * 3.)) + sin(uv.y * 3. + 1.7 * sin(uv.x * 2.)) * .8 + sin(uv.x * 5. + uv.y * 4.) * .35 + sin(uv.y * 7. - uv.x * 3.) * .25; }
+void main() {
+  vec2 uv = gl_FragCoord.xy / 512.; float e = .004, h = wave(uv);
+  o = vec4(clamp(net(uv), 0., 1.), .5 + .012 * vec2(wave(uv + vec2(e, 0)) - h, wave(uv + vec2(0, e)) - h) / e / 6., 1);
+}`;
+  /* The bed: rounded stones at the rim, green depth in the middle. The alpha channel says how much sun falls there. */
+  const BED =
+    HEAD +
+    `
+uniform vec2 uSize, uDrawn;
+float pebble(vec2 p, out vec2 id) {         // height of a rounded stone, 0 in the gaps
+  vec2 cell = floor(p), f = fract(p); float a = 9., b = 9.;
+  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(x, y), n = cell + g; float d = length(g + .5 + .36 * (vec2(hash(n), hash(n + 31.7)) * 2. - 1.) - f) * (.92 + .16 * hash(n + 9.)); if (d < a) { b = a; a = d; id = n; } else if (d < b) b = d; }
+  return sqrt(clamp((b - a) * 1.9, 0., 1.)) * (1. - a * a * .5);
+}
+vec3 stones(vec2 p) {
+  p += .10 * vec2(noise(p * 1.7), noise(p * 1.7 + 9.));
+  vec2 id, no; float h = pebble(p, id), e = .05, k = hash(id + 3.);
+  vec2 slope = vec2(pebble(p + vec2(e, 0), no) - h, pebble(p + vec2(0, e), no) - h) / e;
+  vec3 c = k < .22 ? vec3(.86, .80, .62) : k < .42 ? vec3(.46, .60, .54) : k < .62 ? vec3(.70, .58, .46) : k < .85 ? vec3(.38, .48, .47) : vec3(.78, .78, .74);
+  return c * (.62 + .3 * hash(id + 8.)) * (.88 + .24 * cloud(p * 6.)) * clamp(.9 + dot(slope, vec2(.6, .8)) * .15, .4, 1.4) * smoothstep(-.25, .5, h);
+}
+void main() {
+  vec2 p = vec2(gl_FragCoord.x, uDrawn.y - gl_FragCoord.y) / uDrawn * uSize;
+  vec2 side = min(p, uSize - p); float least = min(uSize.x, uSize.y);
+  float rim = min(min(side.x, side.y), length(max(vec2(0), 160. - side)) > 0. ? 160. - length(max(vec2(0), 160. - side)) + 30. : 999.) / min(least, 900.);
+  float deep = smoothstep(-.02, .4, rim + (cloud(p / 170.) - .5) * .3);
+  vec3 bed = mix(stones(p / 27.), stones(p / 58. + 4.), smoothstep(.5, .54, cloud(p / 240. + 9.)));
+  bed = mix(bed, vec3(.30, .52, .22), .55 * smoothstep(.42, .75, cloud(p / 70.)));
+  vec3 waterC = mix(vec3(.10, .62, .48), vec3(.012, .36, .30), smoothstep(.25, 1., deep)) * (.86 + .28 * cloud(p / 260. + 2.));
+  vec3 c = mix(bed * vec3(.66, 1.02, .82), waterC, .42 + .55 * deep);
+  float ray = cloud(vec2(p.x * .8 + p.y * .55, p.y * .8 - p.x * .25) / 330. + 20.);
+  o = vec4(c, clamp(smoothstep(.28, .68, ray) * .75 + .32 * (1. - (p.x / uSize.x + p.y / uSize.y) * .5), 0., 1.));
+}`;
+  const SHOW = HEAD + `uniform sampler2D uBed; uniform vec2 uDrawn; void main() { o = vec4(texture(uBed, gl_FragCoord.xy / uDrawn).rgb, 1); }`;
+
+  /* Koi: a strip that bends along the spine, plus two side fins. With uShade > 0 the same shape is its shadow on the bed. */
+  const KOI_V = `#version 300 es
+precision highp float;
+layout(location = 0) in vec4 aPoint;  // along the body or fin, across, part (0 body, 1 and -1 fins), half width of the body
+layout(location = 1) in vec4 iPlace;  // x, y, heading, length
+layout(location = 2) in vec4 iMove;   // bend, beat, swing, opening of the fins
+layout(location = 3) in vec4 iBody;   // place of the body and of the fin in the picture sheet
+layout(location = 4) in vec4 iFin;
+layout(location = 5) in vec4 iLook;   // depth, visible, metal, sent away
+uniform vec2 uSize; uniform float uShade;
+out vec2 vUv, vAcross, vSide; flat out vec4 vLook;
+vec2 spine(float s) {
+  float d = .36 - s, k = iMove.x, sway = mix(.006, .075, s * s) * sin(iMove.y - 5.4 * s) * iMove.z;
+  vec2 p = abs(k) < .02 ? vec2(d, d * d * k * .5) : vec2(sin(k * d), 1. - cos(k * d)) / k;
+  return p + vec2(-sin(k * d), cos(k * d)) * sway;
+}
+void main() {
+  float s = aPoint.z == 0. ? aPoint.x : .225;
+  vec2 here = spine(s), along = normalize(spine(s - .02) - spine(s + .02)), across = vec2(-along.y, along.x), p;
+  if (aPoint.z == 0.) {
+    p = here + across * aPoint.y;
+    vUv = iBody.xy + iBody.zw * vec2(aPoint.x, aPoint.y / ${2 * STRIP} + .5);
+    vAcross = vec2(aPoint.y, max(aPoint.w, .02));
+  } else {
+    float a = iMove.w + .1 * sin(iMove.y * .5 + aPoint.x * -7.), side = -aPoint.z;
+    vec2 f = mat2(cos(a), sin(a), -sin(a), cos(a)) * aPoint.xy;       // x to the tail, y outwards
+    p = here + across * (side * (.088 + f.y)) - along * f.x;
+    vUv = iFin.xy + iFin.zw * (aPoint.xy - vec2(${FIN.x}, ${FIN.y})) / vec2(${FIN.w}, ${FIN.h});
+    vAcross = vec2(0, 1);
+  }
+  float c = cos(iPlace.z), z = sin(iPlace.z);
+  mat2 turn = mat2(c, z, -z, c);
+  vSide = turn * across;
+  vec2 at = iPlace.xy + turn * p * iPlace.w * (1. - .14 * iLook.x);
+  if (uShade > 0.) at += vec2(24, 40) * max(.06, 1. - iLook.x);
+  vLook = iLook;
+  gl_Position = vec4(at / uSize * vec2(2, -2) + vec2(-1, 1), 0, 1);
+}`;
+  const KOI_F = `#version 300 es
+precision highp float;
+uniform sampler2D uSheet; uniform float uShade;
+in vec2 vUv, vAcross, vSide; flat in vec4 vLook;
+out vec4 o;
+void main() {
+  float z = max(vLook.x, 0.);
+  if (uShade > 0.) { float a = texture(uSheet, vUv, 2.2 - z * 1.4).a * uShade * vLook.y; o = vec4(vec3(.0, .10, .085) * a, a); return; }
+  vec4 t = texture(uSheet, vUv, -.7 + z * z * 2.2);
+  float across = clamp(vAcross.x / vAcross.y, -1., 1.), lit = dot(vSide, vec2(-.6, -.8)) * across;
+  t.rgb *= 1.1 + lit * (.34 + .2 * vLook.z) - .1 * across * across;
+  float wet = pow(max(0., 1. - abs(lit - .46) * 3.4), 3.);
+  t.rgb += t.a * wet * mix(vec3(.30), vec3(.55, .42, .12) * dot(t.rgb, vec3(.6)), vLook.z);
+  float murk = .86 * pow(z, 1.25) * (1. - .42 * vLook.z);
+  murk = mix(murk, .84, vLook.w * .9);
+  t.rgb = mix(t.rgb * mix(vec3(1), vec3(1.0, .80, .52), z * vLook.z), vec3(.02, .40, .33) * t.a, murk);
+  o = t * vLook.y;
+}`;
+  /* Everything small: food, petals, drops, and the shadows of the lily pads */
+  const BIT_V = `#version 300 es
+precision highp float;
+layout(location = 0) in vec4 iPlace; layout(location = 1) in vec4 iPart; layout(location = 2) in vec4 iTint; layout(location = 3) in float iTurn;
+uniform vec2 uSize; out vec2 vUv; flat out vec4 vTint;
+void main() {
+  vec2 q = vec2(gl_VertexID & 1, gl_VertexID >> 1), d = (q - .5) * iPlace.zw; float c = cos(iTurn), s = sin(iTurn);
+  vUv = iPart.xy + iPart.zw * q; vTint = iTint;
+  gl_Position = vec4((iPlace.xy + mat2(c, s, -s, c) * d) / uSize * vec2(2, -2) + vec2(-1, 1), 0, 1);
+}`;
+  const BIT_F = `#version 300 es
+precision highp float;
+uniform sampler2D uSheet; in vec2 vUv; flat in vec4 vTint; out vec4 o;
+void main() { vec4 t = texture(uSheet, vUv); o = t * vec4(vTint.rgb * vTint.a, vTint.a); }`;
+  /* The surface: rings bend the picture, sunlight dances on everything below, wet highlights on top */
+  const TOP =
+    HEAD +
+    `
+uniform sampler2D uScene, uTile, uRings, uBed; uniform vec2 uSize, uDrawn; uniform float uTime;
+void main() {
+  vec2 uv = gl_FragCoord.xy / uDrawn, p = vec2(uv.x, 1. - uv.y) * uSize;
+  vec2 ring = texture(uRings, vec2(uv.x, 1. - uv.y)).xy;
+  vec3 a = texture(uTile, p / 560. + uTime * vec2(.010, .006)).rgb, b = texture(uTile, p.yx / 430. + vec2(.37, .11) - uTime * vec2(.007, .011)).rgb;
+  vec2 small = a.gb + b.bg - 1., bend = ring * 34. + small * 7.;
+  vec2 at = clamp((p + bend) / uSize, 0., 1.);
+  vec2 e = 1. / uDrawn; at.y = 1. - at.y;
+  vec3 c = texture(uScene, at).rgb;
+  c += (c * 4. - texture(uScene, at + vec2(e.x, 0)).rgb - texture(uScene, at - vec2(e.x, 0)).rgb - texture(uScene, at + vec2(0, e.y)).rgb - texture(uScene, at - vec2(0, e.y)).rgb) * .16; // bending blurs a little, this brings the edge back
+  float sun = texture(uBed, at).a;
+  vec2 q = p + bend * 2.5;
+  float one = texture(uTile, q / 520. + uTime * vec2(-.010, .007)).r, two = texture(uTile, q.yx / 690. + uTime * vec2(.008, .006) + .4).r;
+  float net = one * .62 + two * .62 + one * two * .9;
+  c *= .80 + .16 * sun + net * (.16 + .62 * sun);
+  c += vec3(.30, .52, .36) * net * net * sun * .16;
+  vec2 slope = ring * 1.7 + small * .35;
+  float face = dot(slope, vec2(-.6, -.8));
+  c *= 1. + clamp(face * 1.15, -.42, .6);
+  float glint = smoothstep(.34, .8, face ) * .75 + pow(max(0., face * 1.5 + one * .1), 6.) * .5;
+  c += vec3(.93, 1., .95) * min(glint, .8);
+  float sky = cloud(p / vec2(420., 300.) + uTime * .015 + small * .8);
+  c += vec3(.62, .95, .86) * smoothstep(.56, .82, sky) * .13 * (1.15 - uv.x * .5) * uv.y;
+  o = vec4(c, 1);
+}`;
+
+  const SHEET_W = 2048;
+  const render =
+    gl &&
+    (() => {
+      let programs,
+        vao,
+        buffers,
+        tex,
+        scene,
+        sheet = null,
+        drawn = [0, 0],
+        bedSize = [0, 0],
+        rings = { w: 0, h: 0 };
+      const program = (vertex, fragment) => {
+        const p = gl.createProgram();
+        for (const [type, text] of [
+          [gl.VERTEX_SHADER, vertex],
+          [gl.FRAGMENT_SHADER, fragment],
+        ]) {
+          const s = gl.createShader(type);
+          gl.shaderSource(s, text);
+          gl.compileShader(s);
+          gl.attachShader(p, s);
+        }
+        gl.linkProgram(p);
+        if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost())
+          throw new Error(
+            'shader: ' +
+              gl
+                .getAttachedShaders(p)
+                .map((s) => gl.getShaderInfoLog(s))
+                .join(' '),
+          );
+        const at = {};
+        for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) - 1; i >= 0; i--) {
+          const { name } = gl.getActiveUniform(p, i);
+          at[name] = gl.getUniformLocation(p, name);
+        }
+        return { p, at };
+      };
+      const texture = (repeat) => {
+        const t = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, t);
+        for (const [k, v] of [
+          [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
+          [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+          [gl.TEXTURE_WRAP_S, repeat],
+          [gl.TEXTURE_WRAP_T, repeat],
+        ])
+          gl.texParameteri(gl.TEXTURE_2D, k, v);
+        return t;
+      };
+      const target = (t, w, h) => {
+        gl.bindTexture(gl.TEXTURE_2D, t.tex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, t.frame);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t.tex, 0);
+      };
+      const holder = (repeat) => ({ tex: texture(repeat), frame: gl.createFramebuffer() });
+      const use = (name, values) => {
+        const { p, at } = programs[name];
+        gl.useProgram(p);
+        for (const [k, v] of Object.entries(values))
+          if (at[k])
+            Array.isArray(v)
+              ? gl.uniform2f(at[k], ...v)
+              : /^u(Scene|Tile|Rings|Bed|Sheet)$/.test(k)
+                ? gl.uniform1i(at[k], v)
+                : gl.uniform1f(at[k], v);
+      };
+      const full = () => {
+        gl.bindVertexArray(vao.none);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      };
+      const FLOATS = 20,
+        BITS = 13;
+
+      function begin() {
+        programs = {
+          tile: program(FULL, TILE),
+          bed: program(FULL, BED),
+          show: program(FULL, SHOW),
+          koi: program(KOI_V, KOI_F),
+          bit: program(BIT_V, BIT_F),
+          top: program(FULL, TOP),
+        };
+        buffers = { koi: gl.createBuffer(), gold: gl.createBuffer(), bit: gl.createBuffer() };
+        // the mesh of one koi: both fins first, the body over them
+        const points = [],
+          order = [],
+          grid = (n, m, point) => {
+            const base = points.length / 4;
+            for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) points.push(...point(i / n, j / m));
+            for (let i = 0; i < n; i++)
+              for (let j = 0; j < m; j++) {
+                const k = base + i * (m + 1) + j;
+                order.push(k, k + 1, k + m + 1, k + 1, k + m + 2, k + m + 1);
+              }
+          };
+        for (const side of [1, -1]) grid(4, 2, (u, v) => [FIN.x + u * FIN.w, FIN.y + v * FIN.h, side, 0]);
+        grid(26, 4, (u, v) => [u, (v - 0.5) * 2 * STRIP, 0, half(u)]);
+        const mesh = gl.createBuffer(),
+          index = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, mesh);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(points), gl.STATIC_DRAW);
+        vao = { none: gl.createVertexArray(), count: order.length };
+        for (const name of ['koi', 'gold']) {
+          vao[name] = gl.createVertexArray();
+          gl.bindVertexArray(vao[name]);
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, index);
+          gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(order), gl.STATIC_DRAW);
+          gl.bindBuffer(gl.ARRAY_BUFFER, mesh);
+          gl.enableVertexAttribArray(0);
+          gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
+          gl.bindBuffer(gl.ARRAY_BUFFER, buffers[name]);
+          for (let i = 0; i < 5; i++) {
+            gl.enableVertexAttribArray(i + 1);
+            gl.vertexAttribPointer(i + 1, 4, gl.FLOAT, false, FLOATS * 4, i * 16);
+            gl.vertexAttribDivisor(i + 1, 1);
+          }
+        }
+        vao.bit = gl.createVertexArray();
+        gl.bindVertexArray(vao.bit);
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffers.bit);
+        for (const [i, size, from] of [
+          [0, 4, 0],
+          [1, 4, 4],
+          [2, 4, 8],
+          [3, 1, 12],
+        ]) {
+          gl.enableVertexAttribArray(i);
+          gl.vertexAttribPointer(i, size, gl.FLOAT, false, BITS * 4, from * 4);
+          gl.vertexAttribDivisor(i, 1);
+        }
+        tex = { sheet: texture(gl.CLAMP_TO_EDGE), rings: texture(gl.CLAMP_TO_EDGE), bed: holder(gl.CLAMP_TO_EDGE), tile: holder(gl.REPEAT) };
+        scene = holder(gl.CLAMP_TO_EDGE);
+        gl.disable(gl.BLEND);
+        target(tex.tile, 512, 512);
+        gl.viewport(0, 0, 512, 512);
+        use('tile', {});
+        full();
+        gl.bindTexture(gl.TEXTURE_2D, tex.tile.tex);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        drawn = [0, 0];
+        bedSize = [0, 0];
+        rings = { w: 0, h: 0 };
+        if (sheet) pictures(sheet);
+      }
+      function pictures(canvas) {
+        // the sheet with all koi
+        sheet = canvas;
+        gl.bindTexture(gl.TEXTURE_2D, tex.sheet);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.generateMipmap(gl.TEXTURE_2D);
+      }
+      const bind = (unit, t) => {
+        gl.activeTexture(gl.TEXTURE0 + unit);
+        gl.bindTexture(gl.TEXTURE_2D, t);
+      };
+      const shoal = (name, data, count, uSize) => {
+        if (!count) return;
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffers[name]);
+        gl.bufferData(gl.ARRAY_BUFFER, data.subarray(0, count * FLOATS), gl.DYNAMIC_DRAW);
+        gl.bindVertexArray(vao[name]);
+        for (const uShade of [name === 'gold' ? 0.42 : 0.4, 0]) {
+          use('koi', { uSize, uShade, uSheet: 0 });
+          gl.drawElementsInstanced(gl.TRIANGLES, vao.count, gl.UNSIGNED_SHORT, 0, count);
+        }
+      };
+      const bits = (list, uSize) => {
+        if (!list.length) return;
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffers.bit);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(list.flat()), gl.DYNAMIC_DRAW);
+        gl.bindVertexArray(vao.bit);
+        use('bit', { uSize, uSheet: 0 });
+        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, list.length);
+      };
+      /* one picture. koi and gold are { data, count }, below and above are lists of bits */
+      function paint({ w, h, time, koi, gold, below, above, slopes }) {
+        if (gl.isContextLost()) return;
+        const W = water.width,
+          H = water.height,
+          uSize = [w, h];
+        gl.activeTexture(gl.TEXTURE0);
+        gl.disable(gl.BLEND);
+        if (bedSize[0] !== w || bedSize[1] !== h) {
+          bedSize = [w, h];
+          const k = Math.min(1, 2048 / Math.max(w, h)),
+            bw = Math.round(w * k),
+            bh = Math.round(h * k);
+          target(tex.bed, bw, bh);
+          gl.viewport(0, 0, bw, bh);
+          use('bed', { uSize, uDrawn: [bw, bh] });
+          full();
+        }
+        if (drawn[0] !== W || drawn[1] !== H) {
+          drawn = [W, H];
+          target(scene, W, H);
+        }
+        gl.bindTexture(gl.TEXTURE_2D, tex.rings);
+        if (rings.w !== slopes.w || rings.h !== slopes.h) {
+          rings = { w: slopes.w, h: slopes.h };
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, rings.w, rings.h, 0, gl.RG, gl.FLOAT, slopes.data);
+        } else gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, rings.w, rings.h, gl.RG, gl.FLOAT, slopes.data);
+        gl.viewport(0, 0, W, H);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, scene.frame);
+        bind(0, tex.bed.tex);
+        use('show', { uBed: 0, uDrawn: [W, H] });
+        full();
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        bind(0, tex.sheet);
+        shoal('gold', gold.data, gold.count, uSize);
+        shoal('koi', koi.data, koi.count, uSize);
+        bits(below, uSize);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.disable(gl.BLEND);
+        bind(0, scene.tex);
+        bind(1, tex.tile.tex);
+        bind(2, tex.rings);
+        bind(3, tex.bed.tex);
+        use('top', { uScene: 0, uTile: 1, uRings: 2, uBed: 3, uSize, uDrawn: [W, H], uTime: time });
+        full();
+        gl.enable(gl.BLEND);
+        bind(0, tex.sheet);
+        bits(above, uSize);
+      }
+      begin();
+      return { begin, pictures, paint, FLOATS };
+    })();
+
+  /* ================= the pond as numbers: who swims where ================= */
+
+  const rnd = G.random('pond');
+  const sizeOf = (commits) => 54 + 24 * Math.sqrt(commits); // length of a koi before it is fitted to the pond
+  const share = G.projects.reduce((a, p) => a + sizeOf(p.n) ** 2, 0) / Math.max(1, G.total - G.private); // koi surface for one public contribution
+  const EACH = [10, 50, 100, 200, 500, 1000, 2000, 5000].find((n) => G.private / n <= 20) || 1e4; // private contributions in one gold carp
+  const swimmer = (more) => ({
+    x: 0,
+    y: 0,
+    a: rnd() * 6.28,
+    v: 20,
+    turn: 0,
+    bend: 0,
+    beat: rnd() * 6,
+    swing: 0.6,
+    fin: 0.8,
+    z: 0.3,
+    depth: 0.3,
+    len: 0,
+    long: 0,
+    see: 0,
+    here: false,
+    due: 0,
+    home: null,
+    bites: 0,
+    rest: 0,
+    chew: 0,
+    sunk: 0,
+    bonus: 0,
+    odd: rnd() * 100,
+    ...more,
+  });
+  const koi = G.projects.map((p) => {
+    const f = swimmer({ p, breed: breedOf(p) });
+    f.level = 0.06 + rnd() * 0.3;
+    return f;
+  });
+  const gold = Array.from({ length: Math.ceil(G.private / EACH) }, (_, i) => {
+    const f = swimmer({ breed: GOLD, gold: true, i });
+    f.level = 0.56 + rnd() * 0.16;
+    return f;
+  });
+  const state = { year: G.now, lang: null, open: null, playing: 0 };
+  const world = { w: 0, h: 0, k: 1, box: { x: 0, y: 0, w: 1, h: 1 }, time: 20, awake: 0, idle: 0, food: [], drops: [], petals: [], pads: [] };
+
+  /* ---- the picture sheet: every koi painted once, at the size it needs ---- */
+  const BITS = {}; // places of the small pictures in the sheet
+  function paintSheet() {
+    const sharp = Math.max(1.5, Math.min(2, devicePixelRatio || 1)),
+      gap = 10,
+      rows = [];
+    let x = 0,
+      y = 0,
+      row = 0;
+    const place = (w, h) => {
+      if (x + w + gap > SHEET_W) {
+        x = 0;
+        y += row + gap;
+        row = 0;
+      }
+      const at = { x: x + gap / 2, y: y + gap / 2, w, h };
+      x += w + gap;
+      row = Math.max(row, h);
+      return at;
+    };
+    const most = Math.max(...gold.map((f) => f.full), 1),
+      all = [{ breed: GOLD, full: most, gold: true }, ...[...koi].sort((a, b) => b.full - a.full)];
+    for (const f of all) {
+      const L = Math.min(f.full * sharp, 900);
+      rows.push([f, L, place(L, L * STRIP * 2), place(L * FIN.w, L * FIN.h)]);
+    }
+    const small = [
+      ['disc', 128],
+      ['pellet', 40],
+      ['drop', 32],
+      ['pink', 72],
+      ['white', 72],
+    ].map(([name, size]) => [name, place(size, size)]);
+    const sheet = document.createElement('canvas'),
+      H = y + row + gap;
+    sheet.width = SHEET_W;
+    sheet.height = Math.min(4096, H);
+    const c = sheet.getContext('2d'),
+      uv = (r) => [r.x / SHEET_W, r.y / sheet.height, r.w / SHEET_W, r.h / sheet.height];
+    for (const [f, L, body, fin] of rows) {
+      c.save();
+      c.translate(body.x, body.y + body.h / 2);
+      c.scale(L, L);
+      paintBody(c, f.breed);
+      c.restore();
+      c.save();
+      c.translate(fin.x, fin.y);
+      c.scale(L, L);
+      c.translate(-FIN.x, -FIN.y);
+      paintFin(c, f.breed);
+      c.restore();
+      f.cut = [...uv(body), ...uv(fin)];
+    }
+    gold.forEach((f) => {
+      f.cut = all[0].cut;
+    });
+    for (const [name, r] of small) {
+      c.save();
+      c.translate(r.x, r.y);
+      c.scale(r.w, r.h);
+      paintBit[name](c);
+      c.restore();
+      BITS[name] = uv(r);
+    }
+    render.pictures(sheet);
+  }
+  const petal = (from, to) => (c) => {
+    const g = c.createLinearGradient(0.1, 0.5, 0.95, 0.5);
+    g.addColorStop(0, from);
+    g.addColorStop(1, to);
+    c.fillStyle = g;
+    c.beginPath();
+    c.moveTo(0.05, 0.5);
+    c.bezierCurveTo(0.3, 0.12, 0.72, 0.16, 0.95, 0.5);
+    c.bezierCurveTo(0.72, 0.84, 0.3, 0.88, 0.05, 0.5);
+    c.fill();
+    c.strokeStyle = '#ffffff';
+    c.globalAlpha = 0.6;
+    c.lineWidth = 0.03;
+    c.stroke();
+    c.strokeStyle = to;
+    c.globalAlpha = 0.45;
+    c.lineWidth = 0.014;
+    for (const v of [-0.2, 0, 0.2]) {
+      c.beginPath();
+      c.moveTo(0.12, 0.5);
+      c.quadraticCurveTo(0.5, 0.5 + v, 0.9, 0.5);
+      c.stroke();
+    }
+  };
+  const paintBit = {
+    disc: (c) => {
+      const g = c.createRadialGradient(0.5, 0.5, 0.16, 0.5, 0.5, 0.5);
+      g.addColorStop(0, '#ffffff');
+      g.addColorStop(0.6, '#ffffffb0');
+      g.addColorStop(1, '#ffffff00');
+      c.fillStyle = g;
+      c.fillRect(0, 0, 1, 1);
+    },
+    pellet: (c) => {
+      c.fillStyle = '#5a1c07';
+      circle(c, 0.5, 0.5, 0.46);
+      const g = c.createRadialGradient(0.36, 0.32, 0.02, 0.5, 0.5, 0.44);
+      g.addColorStop(0, '#ffc98a');
+      g.addColorStop(0.4, '#e0702a');
+      g.addColorStop(1, '#8c3410');
+      c.fillStyle = g;
+      circle(c, 0.5, 0.5, 0.42);
+    },
+    drop: (c) => {
+      c.fillStyle = '#ffffffcc';
+      circle(c, 0.5, 0.5, 0.42);
+      c.fillStyle = '#ffffff';
+      circle(c, 0.4, 0.38, 0.2);
+    },
+    pink: petal('#fff0f4', '#f0287f'),
+    white: petal('#fff6d8', '#ffffff'),
+  };
+
+  /* ---- rings on the water: a small height field that is pushed and swings back ---- */
+  const rings = { w: 0, h: 0, cell: 8, now: null, old: null, data: null, loud: 0 };
+  function makeRings() {
+    rings.cell = Math.max(5, Math.sqrt((world.w * world.h) / 26000));
+    rings.w = Math.ceil(world.w / rings.cell) + 1;
+    rings.h = Math.ceil(world.h / rings.cell) + 1;
+    rings.now = new Float32Array(rings.w * rings.h);
+    rings.old = new Float32Array(rings.w * rings.h);
+    rings.data = new Float32Array(rings.w * rings.h * 2);
+  }
+  function push(x, y, power, wide = 14) {
+    const { w, h, cell, now } = rings,
+      r = Math.max(1.3, wide / cell),
+      cx = x / cell,
+      cy = y / cell;
+    for (let j = Math.max(1, Math.floor(cy - r * 2)); j < Math.min(h - 1, cy + r * 2); j++)
+      for (let i = Math.max(1, Math.floor(cx - r * 2)); i < Math.min(w - 1, cx + r * 2); i++)
+        now[j * w + i] -= power * Math.exp(-((i - cx) ** 2 + (j - cy) ** 2) / (r * r));
+    rings.loud = Math.max(rings.loud, Math.abs(power));
+  }
+  function stepRings() {
+    if (rings.loud < 0.004) return;
+    const { w, h, now, old } = rings;
+    let most = 0;
+    for (let j = 1; j < h - 1; j++)
+      for (let i = j * w + 1, end = j * w + w - 1; i < end; i++) {
+        const v = (now[i] * 2 - old[i] + (now[i - 1] + now[i + 1] + now[i - w] + now[i + w] - now[i] * 4) * 0.38) * 0.982;
+        old[i] = v;
+        if (v > most) most = v;
+      }
+    rings.now = old;
+    rings.old = now;
+    rings.loud = most;
+    if (most < 0.004) {
+      rings.now.fill(0);
+      rings.old.fill(0);
+    }
+  }
+  function slopes() {
+    const { w, h, now, data, cell } = rings,
+      k = 8 / cell;
+    for (let j = 1; j < h - 1; j++)
+      for (let i = 1; i < w - 1; i++) {
+        const n = j * w + i;
+        data[n * 2] = (now[n + 1] - now[n - 1]) * k;
+        data[n * 2 + 1] = (now[n + w] - now[n - w]) * k;
+      }
+    return rings;
+  }
+  const heightAt = (x, y) => {
+    const i = clamp(Math.round(x / rings.cell), 1, rings.w - 2),
+      j = clamp(Math.round(y / rings.cell), 1, rings.h - 2),
+      n = j * rings.w + i;
+    return [rings.now[n], rings.now[n + 1] - rings.now[n - 1], rings.now[n + rings.w] - rings.now[n - rings.w]];
+  };
+
+  /* ---- one small step of time for everything that swims, floats or falls ---- */
+  function swim(f, dt, shoal) {
+    if (f.due > 0) {
+      f.due -= dt;
+      return;
+    }
+    if (f.here && !f.see && !f.gold) {
+      // a new koi drops into the pond
+      f.see = 0.01;
+      f.z = -0.9;
+      f.len = f.long;
+      f.falls = true;
+      f.v = 160;
+      [f.x, f.y] = freePlace(f);
+      f.a = rnd() * 6.28;
+    }
+    if (!f.here && f.see <= 0) return;
+    f.see = clamp(f.see + (f.here ? 2.2 : -1.6) * dt, 0, 1);
+    f.len += (f.long - f.len) * Math.min(1, dt * 2.6);
+    if (f.falls) {
+      f.z += dt * 2.6;
+      if (f.z >= 0) {
+        f.falls = false;
+        f.z = 0.02;
+        splash(f.x, f.y, 0.5 + f.len / 260);
+      }
+      return;
+    }
+    f.z += (f.depth - f.z) * Math.min(1, dt * (f.home ? 2.4 : 1.1));
+    f.sunk += ((state.lang && !f.home ? 1 : 0) - f.sunk) * Math.min(1, dt * 1.6);
+
+    const L = f.len,
+      L0 = Math.max(40, L),
+      calmDown = f.gold ? 0.32 : 1;
+    let tx,
+      ty,
+      speed,
+      most,
+      quick = 3.2; // where to, how fast, how sharp a turn
+    const nose = [f.x + Math.cos(f.a) * L * 0.36, f.y + Math.sin(f.a) * L * 0.36];
+    const food = f.gold || f.z > 0.6 ? null : bestFood(f, nose);
+    if (food) {
+      const dx = food.x - nose[0],
+        dy = food.y - nose[1],
+        d = Math.hypot(dx, dy);
+      tx = dx / (d + 1);
+      ty = dy / (d + 1);
+      speed = clamp(90 + d * 1.7, 0, 460) * (0.75 + L0 / 500);
+      most = 5.2;
+      let before = 0; // a full table: the others circle around it
+      for (const g of shoal) {
+        if (g === f || g.see < 0.2 || g.depth > 0.6) continue;
+        const ax = g.x - f.x,
+          ay = g.y - f.y,
+          near = (L + g.len) * 0.27,
+          a = Math.hypot(ax, ay) + 0.01;
+        if (a < near) {
+          const k = (1 - a / near) * 1.7;
+          tx -= (ax / a) * k;
+          ty -= (ay / a) * k;
+        }
+        if (Math.hypot(food.x - g.x, food.y - g.y) < d) before++;
+      }
+      if (before > 15 && d < 230 && d > 60) {
+        const way = f.odd % 1 < 0.3 ? -1 : 1;
+        tx = tx * 0.25 - (dy / d) * way;
+        ty = ty * 0.25 + (dx / d) * way;
+        speed = 190;
+      }
+      if (d < 9 + L * 0.05 && !food.air) {
+        speed = 24;
+        f.chew -= dt;
+        if (f.chew <= 0) bite(f, food, nose);
+      }
+    } else if (f.home) {
+      const dx = f.home.x - f.x,
+        dy = f.home.y - f.y,
+        d = Math.hypot(dx, dy);
+      tx = dx / (d + 1);
+      ty = dy / (d + 1);
+      speed = clamp(d * 2, 8, 620);
+      most = 6;
+      if (d < 70) {
+        const t = Math.min(1, dt * (d < 16 ? 5 : 2.4));
+        f.x += dx * t;
+        f.y += dy * t;
+      }
+      if (d < 40) {
+        const want = f.home.a + Math.sin(world.time * 0.9 + f.odd) * 0.05;
+        f.a += wrap(want - f.a) * Math.min(1, dt * 5);
+        tx = Math.cos(f.a);
+        ty = Math.sin(f.a);
+        speed = 0;
+        f.v *= 1 - Math.min(1, dt * 4);
+      }
+    } else {
+      const roam = f.a + Math.sin(world.time * 0.23 * (1 + (f.odd % 1)) + f.odd) * 0.9 + Math.sin(world.time * 0.61 + f.odd * 3) * 0.4;
+      tx = Math.cos(roam);
+      ty = Math.sin(roam);
+      speed = (f.gold ? 17 : 24 + L * 0.13) * (f.depth > 0.6 && !f.gold ? 0.6 : 1);
+      most = (f.gold ? 0.3 : 0.95) * (120 / L0) ** 0.3;
+      quick = f.gold ? 0.7 : 1.1;
+      if (f.rest > 0) speed *= 1.6;
+      let mx = 0,
+        my = 0,
+        ax = 0,
+        ay = 0,
+        n = 0;
+      for (const g of shoal) {
+        if (g === f || g.see < 0.2 || g.gold !== f.gold) continue;
+        const dx = g.x - f.x,
+          dy = g.y - f.y,
+          d = Math.hypot(dx, dy) + 0.01,
+          near = (L + g.len) * (f.gold ? 0.5 : 0.3);
+        if (d < near) {
+          const k = (1 - d / near) * (f.gold ? 2 : 1.1);
+          tx -= (dx / d) * k;
+          ty -= (dy / d) * k;
+        }
+        if (!f.gold && d < 210 && g.p.lang === f.p.lang) {
+          mx += dx;
+          my += dy;
+          ax += Math.cos(g.a);
+          ay += Math.sin(g.a);
+          n++;
+        }
+      }
+      if (n) {
+        tx += (mx / n / 210) * 0.45 + (ax / n) * 0.8;
+        ty += (my / n / 210) * 0.45 + (ay / n) * 0.8;
+      }
+      const b = world.box,
+        inX = f.x < b.x ? 1 : f.x > b.x + b.w ? -1 : 0,
+        inY = f.y < b.y ? 1 : f.y > b.y + b.h ? -1 : 0,
+        pull = f.gold ? 0.12 : 0.4;
+      tx += inX * pull;
+      ty += inY * pull;
+    }
+    const m = 34 + L * 0.42; // keep away from the edge
+    if (!f.home) {
+      if (f.x < m) tx += (1 - f.x / m) * 3;
+      if (f.x > world.w - m) tx -= (1 - (world.w - f.x) / m) * 3;
+      if (f.y < m) ty += (1 - f.y / m) * 3;
+      if (f.y > world.h - m) ty -= (1 - (world.h - f.y) / m) * 3;
+    }
+
+    const want = clamp(wrap(Math.atan2(ty, tx) - f.a) * quick, -most, most) * (f.home && speed === 0 ? 0 : 1);
+    f.turn += (want - f.turn) * Math.min(1, dt * (food ? 9 : 4));
+    f.a = wrap(f.a + f.turn * dt);
+    f.v += (speed - f.v) * Math.min(1, dt * (food || f.home ? 4 : 1.2));
+    f.x += Math.cos(f.a) * f.v * dt;
+    f.y += Math.sin(f.a) * f.v * dt;
+    f.bend += (clamp((f.turn * L * 0.75) / Math.max(f.v, 34), -1.15, 1.15) - f.bend) * Math.min(1, dt * 5);
+    f.beat += dt * (2 + (f.v / L0) * 9) * calmDown ** 0.2;
+    f.swing += (0.5 + clamp(f.v / L0, 0, 1.6) * 0.8 - f.swing) * Math.min(1, dt * 4);
+    f.fin += (clamp(1.02 - (f.v / L0) * 0.7, 0.34, 0.95) - f.fin) * Math.min(1, dt * 4);
+    f.rest = Math.max(0, f.rest - dt);
+    if (!f.gold && f.z < 0.2 && f.v > 130 && rnd() < dt * 9) push(nose[0], nose[1], 0.05 + f.v / 6000, 9);
+  }
+  function bestFood(f, nose) {
+    if (f.rest > 0) return null;
+    let best = null,
+      least = 1500;
+    for (const c of world.food) {
+      if (c.only ? c.only !== f : f.home && !state.lang) continue;
+      const d = Math.hypot(c.x - nose[0], c.y - nose[1]) * (1 + ((f.odd * 7 + c.odd) % 1) * 0.5);
+      if (c.age * 950 > d && d < least) {
+        least = d;
+        best = c;
+      } // the news travels with the rings
+    }
+    return best;
+  }
+  function bite(f, food, nose) {
+    f.chew = 0.3;
+    food.left--;
+    f.bites++;
+    push(nose[0], nose[1], 0.22, 10);
+    for (let i = 0; i < 2; i++) spray(nose[0], nose[1], 60);
+    if (food.only) {
+      f.bonus++;
+      f.long = sizeOf(f.n + f.bonus * 6) * world.k;
+      f.rest = 1;
+      push(f.x, f.y, 0.9, 26);
+    } else if (f.bites > 2) {
+      f.bites = 0;
+      f.rest = 2.5 + rnd() * 3;
+    }
+  }
+  const spray = (x, y, speed) => {
+    const a = rnd() * 6.28,
+      v = speed * (0.4 + rnd());
+    world.drops.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, age: 0, life: 0.28 + rnd() * 0.3, size: 3 + rnd() * 6 });
+  };
+  function splash(x, y, power) {
+    push(x, y, 1.1 * power, 18 + 10 * power);
+    if (!G.calm.matches) for (let i = 0; i < 9 * power; i++) spray(x, y, 150 * power);
+  }
+  function freePlace(f) {
+    // open water, as far from the others as a few tries can find
+    let best = [0, 0],
+      most = -1e9;
+    const b = world.box;
+    for (let i = 0; i < 16; i++) {
+      const x = b.x + b.w * (0.06 + rnd() * 0.88),
+        y = b.y + b.h * (0.08 + rnd() * 0.84);
+      let near = 1e9;
+      for (const g of f.gold ? gold : koi) if (g !== f && g.see > 0) near = Math.min(near, Math.hypot(g.x - x, g.y - y) - g.len * 0.3);
+      if (near > most) {
+        most = near;
+        best = [x, y];
+      }
+    }
+    return best;
+  }
+  function step(dt) {
+    world.time += dt;
+    stepRings();
+    for (const f of gold) swim(f, dt, gold);
+    for (const f of koi) swim(f, dt, koi);
+    for (const c of world.food) {
+      c.age += dt;
+      if (c.air > 0) {
+        c.air -= dt;
+        if (c.air <= 0) {
+          c.air = 0;
+          push(c.x, c.y, c.only ? 0.9 : 0.3, 9);
+        }
+        continue;
+      }
+      const [, sx, sy] = heightAt(c.x, c.y);
+      c.vx = (c.vx - sx * 260 * dt) * (1 - dt * 1.8);
+      c.vy = (c.vy - sy * 260 * dt) * (1 - dt * 1.8);
+      c.x += c.vx * dt;
+      c.y += c.vy * dt;
+    }
+    world.food = world.food.filter((c) => c.left > 0 && c.age < 16);
+    for (const d of world.drops) {
+      d.age += dt;
+      d.x += d.vx * dt;
+      d.y += d.vy * dt;
+    }
+    world.drops = world.drops.filter((d) => d.age < d.life);
+    for (const q of world.petals) {
+      const [, sx, sy] = heightAt(q.x, q.y);
+      q.vx = (q.vx - sx * 420 * dt) * (1 - dt * 0.9);
+      q.vy = (q.vy - sy * 420 * dt) * (1 - dt * 0.9);
+      q.x += (q.vx + 3) * dt;
+      q.y += (q.vy + 1.4) * dt;
+      q.a += (0.06 + (q.vx - q.vy) * 0.01) * dt;
+      if (q.x > world.w + 30) q.x = -30;
+      if (q.x < -30) q.x = world.w + 30;
+      if (q.y > world.h + 30) q.y = -30;
+      if (q.y < -30) q.y = world.h + 30;
+    }
+  }
+  const jump = (seconds) => {
+    if (world.w) for (let t = 0; t < seconds; t += 1 / 30) step(1 / 30);
+  };
+
+  /* ---- what the pond should look like for the chosen year, skill and project ---- */
+  function aim(spread = 0) {
+    const then = G.at(state.year),
+      had = Object.fromEntries(then.projects.map((p) => [p.id, p.had]));
+    for (const f of koi) {
+      const was = f.here;
+      f.n = had[f.p.id] || 0;
+      f.here = f.n > 0;
+      if (f.here) f.long = sizeOf(f.n + f.bonus * 6) * world.k;
+      if (f.here && !was)
+        f.due = +f.p.from.slice(0, 4) === state.year ? spread * ((+f.p.from.slice(5, 7) - 1) / 12 + f.p.from.slice(8) / 372) : spread * 0.05;
+      const called = state.lang && f.p.lang === state.lang;
+      f.home = null;
+      f.depth = !state.lang ? f.level : called ? 0.01 : 0.9;
+      if (called && f.here) f.home = placeOf(f);
+      if (state.open === f.p.id) {
+        f.depth = 0.01;
+        f.long = Math.max(f.long, Math.min(200, world.w * 0.3));
+        f.home ||= state.lang
+          ? null
+          : {
+              x: world.box.x + Math.max(world.box.w - 660, world.box.w * 0.3) / 2,
+              y: world.box.y + (world.w < 640 ? 52 : world.box.h * 0.5),
+              a: Math.PI + 0.2,
+            };
+      }
+    }
+    for (const f of gold) {
+      const n = clamp(then.private - f.i * EACH, 0, EACH);
+      f.long = Math.sqrt(n * share) * world.k;
+      if (n && !f.here) {
+        [f.x, f.y] = freePlace(f);
+        f.see = 0.01;
+        f.len = f.long * 0.3;
+        f.z = 1;
+        f.due = (spread * f.i) / gold.length;
+      }
+      f.here = n > 0;
+      f.depth = f.level + (state.lang ? 0.25 : 0);
+    }
+    world.food = world.food.filter((c) => !c.only || c.only.here);
+    if (G.calm.matches) {
+      for (const f of [...koi, ...gold]) f.due = 0;
+      jump(7);
+    }
+  }
+  /* A called koi swims to its name. All of them shrink or grow by the same factor so that the longest one fits. */
+  const placeOf = (f) => {
+    const li = proof.querySelector(`[data-koi="${CSS.escape(f.p.id)}"]`),
+      p = pond.getBoundingClientRect(),
+      b = li.getBoundingClientRect(),
+      small = world.w < 640;
+    const longest = Math.max(...koi.filter((g) => g.here && g.p.lang === state.lang).map((g) => sizeOf(g.n + g.bonus * 6)));
+    const fit = small ? 64 / longest : Math.min(world.k * 1.35, (b.width * 0.94) / longest, (b.height - 40) / (longest * 0.46));
+    f.long = (0.5 * longest + 0.5 * sizeOf(f.n + f.bonus * 6)) * fit; // closer in size than in the pond: here the patterns count
+    return small
+      ? { x: b.left - p.left + 25, y: b.top - p.top + b.height / 2, a: Math.PI }
+      : { x: b.left - p.left + b.width / 2 - f.long * 0.14, y: b.top - p.top + (b.height - 40) / 2, a: Math.PI };
+  };
+
+  /* ================= the leaves at the rim, painted at the size they have on the page ================= */
+
+  const surface = (canvas, w, h) => {
+    const k = Math.min(2, Math.max(1.5, devicePixelRatio || 1));
+    canvas.width = Math.round(w * k);
+    canvas.height = Math.round(h * k);
+    const c = canvas.getContext('2d');
+    c.scale(k, k);
+    return c;
+  };
+  const pictureOf = (size, paint) => {
+    const canvas = document.createElement('canvas');
+    paint(surface(canvas, size, size));
+    return canvas;
+  };
+  document.documentElement.style.setProperty('--flower', `url(${pictureOf(64, (c) => paintLotus(c, 64)).toDataURL()})`);
+
+  function paintPads() {
+    for (const pad of document.querySelectorAll('.pad')) {
+      const size = pad.offsetWidth;
+      if (!size || +pad.dataset.size === size) continue;
+      pad.dataset.size = size;
+      const seed = pad.dataset.lang || pad.dataset.year || pad.id,
+        kind = pad.dataset.leaf;
+      const faces = (kind === 'both' ? ['leaf', 'under'] : [kind]).map((face) => {
+        const canvas = document.createElement('canvas');
+        paintLeaf(surface(canvas, size, size), size, { seed, face, label: true });
+        return canvas;
+      });
+      pad.querySelector('.turn')?.remove();
+      const turn = G.el('span', { className: 'turn' }, ...faces);
+      turn.setAttribute('aria-hidden', 'true');
+      pad.prepend(turn);
+      const small = pad.querySelector('.koi');
+      if (small) {
+        const w = small.offsetWidth,
+          h = small.offsetHeight;
+        paintKoi(
+          surface(small, w, h),
+          { ...G.pick(BREEDS, pad.dataset.lang), seed: pad.dataset.lang + 2 },
+          { x: w / 2, y: h / 2, length: w * 0.94, turn: -0.14 },
+        );
+      }
+    }
+    for (const canvas of document.querySelectorAll('[data-tray]'))
+      paintTray(surface(canvas, canvas.offsetWidth, canvas.offsetHeight), canvas.offsetWidth, canvas.offsetHeight, canvas.dataset.tray);
+  }
+  /* Wild leaves and flowers between the controls: [x, y] as a share of the pond, then size, kind */
+  const WILD = {
+    wide: [
+      [1, 0.36, 190, 'leaf'],
+      [0.975, 0.52, 96, 'leaf'],
+      [0.945, 0.41, 84, 'pink'],
+      [0.004, 0.72, 150, 'leaf'],
+      [0.045, 0.79, 74, 'white'],
+      [0.42, -0.015, 170, 'leaf'],
+      [0.49, 0.005, 92, 'leaf'],
+      [0.375, 0.03, 70, 'white'],
+      [1.002, 0.72, 120, 'leaf'],
+      [0.5, 1.01, 130, 'leaf'],
+      [0.23, 1.0, 110, 'leaf'],
+      [0.77, 1.01, 120, 'leaf'],
+      [0.995, 1, 150, 'leaf'],
+    ],
+    small: [
+      [1.02, 0.2, 96, 'leaf'],
+      [0.94, 0.24, 44, 'pink'],
+      [1.03, 0.5, 84, 'leaf'],
+      [-0.05, 0.62, 84, 'leaf'],
+      [1, 0.97, 120, 'leaf'],
+      [0, 0.97, 130, 'leaf'],
+      [0.09, 0.93, 44, 'white'],
+    ],
+  };
+  function growWild() {
+    $('#rim').replaceChildren(
+      ...WILD[world.w < 640 ? 'small' : 'wide'].map(([x, y, size, kind], i) => {
+        const canvas = document.createElement('canvas'),
+          c = surface(canvas, size, size);
+        canvas.style.cssText = `--d: ${size}px; left: ${x * world.w - size / 2}px; top: ${y * world.h - size / 2}px`;
+        if (kind === 'leaf') paintLeaf(c, size, { seed: 'wild' + i, drops: 4 });
+        else paintLotus(c, size, { seed: 'wild' + i, ...(kind === 'white' ? { tip: '#ffc7dc', root: '#ffffff' } : {}) });
+        return canvas;
+      }),
+    );
+  }
+
+  /* The stones at the edge, half in the water and half on the page below */
+  function paintBank() {
+    const canvas = $('#bank'),
+      w = canvas.offsetWidth,
+      h = canvas.offsetHeight,
+      c = surface(canvas, w, h),
+      r = G.random('bank'),
+      tones = [
+        ['#a9bba4', '#5d7c69', '#22443a'],
+        ['#c4b795', '#7f7658', '#2f3b2c'],
+        ['#8fa9a6', '#4a6b69', '#1b3a38'],
+        ['#d2d3c2', '#86917f', '#33493f'],
+      ];
+    c.fillStyle = '#07523f';
+    c.fillRect(0, h * 0.62, w, h);
+    for (const [y, size, step] of [
+      [0.42, 0.62, 0.8],
+      [0.72, 0.5, 0.86],
+    ])
+      for (let x = -20; x < w + 40; ) {
+        const rx = h * size * (0.42 + r() * 0.5),
+          ry = h * size * (0.3 + r() * 0.12),
+          cy = h * (y + (r() - 0.5) * 0.1),
+          [light, main, deep] = tones[Math.floor(r() * 4)],
+          stone = new Path2D(),
+          n = 9,
+          wob = Array.from({ length: n }, () => 0.9 + r() * 0.16);
+        const at = (i) => {
+            const a = (i / n) * Math.PI * 2,
+              k = wob[i % n];
+            return [x + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k];
+          },
+          mid = (i) => {
+            const p = at(i),
+              q = at(i + 1);
+            return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+          };
+        stone.moveTo(...mid(0));
+        for (let i = 1; i <= n; i++) stone.quadraticCurveTo(...at(i), ...mid(i));
+        stone.closePath();
+        c.save();
+        c.translate(3, 5);
+        c.fillStyle = '#02261d80';
+        c.fill(stone);
+        c.restore();
+        const g = c.createRadialGradient(x - rx * 0.4, cy - ry * 0.6, 0, x, cy, rx * 1.1);
+        g.addColorStop(0, light);
+        g.addColorStop(0.55, main);
+        g.addColorStop(1, deep);
+        c.fillStyle = g;
+        c.fill(stone);
+        c.save();
+        c.clip(stone);
+        for (let i = 0; i < 9; i++) {
+          c.fillStyle = i % 3 ? '#6f9a3a' : '#ffffff';
+          c.globalAlpha = i % 3 ? 0.28 : 0.12;
+          c.beginPath();
+          c.ellipse(x + (r() - 0.5) * rx * 2, cy + (r() - 0.2) * ry * 1.6, 2 + r() * 9, 1 + r() * 4, r(), 0, 7);
+          c.fill();
+        }
+        c.restore();
+        x += rx * 2 * step;
+      }
+  }
+
+  /* ================= size, picture, movement ================= */
+
+  function measure() {
+    // where the leaves and the open water are
+    const p = pond.getBoundingClientRect(),
+      o = openBox.getBoundingClientRect();
+    world.box = { x: o.left - p.left, y: o.top - p.top, w: o.width, h: o.height };
+    world.pads = [...document.querySelectorAll('.pad, #rim canvas, .sign > canvas')].map((el) => {
+      const b = el.getBoundingClientRect();
+      return { el, x: b.left - p.left + b.width / 2, y: b.top - p.top + b.height / 2, w: b.width, h: b.height };
+    });
+  }
+  function fill(w, h) {
+    // a new size of the pond
+    const old = world.w ? [w / world.w, h / world.h] : null;
+    world.w = w;
+    world.h = h;
+    const all = share * G.total; // surface of all koi and gold carp before fitting
+    world.k = Math.min(1.12, Math.sqrt((w * h * 2.05) / all));
+    paintPads();
+    growWild();
+    paintBank();
+    if (state.lang) showShoal();
+    measure();
+    makeRings();
+    const grown = Math.max(...koi.map((f) => (sizeOf(f.p.n) * world.k) / (f.full || 1)));
+    for (const f of koi) f.full = sizeOf(f.p.n) * world.k;
+    for (const f of gold) f.full = Math.sqrt(EACH * share) * world.k;
+    if (grown > 1.1 || grown < 0.7) paintSheet(); // only when the koi got another size
+    if (old)
+      for (const f of [...koi, ...gold, ...world.petals]) {
+        f.x *= old[0];
+        f.y *= old[1];
+      }
+    else {
+      aim();
+      for (const f of [...gold, ...koi].sort((a, b) => b.long - a.long))
+        if (f.here) {
+          f.due = 0;
+          [f.x, f.y] = freePlace(f);
+          f.see = 1;
+          f.len = f.long;
+          f.z = f.depth;
+        }
+      world.petals = Array.from({ length: w < 640 ? 9 : 20 }, () => ({
+        x: rnd() * w,
+        y: rnd() * h,
+        vx: 0,
+        vy: 0,
+        a: rnd() * 6.28,
+        size: 15 + rnd() * 11,
+        kind: rnd() < 0.7 ? 'pink' : 'white',
+      }));
+      jump(5);
+      return;
+    }
+    aim();
+    jump(1.5);
+  }
+
+  const pack = { koi: new Float32Array(koi.length * (render?.FLOATS || 0)), gold: new Float32Array(gold.length * (render?.FLOATS || 0)) };
+  function packed(name, shoal) {
+    const data = pack[name],
+      seen = shoal.filter((f) => f.see > 0.01 && f.due <= 0).sort((a, b) => b.z - a.z);
+    let n = 0;
+    for (const f of seen) {
+      data.set(
+        [f.x, f.y, f.a, f.len * (1 + Math.max(0, -f.z) * 0.4), f.bend, f.beat, f.swing, f.fin, ...f.cut, f.z, f.see, f.gold ? 1 : 0, f.sunk],
+        n,
+      );
+      n += render.FLOATS;
+    }
+    return { data, count: seen.length };
+  }
+  const bit = (name, x, y, w, h, tint, turn = 0) => [x, y, w, h, ...BITS[name], ...tint, turn];
+  const DARK = [0.0, 0.1, 0.08],
+    PLAIN = [1, 1, 1];
+  function picture(w, h) {
+    const below = [],
+      above = [];
+    for (const p of world.pads) below.push(bit('disc', p.x + 20, p.y + 34, p.w * 1.12, p.h * 1.12, [...DARK, 0.55]));
+    for (const q of world.petals) {
+      below.push(bit('disc', q.x + 9, q.y + 15, q.size, q.size * 0.7, [...DARK, 0.3], q.a));
+      above.push(bit(q.kind, q.x, q.y, q.size, q.size, [...PLAIN, 1], q.a));
+    }
+    for (const c of world.food) {
+      const size = (c.only ? 17 : 11) * (1 + c.air * 3),
+        y = c.y - c.air * 260;
+      below.push(bit('disc', c.x + 8, c.y + 13, 15, 15, [...DARK, 0.4]));
+      above.push(bit('pellet', c.x, y, size, size, [...PLAIN, clamp((16 - c.age) / 2, 0, 1)]));
+    }
+    for (const d of world.drops) {
+      const t = d.age / d.life;
+      above.push(bit('drop', d.x, d.y - Math.sin(t * Math.PI) * 22, d.size, d.size, [...PLAIN, 1 - t * t]));
+    }
+    render.paint({ w, h, time: world.time, koi: packed('koi', koi), gold: packed('gold', gold), below, above, slopes: slopes() });
+    for (const { el, x, y } of world.pads) {
+      // the leaves ride on the rings
+      const [up, sx] = rings.loud ? heightAt(x, y) : [0, 0],
+        move =
+          Math.abs(up) + Math.abs(sx) > 0.02 && !G.calm.matches
+            ? `translate(0, ${clamp(up * 7, -5, 5).toFixed(1)}px) rotate(${clamp(sx * 4, -2, 2).toFixed(2)}deg)`
+            : '';
+      if (el.style.transform !== move) el.style.transform = move;
+    }
+    placeTag();
+  }
+  const busy = () => world.awake > 0 || world.food.length > 0 || rings.loud > 0.02 || state.playing > 0;
+  const stage =
+    gl &&
+    G.stage(water, {
+      gl,
+      max: G.touch.matches ? 2 : 1.5,
+      size({ w, h }) {
+        if (w !== world.w || h !== world.h) fill(w, h);
+      },
+      draw({ dt, w, h, still, lite }) {
+        if (still || G.calm.matches) {
+          picture(w, h);
+          return false;
+        }
+        const active = lite ? world.awake > 0 || state.playing > 0 : busy(); // a slow computer rests sooner
+        if (active) world.idle = 0;
+        else world.idle += dt;
+        const pace = active ? 1 : clamp((11 - world.idle) / 2, 0, 1); // nobody plays: the koi come to rest
+        if (!active && (lite || !pace)) return false; // the last picture stays
+        world.awake = Math.max(0, world.awake - dt);
+        const steps = clamp(Math.ceil(dt * 60 - 0.2), 1, 5),
+          one = Math.min(1 / 30, dt / steps) * pace;
+        for (let i = 0; i < steps; i++) step(one);
+        picture(w, h);
+        return active || 'idle';
+      },
+    });
+  const wake = (seconds = 2.5) => {
+    world.awake = Math.max(world.awake, seconds);
+    world.idle = 0;
+    G.calm.matches ? stage?.redraw() : stage?.wake();
+  };
+
+  /* ================= food and pointer ================= */
+
+  const point = (e) => {
+    const b = pond.getBoundingClientRect();
+    return [e.clientX - b.left, e.clientY - b.top];
+  };
+  function feed(x, y, count = 9) {
+    const room = Math.max(0, 54 - world.food.length);
+    for (let i = 0; i < Math.min(count, room); i++) {
+      const a = rnd() * 6.28,
+        r = Math.sqrt(rnd()) * (count > 3 ? 62 : 14);
+      world.food.push({
+        x: clamp(x + Math.cos(a) * r, 20, world.w - 20),
+        y: clamp(y + Math.sin(a) * r, 20, world.h - 20),
+        vx: Math.cos(a) * 14,
+        vy: Math.sin(a) * 14,
+        left: 7,
+        age: 0,
+        air: 0.1 + rnd() * 0.3,
+        odd: rnd(),
+      });
+    }
+    if (G.calm.matches) jump(1.4);
+    wake(3.2);
+  }
+  function koiAt(x, y) {
+    let found = null;
+    const finger = G.touch.matches ? 12 : 10,
+      least = G.touch.matches && !state.lang ? 48 : 0; // very small koi are no fair target for a thumb: there the tap is food
+    for (const f of koi) {
+      if (f.see < 0.5 || f.due > 0 || f.len < least || (state.lang && f.p.lang !== state.lang) || (found && found.z < f.z)) continue;
+      const dx = x - f.x,
+        dy = y - f.y,
+        s = 0.36 - (dx * Math.cos(f.a) + dy * Math.sin(f.a)) / f.len,
+        across = Math.abs(dy * Math.cos(f.a) - dx * Math.sin(f.a));
+      if (s > -0.05 && s < 1.02 && across < Math.max(half(clamp(s, 0, 1)) * f.len + 3, finger)) found = f;
+    }
+    return found;
+  }
+  const goldAt = (x, y) =>
+    gold.some((f) => {
+      const dx = x - f.x,
+        dy = y - f.y,
+        s = 0.36 - (dx * Math.cos(f.a) + dy * Math.sin(f.a)) / f.len;
+      return f.see > 0.5 && s > 0 && s < 0.9 && Math.abs(dy * Math.cos(f.a) - dx * Math.sin(f.a)) < half(s) * f.len;
+    });
+  const label = { of: null, text: '', at: null, until: 0 };
+  const about = (f) => `${f.p.name}, ${G.many(f.n, 'commit')}`;
+  /* While nobody points at the pond, the longest koi are introduced one after the other */
+  const introduced = () => {
+    if (state.lang || state.open || state.playing || world.food.length) return null;
+    const b = world.box,
+      seen = koi
+        .filter((f) => f.see === 1 && f.x > b.x + 60 && f.x < b.x + b.w - 60 && f.y > b.y + 50 && f.y < b.y + b.h - 10)
+        .sort((p, q) => q.n - p.n)
+        .slice(0, 6);
+    return seen.length
+      ? seen.includes(label.guide) && world.time < label.next
+        ? label.guide
+        : ((label.next = world.time + 5), (label.guide = seen[(seen.indexOf(label.guide) + 1) % seen.length]))
+      : null;
+  };
+  function placeTag() {
+    if (label.until && performance.now() > label.until) Object.assign(label, { of: null, at: null, until: 0 });
+    const guide = label.of || label.at || last ? null : introduced(),
+      of = label.of || guide,
+      text = guide ? about(guide) : label.text;
+    const at = of ? [of.x, of.y - of.len * 0.1 - 58] : label.at;
+    tag.hidden = !at;
+    if (!at) return;
+    if (tag.textContent !== text) tag.textContent = text;
+    tag.style.transform = `translate(${clamp(at[0] - tag.offsetWidth / 2, 8, world.w - tag.offsetWidth - 8).toFixed(1)}px, ${clamp(at[1], 8, world.h - 60).toFixed(1)}px)`;
+  }
+  const free = (e) => !e.target.closest('button, a, .sign, #panel'); // not on a control
+  let hand = null,
+    last = null;
+  pond.addEventListener('pointerdown', (e) => {
+    if (!free(e) || e.button > 0) return;
+    const [x, y] = point(e),
+      f = world.food.length ? null : koiAt(x, y);
+    hand = { x, y, id: e.pointerId, koi: f, gone: 0, mouse: e.pointerType === 'mouse' };
+    push(x, y, 0.5, 14);
+    wake();
+    if (hand.mouse && !f) {
+      feed(x, y);
+      hand.fed = true;
+    }
+  });
+  pond.addEventListener('pointermove', (e) => {
+    const [x, y] = point(e),
+      before = last || [x, y];
+    last = [x, y];
+    const far = Math.hypot(x - before[0], y - before[1]);
+    if (far > 2)
+      for (let i = 1, n = Math.min(4, Math.ceil(far / 24)); i <= n; i++)
+        push(before[0] + ((x - before[0]) * i) / n, before[1] + ((y - before[1]) * i) / n, clamp(far / 260, 0.03, 0.16), 11);
+    if (hand && e.pointerId === hand.id) {
+      hand.gone += far;
+      hand.since = (hand.since || 0) + far;
+      if (hand.gone > 12) hand.koi = null;
+      if (hand.gone > 12 && hand.since > 34) {
+        hand.since = 0;
+        hand.fed = true;
+        feed(x, y, 2);
+      } // moving on: a line of food
+    }
+    if (e.pointerType === 'mouse') {
+      const f = free(e) && !world.food.length && !hand ? koiAt(x, y) : null,
+        deep = !f && free(e) && !world.food.length && !hand && !state.lang && goldAt(x, y);
+      if (f) Object.assign(label, { of: f, at: null, until: 0, text: about(f) });
+      else if (!label.until) Object.assign(label, { of: null, at: deep ? [x, y - 60] : null, text: 'Gold carp: private work' });
+      pond.style.cursor = f ? 'pointer' : '';
+      if (G.calm.matches) placeTag();
+    }
+    if (far && !G.calm.matches) wake();
+  });
+  addEventListener('pointerup', (e) => {
+    if (!hand || e.pointerId !== hand.id) return;
+    if (hand.koi) go(hand.koi.p.id);
+    else if (!hand.fed && hand.gone < 12) feed(hand.x, hand.y);
+    hand = null;
+  });
+  addEventListener('pointercancel', () => {
+    hand = null;
+  });
+  pond.addEventListener('pointerleave', () => {
+    last = null;
+    if (!label.until) Object.assign(label, { of: null, at: null });
+  });
+  addEventListener(
+    'scroll',
+    () => {
+      if (world.w && !busy()) wake(0.1);
+    },
+    { passive: true },
+  );
+  $('#feed').addEventListener('click', () => {
+    const b = world.box;
+    feed(b.x + b.w * (0.3 + rnd() * 0.4), b.y + b.h * (0.35 + rnd() * 0.3), 12);
+  });
+
+  /* ================= years, skills, projects ================= */
+
+  const SAY = {
+    now: () =>
+      `${G.many(koi.length, 'koi').replace('kois', 'koi')}, one for each public project. ${G.touch.matches ? 'Tap' : 'Click'} the water to feed them. ${G.touch.matches ? 'Tap' : 'Click'} a koi to read about it.`,
+    year: () => {
+      const t = G.at(state.year);
+      return `End of ${state.year}: ${G.many(t.total, 'contribution')} so far, ${G.num(t.private)} of them private. ${t.projects.length} koi in the pond.`;
+    },
+    lang: () => {
+      const own = koi.filter((f) => f.p.lang === state.lang && f.here);
+      return `${state.lang === 'Other' ? 'Other files' : state.lang}: ${own.length} koi with ${G.many(
+        own.reduce((a, f) => a + f.n, 0),
+        'commit',
+      )} came up. Choose a name to read more.`;
+    },
+  };
+  const say = (text) => {
+    status.textContent = text ?? (state.lang ? SAY.lang() : state.year === G.now ? SAY.now() : SAY.year());
+  };
+  const soft = (name) => name.replace(/([_-])(?=\w)/g, '$1\u200b'); // long names may break after _ and -
+  const pressed = (selector, on) => document.querySelectorAll(selector).forEach((b) => b.setAttribute('aria-pressed', on(b)));
+
+  function setYear(year, spread = 0) {
+    state.year = year;
+    pressed('[data-year]', (b) => +b.dataset.year === year);
+    showShoal();
+    aim(spread);
+    say();
+    wake(spread + 4);
+  }
+  function setLang(lang) {
+    state.lang = lang;
+    pressed('[data-lang]', (b) => b.dataset.lang === lang);
+    if (lang && !G.at(state.year).projects.some((p) => p.lang === lang)) {
+      state.year = G.now;
+      pressed('[data-year]', (b) => +b.dataset.year === G.now);
+    }
+    showShoal();
+    aim();
+    say();
+    Object.assign(label, { of: null, at: null });
+    wake(5);
+    if (lang) {
+      const top = pond.getBoundingClientRect().top + world.box.y;
+      if (top < 0 || top > innerHeight * 0.7) scrollTo({ top: scrollY + top - 16, behavior: G.calm.matches ? 'auto' : 'smooth' });
+    }
+  }
+  function showShoal() {
+    // names on small leaves, the called koi lie down beside them
+    const own = state.lang
+      ? G.at(state.year)
+          .projects.filter((p) => p.lang === state.lang)
+          .sort((a, b) => b.had - a.had)
+      : [];
+    const { width: w, height: h } = openBox.getBoundingClientRect();
+    let cols = 1,
+      best = 0;
+    for (let c = 1; c <= own.length; c++) {
+      const fit = Math.min(w / c, (h / Math.ceil(own.length / c) - 48) * 2.1);
+      if (fit > best) {
+        best = fit;
+        cols = c;
+      }
+    }
+    proof.style.setProperty('--cols', cols);
+    proof.replaceChildren(
+      ...own.map((p) => {
+        const li = G.el('li', {}, G.el('button', { type: 'button', textContent: soft(p.name), onclick: () => go(p.id) }));
+        li.dataset.koi = p.id;
+        return li;
+      }),
+    );
+  }
+
+  const PLAY = { from: 0, timer: 0 };
+  function play(on) {
+    clearInterval(PLAY.timer);
+    state.playing = on ? 1 : 0;
+    $('#play').setAttribute('aria-pressed', on);
+    $('#play b').textContent = on ? 'Stop' : 'Play the years';
+    if (!on) {
+      wake(3);
+      return;
+    }
+    panel.close(false);
+    state.lang = null;
+    pressed('[data-lang]', () => false);
+    const slot = clamp(G.years.length * 2.4, 10, 14) / G.years.length;
+    PLAY.from = performance.now();
+    let shown = -1;
+    const tick = () => {
+      const i = Math.floor((performance.now() - PLAY.from) / 1000 / slot);
+      if (i >= G.years.length) {
+        play(false);
+        say();
+        return;
+      }
+      if (i !== shown) {
+        shown = i;
+        setYear(G.years[i], slot * 0.75);
+      }
+    };
+    tick();
+    PLAY.timer = setInterval(tick, 100);
+  }
+  $('#play').addEventListener('click', () => play(!state.playing));
+
+  const box = $('#panel');
+  const panel = G.panel(box, {
+    onclose() {
+      state.open = null;
+      if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+      if (world.w) {
+        aim();
+        wake(4);
+      }
+    },
+  });
+  const cross = () => {
+    const b = G.el('button', { type: 'button', className: 'close', onclick: () => panel.close() });
+    b.setAttribute('aria-label', 'Close');
+    b.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17"/></svg>';
+    return b;
+  };
+  function openPanel(breed, content, from) {
+    const tray = G.el('canvas', { className: 'tray' }),
+      dish = G.el('canvas', { className: 'dish' });
+    for (const c of [tray, dish]) c.setAttribute('aria-hidden', 'true');
+    box.replaceChildren(tray, dish, G.el('div', {}, ...content), cross());
+    panel.open(from);
+    paintTray(surface(tray, box.offsetWidth, box.offsetHeight), box.offsetWidth, box.offsetHeight, 'panel');
+    if (dish.offsetWidth) paintDish(dish, breed);
+  }
+  /* The dish: a little water with the chosen koi, lit from the upper left */
+  function paintDish(canvas, breed) {
+    const w = canvas.offsetWidth,
+      h = canvas.offsetHeight,
+      c = surface(canvas, w, h),
+      up = h > w,
+      length = up ? Math.min(h * 0.9, w * 1.9) : Math.min(w * 0.8, h * 2);
+    c.beginPath();
+    c.roundRect(2, 2, w - 4, h - 4, 32);
+    c.save();
+    c.clip();
+    const g = c.createLinearGradient(0, 0, w, h);
+    g.addColorStop(0, '#2fb48f');
+    g.addColorStop(1, '#07624f');
+    c.fillStyle = g;
+    c.fillRect(0, 0, w, h);
+    const r = G.random('dish'),
+      spot = { x: w / 2, y: h / 2, length, turn: up ? Math.PI / 2 : 0.04 };
+    c.strokeStyle = '#d9fff0';
+    for (let i = 0; i < 34; i++) {
+      const x = r() * w,
+        y = r() * h,
+        s = 12 + r() * 20;
+      c.globalAlpha = 0.05 + r() * 0.12;
+      c.lineWidth = 1 + r() * 2.4;
+      c.beginPath();
+      c.moveTo(x - s, y + r() * 8);
+      c.quadraticCurveTo(x, y - s * 0.6, x + s, y + r() * 12);
+      c.quadraticCurveTo(x + s * 0.4, y + s, x - s * 0.4, y + s);
+      c.stroke();
+    }
+    const fish = document.createElement('canvas'),
+      shade = document.createElement('canvas');
+    paintKoi(surface(fish, w, h), breed, spot);
+    const s = surface(shade, w, h);
+    s.drawImage(fish, 0, 0, w, h);
+    s.globalCompositeOperation = 'source-in';
+    s.fillStyle = '#033a2f';
+    s.fillRect(0, 0, w, h);
+    c.globalAlpha = 0.45;
+    c.drawImage(shade, 9, 14, w, h);
+    c.globalAlpha = 1;
+    c.drawImage(fish, 0, 0, w, h);
+    c.restore();
+    c.beginPath();
+    c.roundRect(2, 2, w - 4, h - 4, 32);
+    c.lineWidth = 4;
+    c.strokeStyle = '#3f6d1c';
+    c.stroke();
+  }
+  function show(id, from) {
+    const p = G.byId[id];
+    if (!p) return;
+    if (state.playing) play(false);
+    if (!koi.find((f) => f.p.id === id).here) setYear(G.now);
+    state.open = id;
+    const langs = p.lang === 'Other' ? 'Other files' : [...new Set([p.lang, ...p.langs])].slice(0, 4).join(', ');
+    const facts = [
+      [langs.includes(',') ? 'Languages' : 'Language', langs],
+      ['Commits', G.num(p.n)],
+      ['First commit', G.date(p.from)],
+      ['Last commit', G.date(p.to)],
+    ];
+    openPanel(
+      breedOf(p),
+      [
+        G.el('h2', { id: 'panel-name' }, p.name),
+        p.text && G.el('p', {}, p.text),
+        G.el('dl', {}, ...facts.flatMap(([k, v]) => [G.el('dt', {}, k), G.el('dd', {}, v)])),
+        G.el('div', { className: 'links' }, G.el('a', { href: p.repo }, 'Code on GitHub'), p.live && G.el('a', { href: p.live }, `Open ${p.name}`)),
+      ],
+      from,
+    );
+    if (world.w) {
+      aim();
+      wake(4);
+    }
+  }
+  function go(id) {
+    if (location.hash === '#' + id) show(id);
+    else location.hash = id;
+  }
+  const fromAddress = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (G.byId[id]) show(id);
+  };
+  addEventListener('hashchange', fromAddress);
+
+  $('#private').append(G.el('b', {}, G.num(G.private)), G.el('span', {}, 'private'));
+  $('#private').setAttribute('aria-label', `${G.num(G.private)} private contributions, read more`);
+  $('#private').addEventListener('click', () => {
+    const row = (...cells) => cells.map((text, i) => G.el(i ? 'td' : 'th', i ? {} : { scope: 'row' }, text));
+    openPanel(GOLD, [
+      G.el('h2', { id: 'panel-name' }, 'The gold carp'),
+      G.el(
+        'p',
+        {},
+        `${G.num(G.private)} of ${G.num(G.total)} contributions are private. Each full gold carp stands for ${G.num(EACH)} of them. What they are stays in the deep.`,
+      ),
+      G.el(
+        'table',
+        {},
+        G.el('thead', {}, G.el('tr', {}, ...['Year', 'Private', 'All'].map((t) => G.el('th', { scope: 'col' }, t)))),
+        G.el('tbody', {}, ...G.years.map((y) => G.el('tr', {}, ...row(String(y), G.num(D.priv[y]), G.num(D.years[y]))))),
+      ),
+    ]);
+  });
+  $('#demo').addEventListener('click', () => {
+    // food for one koi: the project with the latest commit
+    if (state.playing) play(false);
+    if (state.year !== G.now) setYear(G.now);
+    if (state.lang) setLang(null);
+    panel.close(false);
+    const f = koi.reduce((a, b) => (b.p.to > a.p.to || (b.p.to === a.p.to && b.p.n > a.p.n) ? b : a)),
+      b = world.box;
+    f.rest = 0;
+    f.depth = 0.02;
+    const reach = 120 + f.len * 0.4,
+      a = Math.atan2(b.y + b.h / 2 - f.y, b.x + b.w / 2 - f.x);
+    world.food.push({
+      x: clamp(f.x + Math.cos(a) * reach, 40, world.w - 40),
+      y: clamp(f.y + Math.sin(a) * reach, 40, world.h - 40),
+      vx: 0,
+      vy: 0,
+      left: 1,
+      age: 0,
+      air: 0.5,
+      odd: 0,
+      only: f,
+    });
+    Object.assign(label, { of: f, at: null, until: performance.now() + 6000, text: `${f.p.name}: one new commit (demo)` });
+    say(`One new commit drops in. ${f.p.name} eats it and gets a little longer.`);
+    if (G.calm.matches) jump(3);
+    wake(6);
+  });
+
+  /* ================= build the page ================= */
+
+  const most = Math.max(...Object.values(D.years));
+  $('#time').append(
+    ...G.years.map((y) => {
+      const b = G.el(
+        'button',
+        {
+          type: 'button',
+          className: 'pad',
+          onclick: () => {
+            if (state.playing) play(false);
+            setYear(y, 0.8);
+          },
+        },
+        G.el('b', {}, String(y)),
+        G.el('small', {}, G.num(D.years[y])),
+      );
+      b.style.setProperty('--d', `${Math.round(76 + 48 * Math.sqrt(D.years[y] / most))}px`);
+      Object.assign(b.dataset, { year: y, leaf: 'both' });
+      b.setAttribute('aria-pressed', y === G.now);
+      b.setAttribute('aria-label', `${y}, ${G.many(D.years[y], 'contribution')}`);
+      return b;
+    }),
+  );
+  $('#skills').style.setProperty('--count', G.langs.length);
+  $('#skills').append(
+    ...G.langs.map((l) => {
+      const small = G.el('canvas', { className: 'koi' });
+      small.setAttribute('aria-hidden', 'true');
+      const b = G.el(
+        'button',
+        {
+          type: 'button',
+          className: 'pad',
+          onclick: () => {
+            if (state.playing) play(false);
+            panel.close(false);
+            setLang(state.lang === l.name ? null : l.name);
+          },
+        },
+        small,
+        G.el('span', {}, l.name),
+      );
+      Object.assign(b.dataset, { lang: l.name, leaf: 'both' });
+      b.setAttribute('aria-pressed', false);
+      b.setAttribute('aria-label', `${l.name}, ${G.many(l.projects.length, 'project')}`);
+      return b;
+    }),
+  );
+  $('#all-title').textContent = `All ${koi.length} koi by name`;
+  G.list($('#list'));
+  G.footer($('#foot'));
+  say();
+
+  /* Each project in the list gets the picture of its koi, painted when the list comes near */
+  const pictures = [...document.querySelectorAll('#list li')].map((li) => {
+    const canvas = G.el('canvas');
+    canvas.setAttribute('aria-hidden', 'true');
+    li.prepend(canvas);
+    return [canvas, G.byId[li.querySelector('.g-name').href.split('/').pop()]];
+  });
+  new IntersectionObserver(
+    ([e], me) => {
+      if (!e.isIntersecting) return;
+      me.disconnect();
+      for (const [canvas, p] of pictures) {
+        const w = canvas.offsetWidth,
+          h = canvas.offsetHeight;
+        paintKoi(surface(canvas, w, h), breedOf(p), { x: w / 2, y: h / 2, length: w * 0.96 });
+      }
+    },
+    { rootMargin: '600px' },
+  ).observe($('#list'));
+
+  if (stage) {
+    water.addEventListener('webglcontextrestored', () => {
+      render.begin();
+      stage.redraw();
+    });
+    stage.start();
+  } else {
+    paintPads();
+    paintBank();
+    G.ready();
+    $('#feed').disabled = $('#demo').disabled = true;
+    say('This browser cannot draw the water. The leaves and the list below still show every project.');
+  }
+  fromAddress();
+  document.fonts.ready.then(() => {
+    if (world.w) {
+      paintPads();
+      measure();
+      if (state.lang) aim();
+      stage.redraw();
+    }
+  });
+}
+</script>
+</body>
+</html>
