@@ -1,0 +1,4067 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Sanjeev’s snack machine</title>
+    <meta
+      name="claude:search"
+      content="A big mint green vending machine in which every snack and can is one public coding project by Sanjeev, and gold cans stand for his private work. Press a code to drop a pack, pick it up, turn it round and read the back."
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reddit+Sans:wght@400;700&amp;family=Sigmar+One&amp;display=swap" />
+    <style>
+      /* Hallmark: custom. idea: "the work history is a stocked vending machine" · mint enamel, chrome, Sigmar One with Reddit Sans */
+      :root {
+        color-scheme: light;
+        --wall: #b4efd6;
+        --wall-light: #d8f8ea;
+        --wall-line: #7fcfb0;
+        --ink: #0d2b29;
+        --ink-soft: #2f4f4b;
+        --cream: #fff8e8;
+        --paper: #fffdf5;
+        --line: #b9d6c9;
+        --coral-deep: #b3241a;
+        --sun: #ffd12e;
+        --key: linear-gradient(#fffdf6, #efe6d0);
+        --key-over: linear-gradient(#fff, #fbf3df);
+        --key-shine: #fff;
+        --key-edge: #d3c5a4;
+        --key-off: #ddd6c4;
+        --key-off-ink: #5f5e50;
+        --key-off-line: #a9a28d;
+        --yellow: linear-gradient(#ffdd57, #ffc61a);
+        --yellow-edge: #cf9300;
+        --dark: linear-gradient(#17534b, #0d3733);
+        --dark-edge: #05201d;
+        --glass: #c3dd9a;
+        --glass-ink: #17280d;
+        --glass-frame: #1c2b2a;
+        --shade: #0004;
+        --shade-deep: #0007;
+        --display: 'Sigmar One', Impact, sans-serif;
+        --text: 'Reddit Sans', system-ui, sans-serif;
+        --small: 14px;
+        --body: 16px;
+        --large: 20px;
+        --name: 24px;
+        --title: 32px;
+        --s1: 4px;
+        --s2: 8px;
+        --s3: 12px;
+        --s4: 16px;
+        --s5: 24px;
+        --s6: 32px;
+        --s7: 48px;
+        --s8: 64px;
+        --edge: var(--s7);
+        --round: 12px;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      html,
+      body {
+        overflow-x: clip;
+      }
+      body {
+        margin: 0;
+        background: var(--wall);
+        color: var(--ink);
+        font: 400 var(--body)/1.5 var(--text);
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      dl,
+      dd,
+      ul {
+        margin: 0;
+        padding: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        font: 400 var(--title)/1.05 var(--display);
+        overflow-wrap: break-word;
+        min-width: 0;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 3px;
+      }
+      button {
+        font: 700 var(--small)/1.2 var(--text);
+        color: inherit;
+        border: 0;
+        background: none;
+        padding: 0;
+        cursor: pointer;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+      }
+      :focus-visible {
+        outline: 3px solid var(--ink);
+        outline-offset: 2px;
+        box-shadow: 0 0 0 2px var(--cream) !important;
+      }
+
+      /* ---- the machine: glass at the left, controls at the right ---- */
+      .room {
+        padding: var(--s5) var(--edge) var(--s8);
+        background: var(--wall) center top;
+      }
+      .machine {
+        position: relative;
+        display: grid;
+        grid-template: minmax(0, 1fr) 112px / minmax(0, 1fr) clamp(328px, 20vw, 380px);
+        gap: var(--s5) var(--s6);
+        height: calc(100svh - var(--s8));
+        min-height: 700px;
+        max-height: 1160px;
+        max-width: 2200px;
+        margin: 0 auto;
+        padding: var(--s6) var(--s6) var(--s7);
+        transform-origin: 50% 100%;
+        isolation: isolate;
+      }
+      #cabinet {
+        position: absolute;
+        z-index: -1;
+        pointer-events: none;
+      }
+      .view {
+        position: relative;
+        grid-area: 1 / 1 / 3 / 2;
+      }
+      #scene {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        touch-action: pan-y;
+        cursor: grab;
+      }
+      #scene.over {
+        cursor: pointer;
+      }
+      .glass {
+        grid-area: 1 / 1;
+        pointer-events: none;
+      }
+      .low {
+        grid-area: 2 / 1;
+        display: grid;
+        grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+        gap: var(--s6);
+        pointer-events: none;
+      }
+      .low > *,
+      .low button {
+        pointer-events: auto;
+      }
+      .mouth {
+        position: relative;
+        pointer-events: none;
+      }
+      .side {
+        grid-area: 1 / 2 / 3 / 3;
+        display: flex;
+        flex-direction: column;
+        gap: var(--s5);
+        min-height: 0;
+      }
+      .sign {
+        flex: none;
+        text-wrap: balance;
+        padding: var(--s4) var(--s5) var(--s5);
+        text-align: center;
+      }
+      .sign h1 {
+        color: var(--cream);
+        text-shadow:
+          0 2px 0 var(--coral-deep),
+          0 4px 0 var(--coral-deep);
+      }
+      .sign p {
+        margin-top: var(--s3);
+      }
+      .sign p,
+      .sign b {
+        color: var(--ink);
+      }
+      .sign p {
+        background: var(--sun);
+        border-radius: var(--s2);
+        padding: var(--s2) var(--s3);
+        line-height: 1.35;
+      }
+
+      /* ---- the buttons, all pressed from the same set ---- */
+      .key,
+      .flap {
+        position: relative;
+        border-radius: var(--round);
+        background: var(--key);
+        color: var(--ink);
+        min-height: 44px;
+        min-width: 44px;
+        box-shadow:
+          0 1px 0 var(--key-shine) inset,
+          0 -3px 0 var(--key-edge) inset,
+          0 2px 0 var(--ink-soft),
+          0 5px 8px var(--shade);
+        transition: transform 0.08s;
+      }
+      .key:hover,
+      .flap:hover {
+        background: var(--key-over);
+      }
+      .key:active,
+      .key[aria-pressed='true'],
+      .flap:active,
+      .flap[aria-pressed='true'] {
+        transform: translateY(2px);
+        box-shadow:
+          0 2px 3px var(--shade) inset,
+          0 0 0 2px var(--ink);
+      }
+      .key[aria-pressed='true'] {
+        background: var(--ink);
+        color: var(--cream);
+      }
+      .key:disabled {
+        color: var(--key-off-ink);
+        background: var(--key-off);
+        box-shadow: 0 0 0 1px var(--key-off-line) inset;
+        cursor: default;
+      }
+      .key.go:not(:disabled) {
+        background: var(--yellow);
+        box-shadow:
+          0 1px 0 var(--sun) inset,
+          0 -3px 0 var(--yellow-edge) inset,
+          0 2px 0 var(--ink-soft),
+          0 5px 8px var(--shade);
+      }
+      .key.go:not(:disabled):hover {
+        background: var(--sun);
+      }
+      .key.main {
+        background: var(--dark);
+        color: var(--cream);
+        box-shadow:
+          0 -3px 0 var(--dark-edge) inset,
+          0 2px 0 var(--ink-soft),
+          0 5px 8px var(--shade);
+      }
+      .key.main:hover {
+        background: var(--ink-soft);
+      }
+
+      .skills {
+        display: grid;
+        grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+        grid-auto-rows: 1fr;
+        gap: var(--s2);
+      }
+      .flap {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: var(--s2) 0 var(--s1);
+        text-align: center;
+        overflow: hidden;
+      }
+      .flap::before {
+        content: '';
+        position: absolute;
+        inset: 0 0 auto;
+        height: var(--s2);
+        background: var(--shelf);
+      }
+      .flap span {
+        font-weight: 400;
+      }
+      .flap[aria-pressed='true'] {
+        background: var(--ink);
+        color: var(--cream);
+      }
+      .flap[aria-pressed='true']::before {
+        height: var(--s3);
+      }
+
+      .control {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        gap: var(--s3);
+        padding: var(--s4) var(--s4) 0;
+      }
+      #display {
+        display: flex;
+        align-items: center;
+        gap: var(--s3);
+        min-height: 64px;
+        padding: var(--s2) var(--s3);
+        border-radius: var(--s2);
+        background: var(--glass);
+        color: var(--glass-ink);
+        box-shadow:
+          0 0 0 4px var(--glass-frame),
+          0 3px 10px var(--shade-deep) inset;
+        line-height: 1.25;
+      }
+      #display b {
+        font: 400 var(--name)/1 var(--display);
+        min-width: 56px;
+        text-align: center;
+      }
+      .slot {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+      }
+      .slot > * {
+        grid-area: 1 / 1;
+        min-height: 0;
+      }
+      .pad {
+        display: flex;
+        flex-direction: column;
+        gap: var(--s3);
+      }
+      .covered {
+        visibility: hidden;
+      }
+      #panel {
+        margin-bottom: calc(-1 * var(--below, 0px));
+      }
+      .keys {
+        flex: 1;
+        min-height: 200px;
+        max-height: 330px;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(44px, 1fr));
+        grid-auto-rows: 1fr;
+        gap: var(--s2);
+      }
+      .keys .key {
+        font: 400 var(--large)/1 var(--display);
+      }
+      .keys .wide {
+        grid-column: span 2;
+        font: 700 var(--small)/1 var(--text);
+      }
+      .deeds {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--s2);
+      }
+      .deeds .key {
+        padding: 0 var(--s2);
+      }
+      .deeds #demo {
+        grid-column: 1 / 3;
+      }
+      .time {
+        padding: 0 var(--s4) var(--s4);
+      }
+      .time p {
+        font-size: var(--small);
+        color: var(--ink);
+        margin-bottom: var(--s1);
+      }
+      .years {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(44px, 1fr);
+        gap: var(--s1);
+      }
+
+      /* ---- the paper that comes out of the machine: a skill, a project, the private work ---- */
+      .paper {
+        position: relative;
+        padding: var(--s4) var(--s4) var(--s5);
+        overflow: auto;
+        overscroll-behavior: contain;
+        background: var(--paper);
+        border-radius: var(--s1) var(--s1) 0 0;
+        box-shadow:
+          0 8px 12px -8px var(--shade-deep) inset,
+          0 6px 14px var(--shade);
+      }
+      .paper:focus {
+        outline: none;
+      }
+      .paper h2 {
+        font-size: var(--name);
+        padding-top: var(--s2);
+      }
+      .paper p {
+        margin-top: var(--s3);
+      }
+      .close {
+        position: relative;
+        float: right;
+        margin: calc(-1 * var(--s1)) calc(-1 * var(--s2)) 0 var(--s2);
+        width: 44px;
+        height: 44px;
+        border-radius: var(--round);
+      }
+      .close::before,
+      .close::after {
+        content: '';
+        position: absolute;
+        left: 12px;
+        right: 12px;
+        top: 21px;
+        height: 3px;
+        background: currentColor;
+        rotate: 45deg;
+      }
+      .close::after {
+        rotate: -45deg;
+      }
+      .close:hover {
+        background: var(--wall);
+      }
+      .facts {
+        margin-top: var(--s4);
+        border-top: 2px solid var(--ink);
+      }
+      .facts div {
+        display: flex;
+        justify-content: space-between;
+        gap: var(--s4);
+        padding: var(--s1) 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .facts dd {
+        font-weight: 700;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .deck {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+        gap: var(--s2);
+        margin-top: var(--s4);
+      }
+      .deck .go:has(+ [hidden]),
+      .deck > :last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+      }
+      .deck > * {
+        display: grid;
+        place-items: center;
+        min-height: 44px;
+        padding: 0 var(--s2);
+        font: 700 var(--small)/1.2 var(--text);
+        text-align: center;
+        text-decoration: none;
+      }
+      .proof {
+        list-style: none;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--s1);
+        margin-top: var(--s4);
+      }
+      .proof li {
+        display: grid;
+      }
+      .proof button {
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        gap: var(--s2);
+        text-align: left;
+        border-radius: var(--s2);
+        padding: var(--s1) var(--s2);
+        background: var(--wall-light);
+        overflow-wrap: anywhere;
+      }
+      .proof button:hover {
+        background: var(--wall);
+      }
+      .proof b {
+        font: 400 var(--small)/1 var(--display);
+        min-width: 32px;
+        white-space: nowrap;
+      }
+
+      /* ---- everything as text ---- */
+      .stock {
+        padding: var(--s8) var(--edge);
+        background: var(--wall-light);
+      }
+      .stock > h2,
+      .stock > p {
+        max-width: 1808px;
+        margin-inline: auto;
+      }
+      .stock > p {
+        margin-top: var(--s3);
+      }
+      #stock-text {
+        display: grid;
+      }
+      #stock-text span {
+        max-width: 68ch;
+      }
+      #list {
+        max-width: 1808px;
+        margin: var(--s7) auto 0;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-auto-flow: dense;
+        gap: var(--s7) var(--s6);
+      }
+      .g-group {
+        grid-column: span var(--four);
+      }
+      .g-group ul {
+        display: grid;
+        grid-template-columns: repeat(var(--four), minmax(0, 1fr));
+        column-gap: var(--s6);
+      }
+      .g-group h3 {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: var(--s3);
+        font-size: var(--large);
+        padding: var(--s2) var(--s3);
+        background: var(--shelf);
+        color: var(--on-shelf);
+        border-radius: var(--s2);
+      }
+      .g-group h3 small {
+        font: 700 var(--small)/1.2 var(--text);
+      }
+      ul {
+        list-style: none;
+      }
+      .g-group li {
+        padding: var(--s3) var(--s3);
+        border-bottom: 1px solid var(--wall-line);
+      }
+      .g-name {
+        display: inline-flex;
+        align-items: center;
+        min-width: 44px;
+        min-height: 44px;
+        margin: calc(-1 * var(--s2)) 0;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+      }
+      .g-facts {
+        font-size: var(--small);
+        color: var(--ink-soft);
+        font-variant-numeric: tabular-nums;
+      }
+      .g-live {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        margin-bottom: calc(-1 * var(--s2));
+      }
+      footer {
+        padding: var(--s6) var(--edge);
+        background: var(--ink);
+        color: var(--cream);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: var(--s4);
+      }
+      footer a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        margin-right: var(--s5);
+      }
+      footer :focus-visible {
+        outline-color: var(--sun);
+      }
+      footer p {
+        align-self: center;
+      }
+
+      @media (max-width: 1400px) {
+        .low {
+          grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+          gap: var(--s5);
+        }
+        .skills {
+          column-gap: var(--s1);
+        }
+      }
+      @media (max-width: 1100px) {
+        :root {
+          --edge: var(--s6);
+        }
+        #list {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .g-group {
+          grid-column: span var(--two);
+        }
+        .g-group ul {
+          grid-template-columns: repeat(var(--two), minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 620px) {
+        #list,
+        .g-group ul {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .g-group {
+          grid-column: auto;
+        }
+      }
+      @media (max-width: 1240px) {
+        /* phone and upright tablet: the glass first, then the keys */
+        :root {
+          --edge: var(--s4);
+          --title: 21px;
+        }
+        .room {
+          padding: var(--s2) var(--s2) var(--s7);
+        }
+        .machine {
+          height: auto;
+          min-height: 0;
+          max-height: none;
+          padding: var(--s3) var(--s3) var(--s6);
+          gap: var(--s3);
+          grid-template: auto clamp(360px, 56svh, 620px) 92px auto auto auto / minmax(0, 1fr);
+        }
+        .low,
+        .side {
+          display: contents;
+        }
+        .sign {
+          grid-row: 1;
+          padding: var(--s2) var(--s3) var(--s3);
+        }
+        .sign p {
+          width: fit-content;
+          margin: var(--s2) auto 0;
+          padding: var(--s1) var(--s2);
+          font-size: var(--small);
+        }
+        .view {
+          grid-area: 2 / 1 / 4 / 2;
+        }
+        .glass {
+          grid-area: 2 / 1;
+        }
+        .mouth {
+          grid-area: 3 / 1;
+        }
+        .skills {
+          grid-row: 4;
+          display: flex;
+          overflow-x: auto;
+          overscroll-behavior-x: contain;
+          margin: 0 calc(-1 * var(--s3));
+          padding: var(--s1) var(--s3) var(--s2);
+          column-gap: var(--s2);
+          scrollbar-width: none;
+        }
+        .flap {
+          flex: 1 0 auto;
+          height: 48px;
+          padding-inline: var(--s2);
+        }
+        .control {
+          grid-row: 5;
+          padding: var(--s3) var(--s3) 0;
+        }
+        .keys {
+          grid-auto-rows: 52px;
+        }
+        .paper {
+          overflow: visible;
+        }
+        #panel {
+          margin-bottom: 0;
+        }
+        .time {
+          grid-row: 6;
+          padding: 0 var(--s3) var(--s4);
+        }
+        .stock {
+          padding: var(--s7) var(--edge);
+        }
+      }
+      @media (max-height: 520px) and (min-width: 640px) {
+        /* a phone on its side: glass left, keys right */
+        .machine {
+          grid-template: auto 296px 84px auto auto / minmax(0, 1fr) 312px;
+          min-height: 0;
+          height: auto;
+        }
+        .sign {
+          grid-area: 1 / 1 / 2 / 3;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: var(--s4);
+        }
+        .sign h1 {
+          font-size: var(--large);
+        }
+        .sign p {
+          margin: 0;
+        }
+        .low,
+        .side {
+          display: contents;
+        }
+        .view {
+          grid-area: 2 / 1 / 4 / 2;
+        }
+        .glass {
+          grid-area: 2 / 1;
+        }
+        .mouth {
+          grid-area: 3 / 1;
+        }
+        .control {
+          grid-area: 2 / 2 / 5 / 3;
+        }
+        .keys {
+          grid-auto-rows: 44px;
+          min-height: 0;
+        }
+        .skills {
+          grid-area: 4 / 1;
+          flex-wrap: wrap;
+        }
+        .time {
+          grid-area: 5 / 1 / 6 / 3;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="room" id="room">
+        <div class="machine" id="machine">
+          <canvas id="cabinet" aria-hidden="true"></canvas>
+          <div class="view"><canvas id="scene" role="img"></canvas></div>
+          <div class="glass" id="glass"></div>
+          <div class="low">
+            <div class="mouth" id="mouth"></div>
+            <div class="skills" id="skills" role="group" aria-label="Choose a skill"></div>
+          </div>
+          <div class="side">
+            <header class="sign" id="sign">
+              <h1>Sanjeev’s snack machine</h1>
+              <p id="hint">Each snack is a project he built. Press a code, like <b>B1</b>, or tap a snack.</p>
+            </header>
+            <div class="control" id="control">
+              <output id="display" aria-live="polite"><b></b><span></span></output>
+              <div class="slot">
+                <div class="pad" id="pad">
+                  <div class="keys" id="keys" role="group" aria-label="Type a code"></div>
+                  <div class="deeds">
+                    <button class="key" id="shake" type="button">Shake it</button>
+                    <button class="key" id="private" type="button">Private work</button>
+                    <button class="key" id="demo" type="button">Play single commit</button>
+                  </div>
+                </div>
+                <section class="paper" id="proof" aria-label="Projects with this skill" hidden></section>
+                <section class="paper" id="panel" aria-label="About this pack" hidden></section>
+              </div>
+            </div>
+            <div class="time" id="time">
+              <p id="time-label">Refill it as it was at the end of</p>
+              <div class="years" id="years" role="group" aria-labelledby="time-label"><button class="key" id="play" type="button" aria-pressed="false">Play</button></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="stock" id="stock">
+        <h2>Everything in the machine</h2>
+        <p id="stock-text"></p>
+        <div id="list"></div>
+      </section>
+    </main>
+    <footer id="footer"></footer>
+
+    <script src="data.js"></script>
+    <script src="about.js"></script>
+    <script src="gitlife.js"></script>
+    <script>
+      {
+        /* ==== 1. What stands in the machine ==== */
+        const $ = (id) => document.getElementById(id);
+        const clamp = (v, a, b) => Math.min(b, Math.max(a, v)),
+          smooth = (t) => t * t * (3 - 2 * t);
+        // The colour of the shelf says the language. A new language gets one of the spare colours.
+        const SHELF = {
+          TypeScript: '#2f5bff',
+          Dart: '#00b5a8',
+          Python: '#ffbe0b',
+          JavaScript: '#ff4d9d',
+          Java: '#ff6b2c',
+          'C++': '#18a558',
+          AutoHotkey: '#a5d62a',
+          Rust: '#b5461f',
+          Go: '#35b8f0',
+          Kotlin: '#ab7cff',
+          HTML: '#d92a24',
+          Other: '#a09dad',
+        };
+        const order = G.langs.flatMap((l) => [...l.projects].sort((a, b) => b.n - a.n));
+        const most = Math.max(...order.map((p) => p.n));
+        const grow = (n) => 0.78 + 0.67 * Math.sqrt(n / most); // more commits, bigger pack
+        const standing = (n) => 1 + Math.floor(n / 20); // and one more pack behind it for every 20 commits
+        const packs = G.sum(order.map((p) => standing(p.n)));
+        // Gold cans to packs = private to public contributions. That gives the number of cans, and what one can stands for.
+        const cans = Math.max(1, Math.round((packs * G.private) / Math.max(1, G.total - G.private)));
+        const perCan = G.private / cans;
+
+        /* ==== 2. The print: one drawing and one design for each pack ==== */
+        // Each drawing is a list of "paint shape" on a 100 x 100 field.
+        // paint: a b c = the three print colours, k = dark, w = light, g = frosted glass. "." = without the darker edge.
+        //        "-a6" = a line in colour a, 6 wide.   shape: an SVG path, or o x,y,r (disc), or r x,y,w,h,radius (block)
+        // prettier-ignore
+        const DRAWINGS = {
+    frost: ['a M14 12h60a12 12 0 0 1 12 12v32a12 12 0 0 1-12 12H40L20 88V68h-6A12 12 0 0 1 2 56V24A12 12 0 0 1 14 12Z', 'w. r14,24,24,9,3', 'w. r14,40,16,9,3', 'w. r44,24,30,9,3', 'g r40,20,56,70,9', '-w5 M54 42l18-16M54 62l30-28'],
+    creature: ['b M-4 96a54 46 0 0 1 108 0Z', 'a M8 78c0-40 44-40 44 0v10H8Z', 'w. o23,64,8', 'w. o39,64,8', 'k. o25,65,4', 'k. o41,65,4', '-c4 M68 38l-6-16M82 38l6-16', 'c M56 78c-6-54 40-54 36 0l2 8H54Z', 'w. o67,54,7', 'w. o82,54,7', 'k. o68,55,3.5', 'k. o83,55,3.5', 'a. o61,20,6', 'a. o89,20,6', '-k3.5 M68 70q7 7 14 0', '-k3.5 M24 78q7 6 14 0'],
+    code: ['a r20,0,60,100,13', 'k. r28,12,44,72,6', 'c. o38,32,6.5', 'c. o50,32,6.5', 'c. o62,32,6.5', 'w. o38,50,6.5', 'w. o50,50,6.5', 'w. o62,50,6.5', '-b5 M36 70h28', '-w5 M36 70h16'],
+    shield: ['a M50 0L92 14v32c0 28-18 44-42 54C26 90 8 74 8 46V14Z', 'b. M50 12L80 22v25c0 20-12 32-30 40Z', 'k. o50,42,10', 'k. M45 46h10l5 24H40Z'],
+    door: ['a M16 100V44a34 40 0 0 1 68 0v56Z', 'k. M26 100V46a24 30 0 0 1 48 0v54Z', 'c M26 100V46a24 30 0 0 1 24-30l12 14v70Z', 'w. o53,62,4.5', '-b6 M6 100h88'],
+    pencil: ['w. M6 74h62v8H6ZM6 90h40v8H6Z', 'a M68 2l26 22-52 58-34 12 8-34Z', 'c. M68 2l26 22-10 11L58 13Z', 'w. M16 60l26 22-34 12Z', 'k. M12 78l10 10-14 6Z', '-w4 M68 26L34 64'],
+    phonepen: ['a r14,0,56,100,11', 'w. r21,11,42,72,4', '-b7 M29 26h26M29 42h26M29 58h14', 'c M88 28l12 9-36 50-17 8 4-18Z', 'k. M51 77l13 10-17 8Z'],
+    strings: ['-a5 M4 18q10-10 20 0M0 34q14-14 28 0', 'a M36 62c-2-10 6-16 14-16 6 0 8-6 16-6 14 0 18 14 12 24-3 6-2 8-4 14-6 20-40 24-46 2-2-8 6-10 8-18Z', 'k. o56,68,9', 'b M64 48L88 10l8 5-24 38Z', 'c M84 12l6-12 12 7-6 13Z', '-w1.8 M45 80L90 8M50 84L94 12M41 75L86 5'],
+    toolbox: ['w M24 46V6h26l8 8v32Z', '-b4 M32 20h16M32 30h16', 'c M56 46V14h24l8 8v24Z', '-w4 M64 30h14', 'a r4,40,92,54,9', 'k. r4,58,92,6,0', 'b r40,52,20,20,4', '-k6 M34 40v-9h32v9'],
+    broom: ['-b9 M84 4L52 48', 'c M38 38l28 22-8 12L28 48Z', 'a M30 48l28 22c-6 14-14 24-26 30L0 76c14-6 22-14 30-28Z', '-k3 M34 60L16 84M46 68L26 96', '-w5 M80 58v16M72 66h16M90 78v10M85 83h10'],
+    ghostcam: ['a M6 28h18l8-12h24v74H6A6 6 0 0 1 0 84V34A6 6 0 0 1 6 28Z', '-c5 M62 16h8l8 12h8M96 38v12M96 60v12M92 86h-8M74 90h-10', 'w o46,58,24', 'b. o46,58,16', 'k. o46,58,8', 'w. o41,52,4', 'c. r8,36,14,8,3'],
+    record: ['-a10 M50 8a42 42 0 1 0 42 42', 'a. M36-6l22 14-22 14Z', 'c o44,50,18', 'w M56 44l40 24-17 5-6 18Z'],
+    relay: ['a M0 24h52V6l34 28-34 28V44H0Z', 'c M100 62H50V46L16 74l34 26V84h50Z', 'w. o14,34,4', 'w. o86,73,4'],
+    sliders: ['a r2,6,96,88,12', 'k. r12,16,76,26,5', '-c5 M18 34l12-8 12 6 14-10 24 12', '-w5 M22 54v32M50 54v32M78 54v32', 'c. r14,60,16,11,3', 'b. r42,72,16,11,3', 'c. r70,56,16,11,3'],
+    vault: ['a r2,4,96,88,14', 'k. r12,88,16,12,3', 'k. r72,88,16,12,3', 'b. r12,14,76,68,8', 'w o50,48,24', '-k6 M50 28v40M30 48h40M36 34l28 28M64 34L36 62', 'c. o50,48,10'],
+    locknote: ['w M12 0h54l22 22v78H12Z', 'b. M66 0l22 22H66Z', '-a5 M24 20h28M24 34h44', '-k7 M36 62v-8a14 14 0 0 1 28 0v8', 'c r26,58,48,36,7', 'k. o50,72,5', 'k. r47.5,72,5,12,2'],
+    nib: ['a M50 100L20 46 34 14h32l14 32Z', 'c r32,0,36,16,4', 'k. o50,50,7', '-k4 M50 54v44', '-w4 M32 46l8-20', '-b6 M4 96q12-10 22 0M74 96q12-10 22 0'],
+    portfolio: ['-k8 M34 26V12h32v14', 'a r0,24,100,70,11', 'b. M0 36a12 12 0 0 1 12-12h76a12 12 0 0 1 12 12v14L50 66 0 50Z', 'c M50 36l7 14 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2Z'],
+    scissors: ['w M26 2l32 52-10 8Z', 'w M74 2L42 54l10 8Z', 'k. o50,54,4', '-a9 M42 58L32 68M58 58l10 10', '-a9 M42 80a14 14 0 1 1-28 0 14 14 0 0 1 28 0ZM86 80a14 14 0 1 1-28 0 14 14 0 0 1 28 0Z'],
+    keys: ['-c6 M50 2a16 16 0 1 0 .1 0Z', 'a M22 28h22v14l-6 4v40l-6 8-8-8V46l-6-4Z', 'b M58 26l22 8-5 14-7 2-12 32-8 5-5-10 14-36-4-5Z', 'k. o33,36,4', 'k. o68,39,4', 'k. r38,58,8,6,0', 'k. r38,70,8,6,0'],
+    papers: ['b M20 14l66-10 12 76-66 12Z', 'w M4 12h58l20 20v66H4Z', 'c. M62 12l20 20H62Z', '-a6 M18 34h28M18 50h48M18 66h48M18 82h30'],
+    discs: ['a M6 72v14c0 18 88 18 88 0V72Z', 'b M6 44v18c0 18 88 18 88 0V44Z', 'c M6 16v18c0 18 88 18 88 0V16Z', 'w. M6 16c0-20 88-20 88 0s-88 20-88 0Z', 'k. o20,46,3.5', 'k. o20,74,3.5', 'k. o20,96,3.5'],
+    bolt: ['a M58-4L12 56h30L30 104 88 38H56Z', 'w. M54 10L26 48h12Z', '-c6 M0 24h20M80 72h20M4 84h16'],
+    bloom: ['a M50 50C20 20 34-4 50-4S80 20 50 50Z', 'b M50 50C80 20 104 34 104 50S80 80 50 50Z', 'a M50 50C80 80 66 104 50 104S20 80 50 50Z', 'b M50 50C20 80-4 66-4 50S20 20 50 50Z', 'c M50 50L18 18 46 34ZM50 50L82 18 54 34ZM50 50L82 82 54 66ZM50 50L18 82 46 66Z', 'w o50,50,14', 'k. o50,50,7'],
+    burger: ['c M6 40C6-6 94-6 94 40Z', 'w. o32,20,3', 'w. o50,13,3', 'w. o68,20,3', 'w. o58,28,3', 'w. o40,29,3', 'b M0 42h100v8q-8 10-17 0-8 10-16 0-9 10-17 0-8 10-17 0-8 10-16 0-9 10-17 0Z', 'k. r4,60,92,14,7', 'a M10 56h70L58 72Z', 'c M6 78h88v6a14 14 0 0 1-14 14H20A14 14 0 0 1 6 84Z'],
+    mango: ['a M62 14c30 0 42 34 30 60S36 104 14 84 14 48 32 32c10-10 16-18 30-18Z', 'c. M62 14c30 0 42 34 30 60-6 13-20 20-34 22 20-22 24-54 4-82Z', '-k5 M60 16q-2-12 6-20', 'b M62 8c10-14 26-12 34-6-8 12-22 16-34 6Z', 'k. o36,60,4.5', 'k. o60,60,4.5', '-k4.5 M38 72q10 9 20 0', '-w5 M26 48q4-8 12-12'],
+    bubbles: ['a M12 6h52a10 10 0 0 1 10 10v26a10 10 0 0 1-10 10H32L16 68V52h-4A10 10 0 0 1 2 42V16A10 10 0 0 1 12 6Z', 'c M40 42h48a10 10 0 0 1 10 10v24a10 10 0 0 1-10 10h-2v14L70 86H40a10 10 0 0 1-10-10V52a10 10 0 0 1 10-10Z', 'w. o50,64,5', 'w. o64,64,5', 'w. o78,64,5'],
+    drop: ['a M50-2c22 32 36 46 36 66a36 36 0 0 1-72 0c0-20 14-34 36-66Z', '-w7 M26 64h12l8-18 10 34 8-16h12', '-c6 M30 40q4-10 10-16'],
+    hands: ['b M34 6L62 0l16 54-34 10Z', 'a o26,72,24', 'c. M10 66q12-12 26-4', '-w9 M94 30L58 78M58 40l36 40', '-c8 M100 88a8 8 0 1 1-16 0 8 8 0 0 1 16 0ZM64 88a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z'],
+    snake: ['-a16 M14 92h60a14 14 0 0 0 0-28H30a14 14 0 0 1 0-28h34', '-c5 M22 92h8M42 92h8M62 92h8M40 64h8M58 64h8M38 36h8', 'a M58 20h20a16 16 0 0 1 0 32H58Z', 'w. o78,30,5', 'k. o80,30,2.6', '-b4 M92 38h12', 'c o30,12,10', 'b. M30 2q4-10 12-8-2 10-12 8Z'],
+    ladder: ['-c7 M66 0L42 100M94 6L70 100M62 20l28 5M57 40l28 5M52 60l28 5M47 80l28 5', '-a13 M20 96c30-14-22-26 4-42 24-14-16-24 2-42', 'a o27,10,10', 'w. o29,7,3.5', 'k. o30,7,1.8'],
+    invader: ['a M18 8h12v12h10v10h20V20h10V8h12v12h-6v10h10v12h12v32H88V54h-6v20H70v12H56V74H44v12H30V74H18V54h-6v20H2V42h12V30h10V20h-6Z', 'k. r28,38,12,12,0', 'k. r60,38,12,12,0', 'c. r46,90,8,14,0'],
+    ball: ['b. M8 94a42 8 0 0 0 84 0 42 8 0 0 0-84 0Z', 'a o50,46,42', 'w. M50 4c22 20 24 60 0 84-10-24-10-60 0-84Z', 'c. M50 4c40 8 54 46 26 76 6-30 0-56-26-76Z', '-w6 M18 36q4-14 14-20'],
+    tree: ['-k5 M50 22L22 52M50 22l28 30M22 52L10 84M22 52l16 32M78 52L66 84M78 52l14 32', 'a o50,18,17', 'c o22,52,14', 'c o78,52,14', 'b o10,86,11', 'b o38,86,11', 'b o65,86,11', 'b o92,86,11', 'w. o45,13,4'],
+    matrix: ['-k8 M20 4H4v92h16M80 4h16v92H80', 'a r18,14,18,18,4', 'b r41,14,18,18,4', 'c r64,14,18,18,4', 'c r18,41,18,18,4', 'a r41,41,18,18,4', 'b r64,41,18,18,4', 'b r18,68,18,18,4', 'c r41,68,18,18,4', 'a r64,68,18,18,4'],
+    heart: ['a M50 94C-24 46 8-6 50 22 92-6 124 46 50 94Z', '-w8 M6 50h24l8-18 14 36 9-18h33'],
+    noughts: ['-k6 M35 2v96M65 2v96M2 35h96M2 65h96', '-a10 M8 8l18 18M26 8L8 26M42 42l18 18M60 42L42 60M74 74l18 18M92 74L74 92', '-c8 M84 6a11 11 0 1 0 .1 0ZM17 72a11 11 0 1 0 .1 0Z'],
+    briefcase: ['-k8 M34 24V8h32v16', 'a r0,22,100,72,10', 'b. r0,46,100,8,0', 'c r40,40,20,22,4', '-w5 M10 34h16'],
+    basket: ['-k7 M20 40L38 6M80 40L62 6', 'c o32,30,13', 'b o54,24,14', 'w r64,12,16,28,4', 'a M0 38h100l-12 58H12Z', '-w5 M26 52l4 32M42 52l2 32M58 52l-2 32M74 52l-4 32'],
+    bank: ['a M50 0l48 28v10H2V28Z', 'w. o50,23,7', 'c r10,42,14,38,2', 'c r32,42,14,38,2', 'c r54,42,14,38,2', 'c r76,42,14,38,2', 'b r0,82,100,16,4'],
+    dots: ['a r0,0,100,100,16', '-c8 M20 20h30v30h30v30', 'w. o20,20,8', 'w. o50,20,8', 'k. o80,20,6', 'k. o20,50,6', 'w. o50,50,8', 'w. o80,50,8', 'k. o20,80,6', 'k. o50,80,6', 'w. o80,80,8'],
+    leaf: ['a M96 4C104 66 72 100 24 86 0 40 40 4 96 4Z', 'b. M96 4C104 66 72 100 24 86Z', '-w5 M6 100L78 24M34 72V48M50 56V34M34 72h26', 'c. o68,58,6', 'c. o54,74,4.5'],
+    layers: ['c M50 54l50 22-50 24L0 76Z', 'b M50 34l50 22-50 24L0 56Z', 'a M50 2l50 24-50 26L0 26Z', 'w. M50 12l24 12-24 13-24-13Z'],
+    books: ['a r4,70,86,22,5', 'w. r20,75,66,12,1', 'c r14,46,84,22,5', 'w. r20,51,62,12,1', 'b M50-2l50 20-50 20L0 18Z', '-k5 M88 22v22', 'k. o88,46,5'],
+    spark: ['a M16 14h64a12 12 0 0 1 12 12v34a12 12 0 0 1-12 12H48L26 92V72H16A12 12 0 0 1 4 60V26a12 12 0 0 1 12-12Z', 'c M46 18q3 21 24 25-21 4-24 25-3-21-24-25 21-4 24-25Z', 'b M88-4q2 10 12 12-10 2-12 12-2-10-12-12 10-2 12-12Z'],
+    mail: ['a r0,16,100,70,9', 'w. M4 22h92L50 58Z', 'c o50,56,14', '-b5 M14 78l22-20M86 78L64 58'],
+    orbit: ['-a7 M50 32c26 0 48 8 48 18s-22 18-48 18S2 60 2 50s22-18 48-18Z', '-b7 M66 41c13 22 17 45 8 50s-27-10-40-32S17 14 26 9s27 10 40 32Z', '-c7 M34 41c13-22 31-37 40-32s5 28-8 50-31 37-40 32-5-28 8-50Z', 'w. o50,50,9'],
+    parcel: ['a M50 2l46 20v52L50 98 4 74V22Z', 'b. M50 48v50L4 74V22Z', 'c. M50 2l46 20-46 24L4 22Z', 'w. M26 12l46 22v18l-12-6v-6L16 17Z'],
+    horn: ['k. r0,10,62,52,7', '-c5 M10 26l10 9-10 9M28 46h14', 'a M44 66l40-26v52L44 80Z', 'b r32,62,14,22,4', '-w5 M92 54q8 12 0 24', '-c5 M50 82v14'],
+    spool: ['c r14,0,72,16,6', 'a M24 16h52v64H24Z', '-w4 M24 28l52 8M24 42l52 8M24 56l52 8M24 70l52 6', 'c r14,80,72,16,6', '-a5 M74 70q30-4 22-28'],
+    ticket: ['a M10 20h80v18a12 12 0 0 0 0 24v18H10V62a12 12 0 0 0 0-24Z', '-w4 M66 26v6M66 40v6M66 54v6M66 68v6', 'c M38 30l6 13 14 1-11 10 4 14-13-8-13 8 4-14-11-10 14-1Z'],
+    blocks: ['a r2,2,44,44,7', 'c r54,2,44,44,7', 'b r2,54,44,44,7', 'w r54,54,44,44,7', '-w6 M14 18h20M14 30h12', '-k6 M66 70h20M66 82h12'],
+    film: ['a r0,12,100,76,8', 'w. r6,18,9,9,2', 'w. r6,36,9,9,2', 'w. r6,54,9,9,2', 'w. r6,72,9,9,2', 'w. r85,18,9,9,2', 'w. r85,36,9,9,2', 'w. r85,54,9,9,2', 'w. r85,72,9,9,2', 'c M36 26l38 24-38 24Z'],
+    dumbbell: ['-k9 M20 50h60', 'a r10,18,18,64,7', 'c r0,30,12,40,5', 'a r72,18,18,64,7', 'c r88,30,12,40,5', '-w4 M16 28v20'],
+    compass: ['a o50,50,48', 'w. o50,50,36', 'c. M50 18l12 32H38Z', 'k. M50 82L38 50h24Z', 'w. o50,50,4'],
+    download: ['a r0,4,100,64,10', 'w. M38 18l28 18-28 18Z', 'c M36 58h28v18h16L50 104 20 76h16Z'],
+    ticks: ['w r10,4,80,94,8', 'c r34,-4,32,16,5', '-a7 M22 32l6 6 11-13M22 56l6 6 11-13M22 80l6 6 11-13', '-b6 M50 34h28M50 58h28M50 82h18'],
+    phones: ['-a9 M10 62V48a40 40 0 0 1 80 0v14', 'c r0,52,24,40,9', 'c r76,52,24,40,9', '-w5 M40 78V56l18-5v22', 'w. o36,79,5', 'w. o54,74,5'],
+    robot: ['-k5 M50 16V2', 'c. o50,2,6', 'a r8,16,84,62,18', 'k. r18,28,64,32,14', 'c. o36,44,7', 'c. o64,44,7', 'b r24,82,52,18,8', '-w4 M38 68h24'],
+    sun: ['a M50-4l9 16 15-10 3 18 18-3-3 18 16 5-12 13 12 13-16 5 3 18-18-3-3 18-15-10-9 16-9-16-15 10-3-18-18 3 3-18-16-5 12-13L-8 40l16-5-3-18 18 3 3-18 15 10Z', 'w. o50,53,28', 'c. o50,53,20'],
+  };
+        const DRAWING_OF = {
+          privacyglass: 'frost',
+          'emergent-world': 'creature',
+          authforge: 'code',
+          'authforge-server': 'shield',
+          'authforge-client': 'door',
+          win_rewrite_app: 'pencil',
+          'droid-rewrite': 'phonepen',
+          airtone: 'strings',
+          Locraft: 'toolbox',
+          handyman: 'broom',
+          vanishcam: 'ghostcam',
+          autoflow: 'record',
+          easyrelay: 'relay',
+          'easyrelay-ui': 'sliders',
+          mypassword: 'vault',
+          secure_note: 'locknote',
+          myblog: 'nib',
+          'sanjeevnode.github.io': 'portfolio',
+          Trimly: 'scissors',
+          KManager: 'keys',
+          kagazz: 'papers',
+          'blog-api': 'discs',
+          fetchnow: 'bolt',
+          IndiCraze: 'bloom',
+          'rms-microservices': 'burger',
+          'mango-chat': 'mango',
+          'Rock-Paper-Scisors': 'hands',
+          MERN: 'layers',
+          portfolio: 'compass',
+          matrix_client: 'matrix',
+          Datastructures: 'tree',
+          GraphicalPassword: 'dots',
+          PlantDiseaseClassification: 'leaf',
+          nort: 'compass',
+        };
+        // A project that is new tomorrow finds its drawing by the words in its name.
+        const DRAWING_BY_WORD = [
+          [/ladder/, 'ladder'],
+          [/snake/, 'snake'],
+          [/invader|game/, 'invader'],
+          [/toe/, 'noughts'],
+          [/ball/, 'ball'],
+          [/diabet/, 'drop'],
+          [/patient|health/, 'heart'],
+          [/market|shop/, 'basket'],
+          [/bank/, 'bank'],
+          [/job/, 'briefcase'],
+          [/csr|task/, 'ticks'],
+          [/mail/, 'mail'],
+          [/chat/, 'bubbles'],
+          [/video/, 'download'],
+          [/gif|film/, 'film'],
+          [/fit/, 'dumbbell'],
+          [/listen|music/, 'phones'],
+          [/sound/, 'horn'],
+          [/sql|data/, 'discs'],
+          [/motion/, 'orbit'],
+          [/prompt/, 'spark'],
+          [/thread/, 'spool'],
+          [/event/, 'ticket'],
+          [/notion/, 'blocks'],
+          [/lms|learn/, 'books'],
+          [/duct/, 'parcel'],
+          [/alice|bot|ai\b/, 'robot'],
+          [/note/, 'locknote'],
+          [/blog/, 'nib'],
+          [/pass|auth/, 'keys'],
+        ];
+        const drawingOf = (p) => DRAWING_OF[p.id] || DRAWING_BY_WORD.find(([word]) => word.test(p.id.toLowerCase()))?.[1] || 'sun';
+
+        // Print colours: base, pattern, then a b c of the drawing. "k" is the dark ink on this base for lettering, "t" the lettering itself.
+        // prettier-ignore
+        const PALETTES = [
+    { base: '#ff4b33', pat: '#ff7352', a: '#ffd12e', b: '#ff9f1c', c: '#19b8a6', t: '#fff6dd', k: '#4a0d18' },
+    { base: '#2446ff', pat: '#4668ff', a: '#ffde2b', b: '#ffab1f', c: '#ff6db0', t: '#fff6dd', k: '#0c1450' },
+    { base: '#ff3d8f', pat: '#ff70ad', a: '#fff04d', b: '#ffc21f', c: '#1b2fd0', t: '#fffbe6', k: '#560834' },
+    { base: '#bfe82b', pat: '#a4d012', a: '#ff4a68', b: '#ff8fa0', c: '#5a35e8', t: '#26136b', k: '#f8ffd9' },
+    { base: '#6a2be0', pat: '#8347f0', a: '#ffb41f', b: '#ff7a2f', c: '#35e2b2', t: '#fff3d6', k: '#230761' },
+    { base: '#ff8a00', pat: '#ffa638', a: '#1646d8', b: '#5c86ff', c: '#fff0c4', t: '#fffbea', k: '#5a1c00' },
+    { base: '#00998a', pat: '#14b3a2', a: '#ffd033', b: '#ff9e2c', c: '#ff5f5f', t: '#fff8dc', k: '#003a3a' },
+    { base: '#fff0cc', pat: '#ffd98d', a: '#ea2740', b: '#ff8a5c', c: '#1f6bff', t: '#ea2740', k: '#fffdf4' },
+    { base: '#3f1a10', pat: '#63301d', a: '#ffb42e', b: '#d9731c', c: '#ff5f4a', t: '#ffe3ac', k: '#200a05' },
+    { base: '#48c0ff', pat: '#7fd6ff', a: '#ff4433', b: '#ff8a6b', c: '#ffe23f', t: '#10246e', k: '#eefaff' },
+    { base: '#ffdc14', pat: '#ffc400', a: '#e4218a', b: '#ff77b7', c: '#0b8f64', t: '#c3125f', k: '#fffbe0' },
+    { base: '#0c6a43', pat: '#1c8658', a: '#ffa0c8', b: '#e85f9a', c: '#ffd84a', t: '#fff4d8', k: '#032b1a' },
+    { base: '#cbaeff', pat: '#e0ccff', a: '#ff5a1f', b: '#ff9a52', c: '#3927c9', t: '#3a1fb8', k: '#fdf8ff' },
+    { base: '#dfe6ec', pat: '#f8fbfd', a: '#ff2f54', b: '#ff8896', c: '#1d3cff', t: '#1d2ec0', k: '#ffffff' },
+    { base: '#121a4a', pat: '#243089', a: '#ff5fa2', b: '#c13bff', c: '#ffe04a', t: '#ffe9a8', k: '#050a28' },
+  ];
+        const PATTERNS = ['rays', 'stripes', 'dots', 'waves', 'checks', 'rings', 'slant', 'zigzag', 'bars', 'splash'];
+        const DARK = '#2a1230',
+          LIGHT = '#fff8e8';
+
+        const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+        const apart = (a, b) => {
+          const [p, q] = [rgb(a), rgb(b)];
+          return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+        };
+        const shape2d = (text) => {
+          const path = new Path2D(),
+            kind = text[0];
+          if (kind === 'o') {
+            const [x, y, r] = text.slice(1).split(',').map(Number);
+            path.arc(x, y, r, 0, 7);
+          } else if (kind === 'r') {
+            const [x, y, w, h, r] = text.slice(1).split(',').map(Number);
+            path.roundRect(x, y, w, h, r);
+          } else path.addPath(new Path2D(text));
+          return path;
+        };
+        const shapes = {}; // drawings turned into paths, once
+        const shapesOf = (name) =>
+          (shapes[name] ??= DRAWINGS[name].map((line) => {
+            const cut = line.indexOf(' ');
+            return { paint: line.slice(0, cut), path: shape2d(line.slice(cut + 1)) };
+          }));
+        function drawing(c, name, x, y, size, ink) {
+          c.save();
+          c.translate(x, y);
+          c.scale(size / 100, size / 100);
+          c.lineCap = c.lineJoin = 'round';
+          for (const { paint, path } of shapesOf(name)) {
+            if (paint[0] === '-') {
+              c.strokeStyle = ink[paint[1]];
+              c.lineWidth = +paint.slice(2);
+              c.stroke(path);
+              continue;
+            }
+            c.fillStyle = ink[paint[0]];
+            c.fill(path);
+            if (paint[1] === '.') continue;
+            c.save();
+            c.clip(path);
+            c.fillStyle = 'rgba(40,0,50,.17)'; // the side away from the light
+            const rest = new Path2D('M-60-60H160V160H-60Z');
+            rest.addPath(path, new DOMMatrix([1, 0, 0, 1, -7, -6]));
+            c.fill(rest, 'evenodd');
+            c.restore();
+          }
+          c.restore();
+        }
+
+        function pattern(c, kind, w, h, cx, cy, random) {
+          const R = Math.hypot(w, h),
+            p = new Path2D(),
+            step = w / (5 + Math.floor(random() * 3));
+          if (kind === 'rays')
+            for (let i = 0; i < 14; i++) {
+              const a = (i / 14) * 2 * Math.PI;
+              p.moveTo(cx, cy);
+              p.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R);
+              p.lineTo(cx + Math.cos(a + 0.224) * R, cy + Math.sin(a + 0.224) * R);
+            }
+          if (kind === 'stripes') for (let x = 0; x < w; x += step * 1.4) p.rect(x, 0, step * 0.7, h);
+          if (kind === 'slant')
+            for (let x = -h; x < w + h; x += step * 1.7) {
+              p.moveTo(x, h);
+              p.lineTo(x + h * 0.7, 0);
+              p.lineTo(x + h * 0.7 + step * 0.85, 0);
+              p.lineTo(x + step * 0.85, h);
+            }
+          if (kind === 'dots')
+            for (let j = 0, y = 0; y < h + step; j++, y += step * 0.62)
+              for (let x = (j % 2) * step * 0.5; x < w + step; x += step) {
+                p.moveTo(x + 9, y);
+                p.arc(x, y, step * (0.08 + (0.3 * y) / h), 0, 7);
+              }
+          if (kind === 'waves')
+            for (let y = step * 0.4; y < h + step; y += step * 1.25) {
+              p.moveTo(0, y);
+              for (let x = 0; x <= w; x += w / 24) p.lineTo(x, y + Math.sin((x / w) * 12.56) * step * 0.28);
+              for (let x = w; x >= 0; x -= w / 24) p.lineTo(x, y + step * 0.6 + Math.sin((x / w) * 12.56) * step * 0.28);
+              p.closePath();
+            }
+          if (kind === 'checks')
+            for (let j = 0; j * step * 0.8 < h; j++) for (let i = j % 2; i * step * 0.8 < w; i += 2) p.rect(i * step * 0.8, j * step * 0.8, step * 0.8, step * 0.8);
+          if (kind === 'rings')
+            for (let r = R; r > step; r -= step * 1.5) {
+              p.moveTo(cx + r, cy);
+              p.arc(cx, cy, r, 0, 7);
+              p.moveTo(cx + r - step * 0.75, cy);
+              p.arc(cx, cy, Math.max(1, r - step * 0.75), 0, 7, true);
+            }
+          if (kind === 'zigzag')
+            for (let y = 0; y < h + step; y += step * 1.5) {
+              p.moveTo(0, y);
+              for (let i = 0; i <= 8; i++) p.lineTo((i * w) / 8, y - (i % 2) * step * 0.7);
+              for (let i = 8; i >= 0; i--) p.lineTo((i * w) / 8, y + step * 0.7 - (i % 2) * step * 0.7);
+              p.closePath();
+            }
+          if (kind === 'bars') {
+            let y = h * 0.1;
+            for (let i = 0; i < 6; i++) {
+              const t = h * (0.035 + i * 0.012);
+              p.rect(0, y, w, t);
+              y += t + h * 0.055;
+            }
+          }
+          if (kind === 'splash') {
+            const n = 11;
+            for (let i = 0; i <= n * 2; i++) {
+              const a = (i / n) * Math.PI,
+                r = w * (i % 2 ? 0.4 : 0.5 + 0.16 * random());
+              const x = cx + Math.cos(a) * r,
+                y = cy + Math.sin(a) * r;
+              if (i) p.quadraticCurveTo(cx + Math.cos(a - 0.16) * w * 0.4, cy + Math.sin(a - 0.16) * w * 0.4, x, y);
+              else p.moveTo(x, y);
+            }
+          }
+          c.fill(p);
+        }
+
+        // Lettering: the name in one to three lines, as big as the place allows.
+        const words = (name) =>
+          name
+            .replace(/([a-z])([A-Z])/g, '$1 $2')
+            .split(/[\s\-_.]+/)
+            .filter(Boolean);
+        const ruler = document.createElement('canvas').getContext('2d');
+        const DISPLAY = '"Sigmar One", Impact, sans-serif',
+          TEXT = '"Reddit Sans", system-ui, sans-serif';
+        function letter(name, w, h) {
+          const all = words(name),
+            wide = (t) => {
+              ruler.font = `100px ${DISPLAY}`;
+              return ruler.measureText(t).width / 100;
+            };
+          let best = { size: 0, lines: [name] };
+          const splits =
+            all.length > 2
+              ? [
+                  [all],
+                  ...all.slice(1).map((_, i) => [all.slice(0, i + 1), all.slice(i + 1)]),
+                  ...all.slice(2).flatMap((_, i) => all.slice(i + 2).map((__, j) => [all.slice(0, i + 1), all.slice(i + 1, i + j + 2), all.slice(i + j + 2)])),
+                ]
+              : all.length === 2
+                ? [[all], [[all[0]], [all[1]]]]
+                : [[all]];
+          for (const split of splits) {
+            const lines = split.map((l) => l.join(' ')),
+              size = Math.min(w / Math.max(...lines.map(wide)), h / (lines.length * 0.98));
+            if (size > best.size) best = { size, lines };
+          }
+          return best;
+        }
+        function lettering(c, { lines, size }, x, y, fill, edge, tilt = 0) {
+          c.save();
+          c.translate(x, y);
+          c.rotate(tilt);
+          c.font = `${size}px ${DISPLAY}`;
+          c.textAlign = 'center';
+          c.textBaseline = 'alphabetic';
+          c.lineJoin = 'round';
+          lines.forEach((line, i) => {
+            const ly = (i - (lines.length - 1) / 2) * size * 0.98 + size * 0.36;
+            c.fillStyle = c.strokeStyle = edge;
+            c.lineWidth = size * 0.2;
+            c.strokeText(line, 0, ly);
+            c.strokeText(line, size * 0.05, ly + size * 0.08);
+            c.fillStyle = fill;
+            c.fillText(line, 0, ly);
+          });
+          c.restore();
+        }
+
+        // The kinds of pack: size in shelf units, where print may stand (x, y, width, height of the front), and how the material shines.
+        // wrap: how much wider the flat print is than the pack (a can shows only the middle of its label).
+        // prettier-ignore
+        const KINDS = {
+    bag: { mesh: 'bag', w: 1, h: 1.32, d: .46, wrap: 1, safe: [.06, .13, .88, .75], metal: .5, gloss: .85, crumple: .6 },
+    bar: { mesh: 'bag', w: .62, h: 1.3, d: .22, wrap: 1, safe: [.08, .12, .84, .77], metal: .6, gloss: .9, crumple: .7 },
+    can: { mesh: 'can', w: .74, h: 1.26, d: .74, wrap: 1.5, safe: [.2, .13, .6, .76], metal: .55, gloss: 1, crumple: 0 },
+    tube: { mesh: 'tube', w: .62, h: 1.36, d: .62, wrap: 1.5, safe: [.19, .15, .62, .78], metal: .2, gloss: .6, crumple: 0 },
+    bottle: { mesh: 'bottle', w: .64, h: 1.42, d: .64, wrap: 1.5, safe: [.19, .4, .62, .5], metal: 0, gloss: 1.1, crumple: 0 },
+    tin: { mesh: 'tin', w: 1.02, h: .86, d: 1.02, wrap: 1.5, safe: [.2, .3, .6, .62], metal: .5, gloss: .9, crumple: 0 },
+    box: { mesh: 'box', w: .92, h: 1.2, d: .4, wrap: 1, safe: [.08, .07, .84, .86], metal: 0, gloss: .35, crumple: .04 },
+    carton: { mesh: 'carton', w: .72, h: 1.4, d: .72, wrap: 1, safe: [.08, .34, .84, .6], metal: 0, gloss: .4, crumple: .04 },
+  };
+        const KIND_OF = {
+          'sanjeevnode.github.io': 'bag',
+          secure_note: 'can',
+          myblog: 'bottle',
+          Trimly: 'bag',
+          privacyglass: 'tube',
+          'emergent-world': 'bag',
+          authforge: 'box',
+          'authforge-server': 'can',
+          win_rewrite_app: 'bar',
+          IndiCraze: 'bag',
+          mypassword: 'tin',
+          'rms-microservices': 'box',
+          airtone: 'can',
+          KManager: 'carton',
+          'mango-chat': 'carton',
+          MERN: 'box',
+          'blog-api': 'can',
+          Locraft: 'box',
+          kagazz: 'bag',
+          SnakeLadder: 'tube',
+          Threads: 'tin',
+          vanishcam: 'bag',
+          autoflow: 'bar',
+          'droid-rewrite': 'bar',
+        };
+        // One kit per project: which pack, colours, pattern and drawing. Neighbours never get the same.
+        const kits = {};
+        {
+          let before = [];
+          for (const l of G.langs)
+            for (const p of [...l.projects].sort((a, b) => b.n - a.n)) {
+              const h = G.hash(p.id),
+                names = Object.keys(KINDS),
+                shelf = G.pick(SHELF, l.name);
+              const next = (list, seed, bad) => {
+                for (let i = 0; i < list.length; i++) {
+                  const x = list[(seed + i) % list.length];
+                  if (!bad(x)) return x;
+                }
+                return list[seed % list.length];
+              };
+              const kind = KIND_OF[p.id] || next(names, h % 997, (k) => before.some((b) => b.kind === k));
+              const pal = next(PALETTES, (h >> 9) & 1023, (x) => apart(x.base, shelf) < 120 || before.some((b) => b.pal === x));
+              const pat = next(PATTERNS, (h >> 4) & 1023, (x) => before.some((b) => b.pat === x));
+              kits[p.id] = { p, ...KINDS[kind], kind, pal, pat, drawing: drawingOf(p), nameOnTop: (h >> 6) % 3 > 0, tilt: (((h >> 3) % 5) - 2) * 0.035, seed: (h % 100) / 100 };
+              before = [kits[p.id], ...before].slice(0, 2);
+            }
+        }
+        const goldKit = {
+          ...KINDS.can,
+          kind: 'can',
+          gold: true,
+          seed: 0.3,
+          pal: { base: '#e0a72a', pat: '#f3c65a', t: '#4a2500', k: '#ffe9ae', a: '#7a4300', b: '#a86b0c', c: '#7a4300' },
+        };
+
+        // Paint one side of a pack into w x h. "k" = CSS pixels on the screen for one unit here, so no name gets smaller than 13 px.
+        function paintFront(c, kit, w, h, k, big) {
+          const { pal, safe, p } = kit,
+            [sx, sy, sw, sh] = [safe[0] * w, safe[1] * h, safe[2] * w, safe[3] * h],
+            mid = sx + sw / 2,
+            random = G.random(p.id);
+          c.fillStyle = pal.base;
+          c.fillRect(0, 0, w, h);
+          const foot = big ? sh * 0.09 : 0,
+            name = letter(p.name, sw, sh * 0.4),
+            shown = name.size * k >= 13;
+          if (!shown) name.size = 0;
+          const room = sh - foot,
+            nameH = shown ? name.lines.length * name.size * 0.98 + Math.abs(kit.tilt) * sw * 0.5 : 0,
+            gap = shown ? sh * 0.05 : 0;
+          const art = Math.min(sw * 0.92, room - nameH - gap),
+            total = nameH + gap + art,
+            top = sy + (room - total) / 2;
+          const artY = kit.nameOnTop || !shown ? top + nameH + gap : top,
+            nameY = kit.nameOnTop ? top + nameH / 2 : top + art + gap + nameH / 2;
+          c.save();
+          if (kit.kind === 'bottle') {
+            c.beginPath();
+            c.rect(0, h * 0.37, w, h * 0.56);
+            c.clip();
+          }
+          c.fillStyle = pal.pat;
+          pattern(c, kit.pat, w, h, mid, artY + art / 2, random);
+          c.restore();
+          if (kit.kind === 'bottle') {
+            c.fillStyle = pal.t;
+            c.fillRect(0, h * 0.355, w, h * 0.015);
+            c.fillRect(0, h * 0.93, w, h * 0.015);
+          }
+          // a quiet field behind the drawing: none, a disc, a star or a band
+          const field = kit.seed < 0.3 ? pal.base : kit.seed < 0.55 || kit.seed > 0.85 ? pal.t : pal.k,
+            fy = artY + art / 2;
+          c.fillStyle = field;
+          if (kit.seed >= 0.3) {
+            c.beginPath();
+            if (kit.seed < 0.55) c.ellipse(mid, fy, art * 0.6, art * 0.57, 0, 0, 7);
+            else if (kit.seed > 0.8) c.rect(0, fy - art * 0.5, w, art);
+            else
+              for (let i = 0; i < 32; i++) {
+                const q = (i / 16) * Math.PI,
+                  m = art * (i % 2 ? 0.53 : 0.63);
+                c.lineTo(mid + Math.cos(q) * m, fy + Math.sin(q) * m);
+              }
+            c.fill();
+          }
+          const light = apart(field, '#000000') > 300;
+          drawing(c, kit.drawing, mid - art * 0.41, artY + art * 0.09, art * 0.82, {
+            a: pal.a,
+            b: pal.b,
+            c: pal.c,
+            w: apart(field, LIGHT) < 90 ? '#bcd0ff' : LIGHT,
+            k: light ? DARK : apart(field, DARK) < 110 ? '#8f7cff' : DARK,
+            g: 'rgba(255,255,255,.62)',
+          });
+          if (shown) lettering(c, name, mid, nameY, pal.t, pal.k, kit.tilt);
+          if (big) {
+            const size = Math.max(sh * 0.036, 13 / k);
+            c.font = `700 ${size}px ${TEXT}`;
+            c.textAlign = 'center';
+            c.textBaseline = 'middle';
+            const t = G.many(p.n, 'commit'),
+              tw = c.measureText(t).width + size * 1.4,
+              y = sy + sh - foot * 0.35;
+            c.fillStyle = pal.k;
+            c.beginPath();
+            c.roundRect(mid - tw / 2, y - size * 0.85, tw, size * 1.7, size * 0.85);
+            c.fill();
+            c.fillStyle = apart(pal.k, DARK) > 200 ? DARK : LIGHT;
+            c.fillText(t, mid, y + size * 0.05);
+          }
+        }
+        function wrapText(c, text, width) {
+          const out = [''];
+          for (const word of text.split(' ')) {
+            const t = out.at(-1) ? `${out.at(-1)} ${word}` : word;
+            if (c.measureText(t).width > width && out.at(-1)) out.push(word);
+            else out[out.length - 1] = t;
+          }
+          return out;
+        }
+        // The back: a plain table of facts, as on every snack.
+        function paintBack(c, kit, w, h, k) {
+          const { pal, safe, p } = kit;
+          c.fillStyle = pal.base;
+          c.fillRect(0, 0, w, h);
+          c.fillStyle = pal.pat;
+          pattern(c, kit.pat, w, h, w / 2, h / 2, G.random(p.id));
+          const pad = safe[2] * w * 0.06,
+            [x, y, bw, bh] = [safe[0] * w - pad * 0.5, safe[1] * h, safe[2] * w + pad, safe[3] * h];
+          c.fillStyle = '#fffaf0';
+          c.beginPath();
+          c.roundRect(x, y, bw, bh, pad);
+          c.fill();
+          const left = x + pad,
+            right = x + bw - pad,
+            inner = right - left,
+            size = Math.max(13 / k, Math.min(inner * 0.066, bh * 0.05));
+          let ty = y + pad;
+          c.fillStyle = DARK;
+          c.textBaseline = 'top';
+          c.textAlign = 'left';
+          const head = letter(p.name, inner, bh * 0.16);
+          c.font = `${head.size}px ${DISPLAY}`;
+          for (const line of head.lines) {
+            c.fillText(line, left, ty - head.size * 0.16);
+            ty += head.size * 0.98;
+          }
+          ty += size * 0.4;
+          const facts = [
+              ['Commits', G.num(p.n)],
+              ['First', G.date(p.from, 'short')],
+              ['Last', G.date(p.to, 'short')],
+              ['Lines added', G.num(p.add)],
+            ],
+            tableH = facts.length * size * 1.65;
+          c.font = `400 ${size}px ${TEXT}`;
+          for (const line of p.text ? wrapText(c, p.text, inner) : []) {
+            if (ty + size * 1.3 + tableH > y + bh - pad) break;
+            c.fillText(line, left, ty);
+            ty += size * 1.3;
+          }
+          ty += size * 0.4;
+          for (const [what, value] of facts) {
+            if (ty + size * 1.4 > y + bh - pad * 0.6) break;
+            c.fillRect(left, ty, inner, Math.max(1, size * 0.09));
+            c.font = `400 ${size}px ${TEXT}`;
+            c.textAlign = 'left';
+            c.fillText(what, left, ty + size * 0.32);
+            c.font = `700 ${size}px ${TEXT}`;
+            c.textAlign = 'right';
+            c.fillText(value, right, ty + size * 0.32);
+            ty += size * 1.65;
+          }
+          c.fillRect(left, ty, inner, size * 0.3);
+          ty += size * 0.8;
+          c.textAlign = 'left';
+          c.font = `400 ${size}px ${TEXT}`;
+          for (const line of p.langs.length ? wrapText(c, `Made with ${p.langs.join(', ')}.`, inner) : []) {
+            if (ty + size * 1.2 > y + bh - pad * 0.5) break;
+            c.fillText(line, left, ty);
+            ty += size * 1.3;
+          }
+          const bars = y + bh - pad * 0.8 - ty - size * 0.4,
+            random = G.random(p.id + 'code'); // a printed bar code, if there is place
+          if (bars > size * 1.6)
+            for (let bx = left; bx < right - 3;) {
+              const t = inner * (0.006 + 0.016 * random());
+              c.fillRect(bx, y + bh - pad * 0.8 - Math.min(bars, size * 4), t, Math.min(bars, size * 4));
+              bx += t + inner * (0.007 + 0.014 * random());
+            }
+        }
+        // Gold cans carry no name, only how much.
+        function paintGold(c, w, h, back) {
+          const { pal } = goldKit,
+            say = (text, y, weight, size) => {
+              c.font = `${weight} ${h * size}px ${TEXT}`;
+              c.fillText(text, w / 2, h * y);
+            };
+          c.fillStyle = pal.base;
+          c.fillRect(0, 0, w, h);
+          c.fillStyle = pal.pat;
+          pattern(c, 'rays', w, h, w / 2, h * 0.5, G.random('gold'));
+          c.fillStyle = pal.k;
+          c.beginPath();
+          c.ellipse(w / 2, h * 0.5, w * 0.3, h * 0.27, 0, 0, 7);
+          c.fill();
+          lettering(c, letter(G.num(back ? G.total : G.private), w * 0.5, h * 0.2), w / 2, h * 0.5, pal.t, pal.k);
+          c.fillStyle = pal.t;
+          c.textAlign = 'center';
+          c.textBaseline = 'middle';
+          say(back ? 'out of' : 'I hold', 0.36, 400, 0.042);
+          say(back ? 'contributions' : 'private ones', 0.635, 700, 0.042);
+        }
+
+        /* ==== 3. The bodies: small meshes, each 1 x 1 x 1, stretched to size later ==== */
+        // A vertex is x y z, normal, u v, stuff. u: 0-1 front, 1-2 back, 2-3 side. stuff: 0 print, 1 bare metal, 2 plastic cap, 3 pressed seam, 4 lid, 5 wire
+        function body(build) {
+          const v = [],
+            t = [],
+            at = [];
+          const put = (p, n, u, w, s = 0) => {
+            v.push(...p, ...n, u, w, s);
+            at.push(p, n);
+            return v.length / 9 - 1;
+          };
+          const face = (a, b, c) => {
+            // turn every triangle outward
+            const [p, q, r] = [at[a * 2], at[b * 2], at[c * 2]],
+              n = [0, 1, 2].map((i) => at[a * 2 + 1][i] + at[b * 2 + 1][i] + at[c * 2 + 1][i]);
+            const e = [0, 1, 2].map((i) => q[i] - p[i]),
+              f = [0, 1, 2].map((i) => r[i] - p[i]);
+            const d = (e[1] * f[2] - e[2] * f[1]) * n[0] + (e[2] * f[0] - e[0] * f[2]) * n[1] + (e[0] * f[1] - e[1] * f[0]) * n[2];
+            if (d >= 0) t.push(a, b, c);
+            else t.push(a, c, b);
+          };
+          build(put, (a, b, c, d) => {
+            face(a, b, c);
+            face(a, c, d);
+          });
+          return { v: new Float32Array(v), t: new Uint16Array(t) };
+        }
+        const unit = (x, y, z) => {
+          const l = Math.hypot(x, y, z) || 1;
+          return [x / l, y / l, z / l];
+        };
+        // Round things: a list of [radius, height, stuff] from the bottom to the top, turned around the middle.
+        const lathe = (line, n) =>
+          body((put, quad) => {
+            const slope = line.slice(1).map(([r, y], i) => unit(y - line[i][1], line[i][0] - r, 0));
+            for (let i = 0; i < line.length - 1; i++) {
+              const near = (j) =>
+                slope[j] && line[j][2] === line[i][2] && slope[j][0] * slope[i][0] + slope[j][1] * slope[i][1] > 0.6
+                  ? unit(slope[j][0] + slope[i][0], slope[j][1] + slope[i][1], 0)
+                  : slope[i];
+              const ends = [
+                  [...line[i], near(i - 1)],
+                  [...line[i + 1], near(i + 1)],
+                ],
+                rows = ends.map(([r, y, , nn]) =>
+                  Array.from({ length: n + 1 }, (_, k) => {
+                    const a = (k / n) * 2 * Math.PI,
+                      cx = -Math.cos(a),
+                      cz = Math.sin(a),
+                      lid = line[i][2] === 4;
+                    return put([cx * r, y, cz * r], [cx * nn[0], nn[1], cz * nn[0]], lid ? cx * r + 0.5 : (k / n) * 2, lid ? cz * r + 0.5 : 1 - y, line[i][2]);
+                  }),
+                );
+              for (let k = 0; k < n; k++) quad(rows[0][k], rows[0][k + 1], rows[1][k + 1], rows[1][k]);
+            }
+          });
+        // prettier-ignore
+        const CAN = [[.36, 0, 1], [.44, .02, 1], [.5, .075, 0], [.5, .86, 0], [.415, .95, 1], [.44, .962, 1], [.44, .985, 1], [.405, .985, 4], [.385, .955, 4], [0, .955, 4]];
+        const flat = (put, quad, ps, n, uvs, s) => {
+          const q = ps.map((p, i) => put(p, n, uvs[i][0], uvs[i][1], s));
+          quad(q[0], q[1], q[2], q[3]);
+        };
+        const BODIES = {
+          // a filled foil bag: flat seams above and below, a soft belly, folds that run in from the seams
+          bag: body((put, quad) => {
+            const nx = 18,
+              ny = 22,
+              seam = 0.055;
+            const spot = (i, j, side) => {
+              const x = (i / nx) * 2 - 1,
+                y = j <= 1 ? j * seam : j >= ny - 1 ? 1 - (ny - j) * seam : seam + ((j - 1) / (ny - 2)) * (1 - 2 * seam),
+                e = Math.max(0, Math.min(y, 1 - y) - seam) / (0.5 - seam);
+              const fat = Math.pow(Math.sin((e * Math.PI) / 2), 0.62),
+                across = Math.pow(Math.max(0, 1 - Math.pow(Math.abs(x), 2.6)), 0.6),
+                fold = Math.exp(-e * 5) * e * 1.5 * Math.sin(x * 13 + (y > 0.5 ? 2 : 0) + side) * (1 - x * x);
+              return [x * 0.5 * (1 - 0.07 * fat), y + (j === 0 || j === ny ? ((i % 2) - 0.5) * 0.02 : 0), side * Math.max(0.006, 0.5 * fat * across + fold * 0.22)];
+            };
+            for (const side of [1, -1]) {
+              const grid = [];
+              for (let j = 0; j <= ny; j++)
+                for (let i = 0; i <= nx; i++) {
+                  const p = spot(i, j, side),
+                    a = spot(Math.min(nx, i + 1), j, side),
+                    b = spot(Math.max(0, i - 1), j, side),
+                    c = spot(i, Math.min(ny, j + 1), side),
+                    d = spot(i, Math.max(0, j - 1), side);
+                  const s = [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+                    r = [c[0] - d[0], c[1] - d[1], c[2] - d[2]];
+                  const n = unit((s[1] * r[2] - s[2] * r[1]) * side, (s[2] * r[0] - s[0] * r[2]) * side, (s[0] * r[1] - s[1] * r[0]) * side);
+                  grid.push(put(p, n, side > 0 ? i / nx : 2 - i / nx, 1 - p[1], j <= 1 || j >= ny - 1 ? 3 : 0));
+                }
+              for (let j = 0; j < ny; j++)
+                for (let i = 0; i < nx; i++) {
+                  const q = j * (nx + 1) + i;
+                  quad(grid[q], grid[q + 1], grid[q + nx + 2], grid[q + nx + 1]);
+                }
+            }
+          }),
+          can: lathe(CAN, 26),
+          gold: lathe(
+            CAN.filter((_, i) => i !== 1),
+            14,
+          ),
+          tube: lathe(
+            [
+              [0.49, 0, 1],
+              [0.5, 0.03, 0],
+              [0.5, 0.9, 0],
+              [0.53, 0.9, 2],
+              [0.53, 0.975, 2],
+              [0.5, 0.995, 2],
+              [0, 0.995, 2],
+            ],
+            26,
+          ),
+          bottle: lathe(
+            [
+              [0.42, 0, 0],
+              [0.49, 0.025, 0],
+              [0.5, 0.06, 0],
+              [0.5, 0.6, 0],
+              [0.48, 0.68, 0],
+              [0.41, 0.76, 0],
+              [0.29, 0.825, 0],
+              [0.22, 0.86, 0],
+              [0.21, 0.885, 0],
+              [0.26, 0.885, 2],
+              [0.26, 0.98, 2],
+              [0.23, 1, 2],
+              [0, 1, 2],
+            ],
+            26,
+          ),
+          tin: lathe(
+            [
+              [0.49, 0, 1],
+              [0.5, 0.03, 0],
+              [0.5, 0.74, 0],
+              [0.52, 0.74, 0],
+              [0.52, 0.95, 0],
+              [0.49, 0.99, 2],
+              [0, 0.99, 2],
+            ],
+            28,
+          ),
+          // a carton with slightly round edges
+          box: body((put, quad) => {
+            const r = 0.035,
+              h = 0.5,
+              l = [
+                [-h + r, h, 0, 1, 0],
+                [h - r, h, 0, 1, 1],
+                [h, h - r, 1, 0, 2],
+                [h, -h + r, 1, 0, 3],
+                [h - r, -h, 0, -1, 1],
+                [-h + r, -h, 0, -1, 2],
+                [-h, -h + r, -1, 0, 2],
+                [-h, h - r, -1, 0, 3],
+              ];
+            for (let i = 0; i < 8; i++) {
+              const a = l[i],
+                b = l[(i + 1) % 8],
+                ua = i % 2 ? (i === 1 || i === 7 ? (i === 1 ? 1 : 0) : i === 3 ? 1 : 2) : a[4],
+                ub = i % 2 ? ua : b[4];
+              const q = [
+                [a, 0, ua],
+                [b, 0, ub],
+                [b, 1, ub],
+                [a, 1, ua],
+              ].map(([p, y, u]) => put([p[0], y, p[1]], [p[2], 0, p[3]], u, 1 - y));
+              quad(...q);
+            }
+            for (const y of [0, 1])
+              flat(
+                put,
+                quad,
+                [
+                  [-h, y, h],
+                  [h, y, h],
+                  [h, y, -h],
+                  [-h, y, -h],
+                ],
+                [0, y * 2 - 1, 0],
+                [
+                  [2, y ? 0.03 : 0.97],
+                  [2.9, y ? 0.03 : 0.97],
+                  [2.9, y ? 0.01 : 0.99],
+                  [2, y ? 0.01 : 0.99],
+                ],
+                0,
+              );
+          }),
+          // a drinks carton with a folded roof
+          carton: body((put, quad) => {
+            const h = 0.5,
+              e = 0.74,
+              k = 0.9,
+              up = unit(0, h, k - e);
+            flat(
+              put,
+              quad,
+              [
+                [-h, 0, h],
+                [h, 0, h],
+                [h, e, h],
+                [-h, e, h],
+              ],
+              [0, 0, 1],
+              [
+                [0, 1],
+                [1, 1],
+                [1, 1 - e],
+                [0, 1 - e],
+              ],
+              0,
+            );
+            flat(
+              put,
+              quad,
+              [
+                [h, 0, -h],
+                [-h, 0, -h],
+                [-h, e, -h],
+                [h, e, -h],
+              ],
+              [0, 0, -1],
+              [
+                [1, 1],
+                [2, 1],
+                [2, 1 - e],
+                [1, 1 - e],
+              ],
+              0,
+            );
+            for (const s of [1, -1]) {
+              flat(
+                put,
+                quad,
+                [
+                  [s * h, 0, s * h],
+                  [s * h, 0, -s * h],
+                  [s * h, e, -s * h],
+                  [s * h, e, s * h],
+                ],
+                [s, 0, 0],
+                [
+                  [2, 1],
+                  [3, 1],
+                  [3, 1 - e],
+                  [2, 1 - e],
+                ],
+                0,
+              );
+              flat(
+                put,
+                quad,
+                [
+                  [-h, e, s * h],
+                  [h, e, s * h],
+                  [h, k, s * 0.02],
+                  [-h, k, s * 0.02],
+                ],
+                [0, up[1], s * up[2] * 1.4],
+                s > 0
+                  ? [
+                      [0, 1 - e],
+                      [1, 1 - e],
+                      [1, 1 - k],
+                      [0, 1 - k],
+                    ]
+                  : [
+                      [2, 1 - e],
+                      [1, 1 - e],
+                      [1, 1 - k],
+                      [2, 1 - k],
+                    ],
+                0,
+              );
+              flat(
+                put,
+                quad,
+                [
+                  [-h, k, s * 0.03],
+                  [h, k, s * 0.03],
+                  [h, 1, s * 0.03],
+                  [-h, 1, s * 0.03],
+                ],
+                [0, 0, s],
+                [
+                  [0, 1 - k],
+                  [1, 1 - k],
+                  [1, 0],
+                  [0, 0],
+                ],
+                3,
+              );
+              flat(
+                put,
+                quad,
+                [
+                  [s * h, e, h],
+                  [s * h, e, -h],
+                  [s * h * 0.72, k, -0.02],
+                  [s * h * 0.72, k, 0.02],
+                ],
+                unit(s, -0.5, 0),
+                [
+                  [2, 1 - e],
+                  [3, 1 - e],
+                  [2.6, 1 - k],
+                  [2.4, 1 - k],
+                ],
+                0,
+              );
+            }
+          }),
+          // the tongue in the mouth of the machine: the packs roll down on it
+          tongue: body((put, quad) => {
+            const n = 28,
+              m = 14,
+              tall = (u, t) => (1 - Math.pow(t, 1.7)) * (1 - 0.8 * Math.pow(Math.abs(u), 2.6)) - 0.09 * Math.exp(-u * u * 220) * smooth(clamp(t * 2.4 - 0.25, 0, 1)) * (1 - t);
+            for (let j = 0; j <= m; j++)
+              for (let i = 0; i <= n; i++) {
+                const u = (i / n) * 2 - 1,
+                  t = j / m,
+                  half = 0.5 * (0.9 + 0.1 * t),
+                  e = 0.01;
+                put([u * half, tall(u, t), t - 0.5], unit(-(tall(u + e, t) - tall(u - e, t)) / e, 1, -(tall(u, t + e) - tall(u, t - e)) / 2 / e), 0, 0, 2);
+              }
+            for (let j = 0; j < m; j++)
+              for (let i = 0; i < n; i++) {
+                const q = j * (n + 1) + i;
+                quad(q, q + 1, q + n + 2, q + n + 1);
+              }
+          }),
+          // the spiral: x and y are the ring, one turn back for each pack
+          coil: body((put, quad) => {
+            const turns = 4,
+              n = 22 * turns,
+              m = 5,
+              rows = [];
+            for (let i = 0; i <= n; i++) {
+              const at = (i / n) * turns,
+                back = -Math.floor(at) - smooth(clamp(((at % 1) - 0.5) * 2, 0, 1)),
+                a = -Math.PI / 2 - at * 2 * Math.PI,
+                c = Math.cos(a),
+                s = Math.sin(a),
+                ring = [];
+              for (let j = 0; j <= m; j++) {
+                const b = (j / m) * 2 * Math.PI,
+                  r = 0.5 + 0.021 * Math.cos(b);
+                ring.push(put([c * r, s * r, back + 0.045 * Math.sin(b)], [c * Math.cos(b), s * Math.cos(b), Math.sin(b)], 0, 0, 5));
+              }
+              rows.push(ring);
+            }
+            for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) quad(rows[i][j], rows[i][j + 1], rows[i + 1][j + 1], rows[i + 1][j]);
+          }),
+        };
+
+        /* ==== 4. The light: all bodies share one pair of shaders ==== */
+        const SEE = `
+    uniform vec2 uSize; uniform vec3 uCam;               // canvas size; centre of view x, y and distance, in CSS pixels
+    vec4 see(vec3 p) {                                    // x to the right, y up (0 = top edge of the canvas), z to the visitor
+      float w = (uCam.z - p.z) / uCam.z, n = uCam.z * .72, f = -900., wn = (uCam.z - n) / uCam.z, wf = (uCam.z - f) / uCam.z, b = (wn + wf) / (f - n), a = wf - b * f;
+      return vec4(2. * (uCam.x * w + p.x - uCam.x) / uSize.x - w, w - 2. * (uCam.y * w - p.y - uCam.y) / uSize.y, a + b * p.z, w);
+    }`;
+        const ROOM = `
+    float gate(float v, float a, float b, float s) { return smoothstep(a - s, a + s, v) * (1. - smoothstep(b - s, b + s, v)); }
+    vec3 room(vec3 r, float s) {                          // what a shiny thing sees: a bright window at the left, a mint wall at the right, a lamp above
+      vec3 c = mix(vec3(.3, .25, .29), vec3(.7, .74, .76), smoothstep(-.55, .7, r.y));
+      c *= 1. - .5 * gate(r.y, -.2, .02, s + .05);
+      c += vec3(1.7, 1.62, 1.5) * gate(r.x, -.84, -.38, s) * gate(r.y, -.42, .72, s);
+      c += vec3(.5, .85, .74) * gate(r.x, .6, .78, s) * gate(r.y, -.7, .8, s);
+      return c + vec3(1., .96, .88) * smoothstep(.7 - s, .92, r.y);
+    }`;
+        const BODY_VS = `#version 300 es
+    precision highp float;
+    layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor; layout(location=2) in vec3 aUv;
+    layout(location=3) in vec4 iPos; layout(location=4) in vec4 iTurn; layout(location=5) in vec4 iSize; layout(location=6) in vec4 iUv; layout(location=7) in vec4 iStuff; layout(location=8) in vec4 iTint;
+    out vec3 vNor, vPos, vUv; flat out vec4 fUv, fStuff, fTint; flat out float fLight; ${SEE}
+    vec3 turn(vec4 q, vec3 v) { return v + 2. * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
+    void main() {
+      vPos = iPos.xyz + turn(iTurn, aPos * iSize.xyz); vNor = turn(iTurn, aNor / iSize.xyz); vUv = aUv;
+      fUv = iUv; fStuff = iStuff; fTint = iTint; fLight = iPos.w * mix(.6, 1., smoothstep(-.02, .3, aPos.y + iSize.w)); gl_Position = see(vPos);
+    }`;
+        const BODY_FS = `#version 300 es
+    precision highp float;
+    in vec3 vNor, vPos, vUv; flat in vec4 fUv, fStuff, fTint; flat in float fLight; out vec4 o;
+    uniform sampler2D uArt, uFolds; uniform vec3 uCam; uniform float uWhole; ${ROOM}
+    void main() {
+      float metal = fStuff.x, gloss = fStuff.y, folds = fStuff.z, seed = fStuff.w, soft = .06;
+      vec3 n = normalize(vNor), v = normalize(vec3(uCam.x, -uCam.y, uCam.z) - vPos), ink;
+      int stuff = int(vUv.z + .5);
+      if (stuff == 0 || stuff == 3) {
+        vec2 uv = vUv.xy;
+        if (fTint.w > .5) { ink = fTint.rgb; n.xy += mix(.07, .2, uWhole) * vec2(sin(uv.x * 88. + uv.y * 40.), sin(uv.x * 88. - uv.y * 40.)) * gate(uv.y, .3, .72, .01); }  // gold: a pressed diamond band
+        else {
+          if (uWhole > .5) uv.x /= 3.; else uv.x = uv.x > 2. ? .02 : uv.x > 1. ? 2. - uv.x : uv.x;
+          if (uWhole > .5 && vUv.x > 1. && vUv.x < 2.) { metal *= .12; gloss *= .3; folds *= .5; }   // the back is for reading
+          ink = texture(uArt, fUv.xy + clamp(uv, .004, .996) * fUv.zw, -.6).rgb;
+        }
+        if (folds > 0.) { vec2 f = texture(uFolds, vUv.xy * vec2(.55, .62) + seed * vec2(3.1, 5.7)).xy - .5; vec2 m = abs(vec2(fract(vUv.x), vUv.y) - .5); n = normalize(n + vec3(f, 0.) * folds * mix(.55, 1.7, smoothstep(.18, .46, max(m.x, m.y)))); }
+        if (stuff == 3) n = normalize(n + vec3(0., .5 * sin(vUv.y * 460.), 0.));
+      } else if (stuff == 5) { o = vec4(vec3(.86, .92, .95) * (.62 + .5 * n.y - .25 * n.x) * fLight, 1.); return; }
+      else if (stuff == 2) { ink = fTint.rgb; metal = 0.; gloss = .8; }
+      else { ink = fTint.w > .5 ? fTint.rgb : vec3(.8, .82, .85); metal = 1.; soft = uWhole > .5 ? .1 : .4;
+        if (stuff == 4) { vec2 q = vUv.xy - .5; float r = length(q); soft = .3; n.xz += .12 * sin(r * 34.) * q / max(r, .01); ink *= 1. - .45 * gate(q.y, -.06, .16, .01) * gate(q.x, -.06, .06, .01); } }
+      vec3 r = reflect(-v, n), seen = room(r, soft + folds * .1);
+      float edge = pow(1. - max(dot(n, v), 0.), 4.);
+      vec3 plain = ink * (.52 + .2 * n.y + .62 * max(dot(n, vec3(-.48, .5, .72)), 0.));
+      vec3 shiny = ink * seen * 1.12 + pow(max(seen - 1., 0.), vec3(1.5)) * .3;
+      vec3 c = mix(plain, shiny, metal * (stuff == 0 ? .72 : 1.)) + seen * gloss * (.045 + .4 * edge);
+      o = vec4(c * fLight, 1.);
+    }`;
+        // Flat parts: walls, shelves, rails, shadows, the tongue, the glass. "kind" says which.
+        const PART_VS = `#version 300 es
+    precision highp float;
+    layout(location=0) in vec3 aPos; layout(location=1) in vec4 aUv; layout(location=2) in vec4 aTint; out vec4 vUv, vTint; out vec3 vPos; ${SEE}
+    void main() { vUv = aUv; vTint = aTint; vPos = aPos; gl_Position = see(aPos); }`;
+        const PART_FS = `#version 300 es
+    precision highp float;
+    in vec4 vUv, vTint; in vec3 vPos; out vec4 o; uniform sampler2D uArt; ${ROOM}
+    void main() {                                          // vUv: u, v, kind, light
+      int kind = int(vUv.z + .5); float light = vUv.w, u = vUv.x, v = vUv.y; vec3 c = vTint.rgb;
+      if (kind == 0) {                                      // back wall: pressed ribs, darker below the shelf above
+        float rib = fract(vPos.x / 26.); float s = smoothstep(.0, .16, rib) * (1. - smoothstep(.5, .66, rib));
+        c *= .56 + .16 * s + .12 * gate(rib, .02, .1, .03); c *= mix(.45, 1.1, smoothstep(1., .35, v)) * mix(.7, 1., smoothstep(0., .3, v));
+      } else if (kind == 1) {                               // shelf: brushed metal with the colour of the wall in it
+        float brush = .94 + .06 * sin(vPos.x * 2.3) * sin(vPos.x * .73 + 2.);
+        c = mix(c, vec3(.86, .89, .92), .5) * brush * mix(1., .34, smoothstep(0., 1., v));
+      } else if (kind == 2) c *= mix(1.05, .3, v);          // under the shelf above
+      else if (kind == 3) { o = texture(uArt, vec2(u, v)); o.rgb *= light; return; }   // print in full size
+      else if (kind == 4) { vec2 q = abs(vec2(u, v)) ; float d = length(max(q - .35, 0.)) / .65; o = vec4(0., 0., 0., vTint.a * pow(1. - min(d, 1.), 1.6)); return; }
+      else if (kind == 5) c *= mix(1., .3, u) * (.8 + .2 * v);  // side walls
+      o = vec4(c * light, 1.);
+    }`;
+        const FLAT_VS = `#version 300 es
+    precision highp float;
+    const vec2 P[4] = vec2[4](vec2(0., 0.), vec2(1., 0.), vec2(0., 1.), vec2(1., 1.));
+    uniform vec4 uRect; uniform vec2 uSize; out vec2 vAt;  // a rectangle on the screen, in CSS pixels
+    void main() { vec2 p = uRect.xy + P[gl_VertexID] * uRect.zw; vAt = p - uRect.xy; gl_Position = vec4(p.x / uSize.x * 2. - 1., 1. - p.y / uSize.y * 2., 0., 1.); }`;
+        const FLAT_FS = `#version 300 es
+    precision highp float;
+    in vec2 vAt; out vec4 o; uniform vec4 uRect, uRound; uniform int uKind; uniform vec2 uLean; uniform float uPx; ${ROOM}
+    float inside() {                                       // distance to the round border; uRound = radius of the upper and lower corners
+      vec2 h = uRect.zw * .5, p = vAt - h; float r = p.y < 0. ? uRound.x : uRound.y; vec2 q = abs(p) - h + r; return -(min(max(q.x, q.y), 0.) + length(max(q, 0.)) - r);
+    }
+    void main() {
+      float d = inside();
+      if (uKind == 0) { o = vec4(clamp(d * uPx + .5, 0., 1.)); return; }                      // cut the corners off
+      if (uKind == 2) { float a = uRound.w * clamp(d * uPx + .5, 0., 1.); o = vec4(vec3(.01, .09, .09) * a, a); return; }                             // dim what is behind a pack in the hand
+      vec2 a = vAt / uRect.zw; float shade = .5 * exp(-d / 9.) + .3 * exp(-vAt.y / 40.), lit;
+      if (uKind == 3) {                                                                       // the upper teeth, and the shadow of the lip on everything below
+        float n = 9., cell = uRect.z / n, i = floor(vAt.x / cell), tall = uRect.w * (.25 - .1 * pow(abs((i + .5) / n - .5) * 2., 2.)); vec2 q = vec2(vAt.x - (i + .5) * cell, vAt.y);
+        vec2 e = abs(vec2(q.x, q.y + 10.)) - vec2(cell * .5 - 1.2, tall + 10.) + 9.; float t = min(max(e.x, e.y), 0.) + length(max(e, 0.)) - 9., on = clamp(.5 - t * uPx, 0., 1.);
+        vec3 white = vec3(1., .97, .88) * (1. - .3 * smoothstep(-7., 0., t) - .25 * smoothstep(-cell * .1, cell * .5, q.x)) + .25 * gate(q.x, -cell * .32, -cell * .2, 1.5) * gate(q.y, 8., tall - 8., 2.);
+        float a = max(.62 * exp(-vAt.y / 26.), .5 * exp(-abs(t) / 6.)); o = vec4(white * on, mix(a, 1., on)); return;
+      }
+      float bend = a.x + .05 * sin(a.y * 3.1416) + .16 * a.y - uLean.x;                        // curved glass: the window of the room lies on it, bent
+      lit = .15 * gate(bend, .1, .19, .0016) + .1 * gate(bend, .2, .222, .0012) + .06 * gate(bend, .8, .93, .0016);
+      lit *= mix(1., .15, smoothstep(.0, .95, a.y + uLean.y)); lit *= 1. - .75 * gate(a.y, .395, .405, .002);
+      lit += .22 * exp(-abs(d - 7.) / 2.2) * smoothstep(.9, .0, a.y) + .1 * exp(-d / 30.);
+      o = vec4(vec3(.93, 1., .97) * lit, lit + shade * (1. - lit));
+    }`;
+
+        /* ==== 5. Where everything stands ==== */
+        const RAIL = 24,
+          DEPTH = 190,
+          LETTERS = 'ABCDEFGH';
+        const view = { W: 0, H: 0, glass: null, mouth: null, wide: 0 }; // sizes in CSS pixels inside the canvas; "wide" = length of a shelf (longer than the glass on a phone)
+        let shelves = [],
+          gold = {},
+          slots = {},
+          codes = {};
+        const kitOf = (p) => kits[p.id];
+        const boxOf = (el) => ({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight });
+
+        function plan() {
+          // On a wide screen everything fits. On a small one the shelves are longer than the glass and can be pushed sideways.
+          const { w: W, h: H } = view.glass,
+            slide = W < 640 || H < 380,
+            cell = order.map((p) => {
+              const k = kitOf(p),
+                s = grow(p.n);
+              return { p, k, s, w: Math.max(k.w, 0.68) * s + 0.05, h: k.h * s };
+            });
+          const total = G.sum(cell.map((c) => c.w)),
+            goldTop = H * (slide ? 0.25 : 0.22),
+            least = slide ? 42 : 33,
+            long = (row, unit) => G.sum(row.map((c) => Math.max(least, c.w * unit)));
+          let best = null;
+          for (let rows = slide ? 1 : 3; rows <= 5; rows++) {
+            const split = [[]];
+            let used = 0;
+            for (const c of cell) {
+              if (split.length < rows && used + c.w / 2 > (total * split.length) / rows) split.push([]);
+              split.at(-1).push(c);
+              used += c.w;
+            }
+            const tall = G.sum(split.map((r) => Math.max(...r.map((c) => c.h)))),
+              place = H - goldTop - rows * (RAIL + 12);
+            let unit = place / tall;
+            while (!slide && unit > 8 && split.some((row) => long(row, unit) > W - 20)) unit *= 0.985;
+            if (!best || (slide ? unit > 44 : unit > best.unit)) best = { split, unit, tall, place, rows };
+          }
+          const { split, unit, rows, place, tall } = best,
+            wide = (view.wide = Math.max(W, ...(slide ? split.map((row) => long(row, unit) + 20) : []))),
+            stretch = (view.stretch = clamp(place / (tall * unit), 1, 1.16)),
+            spare = Math.max(0, place - tall * unit * stretch) / rows;
+          let y = 0;
+          const old = slots;
+          slots = {};
+          codes = {};
+          shelves = split.map((row, r) => {
+            const top = y,
+              high = Math.max(...row.map((c) => c.h)) * unit * stretch + 12 + spare,
+              base = top + high,
+              gap = (wide - 20 - long(row, unit)) / row.length;
+            let x = 10;
+            y = base + RAIL;
+            const shelf = { r, top, base, high, offset: shelves[r]?.offset || 0, speed: 0, slots: [], zones: [] };
+            row.forEach((c, i) => {
+              const w = Math.max(least, c.w * unit) + gap,
+                s = c.s * unit,
+                code = LETTERS[r] + (i + 1);
+              const slot = {
+                p: c.p,
+                kit: c.k,
+                shelf,
+                code,
+                x: x + w / 2,
+                left: x,
+                wide: w,
+                s,
+                size: [c.k.w * s, c.k.h * s * stretch, c.k.d * s],
+                ...(old[c.p.id]
+                  ? pickState(old[c.p.id])
+                  : { show: 1, had: c.p.n, grown: 1, back: 0, light: 1, lean: 0, leanV: 0, hop: 0, hopV: 0, coil: 0, push: 0, near: 0, extra: 0 }),
+              };
+              slots[c.p.id] = slot;
+              codes[code] = c.p.id;
+              shelf.slots.push(slot);
+              x += w;
+              const zone = shelf.zones.at(-1);
+              if (zone?.lang === c.p.lang) zone.to = x;
+              else shelf.zones.push({ lang: c.p.lang, from: zone ? zone.to : 0, to: x, tint: rgb(G.pick(SHELF, c.p.lang)).map((v) => v / 255) });
+            });
+            shelf.zones.at(-1).to = wide;
+            return shelf;
+          });
+          // the gold stand: steps, so that every can is seen
+          const base = H - RAIL,
+            room = base - y - 8;
+          let cw = slide ? 30 : 42,
+            cols,
+            steps;
+          do {
+            cw -= 0.5;
+            cols = Math.floor((wide - 24) / cw);
+            steps = Math.ceil(cans / cols);
+          } while (cw > 12 && cw * 1.62 + (steps - 1) * cw * 0.56 > room);
+          gold = { top: y, base, cw, cols, steps, rise: cw * 0.56, back: cw * 0.8, letter: LETTERS[rows], offset: gold.offset || 0, speed: 0, code: LETTERS[rows] + 1 };
+          view.eye = [W / 2, H * 0.34, 1500];
+        }
+        const pickState = ({ show, had, grown, back, light, lean, leanV, hop, hopV, coil, push, near, extra }) => ({
+          show,
+          had,
+          grown,
+          back,
+          light,
+          lean,
+          leanV,
+          hop,
+          hopV,
+          coil,
+          push,
+          near,
+          extra,
+        });
+
+        /* ==== 6. The state, and how it moves ==== */
+        const state = {
+          year: G.now,
+          lang: '',
+          over: '',
+          goldShown: cans,
+          goldWant: cans,
+          goldLight: 1,
+          items: [],
+          held: null,
+          tilt: 0,
+          tiltV: 0,
+          pull: 0,
+          playing: 0,
+          lean: [0, 0],
+          leanTo: [0, 0],
+          touched: false,
+          waiting: 0,
+          wiggle: 0,
+        };
+        const still = () => G.calm.matches;
+        const ease = (from, to, dt, speed) => (Math.abs(to - from) < 0.002 ? to : from + (to - from) * (1 - Math.exp(-dt * speed)));
+        // turning in space: quaternions x y z w
+        const turnBy = (ax, ay, az, a) => {
+          const s = Math.sin(a / 2);
+          return [ax * s, ay * s, az * s, Math.cos(a / 2)];
+        };
+        const mul = (a, b) => [
+          a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1],
+          a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0],
+          a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3],
+          a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2],
+        ];
+        const mix4 = (a, b, t) => {
+          const d = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3] < 0 ? -1 : 1,
+            q = a.map((v, i) => v * (1 - t) + b[i] * d * t),
+            l = Math.hypot(...q);
+          return q.map((v) => v / l);
+        };
+        const up = (q, h) => [2 * (q[0] * q[1] - q[2] * q[3]) * h, (1 - 2 * (q[0] * q[0] + q[2] * q[2])) * h, 2 * (q[1] * q[2] + q[0] * q[3]) * h]; // where the point (0, h, 0) goes
+        const isRound = (kit) => ['can', 'tube', 'bottle', 'tin'].includes(kit.kind);
+
+        // A pack on its way: turn (the spiral pushes) > hang > fall > roll (in the mouth) > rest > lift > held > lay
+        function drop(kit, from, size, slot) {
+          const old = state.items.find((it) => it.kit === kit && it.phase !== 'held');
+          if (old) {
+            if (old.phase !== 'rest') return old;
+            forget(old);
+          }
+          const item = {
+            kit,
+            slot,
+            size,
+            x: from.x,
+            y: from.y,
+            z: from.z,
+            q: [0, 0, 0, 1],
+            t: 0,
+            phase: 'turn',
+            side: G.hash(kit.gold ? 'gold' : kit.p.id) % 2 ? 1 : -1,
+            yaw: 0,
+            pitch: 0,
+            yawV: 0,
+            pitchV: 0,
+            art: handArt(kit),
+          };
+          const resting = state.items.filter((it) => it !== state.held),
+            places = view.glass.w < 640 ? 2 : 3;
+          if (resting.length >= places) forget(resting[0]);
+          const taken = state.items.map((it) => it.place);
+          item.place = [1, 0, 2].slice(0, places).find((i) => !taken.includes(i)) ?? 0;
+          state.items.push(item);
+          if (still()) {
+            item.phase = 'rest';
+            layDown(item, 1);
+          }
+          stage.wake();
+          return item;
+        }
+        const forget = (item) => {
+          state.items = state.items.filter((it) => it !== item);
+          if (item.art) gl?.deleteTexture(item.art);
+        };
+
+        // where a pack lies in the mouth, and how far it has rolled (0 to 1)
+        function layDown(item, t) {
+          const { mouth } = view,
+            [w, h, d] = item.size,
+            round = isRound(item.kit),
+            places = view.glass.w < 640 ? 2 : 3,
+            m = (item.m = Math.min(1.25, (mouth.h * 0.96) / (round ? Math.max(w * 1.12, h * 0.5) : h * 0.62 + d * 0.3), (mouth.w * 0.8) / places / (round ? h * 0.95 : w)));
+          const p = 1 - Math.pow(1 - t, 3),
+            goal = mouth.x + mouth.w * (places === 2 ? [0.3, 0.7][item.place] : [0.2, 0.5, 0.8][item.place]),
+            start = clamp(item.fallX ?? goal, mouth.x + 60, mouth.x + mouth.w - 60);
+          item.x = start + (goal - start) * p;
+          const floor = -(mouth.y + mouth.h * 0.93),
+            rest = round ? w * m * 0.5 : (h * 0.62 + d * 0.55) * m * 0.5;
+          item.y = floor + rest + Math.abs(Math.cos(t * 7.5)) * (1 - p) * (1 - p) * mouth.h * 1.3;
+          item.z = 30;
+          if (round) {
+            const roll = (goal - item.x) / (w * m * 0.5);
+            item.q = mul(
+              turnBy(0, 1, 0, item.side * 1.25 * smooth(clamp(t * 1.4 - 0.4, 0, 1))),
+              mul(turnBy(1, 0, 0, Math.PI / 2), turnBy(0, 1, 0, Math.PI + item.side * 0.95 + roll)),
+            );
+          } else
+            item.q = mix4(
+              mul(turnBy(1, 0, 0, 2.4), turnBy(0, 0, 1, item.side * 1.6)),
+              mul(turnBy(0, 0, 1, item.side * -0.13), turnBy(1, 0, 0, -0.82)),
+              smooth(clamp(t * 1.5, 0, 1)),
+            );
+        }
+        const heldSize = (item) => {
+          const { glass } = view;
+          return Math.min(glass.h * (glass.w < 640 ? 0.86 : 0.84), 640, (glass.w * 0.72) / (item.size[0] / item.size[1]));
+        };
+
+        function moveItem(item, dt) {
+          const [, h, d] = item.size,
+            floor = view.glass.y + view.glass.h;
+          item.t += dt;
+          if (item.phase === 'turn') {
+            const p = smooth(clamp(item.t / 0.9, 0, 1));
+            if (item.slot) {
+              item.slot.coil = p;
+              item.slot.push = p;
+            }
+            item.z = -d / 2 - 8 + p * (d / 2 + 26);
+            item.q = turnBy(0, 0, 1, Math.sin(item.t * 24) * 0.02);
+            if (item.t > 0.9) {
+              item.phase = 'hang';
+              item.t = 0;
+              if (item.slot) item.slot.push = item.slot.coil = 0;
+            }
+          } else if (item.phase === 'hang') {
+            const a = 0.3 * smooth(clamp(item.t / 0.5, 0, 1)) + 0.05 * Math.sin(item.t * 22) * (1 - item.t);
+            item.q = turnBy(1, 0, 0, a);
+            if (item.t > 0.55) {
+              item.phase = 'fall';
+              item.t = 0;
+              const u = up(item.q, h / 2);
+              item.cx = item.x;
+              item.cy = item.y + u[1];
+              item.cz = item.z + u[2];
+              item.v = 0;
+            }
+          } else if (item.phase === 'fall') {
+            item.v += 3000 * dt;
+            item.cy -= item.v * dt;
+            item.cz = Math.min(60, item.cz + 40 * dt);
+            item.q = mul(turnBy(0, 0, 1, item.side * item.t * 1.1), turnBy(1, 0, 0, 0.3 + item.t * 4.4));
+            const u = up(item.q, h / 2);
+            item.x = item.cx - u[0];
+            item.y = item.cy - u[1];
+            item.z = item.cz - u[2];
+            if (item.cy < -floor - h) {
+              item.fallX = item.cx + (item.slot?.shelf.offset || 0);
+              item.phase = 'roll';
+              item.t = 0;
+              state.tiltV += item.side * 0.9;
+              layDown(item, 0);
+            }
+          } else if (item.phase === 'roll') {
+            layDown(item, clamp(item.t / 1.15, 0, 1));
+            if (item.t > 1.15) {
+              item.phase = 'rest';
+              landed(item);
+            }
+          } else if (item.phase === 'lift' || item.phase === 'lay') {
+            item.t = Math.min(item.t, 0.45);
+            if (item.t >= 0.45 || still()) {
+              if (item.phase === 'lay') {
+                item.phase = 'rest';
+                state.held = null;
+                layDown(item, 1);
+                showDeck();
+              } else item.phase = 'held';
+            }
+          } else if (item.phase === 'held' && !item.drag) {
+            item.yaw += item.yawV * dt;
+            item.pitch += item.pitchV * dt;
+            item.yawV *= Math.exp(-dt * 2.4);
+            item.pitchV *= Math.exp(-dt * 4);
+            if (Math.abs(item.yawV) < 2.6) {
+              const face = item.goal ?? Math.round(item.yaw / Math.PI) * Math.PI;
+              item.yaw = ease(item.yaw, face, dt, 5);
+              if (item.yaw === face) item.goal = null;
+            }
+            item.pitch = ease(item.pitch, 0, dt, 5);
+            if (still()) {
+              item.yaw = item.goal ?? item.yaw;
+              item.yawV = item.pitchV = item.pitch = 0;
+            }
+            return item.yaw !== (item.goal ?? Math.round(item.yaw / Math.PI) * Math.PI) || Math.abs(item.yawV) > 0.01 || item.pitch !== 0;
+          }
+          return (item.phase !== 'rest' && item.phase !== 'held') || !!item.drag;
+        }
+
+        function step(dt) {
+          let moves = false;
+          const quick = still();
+          const go = (o, key, to, speed) => {
+            if (o[key] === to) return;
+            o[key] = quick ? to : ease(o[key], to, dt, speed);
+            moves = true;
+          };
+          if (state.playing) {
+            moves = true;
+            playOn();
+          }
+          // the machine leans when it is pushed, and everything in it swings: small steps, so that nothing flies apart on a slow computer
+          const swinging = Object.values(slots);
+          if (state.pull) {
+            state.tilt = ease(state.tilt, clamp(state.pull * 0.006, -1.6, 1.6), dt, 18);
+            moves = true;
+          }
+          const parts = Math.min(5, Math.ceil(dt / 0.017)),
+            h = Math.min(dt, 0.085) / Math.max(1, parts);
+          for (let i = 0; i < parts; i++) {
+            const before = state.tiltV;
+            if (!state.pull) {
+              state.tiltV += (-state.tilt * 420 - state.tiltV * 9) * h;
+              state.tilt = clamp(state.tilt + state.tiltV * h, -2.5, 2.5);
+            }
+            const jolt = (state.tiltV - before) * 0.09;
+            for (const s of swinging) {
+              s.leanV += jolt * (0.6 + s.kit.seed) + (-s.lean * 160 - s.leanV * 5) * h;
+              s.lean = clamp(s.lean + s.leanV * h, -0.35, 0.35);
+              if (s.hop > 0 || s.hopV > 0) {
+                s.hopV -= 900 * h;
+                s.hop += s.hopV * h;
+                if (s.hop <= 0) {
+                  s.hop = 0;
+                  s.hopV = s.hopV < -90 ? -s.hopV * 0.35 : 0;
+                }
+                moves = true;
+              }
+            }
+          }
+          if (Math.abs(state.tilt) > 0.004 || Math.abs(state.tiltV) > 0.03) moves = true;
+          else if (state.tilt) {
+            state.tilt = state.tiltV = 0;
+            moves = true;
+          }
+          for (const s of swinging)
+            if (Math.abs(s.lean) > 0.002 || Math.abs(s.leanV) > 0.02) moves = true;
+            else s.lean = s.leanV = 0;
+          for (const s of swinging) {
+            const match = !state.lang || s.p.lang === state.lang;
+            go(s, 'show', s.had ? 1 : 0, 7);
+            go(s, 'grown', s.had ? grow(s.had + s.extra) / grow(s.p.n) : 0.6, 7);
+            go(s, 'back', match ? 0 : 1, 6);
+            go(s, 'light', match ? (state.lang ? 1.16 : 1) : 0.34, 7);
+            go(s, 'near', state.over === s.p.id ? 1 : 0, 14);
+            if (s.arrive) {
+              s.arrive = Math.max(0, s.arrive - dt * 1.6);
+              moves = true;
+            }
+          }
+          go(state, 'goldShown', state.goldWant, 6);
+          go(state, 'goldLight', state.lang ? 0.4 : 1, 7);
+          for (const line of [...shelves, gold]) {
+            const end = view.glass.w - view.wide;
+            if (line.goal != null) {
+              go(line, 'offset', line.goal, 7);
+              if (line.offset === line.goal) line.goal = null;
+            } else if (!line.drag && (line.speed || line.offset > 0 || line.offset < end)) {
+              line.offset += line.speed * dt;
+              line.speed *= Math.exp(-dt * 3.2);
+              if (Math.abs(line.speed) < 8) line.speed = 0;
+              const stop = clamp(line.offset, end, 0);
+              if (stop !== line.offset) {
+                line.offset = ease(line.offset, stop, dt, 14);
+                if (Math.abs(stop - line.offset) < 0.5) line.offset = stop;
+              }
+              moves = true;
+            }
+          }
+          for (const item of [...state.items]) if (moveItem(item, quick ? 0.5 : dt)) moves = true;
+          for (const i of [0, 1])
+            if (state.lean[i] !== state.leanTo[i]) {
+              state.lean[i] = Math.abs(state.lean[i] - state.leanTo[i]) < 0.0004 ? state.leanTo[i] : ease(state.lean[i], state.leanTo[i], dt, 8);
+              moves = true;
+            }
+          return moves;
+        }
+
+        /* ==== 7. The picture ==== */
+        const canvas = $('scene');
+        let gl = canvas.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true, powerPreference: 'high-performance' });
+        const flatView = gl ? null : canvas.getContext('2d'); // no 3D on this computer: the packs are drawn flat
+        let make = null,
+          artCanvas,
+          artAt = {},
+          railCanvas,
+          lockCanvas;
+
+        function program(vs, fs) {
+          const p = gl.createProgram();
+          for (const [type, source] of [
+            [gl.VERTEX_SHADER, vs],
+            [gl.FRAGMENT_SHADER, fs],
+          ]) {
+            const s = gl.createShader(type);
+            gl.shaderSource(s, source);
+            gl.compileShader(s);
+            if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(s));
+            gl.attachShader(p, s);
+          }
+          gl.linkProgram(p);
+          const at = {};
+          for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) {
+            const { name } = gl.getActiveUniform(p, i);
+            at[name] = gl.getUniformLocation(p, name);
+          }
+          return { p, at };
+        }
+        function texture(source, { repeat = false, mips = true } = {}) {
+          const t = gl.createTexture();
+          gl.bindTexture(gl.TEXTURE_2D, t);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+          if (mips) gl.generateMipmap(gl.TEXTURE_2D);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mips ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          for (const side of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, side, repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE);
+          return t;
+        }
+        // creased foil: sharp folds in many directions, stored as slopes; it repeats without a seam
+        function foldedFoil() {
+          const n = 256,
+            high = new Float32Array(n * n),
+            out = new ImageData(n, n),
+            saw = (v) => Math.abs((((v % 1) + 1) % 1) * 2 - 1),
+            waves = [
+              [1, 2, 0.31, 1],
+              [2, -1, 0.77, 0.9],
+              [3, 1, 0.13, 0.6],
+              [-2, 3, 0.52, 0.55],
+              [4, 3, 0.9, 0.3],
+              [5, -4, 0.4, 0.26],
+              [-3, 7, 0.2, 0.16],
+            ];
+          for (let y = 0; y < n; y++)
+            for (let x = 0; x < n; x++) {
+              const u = x / n,
+                v = y / n,
+                bu = u + 0.05 * Math.sin(6.283 * (v * 2 + 0.2)),
+                bv = v + 0.05 * Math.sin(6.283 * (u * 3 + 0.6));
+              let h = 0;
+              for (const [a, b, c, k] of waves) h += k * saw(a * bu + b * bv + c + 0.12 * Math.sin(6.283 * (u * b + v * a)));
+              high[y * n + x] = h;
+            }
+          for (let y = 0; y < n; y++)
+            for (let x = 0; x < n; x++) {
+              const i = y * n + x,
+                h = high[i],
+                sx = high[y * n + ((x + 1) % n)] - h,
+                sy = high[((y + 1) % n) * n + x] - h;
+              out.data.set([128 + clamp(sx * 1500, -127, 127), 128 - clamp(-sy * 1500, -127, 127), 0, 255], i * 4);
+            }
+          return out;
+        }
+        function setUp() {
+          // everything the graphics chip keeps for the whole visit
+          make = {
+            body: program(BODY_VS, BODY_FS),
+            part: program(PART_VS, PART_FS),
+            flat: program(FLAT_VS, FLAT_FS),
+            meshes: {},
+            folds: texture(foldedFoil(), { repeat: true }),
+            many: gl.createBuffer(),
+            parts: gl.createBuffer(),
+            partVao: gl.createVertexArray(),
+            none: gl.createVertexArray(),
+          };
+          for (const [name, { v, t }] of Object.entries(BODIES)) {
+            const vao = gl.createVertexArray();
+            gl.bindVertexArray(vao);
+            gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+            gl.bufferData(gl.ARRAY_BUFFER, v, gl.STATIC_DRAW);
+            for (const i of [0, 1, 2]) {
+              gl.enableVertexAttribArray(i);
+              gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 36, i * 12);
+            }
+            gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+            gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, t, gl.STATIC_DRAW);
+            for (let i = 3; i < 9; i++) {
+              gl.enableVertexAttribArray(i);
+              gl.vertexAttribDivisor(i, 1);
+            }
+            make.meshes[name] = { vao, count: t.length };
+          }
+          gl.bindVertexArray(make.partVao);
+          gl.bindBuffer(gl.ARRAY_BUFFER, make.parts);
+          [3, 4, 4].forEach((n, i) => {
+            gl.enableVertexAttribArray(i);
+            gl.vertexAttribPointer(i, n, gl.FLOAT, false, 44, [0, 12, 28][i]);
+          });
+          gl.bindVertexArray(null);
+        }
+
+        const paper = (w, h) => {
+          const c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(w));
+          c.height = Math.max(1, Math.round(h));
+          return c;
+        };
+        // All fronts on one sheet, painted for exactly the size they have on the shelf.
+        function printSheet(screen) {
+          const px = screen * 1.5; // finer than the screen: small print stays crisp
+          const cells = Object.values(slots)
+              .map((s) => ({ s, w: Math.ceil(s.size[0] * s.kit.wrap * px), h: Math.ceil(s.size[1] * px) }))
+              .sort((a, b) => b.h - a.h),
+            W = 2048;
+          let x = 2,
+            y = 2,
+            line = 0;
+          for (const c of cells) {
+            if (x + c.w + 4 > W) {
+              x = 2;
+              y += line + 4;
+              line = 0;
+            }
+            c.x = x;
+            c.y = y;
+            x += c.w + 4;
+            line = Math.max(line, c.h);
+          }
+          const sheet = (artCanvas = paper(W, y + line + 4)),
+            c = sheet.getContext('2d');
+          for (const { s, x, y, w, h } of cells) {
+            c.save();
+            c.translate(x, y);
+            c.beginPath();
+            c.rect(-1, -1, w + 2, h + 2);
+            c.clip();
+            paintFront(c, s.kit, w, h, 1 / px);
+            c.restore();
+            artAt[s.p.id] = [x / W, y / sheet.height, w / W, h / sheet.height];
+          }
+        }
+        function freshRails() {
+          printRails(view.px);
+          if (gl) {
+            gl.deleteTexture(make.rails);
+            make.rails = texture(railCanvas, { mips: false });
+          }
+        }
+        // The rails with the codes, one line for each shelf.
+        function printRails(px) {
+          const wide = view.wide,
+            rows = shelves.length + 1;
+          railCanvas = paper(wide * px, rows * RAIL * px);
+          const c = railCanvas.getContext('2d');
+          c.scale(railCanvas.width / wide, px);
+          c.textBaseline = 'middle';
+          c.textAlign = 'center';
+          const strip = (y, from, to, tint) => {
+            c.fillStyle = tint;
+            c.fillRect(from, y, to - from, RAIL);
+          };
+          const tag = (x, y, text, w) => {
+            c.fillStyle = '#0004';
+            c.beginPath();
+            c.roundRect(x - w / 2, y + 4, w, RAIL - 6, 4);
+            c.fill();
+            c.fillStyle = LIGHT;
+            c.beginPath();
+            c.roundRect(x - w / 2, y + 2, w, RAIL - 6, 4);
+            c.fill();
+            c.fillStyle = DARK;
+            c.font = `700 14px ${TEXT}`;
+            c.fillText(text, x, y + RAIL / 2);
+          };
+          const edge = (y) => {
+            const g = c.createLinearGradient(0, y, 0, y + RAIL);
+            g.addColorStop(0, '#fff9');
+            g.addColorStop(0.12, '#fff2');
+            g.addColorStop(0.6, '#0000');
+            g.addColorStop(1, '#0007');
+            c.fillStyle = g;
+            c.fillRect(0, y, wide, RAIL);
+          };
+          shelves.forEach((s, i) => {
+            for (const z of s.zones) strip(i * RAIL, z.from, z.to, G.pick(SHELF, z.lang));
+            edge(i * RAIL);
+            for (const t of s.slots) tag(t.x, i * RAIL, t.code, clamp(t.wide - 4, 30, 38));
+          });
+          const y = (rows - 1) * RAIL,
+            then = G.at(state.year || G.first),
+            text = `${gold.code}   Private work: ${G.num(then.private)} of ${G.num(then.total)}`;
+          strip(y, 0, wide, '#c98f1c');
+          edge(y);
+          c.font = `700 14px ${TEXT}`;
+          tag(view.glass.w / 2, y, text, c.measureText(text).width + 24);
+        }
+        function printLock(px) {
+          lockCanvas = paper(46 * px, 58 * px);
+          const c = lockCanvas.getContext('2d');
+          c.scale(px, px);
+          c.lineCap = 'round';
+          const steel = c.createLinearGradient(8, 0, 38, 0);
+          [
+            [0, '#7c888d'],
+            [0.25, '#fff'],
+            [0.5, '#a9b5ba'],
+            [0.8, '#eef3f5'],
+            [1, '#5d696e'],
+          ].forEach((s) => steel.addColorStop(...s));
+          c.strokeStyle = '#2b3235';
+          c.lineWidth = 9;
+          const bow = new Path2D('M12 30V17a11 11 0 0 1 22 0v13');
+          c.stroke(bow);
+          c.strokeStyle = steel;
+          c.lineWidth = 6.5;
+          c.stroke(bow);
+          const brass = c.createLinearGradient(2, 24, 44, 54);
+          [
+            [0, '#ffe9a0'],
+            [0.35, '#f1b92f'],
+            [0.7, '#b87a10'],
+            [1, '#e7ae35'],
+          ].forEach((s) => brass.addColorStop(...s));
+          c.fillStyle = '#5c3a00';
+          c.beginPath();
+          c.roundRect(1, 25, 44, 32, 6);
+          c.fill();
+          c.fillStyle = brass;
+          c.beginPath();
+          c.roundRect(2, 25, 42, 30, 5);
+          c.fill();
+          c.fillStyle = '#fff8';
+          c.fillRect(6, 27.5, 34, 1.5);
+          c.fillStyle = '#3b2300';
+          c.beginPath();
+          c.arc(23, 37, 4.2, 0, 7);
+          c.fill();
+          c.fillRect(21.2, 38, 3.6, 10);
+        }
+        // A pack in the hand gets its own large print: front, back and side.
+        function handArt(kit) {
+          if (!gl) return null;
+          const px = Math.min(1.5, Math.max(1, devicePixelRatio)),
+            tall = kit.h * (kit.gold ? 1 : view.stretch),
+            high = Math.min(860, heldSize({ size: [kit.w, tall] }) * px),
+            w = Math.round((high / tall) * kit.w * kit.wrap),
+            h = Math.round(high),
+            sheet = paper(w * 3, h),
+            c = sheet.getContext('2d');
+          const side = (i, paint) => {
+            c.save();
+            c.translate(i * w, 0);
+            c.beginPath();
+            c.rect(0, 0, w, h);
+            c.clip();
+            paint();
+            c.restore();
+          };
+          if (kit.gold) {
+            side(0, () => paintGold(c, w, h, false));
+            side(1, () => paintGold(c, w, h, true));
+          } else {
+            side(0, () => paintFront(c, kit, w, h, 1 / px, true));
+            side(1, () => paintBack(c, kit, w, h, 1 / px));
+            side(2, () => {
+              c.fillStyle = kit.pal.base;
+              c.fillRect(0, 0, w, h);
+              c.translate(w / 2, h * 0.62);
+              c.rotate(-Math.PI / 2);
+              lettering(c, letter(kit.p.name, h * 0.5, w * 0.5), 0, 0, kit.pal.t, kit.pal.k);
+            });
+          }
+          return texture(sheet);
+        }
+
+        // --- lists that are filled anew for each picture
+        const many = {};
+        for (const name of Object.keys(BODIES)) many[name] = [];
+        let parts = [];
+        const WHITE = [1, 1, 1],
+          capOf = {};
+        for (const k of [...Object.values(kits), goldKit]) capOf[k.p?.id || 'gold'] = rgb(k.gold ? '#f2b632' : k.pal.a).map((v) => v / 255);
+        const addPack = (list, kit, x, y, z, q, size, light, uv, near = 0) =>
+          list.push(x, y, z, light, ...q, ...size, near, ...uv, kit.metal, kit.gloss, kit.crumple, kit.seed, ...capOf[kit.p?.id || 'gold'], kit.gold && !uv[2] ? 1 : 0);
+        const addPart = (points, uvs, kind, light, tint) => {
+          for (const i of [0, 1, 2, 0, 2, 3]) parts.push(points[i][0], -points[i][1], points[i][2], uvs[i][0], uvs[i][1], kind, light, tint[0], tint[1], tint[2], tint[3] ?? 1);
+        };
+        const SQUARE = [
+            [0, 0],
+            [1, 0],
+            [1, 1],
+            [0, 1],
+          ],
+          AROUND = [
+            [-1, -1],
+            [1, -1],
+            [1, 1],
+            [-1, 1],
+          ];
+        const shadow = (x, y, z, w, d, dark) =>
+          addPart(
+            [
+              [x - w, y - 0.6, z - d],
+              [x + w, y - 0.6, z - d],
+              [x + w, y - 0.6, z + d],
+              [x - w, y - 0.6, z + d],
+            ],
+            AROUND,
+            4,
+            1,
+            [0, 0, 0, dark],
+          );
+
+        function drawParts(sheet) {
+          if (!parts.length) return;
+          const { p, at } = make.part;
+          gl.useProgram(p);
+          gl.uniform2f(at.uSize, view.W, view.H);
+          gl.uniform3f(at.uCam, ...cam);
+          gl.uniform1i(at.uArt, 0);
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, sheet);
+          gl.bindVertexArray(make.partVao);
+          gl.bindBuffer(gl.ARRAY_BUFFER, make.parts);
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(parts), gl.DYNAMIC_DRAW);
+          gl.drawArrays(gl.TRIANGLES, 0, parts.length / 11);
+          parts = [];
+        }
+        function drawBodies(sheet, whole) {
+          const names = Object.keys(many).filter((n) => many[n].length),
+            all = new Float32Array(G.sum(names.map((n) => many[n].length)));
+          let from = 0;
+          if (!names.length) return;
+          const { p, at } = make.body;
+          gl.useProgram(p);
+          gl.uniform2f(at.uSize, view.W, view.H);
+          gl.uniform3f(at.uCam, ...cam);
+          gl.uniform1i(at.uArt, 0);
+          gl.uniform1i(at.uFolds, 1);
+          gl.uniform1f(at.uWhole, whole ? 1 : 0);
+          gl.activeTexture(gl.TEXTURE1);
+          gl.bindTexture(gl.TEXTURE_2D, make.folds);
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, sheet);
+          gl.enable(gl.CULL_FACE);
+          const starts = names.map((n) => {
+            all.set(many[n], from);
+            const start = from;
+            from += many[n].length;
+            return start;
+          });
+          gl.bindBuffer(gl.ARRAY_BUFFER, make.many);
+          gl.bufferData(gl.ARRAY_BUFFER, all, gl.DYNAMIC_DRAW);
+          names.forEach((n, i) => {
+            const { vao, count } = make.meshes[n];
+            gl.bindVertexArray(vao);
+            for (let a = 0; a < 6; a++) gl.vertexAttribPointer(3 + a, 4, gl.FLOAT, false, 96, starts[i] * 4 + a * 16);
+            gl.drawElementsInstanced(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0, many[n].length / 24);
+            many[n].length = 0;
+          });
+          gl.disable(gl.CULL_FACE);
+        }
+        function drawFlat(kind, r, round, px) {
+          const { p, at } = make.flat;
+          gl.useProgram(p);
+          gl.bindVertexArray(make.none);
+          gl.uniform4f(at.uRect, r.x, r.y, r.w, r.h);
+          gl.uniform4f(at.uRound, ...round);
+          gl.uniform2f(at.uSize, view.W, view.H);
+          gl.uniform1i(at.uKind, kind);
+          gl.uniform2f(at.uLean, ...state.lean);
+          gl.uniform1f(at.uPx, px);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        }
+        let cam = [0, 0, 1500];
+        const only = (r, px) => {
+          const x = Math.round(r.x * px),
+            y = Math.round((view.H - r.y - r.h) * px);
+          gl.enable(gl.SCISSOR_TEST);
+          gl.scissor(x, y, Math.round(r.w * px), Math.round(r.h * px));
+        };
+        const NONE = [0, 0, 0, 0];
+
+        function drawShelves() {
+          const {
+              glass: { w: W },
+              wide,
+            } = view,
+            lines = shelves.length + 1,
+            quiet = state.lang ? 0.38 : 1;
+          shelves.forEach((s, r) => {
+            const { top, base, offset: o } = s;
+            for (const z of s.zones) {
+              const a = Math.max(0, z.from + o),
+                b = Math.min(W, z.to + o);
+              if (b <= a) continue;
+              const light = !state.lang ? 1 : z.lang === state.lang ? 1.18 : quiet;
+              addPart(
+                [
+                  [a, top, -DEPTH],
+                  [b, top, -DEPTH],
+                  [b, base, -DEPTH],
+                  [a, base, -DEPTH],
+                ],
+                SQUARE,
+                0,
+                light,
+                z.tint,
+              );
+              addPart(
+                [
+                  [a, base, 0],
+                  [b, base, 0],
+                  [b, base, -DEPTH],
+                  [a, base, -DEPTH],
+                ],
+                SQUARE,
+                1,
+                light,
+                z.tint,
+              );
+              addPart(
+                [
+                  [a, top, 0],
+                  [b, top, 0],
+                  [b, top, -DEPTH],
+                  [a, top, -DEPTH],
+                ],
+                SQUARE,
+                2,
+                light,
+                [1, 0.97, 0.9],
+              );
+              addPart(
+                [
+                  [a, base, 3],
+                  [b, base, 3],
+                  [b, base + RAIL, 3],
+                  [a, base + RAIL, 3],
+                ],
+                [
+                  [a, r],
+                  [b, r],
+                  [b, r + 1],
+                  [a, r + 1],
+                ].map(([x, y]) => [(x - o) / wide, y / lines]),
+                3,
+                state.lang && z.lang !== state.lang ? 0.55 : 1,
+                WHITE,
+              );
+            }
+            for (const x of [0, W])
+              addPart(
+                [
+                  [x, top, -DEPTH],
+                  [x, top, 0],
+                  [x, base, 0],
+                  [x, base, -DEPTH],
+                ],
+                [
+                  [1, 0],
+                  [0, 0],
+                  [0, 1],
+                  [1, 1],
+                ],
+                5,
+                quiet,
+                [0.75, 0.9, 0.85],
+              );
+          });
+          const plum = [0.42, 0.07, 0.3],
+            { top, base, steps, rise, back } = gold,
+            deep = Math.max(DEPTH, steps * back + 10);
+          addPart(
+            [
+              [0, top, -deep],
+              [W, top, -deep],
+              [W, base, -deep],
+              [0, base, -deep],
+            ],
+            SQUARE,
+            0,
+            state.goldLight,
+            plum,
+          );
+          for (let i = 0; i < steps; i++) {
+            const y = base - i * rise,
+              z = -i * back;
+            addPart(
+              [
+                [0, y, z],
+                [W, y, z],
+                [W, y, z - back],
+                [0, y, z - back],
+              ],
+              SQUARE,
+              1,
+              0.5 * state.goldLight,
+              plum,
+            );
+            if (i)
+              addPart(
+                [
+                  [0, y, z],
+                  [W, y, z],
+                  [W, y + rise, z],
+                  [0, y + rise, z],
+                ],
+                SQUARE,
+                5,
+                0.8 * state.goldLight,
+                plum,
+              );
+          }
+          for (const x of [0, W])
+            addPart(
+              [
+                [x, top, -deep],
+                [x, top, 0],
+                [x, base, 0],
+                [x, base, -deep],
+              ],
+              [
+                [1, 0],
+                [0, 0],
+                [0, 1],
+                [1, 1],
+              ],
+              5,
+              state.goldLight,
+              plum,
+            );
+          addPart(
+            [
+              [0, base, 3],
+              [W, base, 3],
+              [W, base + RAIL, 3],
+              [0, base + RAIL, 3],
+            ],
+            [
+              [0, lines - 1],
+              [W, lines - 1],
+              [W, lines],
+              [0, lines],
+            ].map(([x, y]) => [x / wide, y / lines]),
+            3,
+            state.lang ? 0.7 : 1,
+            WHITE,
+          );
+        }
+        // Calls "each" for every pack on the shelves that can be seen.
+        function eachPack(each) {
+          for (const s of Object.values(slots)) {
+            if (s.show < 0.02) continue;
+            const x = s.x + s.shelf.offset,
+              k = s.grown * (0.4 + 0.6 * s.show),
+              size = s.size.map((v) => v * k),
+              count = standing(s.had + s.extra * 20),
+              pitch = Math.min(size[2] + 5, (DEPTH - size[2]) / count);
+            if (x < -s.wide || x > view.glass.w + s.wide) continue;
+            const front = -size[2] / 2 - 8 - s.back * (DEPTH - size[2] - 20) - (1 - s.show) * 120 + s.near * 14,
+              q = turnBy(0, 0, 1, -s.lean - (s === state.wiggler ? state.wiggle : 0)),
+              taken = s.push > 0 ? 1 : 0;
+            for (let i = taken; i < count + taken; i++) {
+              const last = i === count + taken - 1;
+              each(
+                s,
+                x,
+                -s.shelf.base + (i === taken ? s.hop + s.near * 5 : 0),
+                front - (i - (taken ? s.push : 0)) * pitch - (last ? ((taken ? 1 - s.push : 0) + (s.arrive || 0)) * 90 : 0),
+                q,
+                size,
+                s.light * (1 - 0.16 * Math.min(3, i - taken)) * (1 + 0.1 * s.near),
+              );
+            }
+          }
+        }
+        const spotOfCan = (i) => {
+          const row = Math.floor(i / gold.cols),
+            n = i % gold.cols,
+            col = (gold.cols >> 1) + (n % 2 ? -1 : 1) * Math.ceil(n / 2);
+          return { x: (view.wide - gold.cols * gold.cw) / 2 + (col + 0.5) * gold.cw + gold.offset, y: gold.base - row * gold.rise, z: -(row + 0.5) * gold.back, row };
+        };
+
+        function draw({ dt, px, lite }) {
+          const moves = dt ? step(dt) : false;
+          state.wiggle = 0;
+          if (moves) state.touched = true;
+          else if (dt && !state.touched) {
+            // until somebody plays, now and then a pack fidgets in its spiral
+            state.waiting += dt;
+            const t = state.waiting % 1.5,
+              all = Object.values(slots);
+            state.wiggler = all[(Math.floor(state.waiting / 1.5) * 7 + 3) % all.length];
+            state.wiggle = t < 1 ? Math.sin(t * 25) * 0.12 * Math.sin(t * Math.PI) : 0;
+          }
+          const answer = moves || (!state.touched && 'idle');
+          $('machine').style.transform = state.tilt ? `rotate(${state.tilt.toFixed(3)}deg)` : '';
+          if (!gl) {
+            drawPlain(px);
+            return moves;
+          }
+          const { glass, mouth } = view;
+          gl.viewport(0, 0, canvas.width, canvas.height);
+          gl.disable(gl.SCISSOR_TEST);
+          gl.disable(gl.BLEND);
+          gl.enable(gl.DEPTH_TEST);
+          gl.depthMask(true);
+          gl.clearColor(0, 0, 0, 0);
+          gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+          const blend = (on) => {
+            if (on) {
+              gl.enable(gl.BLEND);
+              gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+              gl.depthMask(false);
+            } else {
+              gl.disable(gl.BLEND);
+              gl.depthMask(true);
+            }
+          };
+
+          // behind the glass
+          cam = view.eye;
+          only(glass, px);
+          drawShelves();
+          drawParts(make.rails);
+          if (!lite) {
+            eachPack((s, x, y, z, q, size) => shadow(x + size[0] * 0.06, -y, z, size[0] * 0.72, size[2] * 0.8, 0.55 * s.show));
+            blend(true);
+            drawParts(make.rails);
+            blend(false);
+          }
+          eachPack((s, x, y, z, q, size, light) => addPack(many[s.kit.mesh], s.kit, x, y, z, q, size, light, artAt[s.p.id]));
+          for (const s of Object.values(slots)) {
+            const x = s.x + s.shelf.offset,
+              r = Math.min(s.wide * 0.92, s.size[1] * 0.86);
+            if (x > -s.wide && x < glass.w + s.wide)
+              many.coil.push(
+                x,
+                -s.shelf.base + r * 0.5,
+                2,
+                s.light * (1 - 0.35 * s.back),
+                ...turnBy(0, 0, 1, -s.coil * 2 * Math.PI),
+                r,
+                r,
+                42,
+                1,
+                ...NONE,
+                1,
+                1,
+                0,
+                0,
+                ...WHITE,
+                0,
+              );
+          }
+          const shown = state.goldShown,
+            whole = Math.ceil(shown);
+          for (let i = 0; i < whole; i++) {
+            const { x, y, z } = spotOfCan(i),
+              k = Math.min(1, shown - i);
+            if (x > -gold.cw && x < glass.w + gold.cw)
+              addPack(
+                many.gold,
+                goldKit,
+                x,
+                -y,
+                z - (1 - k) * 60,
+                turnBy(0, 0, 1, -state.tilt * 0.05 * (1 + (i % 3))),
+                [gold.cw * 0.95, gold.cw * 1.62, gold.cw * 0.95],
+                state.goldLight,
+                NONE,
+              );
+          }
+          drawBodies(make.art, false);
+          for (const it of state.items)
+            if (['turn', 'hang', 'fall'].includes(it.phase)) {
+              addPack(many[it.kit.mesh], it.kit, it.x + (it.slot ? it.slot.shelf.offset : 0), it.y, it.z, it.q, it.size, 1.08, [0, 0, 1, 1]);
+              drawBodies(it.art, true);
+            }
+          blend(true);
+          const lx = glass.w / 2 - Math.min(170, glass.w * 0.38),
+            ly = gold.base - 35;
+          addPart(
+            [
+              [lx - 23, ly, 8],
+              [lx + 23, ly, 8],
+              [lx + 23, ly + 58, 8],
+              [lx - 23, ly + 58, 8],
+            ],
+            SQUARE,
+            3,
+            1,
+            WHITE,
+          );
+          if (view.glass.w > 760) drawParts(make.lock);
+          else parts = [];
+          gl.disable(gl.DEPTH_TEST);
+          drawFlat(1, glass, [30, 30, 0, 0], px);
+          gl.blendFunc(gl.ZERO, gl.SRC_ALPHA);
+          drawFlat(0, glass, [30, 30, 0, 0], px);
+          gl.enable(gl.DEPTH_TEST);
+          blend(false);
+
+          // in the mouth
+          only(mouth, px);
+          gl.clearColor(0.13, 0.02, 0.07, 1);
+          gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+          cam = [mouth.x + mouth.w / 2, mouth.y - 120, 1500];
+          many.tongue.push(
+            mouth.x + mouth.w / 2,
+            -(mouth.y + mouth.h * 1.12),
+            -75,
+            1,
+            0,
+            0,
+            0,
+            1,
+            mouth.w * 0.96,
+            mouth.h * 0.74,
+            150,
+            1,
+            ...NONE,
+            0,
+            0.7,
+            0,
+            0,
+            0.96,
+            0.34,
+            0.42,
+            0,
+          );
+          drawBodies(make.art, false);
+          const lying = state.items.filter((it) => it.phase === 'roll' || it.phase === 'rest');
+          blend(true);
+          gl.disable(gl.DEPTH_TEST);
+          for (const it of lying) {
+            const w = (isRound(it.kit) ? it.size[1] : it.size[0]) * it.m * 0.66,
+              y = -it.y + it.size[0] * it.m * 0.3;
+            addPart(
+              [
+                [it.x - w, y - 22, 0],
+                [it.x + w * 1.1, y - 22, 0],
+                [it.x + w * 1.1, y + 22, 0],
+                [it.x - w, y + 22, 0],
+              ],
+              AROUND,
+              4,
+              1,
+              [0, 0, 0, 0.6],
+            );
+          }
+          drawParts(make.rails);
+          gl.enable(gl.DEPTH_TEST);
+          blend(false);
+          for (const it of lying) {
+            const size = it.size.map((v) => v * it.m),
+              u = up(it.q, size[1] / 2);
+            addPack(many[it.kit.mesh], it.kit, it.x - u[0], it.y - u[1], it.z - u[2], it.q, size, 1.1, [0, 0, 1, 1]);
+            drawBodies(it.art, true);
+          }
+          const lips = [18, Math.min(56, mouth.h * 0.55), 0, 0];
+          blend(true);
+          gl.disable(gl.DEPTH_TEST);
+          drawFlat(3, mouth, lips, px);
+          gl.blendFunc(gl.ZERO, gl.SRC_ALPHA);
+          drawFlat(0, mouth, lips, px);
+          gl.enable(gl.DEPTH_TEST);
+          blend(false);
+          gl.disable(gl.SCISSOR_TEST);
+
+          // in the hand
+          const it = state.held;
+          if (it) {
+            const t = it.phase === 'held' ? 1 : it.phase === 'lift' ? smooth(it.t / 0.45) : it.phase === 'lay' ? 1 - smooth(it.t / 0.45) : 0,
+              mid = [glass.x + glass.w / 2, glass.y + glass.h / 2],
+              k = (heldSize(it) / it.size[1]) * t + it.m * (1 - t),
+              size = it.size.map((v) => v * k);
+            blend(true);
+            gl.disable(gl.DEPTH_TEST);
+            drawFlat(2, { ...glass }, [30, 30, 0, 0.58 * t], px);
+            gl.blendFunc(gl.ZERO, gl.SRC_ALPHA);
+            gl.enable(gl.DEPTH_TEST);
+            blend(false);
+            gl.clear(gl.DEPTH_BUFFER_BIT);
+            const q = mix4(it.restQ, mul(turnBy(1, 0, 0, it.pitch), turnBy(0, 1, 0, it.yaw)), t),
+              x = it.restX * (1 - t) + mid[0] * t,
+              y = it.restY * (1 - t) - mid[1] * t,
+              u = up(q, size[1] / 2);
+            cam = [...mid, 1700];
+            addPack(many[it.kit.mesh], it.kit, x - u[0], y - u[1], -u[2], q, size, 1.06, [0, 0, 1, 1]);
+            drawBodies(it.art, true);
+          }
+          return answer;
+        }
+        // Without 3D: the same packs, flat on their shelves.
+        function drawPlain(px) {
+          const c = flatView,
+            { glass } = view;
+          c.setTransform(px, 0, 0, px, 0, 0);
+          c.clearRect(0, 0, view.W, view.H);
+          c.save();
+          c.beginPath();
+          c.roundRect(0, 0, glass.w, glass.h, 30);
+          c.clip();
+          shelves.forEach((s, r) => {
+            for (const z of s.zones) {
+              c.fillStyle = G.pick(SHELF, z.lang);
+              c.fillRect(z.from + s.offset, s.top, z.to - z.from, s.high);
+            }
+            c.drawImage(railCanvas, 0, r * RAIL * px, railCanvas.width, RAIL * px, s.offset, s.base, view.wide, RAIL);
+          });
+          c.fillStyle = '#5b0f3f';
+          c.fillRect(0, gold.top, glass.w, gold.base - gold.top);
+          c.drawImage(railCanvas, 0, shelves.length * RAIL * px, railCanvas.width, RAIL * px, 0, gold.base, view.wide, RAIL);
+          eachPack((s, x, y, z, q, [w, h], light) => {
+            const [u, v, uw, vh] = artAt[s.p.id],
+              wrap = 1 / s.kit.wrap,
+              sw = uw * artCanvas.width;
+            c.globalAlpha = Math.min(1, light);
+            c.drawImage(artCanvas, u * artCanvas.width + (sw * (1 - wrap)) / 2, v * artCanvas.height, sw * wrap, vh * artCanvas.height, x - w / 2, -y - h, w, h);
+          });
+          c.globalAlpha = 1;
+          for (let i = Math.ceil(state.goldShown) - 1; i >= 0; i--) {
+            const { x, y } = spotOfCan(i),
+              w = gold.cw * 0.86,
+              h = gold.cw * 1.5,
+              g = c.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
+            g.addColorStop(0, '#a86f0c');
+            g.addColorStop(0.3, '#ffe9a0');
+            g.addColorStop(0.6, '#dc9f22');
+            g.addColorStop(1, '#8a5605');
+            c.fillStyle = g;
+            c.beginPath();
+            c.roundRect(x - w / 2, y - h, w, h, 5);
+            c.fill();
+          }
+          c.restore();
+        }
+
+        /* ==== 8. The cabinet: enamel, chrome and brushed metal, painted once for each size ==== */
+        function paintCabinet() {
+          const machine = $('machine'),
+            W = machine.offsetWidth,
+            H = machine.offsetHeight,
+            out = 48,
+            px = Math.min(1.5, Math.max(1, devicePixelRatio)),
+            cv = $('cabinet'),
+            random = G.random('enamel');
+          cv.width = (W + out * 2) * px;
+          cv.height = (H + out * 2) * px;
+          Object.assign(cv.style, { left: `${-out}px`, top: `${-out}px`, width: `${W + out * 2}px`, height: `${H + out * 2}px` });
+          const c = cv.getContext('2d');
+          c.scale(px, px);
+          c.translate(out, out);
+          const narrow = view.glass.w < 640;
+          const run = (x0, y0, x1, y1, stops) => {
+            const g = c.createLinearGradient(x0, y0, x1, y1);
+            stops.forEach(([t, v]) => g.addColorStop(t, v));
+            return g;
+          };
+          const block = (r, grow, radius, fill) => {
+            c.fillStyle = fill;
+            c.beginPath();
+            c.roundRect(r.x - grow, r.y - grow, r.w + grow * 2, r.h + grow * 2, radius);
+            c.fill();
+          };
+          const line = (r, grow, radius, stroke, width) => {
+            c.strokeStyle = stroke;
+            c.lineWidth = width;
+            c.beginPath();
+            c.roundRect(r.x - grow, r.y - grow, r.w + grow * 2, r.h + grow * 2, radius);
+            c.stroke();
+          };
+          const chrome = (x, y, w, h) =>
+            run(x, y, x + w * 0.25, y + h, [
+              [0, '#ffffff'],
+              [0.12, '#dfe8ea'],
+              [0.3, '#8fa3a6'],
+              [0.42, '#f6fbfb'],
+              [0.56, '#b7c6c8'],
+              [0.7, '#5e7376'],
+              [0.82, '#d9e4e4'],
+              [1, '#7d9091'],
+            ]);
+          const rail = (r, wide, radius) => {
+            block(r, wide + 2, radius + wide + 2, '#04463a');
+            block(r, wide, radius + wide, chrome(r.x - wide, r.y - wide, r.w, r.h));
+            line(r, wide - 1.5, radius + wide, '#fffc', 1.2);
+            line(r, wide * 0.45, radius + wide * 0.5, '#33484a66', 1.5);
+            block(r, 3, radius + 3, '#0a1c1c');
+          };
+          const all = { x: 0, y: 0, w: W, h: H - 26 },
+            R = narrow ? 26 : 44;
+
+          // shadow on the wall and the floor, then the feet
+          c.save();
+          c.filter = 'blur(16px)';
+          c.fillStyle = 'rgba(0,60,50,.42)';
+          c.beginPath();
+          c.roundRect(16, 18, W + 6, H - 36, R);
+          c.fill();
+          c.filter = 'blur(7px)';
+          c.fillStyle = 'rgba(0,40,36,.6)';
+          c.beginPath();
+          c.ellipse(W / 2 + 10, H - 3, W * 0.5, 9, 0, 0, 7);
+          c.fill();
+          c.restore();
+          for (const x of [W * 0.06, W * 0.94 - 74]) {
+            c.fillStyle = chrome(x, H - 30, 74, 30);
+            c.beginPath();
+            c.moveTo(x - 4, H - 32);
+            c.lineTo(x + 78, H - 32);
+            c.lineTo(x + 66, H - 4);
+            c.quadraticCurveTo(x + 37, H + 2, x + 8, H - 4);
+            c.closePath();
+            c.fill();
+          }
+
+          // the body: thick enamel with light from the left
+          block(
+            all,
+            0,
+            R,
+            run(0, 0, 0, H, [
+              [0, '#0b7e65'],
+              [1, '#04463a'],
+            ]),
+          );
+          const skin = { x: 3, y: 2, w: W - 8, h: H - 34 };
+          block(
+            skin,
+            0,
+            R - 2,
+            run(0, 0, W, H * 0.5, [
+              [0, '#4fdcb6'],
+              [0.18, '#22c39a'],
+              [0.6, '#12a884'],
+              [1, '#0a8369'],
+            ]),
+          );
+          c.save();
+          c.beginPath();
+          c.roundRect(skin.x, skin.y, skin.w, skin.h, R - 2);
+          c.clip();
+          c.fillStyle = run(0, 0, 0, 70, [
+            [0, '#ffffffb0'],
+            [0.12, '#ffffff40'],
+            [1, '#ffffff00'],
+          ]);
+          c.fillRect(0, 0, W, 70);
+          c.fillStyle = run(0, H - 150, 0, H - 30, [
+            [0, '#00302600'],
+            [1, '#00302688'],
+          ]);
+          c.fillRect(0, H - 150, W, 120);
+          c.fillStyle = '#ffffff1f';
+          for (const [x, w] of [
+            [W * 0.06, 60],
+            [W * 0.06 + 76, 16],
+            [W * 0.7, 120],
+          ]) {
+            c.beginPath();
+            c.moveTo(x, 0);
+            c.lineTo(x + w, 0);
+            c.lineTo(x + w - H * 0.3, H);
+            c.lineTo(x - H * 0.3, H);
+            c.fill();
+          } // the window of the room in the paint
+          for (let i = 0; i < (W * H) / 260; i++) {
+            c.fillStyle = i % 2 ? '#ffffff0d' : '#0030260d';
+            c.beginPath();
+            c.arc(random() * W, random() * H, 1 + random() * 2.2, 0, 7);
+            c.fill();
+          } // orange peel, as in all thick paint
+          const g = view.glass,
+            m = view.mouth,
+            at = boxOf(document.querySelector('.view')),
+            low = { y: at.y + m.y - 10, h: m.h + 20 };
+          if (!narrow)
+            for (let y = low.y; y < low.y + low.h; y += 11) {
+              c.fillStyle = '#00332a55';
+              c.fillRect(0, y, at.x - 22, 4);
+              c.fillRect(W - at.x + 22, y, W, 4);
+              c.fillStyle = '#ffffff44';
+              c.fillRect(0, y + 4, at.x - 22, 1.5);
+              c.fillRect(W - at.x + 22, y + 4, W, 1.5);
+            } // pressed ribs
+          c.restore();
+          line(skin, -9, R - 10, '#00332a66', 2.5);
+          line({ ...skin, y: skin.y + 2, x: skin.x + 2 }, -9, R - 10, '#ffffff66', 1.6);
+
+          // the window and the mouth
+          rail({ x: at.x, y: at.y, w: g.w, h: g.h }, narrow ? 7 : 11, 30);
+          const mx = at.x + m.x,
+            my = at.y + m.y,
+            lip = Math.min(56, m.h * 0.55),
+            mouthPath = (d) => {
+              c.beginPath();
+              c.roundRect(mx - d, my - d, m.w + d * 2, m.h + d * 2, [18 + d, 18 + d, lip + d, lip + d]);
+            };
+          const fat = narrow ? 7 : 11;
+          c.fillStyle = '#04463a';
+          mouthPath(fat + 2);
+          c.fill();
+          c.fillStyle = run(mx, my - fat, mx + 30, my + m.h + fat, [
+            [0, '#ff9c8c'],
+            [0.12, '#ff5a47'],
+            [0.55, '#e23b2b'],
+            [1, '#8f170f'],
+          ]);
+          mouthPath(fat);
+          c.fill();
+          c.strokeStyle = '#ffffffb0';
+          c.lineWidth = 2.5;
+          c.lineCap = 'round';
+          c.beginPath();
+          c.moveTo(mx + 14, my - fat + 3.5);
+          c.lineTo(mx + m.w * 0.62, my - fat + 3.5);
+          c.moveTo(mx + m.w * 0.66, my - fat + 3.5);
+          c.lineTo(mx + m.w * 0.69, my - fat + 3.5);
+          c.stroke();
+          c.fillStyle = '#21050f';
+          mouthPath(2);
+          c.fill();
+
+          // brushed metal under the keys, and the sign above them
+          const sign = boxOf($('sign')),
+            con = boxOf($('control')),
+            time = boxOf($('time')),
+            apart = time.w > con.w + 40,
+            plate = { ...con, h: apart ? con.h : Math.max(con.h, time.y + time.h - con.y) };
+          for (const r of apart ? [plate, { ...time, y: time.y - 8, h: time.h + 8 }] : [plate]) {
+            block({ ...r, y: r.y + 3 }, 3, 20, '#00332a77');
+            block(
+              r,
+              0,
+              18,
+              run(r.x, r.y, r.x + r.w, r.y + r.h, [
+                [0, '#f7fafa'],
+                [0.35, '#d5dfe0'],
+                [0.5, '#eaf1f1'],
+                [0.75, '#c6d2d3'],
+                [1, '#dbe5e5'],
+              ]),
+            );
+            c.save();
+            c.beginPath();
+            c.roundRect(r.x, r.y, r.w, r.h, 18);
+            c.clip();
+            for (let y = r.y; y < r.y + r.h; y += 0.9) {
+              c.fillStyle = random() > 0.5 ? `rgba(255,255,255,${random() * 0.22})` : `rgba(40,70,70,${random() * 0.09})`;
+              c.fillRect(r.x, y, r.w, 0.9);
+            }
+            c.restore();
+            line(r, -1, 17, '#ffffffd0', 1.6);
+          }
+
+          block({ ...sign, y: sign.y + 5 }, 0, 20, '#00332a88');
+          block(
+            sign,
+            0,
+            18,
+            run(sign.x, sign.y, sign.x + 60, sign.y + sign.h, [
+              [0, '#ff8a76'],
+              [0.14, '#ff5a47'],
+              [0.7, '#ee4433'],
+              [1, '#c42c1e'],
+            ]),
+          );
+          line(sign, -5, 14, '#ffd12e', 3);
+          line({ ...sign, y: sign.y + 2 }, -5, 14, '#8f170f55', 1.4);
+          c.fillStyle = '#ffffff5c';
+          c.beginPath();
+          c.roundRect(sign.x + 14, sign.y + 9, sign.w * 0.4, 3, 2);
+          c.fill();
+        }
+        // Glazed tiles behind the machine.
+        function paintWall() {
+          const size = 104,
+            n = 4,
+            cv = paper(size * n, size * n),
+            c = cv.getContext('2d'),
+            random = G.random('tiles');
+          c.fillStyle = '#7fcfb0';
+          c.fillRect(0, 0, size * n, size * n);
+          for (let j = 0; j < n; j++)
+            for (let i = 0; i < n; i++) {
+              const x = i * size + 1.5,
+                y = j * size + 1.5,
+                s = size - 3,
+                shade = random(),
+                g = c.createLinearGradient(x, y, x + s, y + s);
+              g.addColorStop(0, '#d6f8ea');
+              g.addColorStop(0.5, shade > 0.7 ? '#a9ebd0' : '#b4efd6');
+              g.addColorStop(1, shade < 0.25 ? '#94dfc1' : '#a0e6c9');
+              c.fillStyle = g;
+              c.beginPath();
+              c.roundRect(x, y, s, s, 5);
+              c.fill();
+              c.fillStyle = '#ffffffa0';
+              c.beginPath();
+              c.roundRect(x + 5, y + 4, s * 0.8, 2.5, 2);
+              c.roundRect(x + 4, y + 5, 2.5, s * 0.6, 2);
+              c.fill();
+              c.save();
+              c.beginPath();
+              c.roundRect(x, y, s, s, 5);
+              c.clip();
+              c.fillStyle = '#ffffff30';
+              c.translate(x + s * (0.2 + random() * 0.3), y);
+              c.rotate(0.5);
+              c.fillRect(0, -40, s * 0.22, s * 2);
+              c.fillRect(s * 0.3, -40, s * 0.06, s * 2);
+              c.restore();
+              c.fillStyle = '#1b8b6a30';
+              c.fillRect(x + 4, y + s - 3, s - 8, 2.5);
+            }
+          $('room').style.backgroundImage = `url(${cv.toDataURL()})`;
+        }
+
+        /* ==== 9. Talking to the visitor ==== */
+        const say = (code, text) => {
+          const [b, span] = $('display').children;
+          b.textContent = code;
+          span.textContent = text;
+        };
+        const calmText = () => {
+          if (state.lang) {
+            const l = G.langs.find((x) => x.name === state.lang);
+            say(l.projects.length, `${l.projects.length === 1 ? 'pack' : 'packs'} with ${l.name}`);
+          } else say(typed || '_ _', typed ? 'Now the number' : state.year === G.now ? 'Press a code' : `As it was at the end of ${state.year}`);
+        };
+        let typed = '',
+          wait = 0;
+
+        const proof = $('proof'),
+          panelBox = $('panel');
+        const cover = () => {
+          const on = !panelBox.hidden || !proof.hidden;
+          $('pad').classList.toggle('covered', on);
+          $('pad').inert = on;
+          $('time').classList.toggle('covered', !panelBox.hidden && !!view.below);
+          $('time').inert = !panelBox.hidden && !!view.below;
+          proof.style.visibility = panelBox.hidden ? '' : 'hidden';
+          proof.inert = !panelBox.hidden;
+        };
+        const softName = (name) => name.split(/(?<=[_.-])|(?<=[a-z])(?=[A-Z])/).flatMap((part, i) => (i ? [G.el('wbr'), part] : [part])); // long names may break between their words
+        const panel = G.panel(panelBox, {
+          onclose() {
+            if (state.held) putBack();
+            state.shown = null;
+            if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+            cover();
+            calmText();
+          },
+        });
+        const button = (text, className, onclick, more = {}) => G.el('button', { type: 'button', textContent: text, className, onclick, ...more });
+        const closer = (onclick) => {
+          const b = button('', 'close', onclick);
+          b.setAttribute('aria-label', 'Close');
+          return b;
+        };
+        const table = (rows) => G.el('dl', { className: 'facts' }, ...rows.map(([a, b]) => G.el('div', {}, G.el('dt', {}, a), G.el('dd', {}, b))));
+
+        // The one big button on the paper follows the pack: wait, pick it up, turn it round.
+        let deckButton = null,
+          backButton = null;
+        function showDeck() {
+          if (!deckButton || !state.shown) return;
+          const { phase } = state.shown;
+          deckButton.textContent = phase === 'rest' ? 'Pick it up' : ['held', 'lift'].includes(phase) ? 'Turn it round' : 'On its way';
+          deckButton.disabled = !['rest', 'held', 'lift'].includes(phase);
+          backButton.hidden = !['held', 'lift'].includes(phase);
+          deckButton.hidden = !gl;
+        }
+        function openPaper(item, content, from, links = []) {
+          state.shown = item;
+          deckButton = button('', 'key go', () => {
+            if (item.phase === 'rest') pickUp(item);
+            else turnRound(item);
+          });
+          backButton = button('Put it back', 'key', () => putBack());
+          panelBox.replaceChildren(
+            closer(() => panel.close()),
+            ...content,
+            G.el('div', { className: 'deck' }, deckButton, backButton, ...links.filter(Boolean)),
+          );
+          panelBox.scrollTop = 0;
+          panel.open(from);
+          cover();
+          showDeck();
+        }
+        function choose(id, from) {
+          const p = G.byId[id];
+          if (!p) return;
+          const slot = slots[id];
+          if (state.playing) stop();
+          if (!slot.had) setYear(G.now);
+          if (state.held && state.held.kit !== slot.kit) putBack();
+          const there = state.items.find((it) => it.kit === slot.kit && it.phase !== 'held'),
+            item =
+              state.held?.kit === slot.kit
+                ? state.held
+                : there?.phase === 'rest' && from === canvas
+                  ? there
+                  : drop(slot.kit, { x: slot.x, y: -slot.shelf.base, z: -slot.size[2] / 2 - 8 }, slot.size, slot);
+          showRow(slot);
+          say(slot.code, p.name);
+          if (`#${id}` !== decodeURIComponent(location.hash)) history.replaceState(null, '', `#${encodeURIComponent(id)}`);
+          openPaper(
+            item,
+            [
+              G.el('h2', {}, ...softName(p.name)),
+              p.text && G.el('p', {}, p.text),
+              table([
+                [p.langs.length > 1 ? 'Languages' : 'Language', p.langs.length ? p.langs.join(', ') : p.lang === 'Other' ? 'Other files' : p.lang],
+                ['Commits', G.num(p.n)],
+                p.from === p.to
+                  ? ['Made on', G.date(p.from)]
+                  : ['From', `${G.date(p.from, 'short').replace(p.from.slice(0, 4) === p.to.slice(0, 4) ? / \d+$/ : '', '')} to ${G.date(p.to, 'short')}`],
+              ]),
+            ].filter(Boolean),
+            from,
+            [p.live && G.el('a', { href: p.live, className: 'key main' }, `Open ${p.name}`), G.el('a', { href: p.repo, className: 'key' }, 'Code on GitHub')],
+          );
+        }
+        function choosePrivate(from) {
+          if (state.playing) stop();
+          if (state.held && !state.held.kit.gold) putBack();
+          const { x, y } = spotOfCan(0),
+            s = gold.cw * 1.5,
+            item = state.held?.kit.gold ? state.held : drop(goldKit, { x, y: -y, z: 0 }, [s * 0.95, s * 1.62, s * 0.95], null);
+          say(gold.code, 'Private work');
+          openPaper(
+            item,
+            [
+              G.el('h2', {}, 'Private work'),
+              G.el(
+                'p',
+                {},
+                `${G.num(G.private)} of ${G.num(G.total)} contributions are in private repositories. One gold can stands for about ${G.num(Math.round(perCan))} of them. Only the amount is shown.`,
+              ),
+              table([['Year', 'Private, of all'], ...G.years.map((y) => [y, `${G.num(D.priv[y])} of ${G.num(D.years[y])}`])]),
+            ],
+            from,
+          );
+        }
+        function pickUp(item) {
+          if (state.held) putBack(true);
+          state.held = item;
+          Object.assign(item, { phase: 'lift', t: 0, restQ: item.q, restX: item.x, restY: item.y, yaw: still() ? 0 : -Math.PI * 2, yawV: 0, pitch: 0, pitchV: 0, goal: 0 });
+          if (still()) item.phase = 'held';
+          showDeck();
+          stage.wake();
+        }
+        function turnRound(item) {
+          item.goal = (Math.round((item.goal ?? item.yaw) / Math.PI) + 1) * Math.PI;
+          stage.wake();
+        }
+        function putBack(now) {
+          const item = state.held;
+          if (!item) return;
+          if (now || still()) {
+            item.phase = 'rest';
+            state.held = null;
+            layDown(item, 1);
+          } else {
+            item.phase = 'lay';
+            item.t = 0;
+            item.yaw %= Math.PI * 2;
+          }
+          showDeck();
+          stage.wake();
+        }
+        function landed(item) {
+          if (state.shown === item) {
+            showDeck();
+            if (panelBox.getBoundingClientRect().top > innerHeight - 160) pickUp(item);
+          } // on a phone the paper is further down: the pack comes up by itself
+          else if (!state.shown) say('!', `${item.kit.gold ? 'A gold can' : item.kit.p.name} fell out. Pick it up.`);
+        }
+        const showRow = (slot) => {
+          if (view.wide > view.glass.w) {
+            slot.shelf.goal = clamp(view.glass.w / 2 - slot.x, view.glass.w - view.wide, 0);
+            stage.wake();
+          }
+        };
+
+        // typing a code
+        function type(key) {
+          clearTimeout(wait);
+          if (panel.isOpen) panel.close(false);
+          if (key === 'Clear') typed = '';
+          else if (key === 'Go') {
+            if (codes[typed]) return go(typed);
+            if (typed) say('?', `Nothing at ${typed}`);
+            typed = '';
+            return showKeys();
+          } else if (/[A-Z]/.test(key)) typed = key;
+          else if (typed) typed += key;
+          else {
+            say('_ _', 'First a letter');
+            return;
+          }
+          if (typed[0] === gold.letter && typed.length > 1) return go(typed);
+          const fits = Object.keys(codes).filter((c) => c.startsWith(typed));
+          if (typed.length > 1 && !fits.length && typed[0] !== gold.letter) {
+            say('?', `Nothing at ${typed}`);
+            typed = '';
+            return showKeys();
+          }
+          calmText();
+          showKeys();
+          if (typed.length > 1) {
+            say(typed, G.byId[codes[typed]].name);
+            if (fits.length === 1) go(typed);
+            else wait = setTimeout(() => go(typed), 900);
+          }
+        }
+        function go(code) {
+          typed = '';
+          showKeys();
+          if (code[0] === gold.letter) choosePrivate($('private'));
+          else choose(codes[code], $('keys').querySelector('button'));
+        }
+        const keyAt = {};
+        function showKeys() {
+          // a number that leads nowhere cannot be pressed
+          for (const [name, b] of Object.entries(keyAt))
+            if (/\d/.test(name)) b.disabled = !!typed && typed[0] !== gold.letter && !Object.keys(codes).some((c) => c.startsWith(typed + name));
+            else if (/^[A-Z]$/.test(name)) b.setAttribute('aria-pressed', typed[0] === name);
+        }
+        function buildKeys() {
+          const letters = LETTERS.slice(0, shelves.length + 1).split(''),
+            rows = [0, 1, 2].map((r) => [letters[r * 2], letters[r * 2 + 1], ...[1, 2, 3].map((n) => `${r * 3 + n}`)]);
+          const key = (name, className = 'key') => (keyAt[name] = button(name, className, () => type(name)));
+          for (const k of Object.keys(keyAt)) delete keyAt[k];
+          $('keys').replaceChildren(...rows.flat().map((name) => (name ? key(name) : G.el('span'))), key('Clear', 'key wide'), key('0'), key('Go', 'key wide go'));
+          showKeys();
+          const nice = order.find((p) => p.text && slots[p.id].code.length === 2 && slots[p.id].code[0] !== 'A') || order[0];
+          $('hint').replaceChildren('Each snack is a project he built. Press a code, like ', G.el('b', {}, slots[nice.id].code), ', or tap a snack.');
+        }
+        addEventListener('keydown', (e) => {
+          if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('a, input')) return;
+          const k = e.key.toUpperCase();
+          if (keyAt[k] && /^[A-Z0-9]$/.test(k) && !keyAt[k].disabled) type(k);
+        });
+
+        // skills
+        function chooseLang(name) {
+          state.lang = state.lang === name ? '' : name;
+          if (panel.isOpen) panel.close(false);
+          for (const b of $('skills').children) b.setAttribute('aria-pressed', b.dataset.lang === state.lang);
+          const l = G.langs.find((x) => x.name === state.lang);
+          proof.hidden = !l;
+          if (l) {
+            const own = [...l.projects].sort((a, b) => b.n - a.n);
+            proof.replaceChildren(
+              closer(() => {
+                chooseLang(state.lang);
+              }),
+              G.el('h2', {}, l.name === 'Other' ? 'Other files' : l.name),
+              G.el('p', {}, `${G.many(own.length, 'project')}, ${G.many(l.commits, 'commit')}. Press one to drop it.`),
+              G.el(
+                'ul',
+                { className: 'proof' },
+                ...own.map((p) => {
+                  const b = button('', '', () => choose(p.id, b));
+                  b.append(G.el('b', {}, slots[p.id].code), G.el('span', {}, ...softName(p.name)));
+                  return G.el('li', {}, b);
+                }),
+              ),
+            );
+            proof.scrollTop = 0;
+            showRow(slots[own[0].id]);
+          }
+          cover();
+          calmText();
+          stage.wake();
+        }
+
+        // years
+        function fill(hadOf, privateSoFar) {
+          for (const s of Object.values(slots)) s.had = hadOf(s.p);
+          state.goldWant = privateSoFar ? Math.max(1, Math.round(privateSoFar / perCan)) : 0;
+          stage.wake();
+        }
+        const markYear = (year) => {
+          state.year = year;
+          if (year) freshRails();
+          for (const b of document.querySelectorAll('[data-year]')) b.setAttribute('aria-pressed', +b.dataset.year === year);
+        };
+        function setYear(year) {
+          if (state.playing) stop();
+          const then = G.at(year),
+            had = Object.fromEntries(then.projects.map((p) => [p.id, p.had]));
+          markYear(year);
+          fill((p) => had[p.id] || 0, then.private);
+          const { total } = then;
+          say(`${year}`, `${G.many(then.projects.length, 'project')}, ${G.num(total)} contributions so far`);
+        }
+        const LENGTH = 12.5,
+          dayOf = (iso) => Date.parse(iso) / 864e5,
+          first = dayOf(D.days[0][0]);
+        const hidden = [0];
+        for (const [, all, open] of D.days) hidden.push(hidden.at(-1) + Math.max(0, all - open)); // shape of the private work inside a year
+        const ends = (y) => [Math.max(first, dayOf(`${y}-01-01`)), Math.min(dayOf(D.updated), dayOf(`${y}-12-31`))];
+        function playOn() {
+          // by the clock, so that a slow computer needs no longer
+          const now = performance.now();
+          state.playing += Math.min(1.5, (now - state.clock) / 1000) / LENGTH;
+          state.clock = now;
+          const all = G.years.length,
+            t = Math.min(state.playing * all, all),
+            i = Math.min(all - 1, Math.floor(t)),
+            year = G.years[i];
+          if (t >= all) {
+            stop();
+            setYear(G.now);
+            return;
+          }
+          const [a, b] = ends(year),
+            day = a + (b - a) * Math.min(1, (t - i) * 1.12),
+            iso = new Date(day * 864e5).toISOString().slice(0, 10),
+            at = (d) => hidden[clamp(Math.round(d - first), 0, hidden.length - 1)];
+          const part = (at(day) - at(a)) / Math.max(1, at(b) - at(a)),
+            before = i ? G.at(G.years[i - 1]).private : 0;
+          if (state.year !== year) {
+            markYear(year);
+            say(`${year}`, `${G.num(D.years[year])} contributions in this year`);
+          }
+          if (iso !== state.day) {
+            state.day = iso;
+            fill(
+              (p) => {
+                let n = 0;
+                for (const [d, k] of Object.entries(p.by)) if (d <= iso) n += k;
+                return n;
+              },
+              before + D.priv[year] * (still() ? 1 : part),
+            );
+          }
+        }
+        function play() {
+          if (state.lang) chooseLang(state.lang);
+          if (panel.isOpen) panel.close(false);
+          markYear(0);
+          state.day = '';
+          state.playing = 1e-6;
+          state.clock = performance.now();
+          $('play').setAttribute('aria-pressed', 'true');
+          $('play').textContent = 'Stop';
+          stage.wake();
+        }
+        function stop() {
+          state.playing = 0;
+          $('play').setAttribute('aria-pressed', 'false');
+          $('play').textContent = 'Play';
+          if (state.year) {
+            const year = state.year;
+            setYear(year);
+          }
+        }
+
+        function shake(side = 1) {
+          state.tiltV += 11 * side;
+          stage.wake();
+          const here = Object.values(slots).filter(
+            (s) =>
+              s.had &&
+              (!state.lang || s.p.lang === state.lang) &&
+              !state.items.some((it) => it.kit === s.kit) &&
+              s.x + s.shelf.offset > 30 &&
+              s.x + s.shelf.offset < view.glass.w - 30,
+          ); // one snack always loses its hold
+          say('!', 'Something is coming loose');
+          const s = here[Math.floor(Math.random() * here.length)];
+          if (s) drop(s.kit, { x: s.x, y: -s.shelf.base, z: -s.size[2] / 2 - 8 }, s.size, s);
+        }
+        function demo() {
+          if (state.playing) stop();
+          if (state.year !== G.now) setYear(G.now);
+          const p = [...G.projects].sort((a, b) => (a.to < b.to ? 1 : -1))[0],
+            s = slots[p.id];
+          if (panel.isOpen) panel.close(false);
+          s.extra = Math.min(3, s.extra + 1);
+          s.arrive = still() ? 0 : 1;
+          s.hopV = still() ? 0 : 240;
+          state.tiltV += 2;
+          showRow(s);
+          say(s.code, `One new commit for ${p.name}. Nothing is saved.`);
+          stage.wake();
+        }
+
+        /* ==== 10. The pointer ==== */
+        const stage = G.stage(canvas, { gl, draw, size: resize });
+        const spot = (e) => {
+          const b = canvas.getBoundingClientRect();
+          return [((e.clientX - b.left) / b.width) * view.W, ((e.clientY - b.top) / b.height) * view.H];
+        };
+        function under(x, y) {
+          // what is at this place?
+          const { glass, mouth } = view;
+          if (y > mouth.y - 8) {
+            const it = state.items.filter((i) => i.phase === 'rest').sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0];
+            return it && Math.abs(it.x - x) < Math.max(60, it.size[1] * it.m * 0.5) ? { item: it } : {};
+          }
+          if (y > gold.top && y < glass.h) return { gold: true };
+          const shelf = shelves.find((s) => y < s.base + RAIL);
+          if (!shelf || x > glass.w) return {};
+          const near = shelf.slots
+            .filter((s) => s.had && Math.abs(s.x + shelf.offset - x) < s.wide / 2 + 6)
+            .sort((a, b) => Math.abs(a.x + shelf.offset - x) - Math.abs(b.x + shelf.offset - x))[0];
+          return near ? { id: near.p.id } : {};
+        }
+        let press = null;
+        canvas.addEventListener('pointerdown', (e) => {
+          const [x, y] = spot(e),
+            it = state.held;
+          press = { x, y, clientX: e.clientX, at: performance.now(), far: 0, item: it, line: null };
+          if (it) {
+            it.drag = true;
+            it.goal = null;
+          } else if (view.wide > view.glass.w && y < view.glass.h) {
+            press.line = y > gold.top ? gold : shelves.find((s) => y < s.base + RAIL);
+            if (press.line) {
+              press.line.drag = true;
+              press.line.goal = null;
+              press.from = press.line.offset;
+            }
+          }
+          if (e.pointerType === 'mouse') canvas.setPointerCapture(e.pointerId);
+        });
+        canvas.addEventListener('pointermove', (e) => {
+          const [x, y] = spot(e);
+          if (e.pointerType === 'mouse') {
+            state.leanTo = [(x / view.W - 0.5) * 0.05, (y / view.H - 0.5) * 0.05];
+          }
+          if (!press) {
+            if (e.pointerType !== 'mouse' || state.held) return;
+            const what = under(x, y);
+            canvas.classList.toggle('over', !!(what.id || what.item || what.gold));
+            if ((what.id || '') !== state.over) {
+              state.over = what.id || '';
+              if (!panel.isOpen && !typed && !state.playing) {
+                if (what.id) say(slots[what.id].code, G.byId[what.id].name);
+                else calmText();
+              }
+            }
+            stage.wake();
+            return;
+          }
+          const dx = x - press.x,
+            dy = y - press.y,
+            now = performance.now(),
+            dt = Math.max(8, now - (press.last || press.at)) / 1000;
+          press.last = now;
+          press.far = Math.max(press.far, Math.hypot(dx, dy));
+          if (press.item) {
+            const it = press.item,
+              mx = x - (press.px ?? press.x),
+              my = y - (press.py ?? press.y);
+            it.yaw += mx * 0.012;
+            it.pitch = clamp(it.pitch + my * 0.008, -0.9, 0.9);
+            it.yawV = it.yawV * 0.6 + ((mx * 0.012) / dt) * 0.4;
+            it.pitchV = 0;
+          } else if (press.line) {
+            press.line.speed = press.line.speed * 0.6 + ((x - (press.px ?? press.x)) / dt) * 0.4;
+            press.line.offset = press.from + dx;
+          } else if (press.far > 6) state.pull = dx;
+          press.px = x;
+          press.py = y;
+          stage.wake();
+        });
+        const release = (e) => {
+          if (!press) return;
+          const { far, item, line, x, y, clientX: pressX } = press,
+            pull = state.pull;
+          press = null;
+          state.pull = 0;
+          if (item) {
+            item.drag = false;
+            const k = item.yaw / Math.PI,
+              way = e.clientX - pressX || 0;
+            if (Math.abs(way) > 40) item.goal = ((way > 0 ? Math.ceil(k - 0.1) : Math.floor(k + 0.1)) + Math.round(item.yawV * 0.08)) * Math.PI;
+          }
+          if (line) line.drag = false;
+          stage.wake();
+          if (e.type === 'pointercancel') return;
+          if (far > 6) {
+            if (Math.abs(pull) > 60) shake(-Math.sign(pull));
+            return;
+          }
+          if (item) {
+            const k = heldSize(item) / 2;
+            if (Math.abs(x - view.glass.w / 2) < (k * item.size[0]) / item.size[1] + 12 && Math.abs(y - view.glass.h / 2) < k + 12) turnRound(item);
+            else putBack();
+            return;
+          }
+          const what = under(x, y);
+          if (what.id) choose(what.id, canvas);
+          else if (what.gold) choosePrivate(canvas);
+          else if (what.item) {
+            const it = what.item;
+            if (state.shown !== it) {
+              if (it.kit.gold) choosePrivate(canvas);
+              else choose(it.kit.p.id, canvas);
+            }
+            if (it.phase === 'rest') pickUp(it);
+          }
+        };
+        canvas.addEventListener('pointerup', release);
+        canvas.addEventListener('pointercancel', release);
+        canvas.addEventListener('pointerleave', () => {
+          if (state.over) {
+            state.over = '';
+            stage.wake();
+            if (!panel.isOpen && !typed) calmText();
+          }
+        });
+
+        /* ==== 11. Build the page, then switch the light on ==== */
+        function print(px) {
+          // everything that carries lettering or drawings
+          lettered = document.fonts.check('24px "Sigmar One"');
+          printSheet(px);
+          printLock(px);
+          if (!gl) return;
+          if (!make) setUp();
+          for (const t of [make.art, make.lock]) if (t) gl.deleteTexture(t);
+          make.art = texture(artCanvas);
+          make.lock = texture(lockCanvas);
+        }
+        let lettered = false;
+        function resize({ w, h, px }) {
+          // called for each new picture size; the layout changes only with the page
+          if (w === view.W && h === view.H) return;
+          const shell = boxOf(document.querySelector('.view')),
+            glass = boxOf($('glass')),
+            mouth = boxOf($('mouth')),
+            rowsBefore = shelves.length;
+          Object.assign(view, {
+            W: w,
+            H: h,
+            px,
+            glass: { x: 0, y: 0, w: glass.w, h: glass.h },
+            mouth: { x: mouth.x - shell.x, y: mouth.y - shell.y, w: mouth.w, h: mouth.h },
+          });
+          for (const it of [...state.items]) forget(it);
+          state.held = null;
+          if (panel.isOpen) panel.close(false);
+          plan();
+          print(px);
+          if (state.year === G.now || !state.year) freshRails();
+          else setYear(state.year);
+          if (rowsBefore !== shelves.length) buildKeys();
+          const time = boxOf($('time')),
+            pad = boxOf($('control'));
+          view.below = time.w < pad.w + 40 && time.y > pad.y && glass.w > 640 ? time.y + time.h - pad.y - pad.h - 16 : 0;
+          $('control').style.setProperty('--below', `${view.below}px`);
+          paintCabinet();
+          if (state.lang) {
+            const { lang } = state;
+            state.lang = '';
+            chooseLang(lang);
+          }
+        }
+        // on a phone the paper makes the machine longer: paint the cabinet anew
+        let painted = '';
+        new ResizeObserver(() => {
+          const { offsetWidth: w, offsetHeight: h } = $('machine');
+          if (view.W && painted !== `${w} ${h}`) {
+            painted = `${w} ${h}`;
+            paintCabinet();
+          }
+        }).observe($('machine'));
+        const reprint = () => {
+          print(view.px);
+          freshRails();
+          for (const it of state.items) it.art = handArt(it.kit);
+          paintCabinet();
+          stage.redraw();
+        };
+        canvas.addEventListener('webglcontextrestored', () => {
+          make = null;
+          reprint();
+        });
+
+        const onShelf = (hex) => {
+          const [r, g, b] = rgb(hex).map((v) => {
+              v /= 255;
+              return v <= 0.04 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+            }),
+            light = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          return 1.05 / (light + 0.05) > 4.6 ? '#ffffff' : '#0d2b29';
+        };
+        for (const l of G.langs) {
+          const b = button(l.name, 'flap', () => chooseLang(l.name));
+          b.dataset.lang = l.name;
+          b.setAttribute('aria-pressed', 'false');
+          b.style.setProperty('--shelf', G.pick(SHELF, l.name));
+          b.append(G.el('span', {}, G.many(l.projects.length, 'pack')));
+          $('skills').append(b);
+        }
+        $('skills').style.setProperty('--columns', Math.ceil(G.langs.length / 2));
+        for (const y of G.years) {
+          const b = button(`${y}`, 'key', () => setYear(y));
+          b.dataset.year = y;
+          b.setAttribute('aria-pressed', y === G.now);
+          $('years').append(b);
+        }
+        $('play').onclick = () => (state.playing ? (stop(), setYear(G.now)) : play());
+        $('private').onclick = (e) => choosePrivate(e.currentTarget);
+        $('demo').onclick = demo;
+        $('shake').onclick = () => shake(Math.random() < 0.5 ? 1 : -1);
+        G.list($('list'));
+        G.langs.forEach((l, i) => {
+          const s = $('list').children[i].style,
+            hex = G.pick(SHELF, l.name);
+          s.setProperty('--shelf', hex);
+          s.setProperty('--on-shelf', onShelf(hex));
+          s.setProperty('--four', Math.min(4, l.projects.length));
+          s.setProperty('--two', Math.min(2, l.projects.length));
+        });
+        G.footer($('footer'));
+        $('stock-text').append(
+          G.el(
+            'span',
+            {},
+            `${G.many(G.projects.length, 'public project')} by language. The gold cans are private work: ${G.num(G.private)} of ${G.num(G.total)} contributions since ${G.first}.`,
+          ),
+        );
+        canvas.setAttribute(
+          'aria-label',
+          `A vending machine with ${G.projects.length} different snacks on shelves, one for each public project, and rows of gold cans for private work. Use the keys or the list below to choose one.`,
+        );
+        calmText();
+        paintWall();
+        const openAddress = () => {
+          const id = decodeURIComponent(location.hash.slice(1));
+          if (G.byId[id]) {
+            choose(id, null);
+            if (panelBox.getBoundingClientRect().top > innerHeight - 80 || panelBox.getBoundingClientRect().bottom < 80) $('machine').scrollIntoView({ block: 'start' });
+          }
+        };
+        addEventListener('hashchange', openAddress);
+        // The lettering first, but never wait long for it. When it comes late, everything is printed again.
+        const letters = Promise.allSettled(['24px "Sigmar One"', '700 16px "Reddit Sans"', '400 16px "Reddit Sans"'].map((f) => document.fonts.load(f, 'A1')));
+        Promise.race([letters, new Promise((r) => setTimeout(r, 1500))]).then(() => {
+          stage.start();
+          openAddress();
+          document.fonts.addEventListener('loadingdone', () => {
+            if (!lettered && document.fonts.check('24px "Sigmar One"')) reprint();
+          });
+        });
+      }
+    </script>
+  </body>
+</html>
