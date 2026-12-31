@@ -36,6 +36,9 @@ const G = (() => {
   /* ---- drawing ---- */
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const touch = matchMedia('(pointer: coarse)');
+  // Until the visitor does something, a slow computer loses effects but never sharpness.
+  let used = false;
+  for (const type of ['pointerdown', 'pointermove', 'touchstart', 'wheel', 'keydown', 'click']) addEventListener(type, () => { used = true; }, { capture: true, once: true, passive: true });
   let told = false;
   const ready = () => { if (told) return; told = true; requestAnimationFrame(() => requestAnimationFrame(() => { if (parent !== self) parent.postMessage('gitlife:ready', '*'); })); };
 
@@ -71,7 +74,7 @@ const G = (() => {
       const real = last ? Math.min(0.5, (now - last) / 1000) : 1 / 60;
       last = now; begun ||= now;
       if (now - begun > 1000) slow = real > 0.03 ? slow + real : Math.max(0, slow - real);
-      if (slow > 0.3) { slow = 0; if (!lite) lite = true; else moving = Math.max(least(), (moving || full()) * 0.75); }
+      if (slow > 0.3) { slow = 0; if (!lite) lite = true; else if (used) moving = Math.max(least(), (moving || full()) * 0.75); }
       set(Math.min(full(), moving || full()));
       const answer = paint(real, false);
       if (gl?.fenceSync) { fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); }
