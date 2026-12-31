@@ -262,11 +262,17 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; }
   /* ---- The first visit: say that there is more ---- */
   const hint = $('#hint');
   const known = { get: () => { try { return localStorage.getItem('gitlife-known'); } catch { return null; } }, set: () => { try { localStorage.setItem('gitlife-known', '1'); } catch {} } };
+  let quiet = 0;
   function learned() { hint.hidden = true; document.body.classList.remove('nudge'); known.set(); }
   if (!known.get()) {
     hint.querySelector('p').textContent = `This is 1 of ${designs.length} designs. See them all here, or press Next.`;
-    setTimeout(() => { if (!known.get() && !gallery.open && !Crazy.busy) hint.hidden = false; }, 6000);
-    setTimeout(() => { hint.hidden = true; if (!known.get()) document.body.classList.add('nudge'); }, 20000);
+    const say = () => {
+      if (known.get()) return;
+      if (gallery.open || Crazy.busy || Date.now() < quiet) { setTimeout(say, 1000); return; }   // never over the fun
+      hint.hidden = false;
+      setTimeout(() => { hint.hidden = true; if (!known.get()) document.body.classList.add('nudge'); }, 14000);
+    };
+    setTimeout(say, 6000);
   }
   hint.querySelector('button').addEventListener('click', learned);
 
@@ -305,7 +311,7 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; }
       go(1); await wait(100);
     }
   }
-  $('#crazy').addEventListener('click', () => { if (document.body.classList.contains('party')) stopParty(); else crazy(); });
+  $('#crazy').addEventListener('click', () => { hint.hidden = true; quiet = Date.now() + 9000; if (document.body.classList.contains('party')) stopParty(); else crazy(); });
   $('#party').addEventListener('click', () => { gallery.close(); startParty(); });
   addEventListener('keydown', (event) => { if (event.key === 'Escape') { stopParty(); Crazy.stop(); } });
 

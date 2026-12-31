@@ -209,6 +209,9 @@
       }
       .tag {
         filter: drop-shadow(0 3px 2px var(--drop));
+        touch-action: pan-y;
+        user-select: none;
+        -webkit-user-select: none;
       }
       .tag-n {
         font: 600 var(--t1) / 24px var(--body);
@@ -226,12 +229,10 @@
       .tag.plus::before {
         background-color: var(--marigold);
       }
-      .tag.plus .tag-n::after {
-        content: ' +1';
-      }
       .tag.flat {
         position: relative;
         flex: none;
+        touch-action: auto;
       }
       .tag.flat::after {
         display: none;
@@ -898,6 +899,82 @@
         #years {
           gap: 0;
           justify-content: space-between;
+        }
+      }
+      /* a phone on its side: the table and all controls next to each other, on one screen */
+      @media (min-width: 640px) and (max-width: 1199px) and (max-height: 500px) {
+        .stall {
+          --edge: var(--s4);
+          --scene: max(100svh, 320px);
+          --side: 320px;
+          grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) var(--side);
+          height: var(--scene);
+        }
+        .table {
+          grid-row: 1 / 3;
+          margin: 0 12px 0 0;
+        }
+        .shelf::before {
+          left: auto;
+          right: var(--side);
+          top: 0;
+          width: 12px;
+          height: var(--scene);
+          background: radial-gradient(6px 9px at 100% 50%, #d8195f 94%, transparent),
+            radial-gradient(11px 16px at 100% 50%, var(--marigold) 95%, var(--deep));
+          background-size: 12px 32px;
+          box-shadow: none;
+        }
+        h1 {
+          font-size: var(--t3);
+        }
+        #say,
+        #hint {
+          min-height: 40px; /* two lines */
+          margin-top: var(--s1);
+          font-size: var(--t1);
+          line-height: 20px;
+        }
+        .ledge {
+          padding-top: var(--s2);
+        }
+        .time {
+          display: flex;
+          flex-direction: column;
+          justify-content: flex-end;
+          padding-bottom: 0;
+        }
+        #years {
+          padding-bottom: calc(44px + var(--s4));
+        }
+        .scoop {
+          --full: 28px;
+          min-width: 44px;
+        }
+        .scoop .word {
+          padding: 0 var(--s1);
+        }
+        .word-btn {
+          padding: 0 var(--s1);
+          white-space: nowrap;
+        }
+        .hands {
+          margin-left: calc(var(--s1) * -1);
+        }
+        .acts {
+          margin-right: calc(var(--s1) * -1);
+        }
+        .word-btn::after {
+          left: 0;
+          right: 0;
+        }
+        #commit,
+        #tour {
+          bottom: var(--s2);
+          min-width: 0;
+          padding: 0 var(--s1);
+          font-size: var(--t1);
+          width: calc(var(--side) / 2 - var(--s4) - var(--s1));
         }
       }
       @media (min-width: 600px) and (max-width: 1199px) {
@@ -1642,6 +1719,7 @@ void main(){ vec2 q = gl_PointCoord*2.-1.; float r = dot(q,q); if (r>1.) discard
         for (let k = 0, g = 0; left > 0 && g < 4e6; k = (k + 7919) % m, g++) if (z0 - starts[k] > -3 - g / m && push(cells[k], mat)) left--;
       }
       const state = { year: LAST, pick: null }; // pick: a language, 'gold', 'white' or null for everything
+      const played = new Uint16Array(MATS); // commits played on every heap; a newly built table shows the true numbers again
       let place = null; // positions in use now
       // Gold fills its main hill first. The other hills start when the main one has its full size.
       let goldAt = [];
@@ -1657,6 +1735,7 @@ void main(){ vec2 q = gl_PointCoord*2.-1.; float r = dot(q,q); if (r>1.) discard
       function build() {
         H.fill(0);
         film.fill(0);
+        played.fill(0);
         home ||= calmLayout();
         place = state.pick ? stageLayout(state.pick) : home;
         goldAt = place.gold.map(() => 0);
@@ -1778,6 +1857,8 @@ void main(){ vec2 q = gl_PointCoord*2.-1.; float r = dot(q,q); if (r>1.) discard
       let flip = 0,
         awake = 0;
       function slide(T1, T2) {
+        // T1: how much higher a place may be than its straight neighbours, T2: than the diagonal ones.
+        // About 1.4 times T1 keeps the heaps round. A half goes to every second column.
         const t = act;
         act = nxt;
         nxt = t;
@@ -1791,6 +1872,8 @@ void main(){ vec2 q = gl_PointCoord*2.-1.; float r = dot(q,q); if (r>1.) discard
           a = act,
           top = HM,
           st = flip & 7,
+          low = Math.floor(T2),
+          half = Math.ceil(T2) - low,
           off = NX.map((x, k) => x + NZ[k] * w);
         for (let cj = 0; cj < CZ; cj++)
           for (let ci = 0; ci < CW; ci++) {
@@ -1807,6 +1890,7 @@ void main(){ vec2 q = gl_PointCoord*2.-1.; float r = dot(q,q); if (r>1.) discard
                   i = z * w + x,
                   n0 = h[i];
                 if (n0 <= T1) continue;
+                const diagonal = low + (x & half);
                 const edge = x === 0 || z === 0 || x === w - 1 || z === d - 1;
                 let best = -1,
                   ex = 0;
@@ -1818,7 +1902,7 @@ void main(){ vec2 q = gl_PointCoord*2.-1.; float r = dot(q,q); if (r>1.) discard
                     if (nx < 0 || nz < 0 || nx >= w || nz >= d) continue;
                   }
                   const j = i + off[q],
-                    over = n0 - h[j] - (q < 4 ? T1 : T2);
+                    over = n0 - h[j] - (q < 4 ? T1 : diagonal);
                   if (over > ex) {
                     ex = over;
                     best = j;
@@ -1855,7 +1939,7 @@ void main(){ vec2 q = gl_PointCoord*2.-1.; float r = dot(q,q); if (r>1.) discard
         puffs = { n: 0, a: new Float32Array(MAXD * 11) }; // x y z size r g b a vx vy vz
       const dots = new Float32Array((MAXG + MAXD) * 8),
         lin = v => v * v;
-      function grain(x, y, z, m, vx, vy, vz) {
+      function grain(x, y, z, m, vx, vy, vz, size = 1) {
         if (air.n >= MAXG || reduced || (airShare < 1 && Math.random() > airShare)) return;
         const o = air.n++ * 11,
           a = air.a,
@@ -1863,7 +1947,7 @@ void main(){ vec2 q = gl_PointCoord*2.-1.; float r = dot(q,q); if (r>1.) discard
         a[o] = x;
         a[o + 1] = y;
         a[o + 2] = z;
-        a[o + 3] = (narrow ? 1.2 : 1.5) + Math.random() * 1.1;
+        a[o + 3] = ((narrow ? 1.2 : 1.5) + Math.random() * 1.1) * size;
         for (let c = 0; c < 3; c++) a[o + 4 + c] = Math.pow(lin(matC[m * 4 + c] / 255) * 1.5 * k, 0.4545);
         a[o + 7] = 1;
         a[o + 8] = vx;
@@ -1929,7 +2013,7 @@ void main(){ vec2 q = gl_PointCoord*2.-1.; float r = dot(q,q); if (r>1.) discard
         // kind: 'pour', 'sink' or 'wind'; from: the year that lies there already
         closeCard(false);
         tr = null;
-        flows.length = 0;
+        flows.length = falls.length = 0; // a pinch in the air belongs to the old table
         dropScoop();
         const hA = hV.slice(),
           cA = cV.slice(),
@@ -1985,8 +2069,15 @@ void main(){ vec2 q = gl_PointCoord*2.-1.; float r = dot(q,q); if (r>1.) discard
       }
       function runChange(dt) {
         const T = tr,
-          u = Math.min(1, (T.t += dt / T.dur)),
-          A = T.hA,
+          u = Math.min(1, (T.t += dt / T.dur));
+        if (T.kind === 'camel') runCamel(T, dt);
+        else blend(T, u);
+        full = true;
+        if (u >= 1) settle();
+      }
+      function blend(T, u) {
+        // the picture between the old table (A) and the new one (B)
+        const A = T.hA,
           B = hD,
           a32 = new Uint32Array(T.cA.buffer),
           b32 = new Uint32Array(cD.buffer),
@@ -2094,8 +2185,6 @@ void main(){ vec2 q = gl_PointCoord*2.-1.; float r = dot(q,q); if (r>1.) discard
                 puff((i % W) + X0, hV[i * 2], ((i / W) | 0) + Z0, T.topA[i], 5 + Math.random() * 8, 0.12);
             }
         }
-        full = true;
-        if (u >= 1) settle();
       }
       function settle() {
         if (!tr) return;
@@ -2107,6 +2196,350 @@ void main(){ vec2 q = gl_PointCoord*2.-1.; float r = dot(q,q); if (r>1.) discard
         tagsNow();
         if (done) done();
         ask();
+      }
+
+      // ---------- go crazy: the gold heap was a camel all the time ----------
+      // The site around this page can ask for it. The camel is one more relief of powder over the real table, which keeps
+      // every grain. So any touch can end it at once, and afterwards everything lies where it was.
+      const SHOW = { rise: 0.35, legs: 0.85, head: 1.3, eye: 1.85, dance: 2.55, beat: 0.34, hops: 4, shake: 4.05, calm: 5.05, end: 5.9 };
+      SHOW.lands = [0, 1, 2, 3].map(k => SHOW.legs + 0.14 + k * 0.1).concat([1, 2, 3, 4].map(k => SHOW.dance + k * SHOW.beat));
+      function camelTime() {
+        stopTour();
+        if (tr) settle();
+        ptr.down = ptr.on = false;
+        closeCard(false);
+        emptyScoop();
+        showTable();
+        hideTags();
+        used = true;
+        surface(0, 0, W - 1, Z - 1);
+        hV = hD.slice();
+        cV = cD.slice();
+        const dye = lang => langs.find(l => l.name === lang)?.list[0].i ?? WHITE,
+          words = [sayEl.textContent, table.classList.contains('told')],
+          half = unproject(sw, (sh + ledge) / 2)[0],
+          S = Math.min(half / 68, ((Z - 8) * cam.s) / 106), // cells for one step of the drawing below
+          ox = clamp(home.gold[0][0], 49 * S - half, half - 84 * S),
+          oz = Math.min(Z0 + Z / 2 + (8 * S) / cam.s, Z0 + Z - (54 * S) / cam.s),
+          gold = new Float32Array(N), // how much of each place is gold: this part gets up and walks
+          ray = new Uint8Array(N),
+          reach = new Float32Array(N),
+          coats = [...langs.filter(l => l.name !== 'Other').map(l => l.list[0].i), GOLD, WHITE],
+          gold32 = new Uint32Array(matC.buffer)[GOLD] & 0xffffff,
+          a32 = new Uint32Array(cD.buffer);
+        // where the powder lands that the camel shakes off: rays in all colours, up to the edges of the table
+        for (let j = 0, i = 0; j < Z; j++)
+          for (let k = 0; k < W; k++, i++) {
+            const x = k + X0 - ox,
+              z = j + Z0 - oz,
+              a = (Math.atan2(z / cam.s, x) / 6.2832 + 0.5) * 39 + wave[i] * 0.22;
+            if (H[i]) {
+              let n = 0;
+              for (let q = i * HM, end = q + H[i]; q < end; q++) if (col[q] === GOLD) n++;
+              gold[i] = n / H[i];
+            } else if ((a32[i] & 0xffffff) === gold32) gold[i] = 1; // gold dust on the bare table
+            ray[i] = coats[((a | 0) * 5) % coats.length];
+            reach[i] = Math.hypot(x, z / cam.s) / (W * 0.6) + 0.16 * Math.cos(a * 6.2832) + jit[i] * 0.2;
+          }
+        tr = {
+          kind: 'camel',
+          t: 0,
+          dur: SHOW.end,
+          gold,
+          ray,
+          reach,
+          S,
+          ox,
+          oz,
+          h: new Float32Array(N),
+          m: new Uint8Array(N),
+          landed: 0,
+          coat: {
+            pink: dye('TypeScript'),
+            blue: dye('Dart'),
+            yellow: dye('JavaScript'),
+            red: dye('Python'),
+            green: dye('AutoHotkey'),
+            black: dye('Other'),
+          },
+          done() {
+            sayEl.textContent = words[0];
+            table.classList.toggle('told', words[1]);
+          },
+        };
+        sayEl.textContent = 'Oh. The gold heap is a camel.';
+        table.classList.add('told');
+        ask();
+      }
+      function shapeCamel(T, t) {
+        // Drawn in steps of its own: the body lies around 0, the feet stand on 50, right is where it looks.
+        // Every part is a soft lump. The highest grain of all parts is the one that shows, with its colour.
+        const { S, ox, oz, h, m, coat } = T,
+          Sz = S / cam.s,
+          w = W;
+        const go = (a, b) => ease(clamp((t - a) / (b - a), 0, 1)),
+          pop = (a, d) => {
+            const x = clamp((t - a) / d, 0, 1) - 1; // a little too far, then back
+            return 1 + 2.9 * x * x * x + 1.9 * x * x;
+          },
+          away = go(SHOW.calm, SHOW.calm + 0.5),
+          beats = (t - SHOW.dance) / SHOW.beat,
+          hop = beats > 0 && beats < SHOW.hops ? Math.sin(Math.PI * (beats % 1)) : 0,
+          side = Math.floor(beats) % 2 ? -1 : 1,
+          wet = go(SHOW.shake, SHOW.shake + 0.2) * (1 - go(SHOW.calm - 0.2, SHOW.calm)),
+          sway = x => wet * 3.4 * Math.sin(t * 40 - x * 0.09), // the wave runs from the nose to the tail
+          bob = -6 * hop + 1.6 * Math.sin(t * 9) * (1 - wet) * go(SHOW.head, SHOW.eye);
+        let tint = 0;
+        const area = (xa, ya, xb, yb, rise) => {
+          const i0 = Math.max(0, Math.ceil(ox + xa * S - X0)),
+            i1 = Math.min(w - 1, Math.floor(ox + xb * S - X0)),
+            j0 = Math.max(0, Math.ceil(oz + ya * Sz - Z0)),
+            j1 = Math.min(Z - 1, Math.floor(oz + yb * Sz - Z0));
+          for (let j = j0; j <= j1; j++) {
+            const y = (j + Z0 - oz) / Sz;
+            for (let i = i0, o = j * w + i0; i <= i1; i++, o++) {
+              const e = rise((i + X0 - ox) / S, y);
+              if (e > h[o]) {
+                h[o] = e;
+                m[o] = tint;
+              }
+            }
+          }
+        };
+        // base: how high the part lies, up: how round it is, dye: a colour or a pattern
+        const egg = (cx, cy, rx, ry, base, up, dye, turn = 0) => {
+          cx += sway(cx);
+          const c = Math.cos(turn),
+            s = Math.sin(turn),
+            r = Math.max(rx, ry);
+          if (r <= 0) return;
+          area(cx - r, cy - r, cx + r, cy + r, (x, y) => {
+            const u = ((x - cx) * c + (y - cy) * s) / rx,
+              v = ((y - cy) * c - (x - cx) * s) / ry,
+              d = 1 - u * u - v * v;
+            if (d <= 0) return 0;
+            tint = dye.call ? dye(u, v) : dye;
+            return base * Math.min(1, d * 5) + up * Math.sqrt(d);
+          });
+        };
+        const limb = (x0, y0, r0, x1, y1, r1, base, up, dye) => {
+          x0 += sway(x0);
+          x1 += sway(x1);
+          const dx = x1 - x0,
+            dy = y1 - y0,
+            l = dx * dx + dy * dy || 1,
+            r = Math.max(r0, r1);
+          area(Math.min(x0, x1) - r, Math.min(y0, y1) - r, Math.max(x0, x1) + r, Math.max(y0, y1) + r, (x, y) => {
+            const k = clamp(((x - x0) * dx + (y - y0) * dy) / l, 0, 1),
+              q = mix(r0, r1, k),
+              ex = x - x0 - k * dx,
+              ey = y - y0 - k * dy,
+              d = 1 - (ex * ex + ey * ey) / (q * q);
+            if (d <= 0) return 0;
+            tint = dye.call ? dye(k) : dye;
+            return base * Math.min(1, d * 5) + up * q * Math.sqrt(d);
+          });
+        };
+        h.fill(0);
+        const { pink, blue, yellow, red, green, black } = coat;
+
+        // legs: one after the other they come out, the feet stay on the ground, two of them kick on every beat
+        [
+          [-27, -31, 1, -1],
+          [24, 27, 1, 1],
+          [-19, -20, 7, 1],
+          [17, 18, 7, -1],
+        ].forEach(([hx, fx, base, kick], k) => {
+          const out = pop(SHOW.legs + k * 0.1, 0.22) * (1 - away),
+            up = kick === side ? hop : 0,
+            y0 = 10 + bob,
+            y1 = mix(y0, 49, Math.max(0, out)) - up * 13,
+            x1 = fx + up * 9 * kick,
+            bend = Math.sqrt(Math.max(0, 420 - ((y1 - y0) / 2) ** 2)) * 0.55 * out * (hx < 0 ? -1 : 1),
+            kx = (hx + x1) / 2 + bend,
+            ky = (y0 + y1) / 2;
+          if (out < 0.05) return;
+          limb(hx, y0, 6.4, kx, ky, 3.6, base, 1, GOLD);
+          egg(kx, ky, 4.3, 4.3, base, 5, GOLD);
+          limb(kx, ky, 3.4, x1, y1, 2.9, base, 1, q =>
+            q > 0.62 && q < 0.7 ? yellow : q > 0.7 && q < 0.82 ? pink : q > 0.82 && q < 0.9 ? blue : GOLD,
+          );
+          egg(x1 + 1.4, y1 + 0.6, 6, 3.3, base, 4, GOLD);
+        });
+
+        // body, three humps where the three gold hills lie, and a blanket with tassels
+        const b = bob * 0.9,
+          fat = 1 + 0.05 * hop;
+        limb(-36, -1 + b, 1.9, -43 - 3 * Math.sin(t * 8), 12 + b, 1.5, 3, 1, GOLD);
+        egg(-43.5 - 3.4 * Math.sin(t * 8), 15 + b, 2.6, 4.4, 3, 3, black);
+        egg(-23, 1 + b, 16, 15.5, 2, 11, GOLD);
+        egg(20, b, 16.5, 16, 2, 11, GOLD);
+        egg(-1, 3 + b, 32, 14.5 * fat, 2, 13, GOLD);
+        egg(-20, -13 + b * 1.5, 11.5, 14, 2, 11, GOLD, -0.12);
+        egg(0, -18 + b * 1.8, 13, 19, 2, 14, GOLD);
+        egg(20, -13 + b * 1.5, 11, 13, 2, 11, GOLD, 0.12);
+        const drape = go(SHOW.legs + 0.2, SHOW.head) * (1 - away);
+        if (drape > 0.02) {
+          egg(-0.5, 2.5 + b, 16 * drape, 15.5 * drape, 11, 6, (u, v) => {
+            const r = Math.hypot(u, v),
+              a = Math.atan2(v, u);
+            return r > 0.86 ? yellow : r > 0.74 ? blue : r < 0.2 ? yellow : r < 0.2 + 0.32 * Math.abs(Math.cos(a * 4)) ? WHITE : pink;
+          });
+          for (let k = 0; k < 7; k++) {
+            const a = 0.35 + k * 0.407,
+              x = -0.5 + Math.cos(a) * 15.6 * drape,
+              y = 2.5 + b + Math.sin(a) * 15 * drape;
+            egg(x + 1.2 * Math.sin(t * 11 + k), y + 2.2, 1.9, 2.9, 9, 3, k % 2 ? green : red);
+          }
+        }
+
+        // neck and head
+        const long = pop(SHOW.head, 0.4) * (1 - away);
+        if (long > 0.05) {
+          const nod = -5 * Math.sin(Math.PI * (beats % 1)) * (hop ? 1 : 0),
+            swing = wet * Math.sin(t * 40) * 3,
+            at = (x, y) => [mix(28, x, long), mix(-2, y, long) + b],
+            path = [at(28, -1), at(38, 5), at(47, 0), at(52, -12 + nod * 0.4), at(54 + swing, -27 + nod)],
+            thick = [10, 8, 6.4, 5.4, 5.2],
+            rings = [null, [pink, yellow], null, [blue, WHITE], [red, green]];
+          for (let k = 1; k < path.length; k++)
+            limb(...path[k - 1], thick[k - 1], ...path[k], thick[k], 2 + k * 0.7, 0.9, q =>
+              rings[k] && q > 0.35 && q < 0.8 ? rings[k][q > 0.5 && q < 0.65 ? 1 : 0] : GOLD,
+            );
+          const [hx, hy] = path[4],
+            F = 1.4, // a head a little too large, as in a drawing for children
+            chew = t > SHOW.eye && t < SHOW.dance ? Math.sin((t - SHOW.eye) * 18) : 0,
+            open = Math.max(wet * 3.2, hop * 2.6, Math.abs(chew) * 1.4),
+            face = (x, y) => [hx + x * F, hy + y * F];
+          limb(...face(-2.4, -4), 3, ...face(-5.6 - hop * 2, -8.6 - wet * 3), 1.5, 4, 1, GOLD);
+          egg(...face(1.6, -6), 3.6 * F, 2.8 * F, 5, 4, pink);
+          egg(...face(12 + chew * 2, 3.6 + open), 6 * F, 2.4 * F, 1, 5, GOLD, 0.12);
+          if (wet > 0.1)
+            limb(...face(14, 3.4 + open * 0.4), 2.4, ...face(17 + 2.4 * Math.sin(t * 33), 8.5 + 2.4 * Math.cos(t * 40)), 3, 4, 1, pink); // the tongue has its own plans
+          const strap = (u, v) =>
+            (u - 0.52) ** 2 + (v - 0.2) ** 2 < 0.028
+              ? yellow
+              : Math.abs(u - 0.52) < 0.09 || (u < 0.5 && Math.abs(v - 0.2) < 0.11)
+                ? red
+                : GOLD;
+          egg(...face(4.5, -1.2), 10 * F, 6.2 * F, 3, 10, strap, 0.12);
+          egg(
+            ...face(14.4, 0.2),
+            6 * F,
+            4.5 * F,
+            3,
+            9,
+            (u, v) => (((u - 0.55) / 0.17) ** 2 + ((v + 0.1) / 0.2) ** 2 < 1 ? black : GOLD),
+            0.18,
+          );
+          // a bored eye: the lid opens only half, and it blinks
+          const sleepy = Math.abs(t - SHOW.eye - 0.45) < 0.07 || wet > 0.5 ? 0 : go(SHOW.eye - 0.15, SHOW.eye),
+            lid = 0.75 - sleepy * 0.95,
+            [ex, ey] = face(3, -3);
+          egg(ex, ey, 3.9 * F, 3.6 * F, 12, 3, (u, v) =>
+            v < lid ? GOLD : v < lid + 0.2 || (u - 0.18) ** 2 + (v - 0.3) ** 2 < 0.15 ? black : WHITE,
+          );
+          for (let k = -1; k < 2; k++)
+            limb(
+              ex + (k * 2 + 0.4) * F,
+              ey + lid * 3 * F,
+              0.6,
+              ex + (k * 3.2 + 0.8) * F,
+              ey + (lid * 3 - 3 + Math.abs(k) * 0.7) * F,
+              0.5,
+              14.5,
+              1,
+              black,
+            );
+        }
+        return wet; // how hard it shakes itself now
+      }
+      function runCamel(T, dt) {
+        const t = T.t * T.dur,
+          wet = shapeCamel(T, t),
+          { S, ox, oz, h, m, gold, ray, reach } = T,
+          w = W,
+          n = N,
+          hv = hV,
+          a32 = new Uint32Array(cD.buffer),
+          v32 = new Uint32Array(cV.buffer),
+          dye32 = new Uint32Array(matC.buffer),
+          span = (a, b) => ease(clamp((t - a) / (b - a), 0, 1)),
+          up = span(SHOW.rise, SHOW.legs + 0.1) * (1 - span(SHOW.calm + 0.35, SHOW.end)), // how much of the gold is a camel now
+          spread = span(SHOW.shake + 0.1, SHOW.calm - 0.1) * 1.5,
+          fade = 1 - span(SHOW.calm + 0.1, SHOW.end - 0.05),
+          tremble = 1 + 0.12 * Math.sin(t * 50) * (1 - span(SHOW.rise, SHOW.legs)) * Math.min(1, t * 6),
+          jump = new Float32Array(w).fill(1);
+        // every step of the camel runs through the table, and the other heaps jump
+        for (const at of SHOW.lands) {
+          const age = t - at;
+          if (age > 0 && age < 0.45)
+            for (let k = 0; k < w; k++) {
+              const late = age - Math.abs(k + X0 - ox) * 0.0007;
+              if (late > 0 && late < 0.24) jump[k] += 0.55 * Math.sin((late / 0.24) * 3.1416);
+            }
+        }
+        for (let i = 0, k = 0; i < n; i++) {
+          const left = 1 - up * gold[i],
+            r = hD[i * 2] * left * (gold[i] > 0.5 ? tremble : jump[k]),
+            c = h[i] * S * up,
+            thin = reach[i] < spread ? (0.4 + jit[i] * 1.2) * fade : 0;
+          if (c > r && c > 0.3) {
+            hv[i * 2] = c + wave[i] * 0.35;
+            hv[i * 2 + 1] = 1;
+            v32[i] = dye32[m[i]];
+          } else if (thin > r) {
+            hv[i * 2] = thin;
+            hv[i * 2 + 1] = Math.max(thin, hD[i * 2 + 1]);
+            v32[i] = dye32[ray[i]];
+          } else {
+            hv[i * 2] = r;
+            hv[i * 2 + 1] = hD[i * 2 + 1] * left;
+            v32[i] = a32[i];
+          }
+          if (++k === w) k = 0;
+        }
+        // dust under the feet, and a storm of all colours when it shakes itself
+        while (T.landed < SHOW.lands.length && t > SHOW.lands[T.landed]) {
+          T.landed++;
+          for (let k = 0; k < 14; k++) {
+            const x = ox + (Math.random() * 62 - 32) * S,
+              v = Math.random() * 2 - 1;
+            puff(x, 2, oz + (50 * S) / cam.s, GOLD, 4 + Math.random() * 7, 0.3, v * 90, 12, -20);
+            grain(
+              x,
+              3,
+              oz + (48 * S) / cam.s,
+              ray[(Math.random() * n) | 0],
+              v * 120,
+              60 + Math.random() * 60,
+              -30 + Math.random() * 40,
+              1.8,
+            );
+          }
+        }
+        for (let k = wet > 0.2 ? (narrow ? 200 : 420) * Math.min(4, dt * 60) : 0; k > 0; k--) {
+          const i = (Math.random() * n) | 0;
+          if (h[i] < 8) continue;
+          const x = (i % w) + X0,
+            z = ((i / w) | 0) + Z0,
+            a = Math.random() * 6.2832,
+            v = 90 + Math.random() * 260,
+            g = ray[(Math.random() * n) | 0];
+          for (let q = 0; q < 3; q++)
+            grain(
+              x,
+              hv[i * 2] + 2,
+              z,
+              g,
+              Math.cos(a) * v * (0.7 + q * 0.2),
+              40 + Math.random() * 110,
+              Math.sin(a) * v * 0.7,
+              narrow ? 1.4 : 1.8,
+            );
+          if (Math.random() < 0.16)
+            puff(x, hv[i * 2] + 3, z, g, 9 + Math.random() * 16, 0.3, Math.cos(a) * v * 0.6, 16, Math.sin(a) * v * 0.4);
+        }
       }
 
       let messy = false; // true once the visitor has moved powder
@@ -2134,6 +2567,11 @@ void main(){ vec2 q = gl_PointCoord*2.-1.; float r = dot(q,q); if (r>1.) discard
         messy = false;
         change({}, 'wind');
       }
+      function showTable() {
+        // on a small screen the button that moves the powder can be far below it
+        const top = table.getBoundingClientRect().top;
+        if (top < -ledge || top > innerHeight / 2) scrollTo({ top: scrollY + top, behavior: reduced ? 'auto' : 'smooth' });
+      }
       function clearTable() {
         H.fill(0);
         film.fill(0);
@@ -2159,6 +2597,7 @@ void main(){ vec2 q = gl_PointCoord*2.-1.; float r = dot(q,q); if (r>1.) discard
       // ---------- hands on the powder ----------
       let tool = 'draw',
         scoopLoad = [],
+        hole = null, // where the scoop was filled, and how high the powder stood before
         flows = [];
       const landed = (i, g) => {
         // lay one grain at this cell, or at the nearest free place around it
@@ -2267,11 +2706,13 @@ void main(){ vec2 q = gl_PointCoord*2.-1.; float r = dot(q,q); if (r>1.) discard
             puff((o % W) + X0, H[o] / GZ + 2, ((o / W) | 0) + Z0, g, 9 + Math.random() * 10, 0.3, ux * 70, 9, uz * 70);
         }
       }
-      const scoopEl = $('#carry');
+      const scoopEl = $('#carry'),
+        mouth = () => (narrow ? 9 : 13); // half the width of the scoop
       function dig(x, z) {
-        const r = narrow ? 9 : 13,
+        const r = mouth(),
           c = cell(x, z),
           top = c < 0 ? 0 : H[c];
+        hole = { x, z, was: H.slice() };
         for (let j = -r; j <= r; j++)
           for (let i = -r; i <= r; i++) {
             const d = (i * i + j * j) / (r * r);
@@ -2287,6 +2728,10 @@ void main(){ vec2 q = gl_PointCoord*2.-1.; float r = dot(q,q); if (r>1.) discard
             if (any) changed(o);
           }
         scoopLoad.reverse();
+        const inside = new Map();
+        for (const g of scoopLoad) inside.set(g, (inside.get(g) || 0) + 1);
+        scoopEl.hidden = !scoopLoad.length;
+        if (scoopLoad.length) fillScoop($('canvas', scoopEl), [...inside]);
       }
       function drip(x, z, n) {
         const i0 = inGrid(x, z),
@@ -2302,19 +2747,45 @@ void main(){ vec2 q = gl_PointCoord*2.-1.; float r = dot(q,q); if (r>1.) discard
         scoopLoad = [];
         scoopEl.hidden = true;
       }
-      let shakeT = 0,
-        shakes = 0;
+      function emptyScoop() {
+        // The table keeps every grain: all that is still in the scoop lies down at once.
+        const { x, z } = flows.at(-1) || { x: ptr.wx, z: ptr.wz },
+          r = mouth();
+        if (!scoopLoad.length) return;
+        if (Math.hypot(x - hole.x, z - hole.z) < r)
+          // over its own hole it closes the hole again, layer by layer up to the old height
+          for (let more = true; more; ) {
+            more = false;
+            for (let j = -3 * r; j <= 3 * r; j++)
+              for (let i = -3 * r; i <= 3 * r; i++) {
+                const o = cell(hole.x + i, hole.z + j);
+                if (o < 0 || H[o] >= hole.was[o] || !scoopLoad.length) continue;
+                push(o, scoopLoad.pop());
+                changed(o);
+                more = true;
+              }
+          }
+        while (scoopLoad.length) {
+          const a = Math.random() * 6.2832,
+            q = r * Math.sqrt(1 - Math.sqrt(Math.random())); // a low heap, highest in the middle
+          landed(inGrid(x + Math.cos(a) * q, z + Math.sin(a) * q), scoopLoad.pop());
+        }
+        for (let k = 0; k < 40 && (!k || awake); k++) slide(3, 4);
+        flows.length = 0;
+        scoopEl.hidden = true;
+      }
+      let shakeT = 0;
+      const shaken = () => slide(1, 1.5); // never below 1: a lone grain would run to the border of its region, and lines appear there
       function shake() {
         stopTour();
         if (tr) settle();
         closeCard(false);
         messy = true;
-        shakes = Math.min(3, shakes + 1);
         nxt.fill(1);
         if (reduced || !gl) {
           for (let k = 0; k < 70; k++) {
             nxt.fill(1);
-            slide(Math.max(0, 2 - shakes), Math.max(1, 3 - shakes));
+            shaken();
           }
           dx0 = dz0 = 0;
           dx1 = W - 1;
@@ -2355,7 +2826,7 @@ void main(){ vec2 q = gl_PointCoord*2.-1.; float r = dot(q,q); if (r>1.) discard
       function pick(sx, sy) {
         // which grain lies under this point of the screen
         if (!H || sy < 0 || sy > sh) return null;
-        for (let h = HM / GZ; h >= 0; h -= 0.5) {
+        for (let h = Math.ceil(HM / GZ); h >= 0; h -= 0.5) {
           const [x, z] = unproject(sx, sy, h),
             i = cell(x, z);
           if (i >= 0 && (hV[i * 2] >= h || h === 0)) {
@@ -2370,14 +2841,38 @@ void main(){ vec2 q = gl_PointCoord*2.-1.; float r = dot(q,q); if (r>1.) discard
         }
         return null;
       }
-      const ptr = { x: 0, y: 0, lx: 0, lz: 0, down: false, on: false, t: 0, moved: 0, hit: null, wx: 0, wz: 0, dx: 0, dz: 0, id: null };
+      const ptr = {
+        x: 0,
+        y: 0,
+        lx: 0,
+        lz: 0,
+        down: false,
+        on: false,
+        tag: null,
+        t: 0,
+        moved: 0,
+        hit: null,
+        wx: 0,
+        wz: 0,
+        dx: 0,
+        dz: 0,
+        ox: 0,
+        oy: 0, // from the finger to the foot of the pressed tag
+        id: null,
+        spent: false, // true once this press has worked in the powder
+      };
       const local = e => {
         const b = canvas.getBoundingClientRect();
         ptr.x = e.clientX - b.left;
         ptr.y = e.clientY - b.top;
       };
+      const hand = () => {
+        // where the hand works; from a tag it glides from the foot of the stick to the finger
+        const k = Math.max(0, 1 - ptr.moved / 160);
+        return [ptr.x + ptr.ox * k, ptr.y + ptr.oy * k];
+      };
       const work = () => {
-        const p = pick(ptr.x, ptr.y);
+        const p = pick(...hand());
         if (p) {
           ptr.dx = p.x - ptr.wx;
           ptr.dz = p.z - ptr.wz;
@@ -2386,21 +2881,28 @@ void main(){ vec2 q = gl_PointCoord*2.-1.; float r = dot(q,q); if (r>1.) discard
         }
         return p;
       };
+      const hold = e => {
+        try {
+          e.setPointerCapture(ptr.id);
+        } catch {} // the finger is already gone
+      };
       function begin() {
-        ptr.on = true;
+        // from here the hand works in the powder; a press on a tag goes over to the table
+        ptr.on = ptr.spent = true;
         messy = true;
-        shakes = 0;
+        hold(canvas);
         closeCard(false);
-        if (tool === 'scoop' && ptr.hit) {
-          dig(ptr.hit.x, ptr.hit.z);
-          scoopEl.hidden = !scoopLoad.length;
-        }
+        if (!ptr.hit) return;
+        if (tool === 'scoop') dig(ptr.hit.x, ptr.hit.z);
+        if (tool === 'blow') blow(ptr.hit.x, ptr.hit.z, 0, 0, 2);
       }
       const lift = (e, cancel) => {
         if (!ptr.down || e.pointerId !== ptr.id) return;
+        const tap = !cancel && !ptr.on && !ptr.tag && ptr.moved <= 6;
+        if (tap && tool !== 'draw') begin(); // a short tap is one breath or one scoop
         if (ptr.on && ptr.fresh) hands(performance.now());
         ptr.down = false;
-        if (!ptr.on && !cancel && ptr.moved <= 6) {
+        if (tap && tool === 'draw') {
           const m = ptr.hit ? ptr.hit.m : -1;
           if (m >= 0) openCard(m, null);
           else closeCard(false);
@@ -2410,32 +2912,39 @@ void main(){ vec2 q = gl_PointCoord*2.-1.; float r = dot(q,q); if (r>1.) discard
         ask();
       };
       function bindHands() {
-        canvas.addEventListener('pointerdown', e => {
-          if (e.button || (ptr.down && e.pointerId !== ptr.id)) return;
+        // The tags stand in the middle of the heaps, just where one grabs, so a press on a tag can become a stroke too.
+        // It pulls the stick of the tag through its heap: the tag itself may hang above the bare table behind it.
+        table.addEventListener('pointerdown', e => {
+          if (!ptr.down) ptr.spent = false;
+          const tag = e.target.closest('#tags .tag');
+          if ((e.target !== canvas && !tag) || e.button || (ptr.down && e.pointerId !== ptr.id)) return;
           stopTour();
           if (tr) settle();
           local(e);
           ptr.id = e.pointerId;
           ptr.down = true;
-          ptr.on = false;
+          ptr.on = ptr.fresh = false;
+          ptr.tag = tag;
           ptr.t = performance.now();
-          ptr.moved = 0;
-          ptr.hit = pick(ptr.x, ptr.y);
+          ptr.moved = ptr.ox = ptr.oy = 0;
+          if (tag) {
+            const [x, y] = project(...topOf(+tag.dataset.m));
+            ptr.ox = x - ptr.x;
+            ptr.oy = Math.min(y, sh - 4) - ptr.y;
+          }
+          ptr.hit = pick(...hand());
           ptr.sx = ptr.x;
           ptr.sy = ptr.y;
-          if (ptr.hit) {
-            ptr.wx = ptr.hit.x;
-            ptr.wz = ptr.hit.z;
-            ptr.dx = ptr.dz = 0;
-          }
+          ptr.wx = ptr.hit ? ptr.hit.x : NaN; // not on the table yet
+          ptr.wz = ptr.hit ? ptr.hit.z : NaN;
+          ptr.dx = ptr.dz = 0;
           hideHover();
-          try {
-            canvas.setPointerCapture(e.pointerId);
-          } catch {}
+          hold(tag || canvas);
+          if (tool !== 'draw' && !tag && e.pointerType === 'mouse') begin();
           ask();
         });
-        canvas.addEventListener('pointermove', e => {
-          if (ptr.down && e.pointerId !== ptr.id) return;
+        table.addEventListener('pointermove', e => {
+          if (ptr.down ? e.pointerId !== ptr.id : e.target !== canvas) return;
           const ox = ptr.x,
             oy = ptr.y;
           local(e);
@@ -2447,12 +2956,13 @@ void main(){ vec2 q = gl_PointCoord*2.-1.; float r = dot(q,q); if (r>1.) discard
             return;
           }
           ptr.moved = Math.max(ptr.moved, Math.hypot(ptr.x - ptr.sx, ptr.y - ptr.sy));
-          if (!ptr.on && ptr.moved > 6 && (e.pointerType !== 'touch' || Math.abs(ptr.x - ptr.sx) > Math.abs(ptr.y - ptr.sy))) begin(); // an up or down swipe belongs to the page
+          const far = ptr.tag && e.pointerType === 'touch' ? 10 : 6; // a tap on a tag may tremble a little
+          if (!ptr.on && ptr.moved > far && (e.pointerType !== 'touch' || Math.abs(ptr.x - ptr.sx) > Math.abs(ptr.y - ptr.sy))) begin(); // an up or down swipe belongs to the page
           ptr.fresh = true;
           ask();
         });
-        canvas.addEventListener('pointerup', e => lift(e));
-        canvas.addEventListener('pointercancel', e => lift(e, true));
+        table.addEventListener('pointerup', e => lift(e));
+        table.addEventListener('pointercancel', e => lift(e, true));
         canvas.addEventListener('pointerleave', () => {
           if (!ptr.down) hideHover();
         });
@@ -2461,14 +2971,14 @@ void main(){ vec2 q = gl_PointCoord*2.-1.; float r = dot(q,q); if (r>1.) discard
       function hands(now, real = 0.016) {
         // work that goes on while the finger rests; real = seconds since the last picture
         const beat = Math.min(3, real * 60);
-        if (ptr.down && !ptr.on && now - ptr.t > 260 && ptr.hit) begin();
+        if (ptr.down && !ptr.on && tool !== 'draw' && now - ptr.t > 260 && ptr.hit) begin();
         if (ptr.on && ptr.fresh) {
           // the way of the finger since the last picture
           ptr.fresh = false;
           const wx = ptr.wx,
             wz = ptr.wz,
             p = work();
-          if (p && tool === 'draw') {
+          if (p && tool === 'draw' && wx === wx) {
             const r = narrow ? 7 : 9,
               len = Math.hypot(p.x - wx, p.z - wz),
               n = Math.min(16, Math.ceil(len / (r * 0.55)));
@@ -2488,7 +2998,7 @@ void main(){ vec2 q = gl_PointCoord*2.-1.; float r = dot(q,q); if (r>1.) discard
         if (!scoopEl.hidden) {
           if (!scoopLoad.length) scoopEl.hidden = true;
           else {
-            const [x, y] = [ptr.x, ptr.y];
+            const [x, y] = hand();
             scoopEl.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-78%) rotate(${flows.length ? -34 : -12}deg)`;
           }
         }
@@ -2502,7 +3012,7 @@ void main(){ vec2 q = gl_PointCoord*2.-1.; float r = dot(q,q); if (r>1.) discard
                 grain(f.x + (Math.random() - 0.5) * 2.2, 74 + Math.random() * 14, f.z + (Math.random() - 0.5) * 2.2, f.m, 0, -90, 0);
             }
             if (f.t > 0.62)
-              for (let q = 0; q < Math.ceil((GP / 40) * beat) && f.left > 0; q++, f.left--)
+              for (let q = 0; q < GP * 1.5 * real && f.left > 0; q++, f.left--)
                 landed(inGrid(f.x + (Math.random() - 0.5) * 4, f.z + (Math.random() - 0.5) * 4), f.m);
             if (f.left <= 0) {
               const i = inGrid(f.x, f.z);
@@ -2514,35 +3024,42 @@ void main(){ vec2 q = gl_PointCoord*2.-1.; float r = dot(q,q); if (r>1.) discard
           }
       }
       const falls = [];
-      let extraCount = 0; // demo commits since the last change of the table
+      function commitHeap() {
+        // the heap that gets the next commit: always one of the chosen colour
+        const p = state.pick;
+        if (p === 'gold') return GOLD;
+        if (p === 'white') return WHITE;
+        const here = projects.filter(q => upTo(q, state.year) && (!p || q.lang === p)),
+          known = here.filter(q => !p && ABOUT[q.id] && q.n > 9),
+          pool = known.length ? known : here;
+        return pool.length ? pool[(Math.random() * pool.length) | 0].i : p ? -1 : GOLD;
+      }
       function newCommit() {
         stopTour();
         if (tr) settle();
         closeCard(false);
         if (falls.length) return;
-        const can = projects.filter(
-            p => (state.pick && PIGMENT[state.pick] ? p.lang === state.pick : ABOUT[p.id]) && upTo(p, state.year) && p.n > 9,
-          ),
-          pool = can.length ? can : projects.filter(p => upTo(p, state.year));
-        const p = pool[(Math.random() * pool.length) | 0],
-          [x, z] = place.pos[p.i];
-        extraCount++;
-        const done = () => {
-          say(num(sumTo('all', state.year) + extraCount), `One new commit fell on ${p.name}.`);
-          const t = tagFor(p.i, true);
-          if (t) {
-            t.classList.add('plus');
-            setTimeout(() => t.classList.remove('plus'), 2600);
-          }
-        };
+        const m = commitHeap();
+        if (m < 0) {
+          // nothing of this colour in this year: the whole table comes back first
+          messy = false;
+          return change({ pick: null }, 'wind', 0, newCommit);
+        }
+        const [x, z] = spot(m),
+          done = () => {
+            played[m]++;
+            paintCounts();
+            say(`One new commit fell on ${m === GOLD ? 'the private heap' : m === WHITE ? 'the white heap' : projects[m].name}.`);
+            raiseFlag(m);
+          };
         if (reduced || !gl) {
-          for (let k = 0; k < GP; k++) landed(inGrid(x + (Math.random() - 0.5) * 6, z + (Math.random() - 0.5) * 6), p.i);
+          for (let k = 0; k < GP; k++) landed(inGrid(x + (Math.random() - 0.5) * 6, z + (Math.random() - 0.5) * 6), m);
           for (let k = 0; k < 40; k++) slide(3, 4);
           ask();
           done();
           return;
         }
-        falls.push({ x, z, m: p.i, t: 0, left: GP, shown: 0, done });
+        falls.push({ x, z, m, t: 0, left: GP, shown: 0, done });
         ask();
       }
 
@@ -3045,12 +3562,9 @@ void main(){ vec2 q = gl_PointCoord*2.-1.; float r = dot(q,q); if (r>1.) discard
         if (tr) runChange(real);
         else {
           hands(now, real);
-          let T1 = 3,
-            T2 = 4;
+          const settling = shakeT > 0 ? shaken : () => slide(3, 4);
           if (shakeT > 0) {
             shakeT -= real;
-            T1 = Math.max(0, 2 - shakes);
-            T2 = Math.max(1, 3 - shakes);
             nxt.fill(1);
             for (let k = 0; k < 9000; k++) {
               const i = (W + Math.random() * (N - 2 * W)) | 0;
@@ -3067,7 +3581,7 @@ void main(){ vec2 q = gl_PointCoord*2.-1.; float r = dot(q,q); if (r>1.) discard
           const most = gap > 60 ? 12 : 5,
             time = gap > 60 ? 14 : 6;
           for (let k = 0; k < most; k++) {
-            slide(T1, T2);
+            settling();
             if (!awake || performance.now() - t0 > time) break;
           }
         }
@@ -3118,12 +3632,31 @@ void main(){ vec2 q = gl_PointCoord*2.-1.; float r = dot(q,q); if (r>1.) discard
         'data:image/webp;base64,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';
       const BOWL = { w: 168, h: 132, full: 168, powder: 336 },
         SCOOP = { w: 160, h: 240, full: 504, powder: 664 };
+      const HINT = {
+        draw: TOUCH ? 'Drag in the powder. Tap a heap to open it.' : 'Drag through the powder. Click a heap to open its tag.',
+        scoop: 'Press on a heap to fill the scoop. Move to pour it out.',
+        blow: 'Press and hold to blow the powder away.',
+      };
+      function fillScoop(cv, counts) {
+        // counts: [heap number, amount]; the six largest colours lie in the scoop in layers
+        const top = counts
+            .filter(q => q[1])
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 6),
+          sum = top.reduce((s, q) => s + q[1], 0);
+        brass(
+          cv,
+          SCOOP,
+          top.map(([m, n]) => [m, n / sum]),
+        );
+      }
       function brass(cv, kind, parts) {
         // parts: [heap number, share], none = empty
         const w = cv.width,
           h = cv.height,
           g = cv.getContext('2d'),
           put = (c, x) => c.drawImage(art, x, 0, kind.w, kind.h, 0, 0, w, h);
+        g.clearRect(0, 0, w, h);
         g.imageSmoothingQuality = 'high';
         put(g, parts ? kind.full : 0);
         if (!parts) return;
@@ -3182,49 +3715,66 @@ void main(){ vec2 q = gl_PointCoord*2.-1.; float r = dot(q,q); if (r>1.) discard
       const labelOf = lang => (lang === 'Other' ? 'No language' : lang);
       const since = (d => MONTH[d.slice(5, 7) - 1] + ' ' + d.slice(0, 4))(D.days.find(d => d[1])[0]);
       const nameOf = m => (m === GOLD ? 'Private work' : m === WHITE ? 'Other public work' : projects[m].name);
-      const amount = (m, y = state.year) => (m === GOLD ? sumTo('priv', y) : m === WHITE ? sumTo('other', y) : upTo(projects[m], y));
-      function say(count, sentence) {
-        const p = state.pick;
+      // Every number on the page comes from these two, so a played commit counts everywhere at once.
+      const amount = (m, y = state.year) =>
+        (m === GOLD ? sumTo('priv', y) : m === WHITE ? sumTo('other', y) : upTo(projects[m], y)) + played[m];
+      const playedAll = () => played.reduce((a, b) => a + b, 0);
+      const tally = pick =>
+        pick === 'gold'
+          ? amount(GOLD)
+          : pick === 'white'
+            ? amount(WHITE)
+            : pick
+              ? langs.find(l => l.name === pick).list.reduce((s, p) => s + amount(p.i), 0)
+              : sumTo('all', state.year) + playedAll();
+      function say(sentence) {
+        const p = state.pick,
+          count = num(tally(p));
         h1.textContent = `Sanjeev’s ${!p ? 'work' : p === 'gold' ? 'private work' : p === 'white' ? 'other work' : p === 'Other' ? 'no-language work' : p} in ${count} ${count === '1' ? 'pinch' : 'pinches'}`;
         sayEl.textContent = sentence;
-        table.classList.toggle('told', true);
+        table.classList.add('told');
+      }
+      function paintCounts() {
+        for (const b of bowlBtns) b.num.textContent = b.first > state.year ? 'not yet' : num(tally(b.pick));
+        for (const b of yearBtns) {
+          const n = num(yearly[b.y].all + (b.y === state.year ? playedAll() : 0));
+          b.num.textContent = n;
+          b.el.setAttribute('aria-label', `End of ${b.y}. That year added ${n}.`);
+        }
       }
       function paintUi() {
-        extraCount = 0;
         const p = state.pick,
           y = state.year,
           end = y === LAST ? '' : ` by the end of ${y}`;
-        if (p === 'gold') say(num(amount(GOLD)), `Private repositories${end}. Click the gold to see the amount for each year.`);
-        else if (p === 'white') say(num(amount(WHITE)), `Public contributions${end} outside the ${projects.length} projects on this page.`);
+        if (p === 'gold') say(`Private repositories${end}. Click the gold to see the amount for each year.`);
+        else if (p === 'white') say(`Public contributions${end} outside the ${projects.length} projects on this page.`);
         else if (p) {
           const l = langs.find(q => q.name === p),
             here = l.list.filter(q => upTo(q, y));
           say(
-            num(l.list.reduce((s, q) => s + upTo(q, y), 0)),
             here.length
               ? `${many(here.length, 'project')}${end}. ${here.length === 1 ? 'Its tag opens it.' : narrow ? 'Swipe the tags to see them all.' : 'Every heap has its own tag.'}`
               : `No ${p} yet at the end of ${y}.`,
           );
-        } else if (y < LAST)
-          say(
-            num(sumTo('all', y)),
-            `The table at the end of ${y}. That year added ${num(yearly[y].all)} (${num(yearly[y].priv)} private).`,
-          );
+        } else if (y < LAST) say(`The table at the end of ${y}. That year added ${num(yearly[y].all)} (${num(yearly[y].priv)} private).`);
         else {
-          say(num(TOTAL), `One pinch is one contribution since ${since}. Gold is private work.`);
+          say(`One pinch is one contribution since ${since}. Gold is private work.`);
           table.classList.remove('told');
         }
         for (const b of bowlBtns) {
-          const has = !b.first || b.first <= y;
-          b.el.setAttribute('aria-pressed', String((b.pick || null) === p));
-          b.el.setAttribute('aria-disabled', String(!has));
-          b.num.textContent = has ? num(b.count(y)) : 'not yet';
-          b.el.classList.toggle('empty', !has);
+          b.el.setAttribute('aria-pressed', String(b.pick === p));
+          b.el.setAttribute('aria-disabled', String(b.first > y));
+          b.el.classList.toggle('empty', b.first > y);
         }
         for (const b of yearBtns) b.el.setAttribute('aria-pressed', String(b.y === y));
+        paintCounts();
       }
-      let shown = []; // tags standing in the powder: {m, el, x, z}
+      let shown = [], // tags standing in the powder: {m, el, w, h, stick, off, x, y}
+        flag = null, // the tag that shines because a new commit fell on its heap
+        flagTimer = 0;
       const hideTags = () => {
+        clearTimeout(flagTimer);
+        flag = null;
         tagsEl.replaceChildren();
         shown = [];
         strip.replaceChildren();
@@ -3240,29 +3790,56 @@ void main(){ vec2 q = gl_PointCoord*2.-1.; float r = dot(q,q); if (r>1.) discard
           i = inGrid(clamp(x, X0 + 2, -X0 - 2), z);
         return [x, Math.max(0, hD[i * 2]), z];
       };
+      function numberTag(b, m) {
+        const n = amount(m);
+        $('.tag-n', b).textContent = num(n);
+        b.setAttribute(
+          'aria-label',
+          `${nameOf(m)}, ${m < GOLD ? many(n, 'commit') : num(n) + (n === 1 ? ' pinch' : ' pinches')}. Open the tag.`,
+        );
+      }
       function makeTag(m) {
         const b = el('button', 'tag');
         b.type = 'button';
+        b.dataset.m = m;
         b.style.setProperty('--c', matCss[m]);
-        b.append(el('span', 'tag-name', nameOf(m)), el('span', 'tag-n', num(amount(m))));
-        b.setAttribute(
-          'aria-label',
-          `${nameOf(m)}, ${many(amount(m), m < GOLD ? 'commit' : 'pinch').replace('pinchs', 'pinches')}. Open the tag.`,
-        );
-        b.addEventListener('click', () => openCard(m, b));
+        b.append(el('span', 'tag-name', nameOf(m)), el('span', 'tag-n'));
+        numberTag(b, m);
+        b.addEventListener('click', e => {
+          // A phone still sends the click of a press that worked in the powder. A click from the keyboard has no detail.
+          if (!ptr.spent || !e.detail) openCard(m, b);
+        });
         return b;
       }
-      function tagFor(m, force) {
-        let t = shown.find(s => s.m === m);
-        if (!t && force) {
+      const standTag = (m, e, stick, off) => shown[shown.push({ m, el: e, w: e.offsetWidth, h: e.offsetHeight, stick, off }) - 1];
+      function raiseFlag(m) {
+        // The tag of the heap that took a commit shines. A heap without a tag gets one for a moment.
+        lowerFlag();
+        const flat = $(`[data-m="${m}"]`, strip);
+        flag = flat ? { m, el: flat } : shown.find(t => t.m === m);
+        if (!flag) {
           const e = makeTag(m);
           tagsEl.append(e);
-          t = { m, el: e, stick: 32, off: 0 };
-          shown.push(t);
-          moveTags();
+          flag = standTag(m, e, 32, 0);
+          flag.extra = true;
         }
-        if (t) t.el.querySelector('.tag-n').textContent = num(amount(m) + (force ? extraCount && 1 : 0));
-        return t && t.el;
+        numberTag(flag.el, m);
+        flag.el.classList.add('plus');
+        if (flat) strip.scrollTo({ left: flat.offsetLeft - 16, behavior: reduced ? 'auto' : 'smooth' });
+        if (cardM === m) $('.price b', card).textContent = num(amount(m, LAST));
+        flagTimer = setTimeout(lowerFlag, 4000);
+        moveTags();
+      }
+      function lowerFlag() {
+        clearTimeout(flagTimer);
+        if (!flag) return;
+        flag.el.classList.remove('plus');
+        if (flag.extra && flag.m !== cardM && flag.el !== document.activeElement) {
+          flag.el.remove();
+          shown = shown.filter(t => t !== flag);
+        }
+        flag = null;
+        moveTags();
       }
       const apart = (a, b) => a[2] < b[0] || a[0] > b[2] || a[3] < b[1] || a[1] > b[3];
       function tagsNow() {
@@ -3345,6 +3922,11 @@ void main(){ vec2 q = gl_PointCoord*2.-1.; float r = dot(q,q); if (r>1.) discard
                 break;
               }
             }
+            if (!ok && m === GOLD) {
+              // the largest heap always has its tag, on the powder itself when there is no room above it
+              ok = [8, 0];
+              taken.push([sx - w / 2 - 6, ledge, sx + w / 2 + 6, Math.max(sy, ledge + h + 4)]);
+            }
             if (ok) found.set(m, ok);
             else failed.push(m);
           }
@@ -3359,21 +3941,30 @@ void main(){ vec2 q = gl_PointCoord*2.-1.; float r = dot(q,q); if (r>1.) discard
             continue;
           }
           e.style.setProperty('--i', shown.length);
-          e.style.setProperty('--at', `calc(50% - ${Math.round(ok[1])}px)`);
-          shown.push({ m, el: e, stick: ok[0], off: ok[1] });
+          standTag(m, e, ...ok);
         }
         moveTags();
       }
       function moveTags() {
+        // on top of the heap, and always whole: never outside the table
         for (const t of shown) {
-          const [x, y, z] = topOf(t.m),
-            [sx, sy] = project(x, y, z);
-          t.el.style.setProperty('--stick', t.stick + 'px');
-          t.x = Math.round(sx + t.off - t.el.offsetWidth / 2);
-          t.y = Math.round(sy - t.stick - t.el.offsetHeight);
+          const [sx, sy] = project(...topOf(t.m));
+          t.x = Math.round(clamp(sx + t.off - t.w / 2, 12, sw - t.w - 12));
+          t.y = Math.round(Math.max(sy - t.stick - t.h, ledge + 2));
           t.el.style.translate = `${t.x}px ${t.y}px`;
+          t.el.style.setProperty('--stick', Math.max(0, Math.round(sy - t.y - t.h)) + 'px');
+          t.el.style.setProperty('--at', clamp(Math.round(sx - t.x), 12, t.w - 12) + 'px');
         }
-        if (!card.hidden) placeCard();
+        if (card.hidden) uncover(null);
+        else placeCard();
+      }
+      function uncover(cardBox) {
+        // no half covered tags: the open card goes first, then the tag that came for a new commit
+        const box = t => [t.x, t.y, t.x + t.w, t.y + t.h],
+          over = shown.filter(t => t.extra).map(box);
+        for (const t of shown)
+          t.el.style.visibility =
+            t.m !== cardM && (!cardBox || apart(box(t), cardBox)) && (t.extra || over.every(o => apart(box(t), o))) ? '' : 'hidden';
       }
 
       let lastHov = -1;
@@ -3421,6 +4012,7 @@ void main(){ vec2 q = gl_PointCoord*2.-1.; float r = dot(q,q); if (r>1.) discard
       let opener = null,
         cardM = -1;
       function openCard(m, from) {
+        stopTour();
         if (tr) settle();
         hideHover();
         cardM = m;
@@ -3509,10 +4101,7 @@ void main(){ vec2 q = gl_PointCoord*2.-1.; float r = dot(q,q); if (r>1.) discard
           L = right && (sx < sw * 0.55 || !left) ? sx + gap : left ? sx - gap - w : clamp(sx - w / 2, m, sw - w - m);
           T = clamp(sy - h + 24, Math.min(ledge + 16, sh - h - 16), sh - h - 16);
         }
-        for (const t of shown) {
-          const b = [t.x, t.y, t.x + t.el.offsetWidth, t.y + t.el.offsetHeight];
-          t.el.style.visibility = apart(b, [L - 8, T - 8, L + w + 8, T + h + 8]) && t.m !== cardM ? '' : 'hidden';
-        } // no half covered tags
+        uncover([L - 8, T - 8, L + w + 8, T + h + 8]);
         card.style.left = Math.round(L) + 'px';
         card.style.top = Math.round(T) + 'px';
         const ax = clamp(sx, L + 64, L + w - 64),
@@ -3529,12 +4118,10 @@ void main(){ vec2 q = gl_PointCoord*2.-1.; float r = dot(q,q); if (r>1.) discard
         card.hidden = true;
         $('#skewer').hidden = true;
         table.classList.remove('covered');
-        for (const t of shown) t.el.style.visibility = '';
-        if (focus || had) {
-          const t = opener && opener.isConnected ? opener : shown.find(q => q.m === cardM)?.el || canvas;
-          t.focus({ preventScroll: true });
-        }
+        const t = opener && opener.isConnected ? opener : shown.find(q => q.m === cardM)?.el || canvas;
         cardM = -1;
+        uncover(null);
+        if (focus || had) t.focus({ preventScroll: true });
       }
       addEventListener('keydown', e => {
         if (e.key === 'Escape' && !card.hidden) {
@@ -3550,16 +4137,15 @@ void main(){ vec2 q = gl_PointCoord*2.-1.; float r = dot(q,q); if (r>1.) discard
         const firstYear = l => Math.min(...l.list.map(p => +p.from.slice(0, 4)));
         const topMix = [[GOLD, 0.36], ...langs.slice(0, 4).map(l => [l.list[0].i, 0.135]), [WHITE, 0.1]];
         const all = [
-          { label: 'Everything', pick: null, mix: topMix, count: y => sumTo('all', y) },
-          { label: 'Private', pick: 'gold', mix: [[GOLD, 1]], count: y => sumTo('priv', y) },
+          { label: 'Everything', pick: null, mix: topMix },
+          { label: 'Private', pick: 'gold', mix: [[GOLD, 1]] },
           ...langs.map(l => ({
             label: labelOf(l.name),
             pick: l.name,
             mix: [[l.list[0].i, 1]],
             first: firstYear(l),
-            count: y => l.list.reduce((s, p) => s + upTo(p, y), 0),
           })),
-          { label: 'Other public', pick: 'white', mix: [[WHITE, 1]], count: y => sumTo('other', y) },
+          { label: 'Other public', pick: 'white', mix: [[WHITE, 1]] },
         ];
         for (const b of all) {
           const e = el('button', 'bowl');
@@ -3599,32 +4185,26 @@ void main(){ vec2 q = gl_PointCoord*2.-1.; float r = dot(q,q); if (r>1.) discard
           c.height = c.width * 1.5;
           c.style.setProperty('--k', k.toFixed(3));
           c.setAttribute('aria-hidden', 'true');
-          e.append(c, el('span', 'word', y), el('span', 'count', num(yearly[y].all)));
-          e.setAttribute('aria-label', `End of ${y}. That year added ${num(yearly[y].all)}.`);
+          const n = el('span', 'count');
+          e.append(c, el('span', 'word', y), n);
           $('#years').append(e);
-          yearBtns.push({ y, el: e });
+          yearBtns.push({ y, el: e, num: n });
           e.addEventListener('click', () => goYear(y));
-          const t = [
-              [GOLD, yearly[y].priv],
-              [WHITE, yearly[y].other],
-              ...langs.map(l => [l.list[0].i, l.list.reduce((s, p) => s + inYear(p, y), 0)]),
-            ]
-              .filter(q => q[1])
-              .sort((a, b) => b[1] - a[1])
-              .slice(0, 6),
-            s = t.reduce((a, q) => a + q[1], 0);
-          brass(
-            c,
-            SCOOP,
-            t.map(q => [q[0], q[1] / s]),
-          );
+          fillScoop(c, [
+            [GOLD, yearly[y].priv],
+            [WHITE, yearly[y].other],
+            ...langs.map(l => [l.list[0].i, l.list.reduce((s, p) => s + inYear(p, y), 0)]),
+          ]);
         }
-        brass($('#carry canvas'), SCOOP, topMix);
-        for (const b of document.querySelectorAll('[data-tool]'))
+        const tools = [...document.querySelectorAll('[data-tool]')];
+        for (const b of tools)
           b.addEventListener('click', () => {
             tool = b.dataset.tool;
-            for (const q of document.querySelectorAll('[data-tool]')) q.setAttribute('aria-pressed', String(q === b));
+            for (const q of tools) q.setAttribute('aria-pressed', String(q === b));
+            $('#hint').textContent = HINT[tool];
+            table.classList.remove('told'); // on a small screen the hint takes the place of the sentence
           });
+        for (const box of [$('.time'), $('.shelf')]) box.addEventListener('click', e => e.target.closest('button') && showTable());
         $('#shake').addEventListener('click', shake);
         $('#tidy').addEventListener('click', tidy);
         $('#tour').addEventListener('click', playYears);
@@ -3788,11 +4368,12 @@ void main(){ vec2 q = gl_PointCoord*2.-1.; float r = dot(q,q); if (r>1.) discard
         tr = null;
         air.n = puffs.n = 0;
         falls.length = flows.length = 0;
+        dropScoop(); // the new table is complete without it
       }
       const beat = () => new Promise(requestAnimationFrame),
         pause = ms => new Promise(done => setTimeout(done, ms));
       async function start() {
-        if (matchMedia('(pointer: coarse)').matches) $('#hint').textContent = 'Drag in the powder. Tap a heap to open it.';
+        $('#hint').textContent = HINT.draw;
         lowerPage();
         $('#commit').addEventListener('click', newCommit);
         try {
@@ -3858,6 +4439,7 @@ void main(){ vec2 q = gl_PointCoord*2.-1.; float r = dot(q,q); if (r>1.) discard
         const again = () => {
           lay();
           build();
+          paintUi();
           tagsNow();
           full = true;
           ask();
@@ -3883,6 +4465,7 @@ void main(){ vec2 q = gl_PointCoord*2.-1.; float r = dot(q,q); if (r>1.) discard
           if (on) {
             lastT = 0;
             ask();
+            rest(); // it may have left the screen in the middle of a move
           }
         };
         new IntersectionObserver(e => look(e[0].isIntersecting && !document.hidden)).observe(table);
@@ -3899,6 +4482,11 @@ void main(){ vec2 q = gl_PointCoord*2.-1.; float r = dot(q,q); if (r>1.) discard
         });
       }
       start();
+      addEventListener('message', e => {
+        if (e.source !== parent || e.data !== 'gitlife:crazy' || !place || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        parent.postMessage('gitlife:wow', '*');
+        if (tr?.kind !== 'camel') camelTime();
+      });
     </script>
   </body>
 </html>
