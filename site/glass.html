@@ -78,19 +78,24 @@ button { font: inherit; color: inherit; }
 /* Until the first sharp picture is painted, only the title stands on the yellow ground. */
 #hero:not(.ready) #gl { opacity: 0; }
 #hero:not(.ready) :is(.readout, .acts, .chips, .proof, #years, #dial) { visibility: hidden; }
+#hero > .acts { order: 1; }
+.readout { order: 2; }
+.chips, .proof { order: 3; }
 #stage { touch-action: pan-y; cursor: grab; outline-offset: -6px; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 #stage.turning { cursor: grabbing; }
 #stage.over { cursor: pointer; }
 .intro, .readout, .proof { position: relative; }
 .intro, .readout { pointer-events: none; }
 .intro { display: grid; gap: var(--s8); }
-.intro p { max-width: 38ch; text-wrap: pretty; }
+.hint { display: grid; max-width: 38ch; text-wrap: pretty; }
+.hint span { grid-area: 1 / 1; }                         /* both texts keep their room, so nothing moves when they change */
+.hint .off { visibility: hidden; }
 #scene { height: var(--scene, 520px); pointer-events: none; }
-.readout { display: grid; gap: var(--s12); justify-items: start; }
+.readout { display: grid; gap: var(--s12); justify-items: start; margin-top: var(--s16); }
 .readout button { pointer-events: auto; }
 .readout strong { font: 700 var(--text-l)/1.2 var(--font-display); font-variant-numeric: tabular-nums; margin-right: var(--s4); }
-#hero > .acts { position: relative; margin-top: var(--s16); }
-.chips { position: relative; display: flex; flex-wrap: wrap; gap: var(--s16) var(--s12); margin-top: var(--s32); }
+#hero > .acts { position: relative; }
+.chips { position: relative; display: flex; flex-wrap: wrap; gap: var(--s16) var(--s12); margin-top: var(--s24); }
 .chip { min-width: 60px; height: 44px; padding: 0 var(--s16); border: 0; background: none; border-radius: var(--radius); font-size: var(--text-s); font-weight: 700; line-height: 1; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: var(--s8); color: var(--on, var(--color-ink)); }
 .chip svg { display: none; }
 .chip[aria-pressed=true] { padding: 0; }
@@ -101,12 +106,15 @@ button { font: inherit; color: inherit; }
 
 #years, #names { position: absolute; inset: 0; pointer-events: none; overflow: clip; }
 #years span { position: absolute; left: 0; top: 0; font: 700 var(--text-s)/1 var(--font-display); transition: opacity .2s; }
-#dial { position: absolute; left: 0; top: 0; width: 92px; height: 44px; display: grid; place-items: center; border-radius: var(--radius); background: var(--color-sheet); box-shadow: inset 0 0 0 2px var(--color-ink), 0 3px 8px var(--color-shade); font: 700 var(--text-m)/1 var(--font-display); cursor: grab; touch-action: pan-y; }
-#dial.vertical { touch-action: pan-x; }
+#dial { position: absolute; left: 0; top: 0; width: 112px; height: 44px; display: flex; align-items: center; justify-content: center; gap: var(--s8); border-radius: var(--radius); background: var(--color-sheet); box-shadow: inset 0 0 0 2px var(--color-ink), 0 3px 8px var(--color-shade); font: 700 var(--text-m)/1 var(--font-display); cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+#dial svg { flex: none; transition: opacity .2s; }
+#dial svg.end { opacity: .25; }
+#dial.vertical { width: 92px; height: 84px; flex-direction: column; touch-action: pan-x; }
+#dial.vertical svg { rotate: 90deg; }
 
 .proof { margin-top: var(--s32); }
-#years { transition: opacity .2s; }
-.holding #years { opacity: 0; }
+#years, #dial { transition: opacity .2s; }
+.holding :is(#years, #dial) { opacity: 0; }
 .proof h2 { font-size: var(--text-m); }
 .proof li + li { border-top: 1px solid var(--color-rule); }
 .proof li button { width: 100%; min-height: 44px; padding: 0; border: 0; background: none; display: flex; align-items: center; justify-content: space-between; gap: var(--s16); text-align: left; cursor: pointer; }
@@ -120,7 +128,8 @@ button { font: inherit; color: inherit; }
 #tip { white-space: nowrap; }
 #say { width: max-content; max-width: min(340px, calc(100% - 32px)); padding: var(--s12) var(--s16); transition-duration: .3s; }
 #tip.on, #say.on { opacity: 1; }
-#names span { position: absolute; left: 0; top: 0; font-size: var(--text-s); font-weight: 700; line-height: 1; white-space: nowrap; }
+#names span { position: absolute; left: 0; top: 0; font-size: var(--text-s); font-weight: 700; line-height: 1; white-space: nowrap; color: var(--on); }
+#names .tag { background: var(--glass); border-radius: 1px; box-shadow: 0 0 0 4px var(--glass), 0 0 0 5px var(--color-sheet), 0 3px 8px 4px var(--color-shade); }
 
 /* The piece held up to the light. Its glass is painted on the canvas, these are only the words on it. */
 #held { position: absolute; left: 0; top: 0; z-index: 4; width: var(--held-w, 440px); display: grid; gap: var(--s16); color: var(--on); opacity: 0; transition: opacity .2s; outline: none; }
@@ -140,13 +149,21 @@ button { font: inherit; color: inherit; }
   #hero { display: block; height: 100svh; min-height: 600px; padding: 0; }
   #scene { display: none; }
   .intro, .readout, #hero > .acts, .proof, .chip { position: absolute; margin: 0; }
+  .readout strong { display: block; }
   .intro { left: var(--edge); top: var(--edge); width: var(--w-top); gap: var(--s16); }
-  .readout { left: var(--edge); top: var(--cy); width: var(--w-mid); transform: translateY(-50%); }
+  .readout { left: var(--edge); top: calc(var(--cy) - var(--s24)); width: var(--w-mid); transform: translateY(-50%); }
   #hero > .acts { left: var(--edge); bottom: var(--edge); width: var(--w-low); }
   .proof { left: var(--edge); bottom: calc(var(--edge) + var(--acts-h) + var(--s24)); width: var(--w-proof); }
   .chips { position: static; margin: 0; }
   .chip { left: 0; top: 0; }
-  .holding #years { opacity: 1; }
+  .holding :is(#years, #dial) { opacity: 1; }
+}
+@media (min-width: 1100px) and (max-height: 800px) {      /* a small laptop: everything a little smaller, so the words keep their room */
+  :root { --title: var(--text-l); --edge: var(--s32); }
+  .intro { gap: var(--s8); }
+  .hint { font-size: var(--text-s); }
+  .readout { top: calc(var(--cy) - var(--s32)); }
+  .chip { height: 32px; }
 }
 
 /* A phone held sideways: words and controls at the left, the window at the right. */
@@ -155,8 +172,9 @@ button { font: inherit; color: inherit; }
   #scene { display: none; }
   #hero { min-height: 100svh; padding-top: var(--s16); }
   #hero > :is(.intro, .readout, .acts, .chips, .proof) { width: var(--left); }
-  .readout { margin-top: var(--s12); gap: var(--s8); }
-  #hero > .acts { margin-top: var(--s8); }
+  #hero > .acts { margin-top: var(--s12); }
+  .readout { margin-top: var(--s12); }
+  #dial.vertical { height: 60px; gap: var(--s4); }
   .holding :is(.intro, .readout, #dial), .holding > :is(.acts, .chips, .proof) { visibility: hidden; }
   #held { gap: var(--s12); }
   #held dl { grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr); }
@@ -217,24 +235,28 @@ footer a { font-weight: 700; display: inline-flex; align-items: center; min-heig
 
   <div class="intro">
     <h1>Sanjeev’s code, cut in glass</h1>
-    <p id="hint"></p>
+    <p class="hint" id="hint"><span></span><span class="off"></span></p>
   </div>
 
   <div id="scene" aria-hidden="true"></div>
   <div id="years" aria-hidden="true"></div>
-  <div id="dial" role="slider" tabindex="0" aria-label="Year. Turn the outer ring"><span id="dialYear"></span></div>
+  <div id="dial" role="slider" tabindex="0" aria-label="Year. Turn the outer ring">
+    <svg id="older" viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M8 0v10L1 5z" fill="currentColor"/></svg>
+    <span id="dialYear"></span>
+    <svg id="newer" viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M2 0v10l7-5z" fill="currentColor"/></svg>
+  </div>
 
-  <div class="readout">
+  <div class="readout" id="readout">
     <div aria-live="polite">
       <p><strong id="count"></strong> <span id="countText"></span></p>
       <p class="small" id="inYear"></p>
       <p class="small" id="goldText"></p>
     </div>
-    <button type="button" class="btn" id="playBtn">Play the years</button>
   </div>
 
-  <div class="acts">
+  <div class="acts" id="acts">
     <button type="button" class="btn main" id="openBtn" aria-pressed="false">Open the window</button>
+    <button type="button" class="btn" id="playBtn">Play the years</button>
     <button type="button" class="btn" id="demoBtn">Play single commit</button>
   </div>
 
@@ -262,7 +284,7 @@ footer a { font-weight: 700; display: inline-flex; align-items: center; min-heig
 
 <section id="growth" aria-labelledby="growthTitle">
   <div class="head">
-    <h2 id="growthTitle">One window for each year</h2>
+    <h2 id="growthTitle">The window at the end of each year</h2>
     <p id="growthText"></p>
   </div>
   <ol id="minis"></ol>
@@ -369,23 +391,31 @@ function cutPiece(pts) {
   const a = Math.max(support(ax), support(ax + Math.PI)), b = Math.max(support(ax + Math.PI / 2), support(ax - Math.PI / 2));
   const count = clamp(Math.round(a / b), 1, 4), r = count === 1 ? 0.6 : b * 0.98;
   const circles = Array.from({ length: count }, (_, i) => { const t = count === 1 ? 0 : mix(-(a - r), a - r, i / (count - 1)); return [Math.cos(ax) * t, Math.sin(ax) * t]; });
-  return { planes, circles, long: ax, r, reach: Math.max(...pts.map((p) => Math.hypot(...p))), inertia: (a * a + b * b) / 4 };
+  return { planes, circles, long: ax, r, reach: Math.max(...pts.map((p) => Math.hypot(...p))), inertia: (a * a + b * b) / 4, across: 1 / s, middle: [cx / area, cy / area] };
 }
 const inside = (planes, x, y) => { let d = -9; for (let i = 0; i < 16; i += 2) { const c = Math.hypot(planes[i], planes[i + 1]); d = Math.max(d, (x * planes[i] + y * planes[i + 1]) / c - c); } return d; };
 
 // ---------------------------------------------------------------- the pieces: one for each project, and the gold leaf
 const sum = (list, f) => list.reduce((s, v) => s + f(v), 0);
 const totals = { all: sum(YEARS, (y) => D.years[y]), priv: sum(YEARS, (y) => D.priv[y]) };
+// had.get(project)[i] = its commits up to the end of year i
+const had = new Map(D.projects.map((p) => [p, YEARS.map((y) => sum(Object.entries(p.by), ([d, n]) => +d.slice(0, 4) <= y ? n : 0))]));
+const upTo = (what, i) => sum(YEARS.slice(0, i + 1), (y) => what[y]);
+
 // Sizes are worked out from the data, so the window is always just full, also when there is more work in it.
 // More commits = a larger piece. Small projects are drawn a little larger than their share, so a finger can hit them.
 const weight = (n) => n > 0 ? Math.pow(n + 1.5, 0.39) : 0;
-const COLOUR_SIZE = Math.sqrt(1.3 * WEDGE / 2 / sum(D.projects, (p) => weight(p.n) ** 2));
-const sizeOf = (n) => COLOUR_SIZE * weight(n);
-const GOLD_PER_PIECE = Math.max(1, totals.priv / 41);   // private contributions in one full gold piece
-const GOLD_SIZE = Math.sqrt(0.83 * WEDGE / 2 / 41);
+const coloured = YEARS.map((_, i) => sum(D.projects, (p) => weight(had.get(p)[i]) ** 2));
+// In every year the gold takes the real share of private work, or a little less when most of the work is private, so the colours still have room.
+const golden = coloured.map((area, i) => { const share = upTo(D.priv, i) / Math.max(1, upTo(D.years, i) - upTo(D.priv, i)); return area * Math.min(share, share ** 0.6); });
+const GLASS_AREA = 2.5 * WEDGE / 2 / (coloured[NOW] + golden[NOW]);   // four layers that lie loosely on each other
+const sizeOf = (n) => Math.sqrt(GLASS_AREA) * weight(n);
+const GOLD_AREA = golden[NOW] * GLASS_AREA / 40;                       // one gold piece
+
+const GOLD_LAYERS = [2, 3, 0, 1, 0];                                   // some of it lies in front, so it is seen in every year
 
 function makePieces() {
-  const list = [];
+  const list = []; let leaves = 0;
   D.projects.forEach((project, i) => {
     const glass = glassOf(project.lang), rnd = randomFrom(project.id + 'v3');
     const dates = Object.entries(project.by).sort((a, b) => a[0] < b[0] ? -1 : 1);
@@ -393,13 +423,14 @@ function makePieces() {
   });
   for (const y of YEARS) {
     const daily = D.days.filter((d) => d[0].startsWith(String(y))).map((d) => [d[0], Math.max(0, d[1] - d[2])]);
-    const all = sum(daily, (d) => d[1]), count = D.priv[y] ? Math.max(1, Math.round(D.priv[y] / GOLD_PER_PIECE)) : 0, part = D.priv[y] / count;
+    const i = YEARS.indexOf(y), area = Math.max(GOLD_AREA * 0.2, (golden[i] - (golden[i - 1] || 0)) * GLASS_AREA);
+    const all = sum(daily, (d) => d[1]), count = D.priv[y] ? Math.max(1, Math.round(area / GOLD_AREA)) : 0;
     let seen = 0, k = 0;
     for (const [date, n] of daily) {
       seen += n;
       while (k < count && seen >= all * (k + 0.5) / count) {
         const rnd = randomFrom('gold' + y + k);
-        list.push({ year: y, gold: 1, lang: '', tint: GOLD, face: 6, ...cutPiece(outline('shard', rnd)), rnd, dates: [[date, part]], layer: 0, round: 0.03 });
+        list.push({ year: y, gold: 1, lang: '', tint: GOLD, face: 6, ...cutPiece(outline('shard', rnd)), rnd, from: date, full: Math.sqrt(area / count), layer: GOLD_LAYERS[leaves++ % GOLD_LAYERS.length], round: 0.03 });
         k++;
       }
     }
@@ -408,7 +439,8 @@ function makePieces() {
     p.seed = p.rnd();
     p.cutAt = p.rnd() < 0.55 ? 0 : 0.7; // some pieces may lie across a mirror, which makes the stars
     const a = (p.rnd() - 0.5) * WEDGE * 0.8, r = Math.sqrt(0.04 + 0.9 * p.rnd());
-    Object.assign(p, { x: r * Math.cos(UP + a), y: r * Math.sin(UP + a), a: p.rnd() * TAU, vx: 0, vy: 0, va: 0, size: 0, want: 0, lit: 1, glow: 0, tilt: p.rnd() * 2 - 1 });
+    // lit: in its own colour (1) or nearly clear (0). front: more than 0 = lies on top of the others. lift: held closer to the eye
+    Object.assign(p, { x: r * Math.cos(UP + a), y: r * Math.sin(UP + a), a: p.rnd() * TAU, vx: 0, vy: 0, va: 0, size: 0, want: 0, lit: 1, litTo: 1, front: 0, lift: 0, glow: 0, tilt: p.rnd() * 2 - 1 });
   }
   return list;
 }
@@ -426,8 +458,9 @@ function dateAt(t) {
 class Chamber {
   constructor() {
     this.pieces = makePieces();
-    this.half = WEDGE / 2; this.scale = 1; this.bottom = 9; this.top = -9;
-    this.fill = 1; this.pull = 0; this.motion = 0;
+    this.half = WEDGE / 2; this.scale = this.leaf = 1; this.bottom = 9; this.top = -9;   // scale: of the projects, leaf: of the gold
+    this.fill = 1; this.motion = 0;
+    this.awake = false;                // asleep: nothing stirs the glass, so it stays exactly as it lies
     this.layers = [0, 1, 2, 3].map((l) => this.pieces.filter((p) => p.layer === l));
     this.setTime(NOW, true);
   }
@@ -435,9 +468,7 @@ class Chamber {
     const date = dateAt(t);
     let area = 0;
     for (const p of this.pieces) {
-      let n = 0;
-      for (const [d, c] of p.dates) if (d <= date) n += c;
-      const want = p.gold ? (n ? GOLD_SIZE * Math.sqrt(n / GOLD_PER_PIECE) : 0) : sizeOf(n);
+      const want = p.gold ? (p.from <= date ? p.full : 0) : sizeOf(sum(p.dates, ([d, n]) => d <= date ? n : 0));
       if (want && !p.want && !now) {   // a new piece comes in from the rim
         const a = UP + (p.rnd() - 0.5) * this.half * 1.6, r = 0.93;
         p.x = Math.cos(a) * r; p.y = Math.sin(a) * r; p.vx = -Math.cos(a) * 0.9; p.vy = -Math.sin(a) * 0.9; p.va = (p.rnd() - 0.5) * 9;
@@ -447,7 +478,7 @@ class Chamber {
     }
     this.full = this.full || area;
     this.fill = clamp(Math.pow(area / this.full, 0.42), 0.2, 1);
-    this.awake = 3;
+    this.awake = !now;
   }
   // gx, gy: where "down" is inside the wedge. motion: how strongly the window is being turned
   step(dt, gx, gy, spin) {
@@ -455,7 +486,7 @@ class Chamber {
     const g = this.motion * 2.2;
     for (const p of ps) {
       p.size += (p.want - p.size) * (1 - Math.exp(-dt * 6));
-      p.s = p.size * this.scale * (1 + 0.1 * p.glow); p.far = p.reach * p.s * (open ? 1.15 : 1.5);
+      p.s = p.size * (p.gold ? this.leaf : this.scale) * (1 + 0.1 * p.glow + 0.3 * p.lift); p.far = p.reach * p.s * (open ? 1.15 : 1.5);
       if (p.size < 0.002) { if (!p.want) p.size = 0; p.off = p.size === 0; if (p.off) continue; }
       p.off = false; p.px = p.x; p.py = p.y; p.pa = p.a;
       p.vx += gx * g * dt; p.vy += gy * g * dt;
@@ -593,12 +624,12 @@ void main() {
   vec2 n; float d = edgeSoft(vP, n), side = d;
   if (d > -1.) for (int i = 1; i <= 4; i++) side = min(side, edge(vP - fC.xy * float(i) * .25) + fB.x * .35);
   float lit = fTint.w, gold = step(5.5, fB.y);
-  vec3 tint = mix(vec3(.86, .94, .93), fTint.rgb, lit);
+  vec3 tint = mix(vec3(.93, .975, .97), fTint.rgb, lit);
   if (uShadow > .5) {                                        // coloured shade that the glass throws on what lies behind it
     float h = max(side, 0.) / uHalo;
     if (h >= 1.) discard;
     h = (1. - h) * (1. - h);
-    o = vec4(mix(vec3(1), mix(vec3(.62, .58, .74), tint * .8 + .2, .62 * (1. - gold)), h * .42), 1); return;
+    o = vec4(mix(vec3(1), mix(vec3(.62, .58, .74), tint * .8 + .2, .62 * (1. - gold)), h * mix(.24, .42, lit)), 1); return;
   }
   float all = clamp(.5 - side / max(uPx * .8, 1.), 0., 1.);
   if (all <= 0.) discard;
@@ -625,7 +656,7 @@ void main() {
   float foil = dot(back, vec3(.42, .5, .08)); back = mix(back, vec3(foil * foil * 1.25 + foil * .45), metal * lit * .85); // gold leaf seen through coloured glass shines in the colour of the glass
   float dens = .84 + .42 * e + .22 * (noise(q * .16 + fA.w * 3.).r - .5) + dot(S, fLight) * -.35;
   vec3 col = back * pow(max(tint, .004), vec3(dens));
-  col = mix(col, tint * (.92 + .16 * dot(q, fLight)), .16 * lit * (1. - gold)); // the glass itself is lit too, so three panes on top of each other stay bright
+  col = mix(col, tint * (.92 + .16 * dot(q, fLight)), mix(.34, .16 * (1. - gold), lit)); // the glass itself is lit too, so three panes on top of each other stay bright
 
   if (gold < .5 && fC.w > 0.) col = mix(col, (lit < .5 ? vec3(.93, .97, .96) : tint) * (.97 + .10 * dot(q, fLight)), fC.w * (1. - .55 * e)); // a quiet middle for words
   // ---- gold leaf laid between two clear panes
@@ -640,9 +671,9 @@ void main() {
     float l = dot(F, fLight) + fB.w * .16 + dot(q, fLight) * .22;
     vec3 au = mix(vec3(.74, .42, .02), vec3(1., .72, .10), smoothstep(-.55, .10, l));
     au = mix(au, vec3(1., .90, .52), smoothstep(.12, .5, l)); au = mix(au, vec3(1., .995, .90), smoothstep(.55, .95, l));
-    vec3 clear = back * vec3(1., .965, .84);
+    vec3 clear = mix(col, back * vec3(1., .965, .84), lit);
     float on = leaf * mix(.10, 1., lit);
-    col = mix(mix(clear, clear * vec3(.95, .98, .98), 1. - lit), mix(vec3(.94, .97, .95), au, lit), on);
+    col = mix(clear, mix(vec3(.97, .985, .95), au, lit), on);
     metal = leaf * lit;
   } else metal = 0.;
 
@@ -665,7 +696,8 @@ void main() {
     float m2; vec3 b2 = behindRGB(n * uUnit * .03, .3, m2);
     float depth = clamp(d / max(d - side, .001), 0., 1.);     // 0 at the front face, 1 at the far one
     vec3 wallc = mix(b2 * tint, tint, .55) * (.80 + .22 * facing + .22 * depth) + .05;
-    if (gold > .5) wallc = mix(b2 * vec3(.97, .93, .78), vec3(1., .87, .50), .55 * lit) * (.90 + .12 * facing);
+    wallc = mix(b2 * .5 + tint * .5, wallc, .25 + .75 * lit);
+    if (gold * lit > .3) wallc = mix(b2 * vec3(.97, .95, .86), vec3(1., .76, .22), .74 * lit) * (.94 + .14 * facing);
     wallc = mix(wallc, vec3(1), smoothstep(-lw * 2.2, -lw * .6, side) * (.40 + .4 * max(-facing, 0.)));
     col = mix(wallc, col, top); metal *= top;
   }
@@ -841,15 +873,15 @@ class Painter {
     const gl = this.gl, box = open ? OPEN_BOX : CLOSED_BOX, w = Math.round(box[2] * unit), h = Math.round(box[3] * unit), t = this.target(name, w, h, 2);
     let a = 0; gl.bindVertexArray(this.vao); gl.viewport(0, 0, w, h); gl.disable(gl.BLEND);
     gl.bindFramebuffer(gl.FRAMEBUFFER, t.list[0].fbo); this.use(this.sky, { uBox: box }); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 1);
-    for (let layer = 0; layer < 4; layer++) {
+    const seenPieces = chamber.pieces.concat(chamber.guest || []).filter((p) => !p.off && p.size >= 0.003);
+    for (const layer of [...new Set(seenPieces.map((p) => p.layer + p.front))].sort((a, b) => a - b)) {
       const list = [];
-      for (const p of chamber.pieces) {
-        if (p.off || p.layer !== layer || p.size < 0.003) continue;
-        const size = p.s * unit, thick = open ? 0.012 : 0.034;
-        list.push({ x: (p.x - box[0]) * unit, y: (p.y - box[1]) * unit, a: p.a, size, reach: p.reach, bevel: (p.face === 4 ? 0.20 : p.face === 5 ? 0.5 : 0) * size || clamp(size * 0.13, unit * 0.0055, unit * 0.0125), seed: p.seed, tint: plain && !p.gold ? p.tint.map((v, i) => mix(v, plateOf(p.lang).tint[i], plain)) : p.tint, lit: p.lit, round: p.round * size, face: p.face, glow: p.glow, tilt: p.tilt, clear: p.gold ? 0 : plain * 0.62,
+      for (const p of seenPieces) {
+        if (p.layer + p.front !== layer) continue;
+        const size = p.s * unit, thick = p.name ? 0.005 : open ? 0.012 : 0.034;
+        list.push({ x: (p.x - box[0]) * unit, y: (p.y - box[1]) * unit, a: p.a, size, reach: p.reach, bevel: (p.face === 4 ? 0.20 : p.face === 5 ? 0.5 : 0) * size || clamp(size * 0.13, unit * 0.0055, unit * 0.0125), seed: p.seed, tint: plain && p.project ? p.tint.map((v, i) => mix(v, plateOf(p.lang).tint[i], plain)) : p.tint, lit: p.lit, round: p.round * size, face: p.face, glow: p.glow, tilt: p.tilt, clear: p.calm ?? (p.gold ? 0 : plain * 0.62),
           off: [-p.x * thick * unit + seen[0] * unit - light[0] * 0.006 * unit, -p.y * thick * unit + seen[1] * unit - light[1] * 0.006 * unit], planes: p.planes });
       }
-      if (!list.length) continue;
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, t.list[a].fbo); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, t.list[1 - a].fbo);
       gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
       gl.bindFramebuffer(gl.FRAMEBUFFER, t.list[1 - a].fbo); this.fillInstances(list);
@@ -907,8 +939,8 @@ const monthOf = (d) => `${MONTHS[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`;
 const longDate = (d) => `${+d.slice(8)} ${MONTHS[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`;
 const shortDate = (d) => `${MONTHS[+d.slice(5, 7) - 1].slice(0, 3)} ${d.slice(0, 4)}`;
 const nameOf = (p) => (ABOUT[p.id] || [p.id])[0];
-const still = matchMedia('(prefers-reduced-motion: reduce)');
-const STEP = Math.min(24 * Math.PI / 180, TAU * 0.9 / YEARS.length);   // how far the ring turns for one year
+const still = matchMedia('(prefers-reduced-motion: reduce)'), fingers = matchMedia('(hover: none)');   // fingers: nothing can point without pressing
+
 const FIRST = (Date.parse(D.days[0][0]) - startOf(YEARS[0] + 1)) / (365 * DAY);   // where the marks on the ring begin
 const SUN = [-0.55, -0.83];
 const CROP = 0.955;                  // the ring covers the outermost edge of the glass
@@ -940,17 +972,19 @@ chamber.settle(150);
 let painter = null;
 try { painter = new Painter(canvas); } catch (e) { hero.classList.add('flat'); }
 const S = {
-  w: 0, h: 0, cx: 0, cy: 0, Rg: 1, Ro: 1, mark: Math.PI, sign: 1, wide: true,
+  w: 0, h: 0, cx: 0, cy: 0, Rg: 1, Ro: 1, mark: Math.PI, sign: 1, step: 0.2, wide: true,   // step: how far the ring turns for one year
   turn: 0.12, spin: 0, drift: 0.05, last: performance.now(), touched: performance.now(),
   year: NOW, yearTo: NOW, playing: false, lang: null, open: false, opening: 0, fan: 0, opened: 0,
-  over: null, pointer: null, seen: [0, 0], held: null, drop: null, dirty: true, visible: true, acted: 0,
+  over: null, pointer: null, seen: [0, 0], held: null, drop: null, fresh: null, guest: null, pressed: null, dirty: true, visible: true, acted: 0,
+  back: null,                        // where the page stood before the guest came, and where it went to show the window
   started: false, begun: false,      // started: the first picture is there. begun: the visitor has touched something
 };
 const chips = [];
 
 // ---------------------------------------------------------------- words and controls made from the data
-const hint = () => { $('hint').textContent = S.open ? `Now every piece lies flat, once. Push them around. ${matchMedia('(hover: none)').matches ? 'Press' : 'Point at'} a small one to see its name.` : `Each piece is one of ${D.projects.length} projects. Drag the window to turn it. Press a piece to open it.`; };
-hint();
+const [hintShut, hintOpen] = $('hint').children;
+hintShut.textContent = `Each piece is one of ${D.projects.length} projects. Drag the window to turn it, press a piece to open it. Turn the outer ring to change the year.`;
+hintOpen.textContent = `Now every piece lies flat, once. Push them around. ${fingers.matches ? 'Press' : 'Point at'} a small one to see its name.`;
 $('allTitle').textContent = `All ${D.projects.length} public projects`;
 $('updated').textContent = `Updated ${longDate(D.updated)}`;
 $('dial').setAttribute('aria-valuemin', YEARS[0]); $('dial').setAttribute('aria-valuemax', YEARS[NOW]);
@@ -967,7 +1001,7 @@ for (const { lang, first } of [...kinds.slice(0, upper).sort(byLength).reverse()
   el.addEventListener('click', () => pick(S.lang === lang ? null : lang));
   const rnd = randomFrom('chip' + lang);
   $('chips').append(el);
-  const c = { lang, el, rnd, first, a: (rnd() - 0.5) * 0.16, dx: Math.round((rnd() - 0.5) * 10), lit: 1, glow: 0, seed: rnd(), tilt: rnd() - 0.5, lift: 0, w: 0 };
+  const c = { lang, el, rnd, first, a: (rnd() - 0.5) * 0.16, dx: Math.round((rnd() - 0.5) * 10), lit: 1, glow: 0, seed: rnd(), tilt: rnd() - 0.5, lift: 0, hop: 0, w: 0 };
   el.addEventListener('pointerenter', () => { c.hot = 1; wake(!slow()); }); el.addEventListener('pointerleave', () => { c.hot = 0; wake(!slow()); });
   chips.push(c);
 }
@@ -984,74 +1018,102 @@ function layout() {
   for (const c of loose) c.el.style.width = '';
   for (const c of loose) c.fixed = Math.ceil(c.el.offsetWidth);
   for (const c of loose) c.el.style.width = c.fixed + 'px';
-  const pad = parseFloat(getComputedStyle($('growth')).paddingLeft);
+  const tall = chips[0].el.offsetHeight;
+  const pad = parseFloat(getComputedStyle($('growth')).paddingLeft), play = $('playBtn'), home = S.wide ? $('readout') : $('acts');
+  if (play.parentElement !== home) home.insertBefore(play, S.wide ? null : $('demoBtn'));   // on a phone all buttons stand directly under the window
+  const rows = S.rows;
   if (S.wide) {
     h = hero.clientHeight;
-    S.Ro = Math.min(0.375 * w, 0.78 * h); S.cx = w - S.Ro * 0.93; S.cy = h / 2; S.mark = Math.PI; S.sign = 1;
+    S.Ro = Math.min(0.375 * w, 0.78 * h); S.cx = w - S.Ro * (tall < 44 ? 0.8 : 0.93); S.cy = h / 2; S.mark = Math.PI; S.sign = 1;
     const arc = (y) => S.cx - Math.sqrt(Math.max(0, S.Ro * S.Ro - (y - S.cy) * (y - S.cy)));   // left side of the ring at this height
     // the chips lie along the rim, half above the year and half below it
-    const half = Math.ceil(chips.length / 2), top = pad - 8, room = S.cy - 44 - top, step = room / half, zigzag = step < 47;
+    const half = Math.ceil(chips.length / 2), top = pad - 8, room = S.cy - 44 - top, step = room / half, zigzag = step < tall + 3;
     chips.forEach((c, i) => {
       const up = i < half, k = up ? i : i - half, y = up ? top + step * (k + 0.5) : S.cy + 44 + step * (k + 0.5);
       c.w = c.fixed; c.hx = arc(y) - 6 - c.w / 2 + Math.min(0, c.dx) - (zigzag && k % 2 ? 112 : 0); c.hy = y;
-      c.el.style.transform = `translate(${Math.round(c.hx - c.w / 2)}px, ${Math.round(c.hy - 22)}px)`;
+      c.el.style.transform = `translate(${Math.round(c.hx - c.w / 2)}px, ${Math.round(c.hy - tall / 2)}px)`;
     });
     // free width at the left, between two heights
     const free = (y0, y1) => { let x = Math.min(arc(y0), arc(y1)) - 24; for (const c of chips) if (c.hy + 30 > y0 && c.hy - 30 < y1) x = Math.min(x, c.hx - c.w / 2 - 24); return Math.floor(x - pad); };
     const set = (k, v) => hero.style.setProperty(k, v);
     set('--cy', S.cy + 'px'); set('--w-top', Math.min(400, free(pad, pad + 180)) + 'px'); set('--w-mid', Math.max(230, free(S.cy - 62, S.cy + 62)) + 'px');
-    set('--w-low', Math.min(480, free(h - pad - 44, h - pad)) + 'px'); set('--acts-h', $('openBtn').parentElement.offsetHeight + 'px');
-    const actsTop = h - pad - $('openBtn').parentElement.offsetHeight;
+    set('--w-low', Math.min(480, free(h - pad - 44, h - pad)) + 'px'); set('--acts-h', $('acts').offsetHeight + 'px');
+    const actsTop = h - pad - $('acts').offsetHeight;
     set('--w-proof', Math.min(360, free(S.cy + 88, h - pad - 60)) + 'px');
-    S.rows = clamp(Math.floor((actsTop - 24 - (S.cy + 64) - 48 - 44) / 45), 1, 8);
+    S.rows = clamp(Math.floor((actsTop - 24 - (S.cy - 24 + $('readout').offsetHeight / 2 + 16) - 48 - 44) / 45), 1, 8);   // between the numbers and the buttons
   } else if (S.side) {
     S.Ro = Math.min(0.30 * w, 0.62 * innerHeight); S.cx = w - S.Ro * 0.93; S.cy = innerHeight / 2; S.mark = Math.PI; S.sign = 1; S.rows = 6;
     hero.style.setProperty('--left', Math.floor(S.cx - S.Ro - pad - 56) + 'px');
   } else {
-    S.Ro = Math.min(0.62 * w, 0.5 * Math.max(innerHeight, 640) * 0.74); if (S.Ro < 0.62 * w && w < 560) S.Ro = 0.62 * w;
-    hero.style.setProperty('--scene', Math.round(S.Ro * 2 + 56) + 'px');
-    const sc = $('scene'); S.cx = w / 2; S.cy = sc.offsetTop + 32 + S.Ro; S.mark = -Math.PI / 2; S.sign = -1; S.rows = 8;
+    S.Ro = Math.min(w / 2 - 6, 0.37 * Math.max(innerHeight, 640));   // the whole ring is in sight, so all years are
+    hero.style.setProperty('--scene', Math.round(S.Ro * 2 + 48) + 'px');
+    const sc = $('scene'); S.cx = w / 2; S.cy = sc.offsetTop + 20 + S.Ro; S.mark = -Math.PI / 2; S.sign = -1; S.rows = 8;
   }
   if (!S.wide) {                       // the chips stand in rows, their glass is painted behind them
     h = hero.clientHeight; const box = $('chips');
-    for (const c of chips) { c.el.style.transform = ''; c.w = c.fixed; c.hx = box.offsetLeft + c.el.offsetLeft + c.w / 2; c.hy = box.offsetTop + c.el.offsetTop + 22; }
+    for (const c of chips) { c.el.style.transform = ''; c.w = c.fixed; c.hx = box.offsetLeft + c.el.offsetLeft + c.w / 2; c.hy = box.offsetTop + c.el.offsetTop + tall / 2; }
   }
-  const ring = clamp(S.Ro * 0.125, 42, 88); S.Rg = S.Ro - ring; S.w = w; S.h = h;
-  const dial = $('dial'); S.labelR = S.Rg + ring * 0.55;
-  dial.style.transform = `translate(${S.cx + Math.cos(S.mark) * S.labelR}px, ${S.cy + Math.sin(S.mark) * S.labelR}px) translate(-50%, -50%)`; dial.classList.toggle('vertical', S.mark === Math.PI);
-  for (const c of chips) if (!c.planes || c.planesW !== c.w) {
-    const r = randomFrom('pane' + c.lang), j = (v) => v * (0.72 + r() * 0.36), X = c.w / 2 + 3, Y = 25;
+  const ring = clamp(S.Ro * 0.125, S.side ? 46 : 36, 88); S.Rg = S.Ro - ring; S.w = w; S.h = h;
+  const dial = $('dial'), left = S.mark === Math.PI; S.labelR = S.Rg + ring * 0.55;
+  dial.classList.toggle('vertical', left);
+  dial.style.transform = `translate(${S.cx + Math.cos(S.mark) * S.labelR}px, ${S.cy + Math.sin(S.mark) * S.labelR}px) translate(-50%, -50%)`;
+  // The years stand as far apart as they can while the first and the last one are still in sight.
+  S.nextTo = (left ? dial.offsetHeight / 2 + 12 : dial.offsetWidth / 2 + 34) / S.labelR;   // closer to the box than this there is no room for a year
+  S.step = Math.min(Math.max(0.42, S.nextTo), (left ? Math.asin(clamp((S.cy - 20) / S.labelR, 0, 1)) : 2.95) / Math.max(1, NOW));
+  for (const c of chips) if (c.cutFor !== c.w + tall) {
+    const r = randomFrom('pane' + c.lang), j = (v) => v * (0.72 + r() * 0.36), X = c.w / 2 + 3, Y = tall / 2 + 3;
     const cut = cutPiece([[-X, -j(Y) * 0.7], [-X * 0.84, -Y], [X * 0.88, -j(Y)], [X, -Y * 0.25], [X * 0.92, j(Y)], [0, Y], [-X * 0.94, j(Y)]]);
-    Object.assign(c, { planes: cut.planes, reach: cut.reach, planesW: c.w, size: X / halfWidth(cut) });
+    Object.assign(c, { planes: cut.planes, reach: cut.reach, cutFor: c.w + tall, size: X / halfWidth(cut) });
   }
-  chamber.top = -S.cy / S.Rg; chamber.bottom = (S.wide ? S.h : S.side ? innerHeight : 1e4) / S.Rg - S.cy / S.Rg;
+  const top = -S.cy / S.Rg, bottom = (S.wide ? S.h : S.side ? innerHeight : 1e4) / S.Rg - S.cy / S.Rg;
+  if (S.opened && (top !== chamber.top || bottom !== chamber.bottom)) chamber.awake = true;    // the loose pieces have to stay on the screen
+  Object.assign(chamber, { top, bottom });
   if (S.held) placeHeld();
+  if ($('say').classList.contains('on')) placeSay();
+  if (S.guest) S.back.window = showWindow();
+  if (S.rows !== rows) showProof();
   yearWords(); wake();
+}
+// Where the visitor was reading before the guest came. If somebody has moved the page since, it stays where it is.
+const goesBackTo = () => S.back && Math.abs(scrollY - S.back.window) < 3 ? S.back.place : scrollY;
+// The whole window comes into view before something happens in it. On a phone the buttons may be further down. Returns where the page stands then.
+function showWindow() {
+  const all = S.wide || S.side, top = hero.getBoundingClientRect().top + (all ? 0 : S.cy - S.Ro - 16), bottom = top + (all ? innerHeight : 2 * S.Ro + 32);
+  if (top >= -1 && bottom <= innerHeight + 1) return scrollY;
+  scrollTo({ top: scrollY + top, behavior: still.matches ? 'auto' : 'smooth' }); return scrollY + top;
 }
 
 // ---------------------------------------------------------------- the year ring
 function yearWords() {
-  const i = clamp(Math.round(S.year), 0, NOW), y = YEARS[i], past = YEARS.slice(0, i + 1);
+  const i = shownYear(), y = YEARS[i];
   yearLabels.forEach((e, k) => {
-    const off = S.sign * (S.year - k) * STEP, a = S.mark + off, r = S.labelR, away = Math.abs(S.year - k);
+    const off = S.sign * (S.year - k) * S.step, a = S.mark + off, r = S.labelR;
     e.style.transform = `translate(${S.cx + Math.cos(a) * r}px, ${S.cy + Math.sin(a) * r}px) translate(-50%, -50%) rotate(${off}rad)`;
-    e.style.opacity = away < 0.62 ? 0 : 1;
+    e.style.opacity = Math.abs(off) < S.nextTo - 0.005 ? 0 : 1;
   });
-  if (S.shownYear === y) return;
-  S.shownYear = y;
+  if (S.saidYear === y) return;
+  S.saidYear = y;
   $('dial').setAttribute('aria-valuenow', y); $('dial').setAttribute('aria-valuetext', `${y}, ${plural(D.years[y], 'contribution')}`);
-  $('dialYear').textContent = y; $('count').textContent = num(sum(past, (v) => D.years[v]));
+  $('dialYear').textContent = y; $('count').textContent = num(upTo(D.years, i));
+  $('older').classList.toggle('end', i === 0); $('newer').classList.toggle('end', i === NOW);
   $('countText').textContent = i === NOW ? 'contributions so far' : `contributions up to ${y}`;
   $('inYear').textContent = `${num(D.years[y])} of them in ${y}`;
-  $('goldText').textContent = `${num(sum(past, (v) => D.priv[v]))} private, shown as gold leaf`;
+  $('goldText').textContent = `${num(upTo(D.priv, i))} private, shown as gold leaf`;
   for (const c of chips) { c.off = c.first > y; c.el.title = c.off ? `First used in ${c.first}` : ''; }
+  showProof();
 }
+const shownYear = () => clamp(Math.round(S.year), 0, NOW);
 function goYear(i, stop = true) { if (stop) setPlaying(false); S.yearTo = clamp(i, 0, NOW); if (still.matches) { S.year = S.yearTo; chamber.setTime(S.year, true); chamber.settle(120); yearWords(); } wake(); }
-function setPlaying(on) { S.playing = on; $('playBtn').textContent = on ? 'Stop' : 'Play the years'; if (on) { S.year = 0; S.yearTo = 0; S.playAt = performance.now(); chamber.setTime(0); } wake(); }
+function setPlaying(on) {
+  if (S.playing && !on) S.yearTo = shownYear();            // stopped between two years: the ring glides on to the nearer one
+  S.playing = on; $('playBtn').textContent = on ? 'Stop' : 'Play the years';
+  if (on) { S.year = 0; S.yearTo = 0; S.playAt = performance.now(); chamber.setTime(0); }
+  wake();
+}
 $('playBtn').addEventListener('click', () => {
   if (S.playing) return setPlaying(false);
-  if (still.matches) return goYear((Math.round(S.year) + 1) % YEARS.length);
-  closeHeld(); setPlaying(true);
+  closeHeld(true); forget(); showWindow();
+  if (still.matches) goYear((shownYear() + 1) % YEARS.length); else setPlaying(true);
 });
 $('dial').addEventListener('keydown', (e) => {
   const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 1, PageDown: -1 }[e.key];
@@ -1061,33 +1123,49 @@ $('dial').addEventListener('keydown', (e) => {
 
 // ---------------------------------------------------------------- picking one kind of glass
 function pick(lang) {
-  S.lang = lang;
+  forget(); S.lang = lang;
   if (lang) { const c = chips.find((c) => c.lang === lang); if (c.first > YEARS[Math.round(S.yearTo)]) goYear(YEARS.indexOf(c.first)); }
   for (const c of chips) c.el.setAttribute('aria-pressed', c.lang === lang);
-  for (const p of chamber.pieces) p.litTo = !lang || (lang === PRIVATE ? p.gold : p.lang === lang) ? 1 : 0;
-  const box = $('proof'); box.hidden = !lang;
-  if (lang) {
-    const ul = $('proofList'); ul.textContent = '';
-    if (lang === PRIVATE) {
-      $('proofTitle').textContent = 'Private work';
-      $('proofText').textContent = `${num(totals.priv)} of ${num(totals.all)} contributions`;
-      for (const y of [...YEARS].reverse().slice(0, S.rows)) ul.append(make('li', {}, make('div', {}, make('b', { textContent: y }), make('span', { textContent: num(D.priv[y]) }))));
-      $('proofMore').textContent = 'Compare the years'; $('proofMore').href = '#growth';
-    } else {
-      const { list, commits } = LANGS.find((l) => l.lang === lang);
-      $('proofTitle').textContent = lang;
-      $('proofText').textContent = `${plural(list.length, 'project')}, ${plural(commits, 'commit')}`;
-      for (const p of list.slice(0, S.rows)) {
-        const b = make('button', { type: 'button' }, make('b', { textContent: nameOf(p) }), make('span', { textContent: plural(p.n, 'commit') }));
-        b.addEventListener('click', () => hold(pieceOf(p), b));
-        b.addEventListener('pointerenter', () => setOver(pieceOf(p))); b.addEventListener('pointerleave', () => setOver(null));
-        ul.append(make('li', {}, b));
-      }
-      $('proofMore').textContent = list.length > S.rows ? `All ${list.length} in the list below` : list.length > 1 ? 'See them in the list below' : 'See it in the list below'; $('proofMore').href = '#in-' + slug(lang);
-    }
-  }
+  light(); showProof();
   if (!S.wide) layout();
   wake();
+}
+// Which pieces have their colour, and which of them lie in front of the others.
+function light() {
+  for (const p of chamber.pieces) {
+    const mine = !S.lang || (S.lang === PRIVATE ? !!p.gold : p.lang === S.lang), fresh = p === S.fresh;
+    p.litTo = !mine ? 0 : S.guest?.t < SHOW.loose || (S.fresh && !fresh) ? 0.35 : 1;
+    p.front = fresh ? 8 : S.lang && mine ? 4 : 0;
+  }
+}
+// What stands behind the chosen glass, as it was at the end of the year on the ring.
+function showProof() {
+  const { lang, rows } = S, i = shownYear(), until = i === NOW ? '' : ` up to ${YEARS[i]}`, ul = $('proofList'), more = $('proofMore');
+  $('proof').hidden = !lang; if (!lang) return;
+  const row = (tag, what, n) => make(tag, tag === 'button' ? { type: 'button' } : {}, make('b', { textContent: what }), make('span', { textContent: n }));
+  ul.textContent = ''; more.style.visibility = '';
+  if (lang === PRIVATE) {
+    $('proofTitle').textContent = 'Private work';
+    $('proofText').textContent = `${num(upTo(D.priv, i))} of ${num(upTo(D.years, i))} contributions${until}`;
+    const own = i < rows ? i + 1 : rows - 1, rest = i - own;                                 // the oldest years share a row if there is no room
+    for (let k = i; k > rest; k--) ul.append(make('li', {}, row('div', YEARS[k], num(D.priv[YEARS[k]]))));
+    if (rest >= 0) ul.append(make('li', {}, row('div', `${YEARS[0]} to ${YEARS[rest]}`, num(upTo(D.priv, rest)))));
+    more.textContent = 'Compare the years'; more.href = '#growth';
+  } else {
+    const { list, first } = LANGS.find((l) => l.lang === lang), commits = (p) => had.get(p)[i], then = list.filter(commits).sort((a, b) => commits(b) - commits(a));
+    $('proofTitle').textContent = lang;
+    $('proofText').textContent = then.length ? `${plural(then.length, 'project')}, ${plural(sum(then, commits), 'commit')}${until}` : `Not yet in ${YEARS[i]}. First used in ${first}.`;
+    for (const p of then.slice(0, rows)) {
+      const b = row('button', nameOf(p), plural(commits(p), 'commit'));
+      b.addEventListener('click', () => hold(pieceOf(p), b));
+      b.addEventListener('pointerenter', () => setOver(pieceOf(p))); b.addEventListener('pointerleave', () => setOver(null));
+      ul.append(make('li', {}, b));
+    }
+    more.style.visibility = then.length ? '' : 'hidden'; more.href = '#in-' + slug(lang);
+    more.textContent = list.length > rows ? `All ${list.length} in the list below` : list.length > 1 ? 'See them in the list below' : 'See it in the list below';
+  }
+  const [most, high] = lang === PRIVATE ? [YEARS.length, 33] : [LANGS.find((l) => l.lang === lang).list.length, 45];
+  ul.style.minHeight = Math.min(rows, most) * high - 1 + 'px';       // the room of the fullest year, so nothing moves while the years play
 }
 const slug = (s) => s.toLowerCase().replace('++', 'pp').replace(/[^a-z]+/g, '-');
 const pieceOf = (project) => chamber.pieces.find((p) => p.project === project);
@@ -1114,15 +1192,14 @@ function toScreen(p, nx = S.cx, ny = S.cy - S.Rg) {
 }
 function pieceAt(x, y, slack = 6) {
   const c = toChamber(x, y); if (c.r > zoom()) return null;
-  let near = null, best = slack / S.Rg;
-  for (let layer = 3; layer >= 0; layer--) for (const p of chamber.pieces) {
-    if (p.off || p.layer !== layer || p.size < 0.01) continue;
-    if (S.lang && !p.litTo) continue;
+  let hit = null, near = null, best = slack / S.Rg;
+  for (const p of chamber.pieces) {
+    if (p.off || p.size < 0.01 || (S.lang && !p.front)) continue;
     const dx = c.x - p.x, dy = c.y - p.y, k = Math.cos(p.a), s = Math.sin(p.a), d = inside(p.planes, (k * dx + s * dy) / p.s, (-s * dx + k * dy) / p.s) * p.s;
-    if (d <= 0) return p;
-    if (d < best && !p.gold) { best = d; near = p; }
+    if (d <= 0) { if (!hit || p.layer + p.front >= hit.layer + hit.front) hit = p; }
+    else if (d < best && !p.gold) { best = d; near = p; }
   }
-  return near;
+  return hit && !(hit.gold && near && slack > 10) ? hit : near;   // a finger beside a small project means the project, not the gold around it
 }
 function describe(p) { return p.gold ? `Private work in ${p.year}: ${plural(D.priv[p.year], 'contribution')}` : `${nameOf(p.project)}, ${p.lang === 'Other' ? '' : p.lang + ', '}${plural(p.project.n, 'commit')}`; }
 function setOver(p) { if (S.over === p) return; S.over = p; wake(!slow()); }   // a slow computer shows the name only, without lighting the piece up
@@ -1145,13 +1222,14 @@ function down(e, where) {
 function move(e) {
   const [x, y] = local(e); S.pointer = [x, y]; S.touched = performance.now();
   S.seenTo = [clamp((x - S.cx) / S.Ro, -1, 1), clamp((y - S.cy) / S.Ro, -1, 1)];
-  if (!grip) { if (e.pointerType !== 'touch') { const p = S.held ? null : pieceAt(x, y); setOver(p); stage.classList.toggle('over', !!p); } wake(false); return; }
+  if (!grip) { if (e.pointerType !== 'touch' && !fingers.matches) { const p = S.held || S.guest ? null : pieceAt(x, y); setOver(p); stage.classList.toggle('over', !!p); } wake(false); return; }
   const dx = x - grip.x, dy = y - grip.y, rx = grip.x - S.cx, ry = grip.y - S.cy, soft = grip.where === 'ring' ? 0.5 * S.Ro : 0.35 * S.Rg;
   let d = (rx * dy - ry * dx) / Math.max(rx * rx + ry * ry, soft * soft);
   if (grip.touch && !(grip.where === 'ring' && S.mark === Math.PI)) d = grip.side * dx / (S.Rg * 0.8);
   grip.moved += Math.hypot(dx, dy); grip.x = x; grip.y = y;
   if (grip.moved > 6) {
-    if (grip.where === 'ring') { S.year = S.yearTo = clamp(S.year + S.sign * d / STEP, 0, NOW); chamber.setTime(S.year); if (still.matches) chamber.settle(8); yearWords(); }
+    chamber.awake = true;
+    if (grip.where === 'ring') { S.year = S.yearTo = clamp(S.year + S.sign * d / S.step, 0, NOW); chamber.setTime(S.year); if (still.matches) chamber.settle(8); yearWords(); }
     else if (S.opened > 0.9) {
       const c = toChamber(x, y);
       if (grip.piece) Object.assign(grip.piece, { held: true, hx: c.x, hy: c.y });
@@ -1167,8 +1245,10 @@ function up(e) {
   if (g.piece) g.piece.held = false;
   const tap = g.moved <= 6 && e.type === 'pointerup';
   if (g.where === 'ring') {
-    if (tap && e.currentTarget === stage) { const a = Math.atan2(g.y - S.cy, g.x - S.cx); let ya = (a - S.mark) * S.sign; ya = Math.atan2(Math.sin(ya), Math.cos(ya)); const at = S.year - ya / STEP; if (at > -0.5 && at < NOW + 0.5) goYear(Math.round(at)); }
-    else goYear(Math.round(S.year));
+    const a = Math.atan2(g.y - S.cy, g.x - S.cx) - S.mark, off = Math.atan2(Math.sin(a), Math.cos(a)) * S.sign, now = shownYear();
+    if (!tap) goYear(now);
+    else if (e.currentTarget === stage) { const at = S.year - off / S.step; if (at > -0.5 && at < NOW + 0.5) goYear(Math.round(at)); }
+    else goYear(now + (now === NOW || (now > 0 && off > 0) ? -1 : 1));      // the box: one year back or on. At the end every press goes the other way
   } else if (tap) { const p = pieceAt(g.x, g.y, g.touch ? 20 : 8); if (S.held) closeHeld(); else if (p) hold(p, stage, [g.x, g.y]); }
   else if (g.spin && performance.now() - g.t < 90 && !S.opened && !still.matches) { S.spin = clamp(g.spin, -7, 7); if (Math.abs(S.spin) > 0.3) S.drift = Math.sign(S.spin) * 0.05; }
   S.turnTo = null; wake();
@@ -1190,13 +1270,12 @@ addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (S.held)
 
 // ---------------------------------------------------------------- one piece held up to the light
 const PLATE = [[-0.94, -0.80], [-0.12, -1], [0.80, -0.90], [1, -0.22], [0.90, 0.76], [0.16, 1], [-0.80, 0.90], [-1, 0.08]];
-function hold(p, from, at) {
-  if (!p) return;
-  setPlaying(false);
+function hold(p, from, at, back = scrollY) {               // back: where the page stood before
+  setPlaying(false); forget();
   if (!p.gold && !p.want) goYear(NOW);
   const lang = p.gold ? PRIVATE : p.lang, plate = plateOf(lang), box = $('held');
   const start = toScreen(p, ...(at || [S.cx - S.Rg * 0.4, S.cy]));
-  S.held = { p, from: from || stage, plate, start, t: still.matches ? 1 : 0, dir: 1, a0: p.a + (S.opened ? 0 : start.a) };
+  S.held = { p, from, back, plate, start, t: still.matches ? 1 : 0, dir: 1, a0: p.a + (S.opened ? 0 : start.a) };
   box.style.setProperty('--on', plate.on); box.style.setProperty('--glass', plate.css);
   $('heldFacts').textContent = ''; $('heldLinks').textContent = '';
   const fact = (k, v) => $('heldFacts').append(make('dt', { textContent: k }), make('dd', { textContent: v }));
@@ -1230,14 +1309,14 @@ function placeHeld() {
   box.style.transform = `translate(${Math.round(x - width / 2)}px, ${Math.round(y - bh / 2)}px)`;
   if (S.held) { const cut = cutPiece(PLATE.map(([a, b]) => [a * half[0], b * half[1]])); Object.assign(S.held, { x, y, planes: cut.planes, reach: cut.reach, size: half[0] / halfWidth(cut) }); }
 }
-function closeHeld() {
+function closeHeld(stay = false) {     // stay: something else happens in the window now, so the page does not go back to the list
   if (!S.held || S.held.dir < 0) return;
-  const { from } = S.held; $('held').classList.remove('on'); $('held').hidden = true; hero.classList.remove('holding'); S.held.dir = -1; if (still.matches) S.held = null;
-  if (from.isConnected) from.focus({ preventScroll: true });
-  if (S.goBack) { const y = S.goBack; S.goBack = null; scrollTo({ top: y }); }
+  const { from, back } = S.held, inside = $('held').contains(document.activeElement); $('held').classList.remove('on'); $('held').hidden = true; hero.classList.remove('holding'); S.held.dir = -1; if (still.matches) S.held = null;
+  if (from.isConnected && (inside || !stay)) from.focus({ preventScroll: true });
+  if (!stay && from !== stage && scrollY !== back) scrollTo({ top: back });    // to the list where it was chosen
   wake();
 }
-$('heldClose').addEventListener('click', closeHeld);
+$('heldClose').addEventListener('click', () => closeHeld());
 $('held').addEventListener('keydown', (e) => {           // Tab stays on the piece until it is put down
   if (e.key !== 'Tab') return; const f = [...$('held').querySelectorAll('button, a')], i = f.indexOf(document.activeElement);
   if (e.shiftKey ? i <= 0 : i === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
@@ -1245,64 +1324,222 @@ $('held').addEventListener('keydown', (e) => {           // Tab stays on the pie
 
 // ---------------------------------------------------------------- open the window: the mirrors fold away and the pieces lie flat
 $('openBtn').addEventListener('click', () => {
-  closeHeld(); S.open = !S.open; $('openBtn').textContent = S.open ? 'Close the window' : 'Open the window'; $('openBtn').setAttribute('aria-pressed', S.open);
-  hint();
-  S.spin = 0; S.opening = 1; if (still.matches) { S.fan = S.opened = S.open ? 1 : 0; S.turn = S.open ? 0 : S.turn; S.opening = 0; chamber.unfold(S.open); setMirrors(); chamber.settle(90); chamber.homing = 0; chamber.settle(120); }
+  closeHeld(true); forget(); showWindow(); S.open = !S.open; $('openBtn').textContent = S.open ? 'Close the window' : 'Open the window'; $('openBtn').setAttribute('aria-pressed', S.open);
+  hintShut.classList.toggle('off', S.open); hintOpen.classList.toggle('off', !S.open);
+  S.spin = 0; S.opening = 1; if (still.matches) openNow();
   wake();
 });
-const openScale = () => S.wide ? 1.72 : 1.6;
-function setMirrors() { const k = ease(S.opened); chamber.half = mix(WEDGE / 2, Math.PI, S.opened > 0 ? k : 0); chamber.scale = mix(1, openScale(), k); }
-const nameTags = chamber.pieces.filter((p) => !p.gold).map((p) => { const e = make('span', { textContent: nameOf(p.project) }); e.hidden = true; $('names').append(e); return { p, e }; });
-nameTags.sort((a, b) => b.p.project.n - a.p.project.n);
-// Does another piece lie on top of the words on this one? c, s: direction of the words on the window.
-function covered(p, half, c, s) {
+function openNow() {                 // without the movement
+  S.fan = S.opened = S.open ? 1 : 0; if (S.open) S.turn = 0; S.opening = 0; chamber.unfold(S.open); setMirrors(); chamber.settle(90); chamber.homing = 0; chamber.settle(120);
+}
+function setMirrors() {              // flat on the table the projects are larger than the gold, so their names can be read
+  const k = ease(S.opened); chamber.half = mix(WEDGE / 2, Math.PI, S.opened > 0 ? k : 0);
+  chamber.scale = mix(1, S.wide ? 1.85 : 2.5, k); chamber.leaf = mix(1, S.wide ? 1.25 : 0.9, k);
+}
+
+// ---- the names in the open window
+const nameTags = chamber.pieces.filter((p) => !p.gold).map((p) => {
+  const e = make('span', { textContent: nameOf(p.project), hidden: true }), plate = plateOf(p.lang);
+  e.style.setProperty('--on', plate.on); e.style.setProperty('--glass', plate.css); $('names').append(e); return { p, e };
+}).sort((a, b) => b.p.project.n - a.p.project.n);
+// Does another piece lie on top of words at this place? half: half their length, c, s: their direction.
+function covered(p, x0, y0, half, c, s) {
   const at = chamber.pieces.indexOf(p);
   return chamber.pieces.some((q, i) => {
-    if (q === p || q.off || q.layer < p.layer || (q.layer === p.layer && i < at)) return false;
-    const reach = q.reach * q.s + half + 0.03; if (Math.abs(q.x - p.x) > reach || Math.abs(q.y - p.y) > reach) return false;
+    if (q === p || q.off || q.layer + q.front < p.layer + p.front || (q.layer + q.front === p.layer + p.front && i < at)) return false;
+    const reach = q.reach * q.s + half + 0.03; if (Math.abs(q.x - x0) > reach || Math.abs(q.y - y0) > reach) return false;
     const qc = Math.cos(q.a) / q.s, qs = Math.sin(q.a) / q.s;
     for (let u = -1; u <= 1; u += 0.25) for (const v of [-9 / S.Rg, 9 / S.Rg]) {
-      const x = p.x + u * half * c - v * s - q.x, y = p.y + u * half * s + v * c - q.y;
+      const x = x0 + u * half * c - v * s - q.x, y = y0 + u * half * s + v * c - q.y;
       if (inside(q.planes, qc * x + qs * y, -qs * x + qc * y) * q.s < 0.02) return true;       // 0.02: its cut side and shadow
     }
     return false;
   });
 }
-function names() {                   // the name is written on every piece that is large enough for it, level or along its length
-  const show = S.opened > 0.98 && S.open && !S.held;
+// A place for the name on the glass itself: level if possible, otherwise along the piece. In the middle if possible, otherwise beside it.
+const PLACES = [[0, 0], [0, 0.22], [0, -0.22], [0.25, 0], [-0.25, 0], [0.25, 0.22], [-0.25, 0.22], [0.25, -0.22], [-0.25, -0.22]];
+function onGlass({ p, w }, free) {
+  const k = p.s * S.Rg, hw = (w / 2 + 5) / k, hh = 9 / k;
+  for (const along of [-p.a, p.long]) for (const [u, v] of PLACES) {
+    const c = Math.cos(along), s = Math.sin(along), ox = u * c - v * s, oy = u * s + v * c;
+    if (![[hw, hh], [hw, -hh], [-hw, hh], [-hw, -hh]].every(([x, y]) => inside(p.planes, ox + c * x - s * y, oy + s * x + c * y) < 0)) continue;
+    const pc = Math.cos(p.a) * p.s, ps = Math.sin(p.a) * p.s, x0 = p.x + ox * pc - oy * ps, y0 = p.y + ox * ps + oy * pc, a = Math.atan(Math.tan(along + p.a)), ac = Math.cos(a), as = Math.sin(a);
+    const at = { x: S.cx + x0 * S.Rg, y: S.cy + y0 * S.Rg, a, w: Math.abs(ac) * w / 2 + Math.abs(as) * 7, h: Math.abs(as) * w / 2 + Math.abs(ac) * 7, tag: false };
+    if (free(at) && !covered(p, x0, y0, hw * p.s, ac, as)) return at;
+  }
+}
+// How much of the other pieces would lie under a tag at this place. 0: nothing, 1: a whole piece. Each piece counts as its row of circles.
+function hides(p, at) {
+  let part = 0;
+  for (const q of chamber.pieces) {
+    if (q === p || q.off || q.gold || (S.lang && !q.front)) continue;       // gold and glass without its colour may be covered
+    const x = S.cx + q.x * S.Rg - at.x, y = S.cy + q.y * S.Rg - at.y, reach = q.reach * q.s * S.Rg; if (Math.abs(x) > at.w + reach || Math.abs(y) > at.h + reach) continue;
+    const k = q.s * S.Rg, c = Math.cos(q.a) * k, s = Math.sin(q.a) * k, r = q.r * k, under = (m, half) => clamp((Math.min(half, m + r) - Math.max(-half, m - r)) / (2 * r), 0, 1);
+    for (const [u, v] of q.circles) part += under(x + u * c - v * s, at.w) * under(y + u * s + v * c, at.h) / q.circles.length;
+  }
+  return part;
+}
+// A place for a small tag in the colour of the piece: on it, or right beside it if it would hide the piece. It hides nothing else,
+// or as little as possible.
+function onTag({ p, w }, free) {
+  const r = p.s * S.Rg * 0.5; let best = null, least = 9;
+  for (const far of [r > 20 ? 0 : r + 13, r > 20 ? r : r + 20, r + 28]) for (let i = 0; i < (far ? 24 : 1); i++) {
+    const b = i * TAU / 24 - TAU / 4, at = { x: S.cx + p.x * S.Rg + Math.cos(b) * (far + w / 2), y: S.cy + p.y * S.Rg + Math.sin(b) * far, a: 0, w: w / 2 + 5, h: 12, tag: true };
+    if (Math.hypot(Math.abs(at.x - S.cx) + at.w, Math.abs(at.y - S.cy) + at.h) < S.Rg + 6 && free(at)) { const part = hides(p, at); if (part < 0.02) return at; if (part < least) { least = part; best = at; } }
+  }
+  return S.lang && least > 0.5 ? null : best;      // the chosen glass itself matters more than one more name
+}
+function names() {                   // on every piece that is large enough for its name. The largest projects always get one.
+  const show = S.opened > 0.98 && S.open && !S.held && !S.guest;
   if (!show && !S.namesOn) return; S.namesOn = show;
+  const taken = [], tags = S.wide ? 24 : 10; let rank = 0;
+  const free = (a) => a.x - a.w > 4 && a.x + a.w < S.w - 4 && a.y - a.h > 4 && a.y + a.h < S.h - 4 && !taken.some((b) => Math.abs(a.x - b.x) < a.w + b.w + 2 && Math.abs(a.y - b.y) < a.h + b.h + 2);
   for (const t of nameTags) {
-    const { p, e } = t; let ok = show && !p.off && p.want > 0 && (!S.lang || p.litTo);
-    if (ok) {
-      t.w = t.w || (e.hidden = false, e.offsetWidth);
-      const k = p.s * S.Rg, w = (t.w / 2 + 5) / k, h = 9 / k, turned = p.a + S.turn;
-      const fits = (a) => { const c = Math.cos(a), s = Math.sin(a); return [[w, h], [w, -h], [-w, h], [-w, -h]].every(([x, y]) => inside(p.planes, c * x - s * y, s * x + c * y) < 0); };
-      let a = 0; ok = fits(-turned);
-      if (!ok && fits(p.long)) { ok = true; a = Math.atan(Math.tan(p.long + turned)); }
-      if (ok) {
-        const c = Math.cos(S.turn), s = Math.sin(S.turn), x = S.cx + (p.x * c - p.y * s) * S.Rg, y = S.cy + (p.x * s + p.y * c) * S.Rg;
-        ok = x - t.w / 2 > 4 && x + t.w / 2 < S.w - 4 && !covered(p, (t.w / 2 + 4) / S.Rg, Math.cos(a - S.turn), Math.sin(a - S.turn));
-        e.style.transform = `translate(${(x - t.w / 2).toFixed(1)}px, ${(y - 7).toFixed(1)}px) rotate(${a.toFixed(3)}rad)`; e.style.color = plateOf(p.lang).on;
-      }
+    const { p, e } = t; let at = null;
+    if (show && !p.off && p.want > 0 && (!(S.lang || S.fresh) || p.front)) {     // no words on glass that has lost its colour
+      if (!t.w) { e.hidden = false; t.w = e.offsetWidth; }
+      at = onGlass(t, free) || ((S.lang || rank < tags) && onTag(t, free)); rank++;
     }
-    if (e.hidden === ok) e.hidden = !ok;
+    e.hidden = !at; if (!at) continue;
+    taken.push(at); e.classList.toggle('tag', at.tag);
+    e.style.transform = `translate(${(at.x - t.w / 2).toFixed(1)}px, ${(at.y - 7).toFixed(1)}px) rotate(${at.a.toFixed(3)}rad)`;
   }
 }
 
-// ---------------------------------------------------------------- demo: one new commit falls into the window
-const recent = [...D.projects].sort((a, b) => a.to < b.to ? 1 : -1).slice(0, 6); let turnOf = 0, sayTimer = 0;
-function say(text) { const e = $('say'); e.textContent = text; e.classList.add('on'); clearTimeout(sayTimer); sayTimer = setTimeout(() => { e.classList.remove('on'); }, 6500); const w = e.offsetWidth, x = clamp(S.cx, w / 2 + 16, S.w - w / 2 - 16); e.style.transform = `translate(${Math.round(x - w / 2)}px, ${Math.round(S.wide ? S.h - 64 - e.offsetHeight : S.side ? innerHeight - e.offsetHeight - 16 : S.cy + S.Rg - e.offsetHeight - 24)}px)`; }
+// ---------------------------------------------------------------- one new commit falls into the window
+const recent = [...D.projects].sort((a, b) => a.to < b.to ? 1 : -1).slice(0, 6).sort((a, b) => b.n - a.n); let turnOf = 0, sayTimer = 0;   // of the newest projects the largest first
+function say(text) {
+  $('say').textContent = text; $('say').classList.add('on'); placeSay(); clearTimeout(sayTimer);
+  sayTimer = setTimeout(() => { const top = goesBackTo(); forget(); if (top !== scrollY) scrollTo({ top }); }, goesBackTo() === scrollY ? 6500 : 4500);
+}
+function placeSay() {
+  const e = $('say'), w = e.offsetWidth, h = e.offsetHeight, x = clamp(S.cx, w / 2 + 16, S.w - w / 2 - 16), y = S.wide ? S.h - 64 - h : S.side ? innerHeight - h - 16 : S.cy + S.Rg - h - 24;
+  e.style.transform = `translate(${Math.round(x - w / 2)}px, ${Math.round(y)}px)`;
+}
 $('demoBtn').addEventListener('click', () => {
-  if (S.drop) return; closeHeld(); if (S.lang) pick(null); goYear(NOW);
-  const p = pieceOf(recent[turnOf++ % recent.length]), to = toScreen(p, S.cx - S.Rg * 0.2, S.cy - S.Rg * 0.5);
-  S.drop = { p, t: 0, to }; $('demoBtn').disabled = true; if (still.matches) land(); wake();
+  if (S.drop) return; closeHeld(true); forget(); if (S.lang) pick(null); goYear(NOW); showWindow();
+  const p = S.fresh = pieceOf(recent[turnOf++ % recent.length]), to = toScreen(p, S.cx - S.Rg * 0.2, S.cy - S.Rg * 0.5);
+  light(); S.drop = { p, t: 0, to }; $('demoBtn').disabled = true; if (still.matches) land(); wake();
 });
+function forget() {                  // whatever was shown in the window is over: the message, the guest, the piece with the new commit
+  clearTimeout(sayTimer); $('say').classList.remove('on'); S.back = null; if (S.guest) leave();
+  if (!S.fresh) return;
+  S.fresh = S.drop = null; $('demoBtn').disabled = false; light(); wake();
+}
 function land() {
-  const { p } = S.drop; S.drop = null; $('demoBtn').disabled = false; p.extra = (p.extra || 0) + 1; p.want = sizeOf(p.project.n + p.extra) * 1.06; p.pulse = still.matches ? 0 : 2.4;
+  const { p } = S.drop; S.drop = null; $('demoBtn').disabled = false; chamber.awake = true; p.extra = (p.extra || 0) + 1; p.want = sizeOf(p.project.n + p.extra) * 1.06;
   for (const q of chamber.pieces) { const dx = q.x - p.x, dy = q.y - p.y, l = Math.hypot(dx, dy) + 0.05, k = 0.55 * Math.exp(-l * 2.6); q.vx += dx / l * k; q.vy += dy / l * k; q.va += (q.seed - 0.5) * k * 14; }
   if (still.matches) chamber.settle(60);
   say(`One new commit to ${nameOf(p.project)}. Its piece grew a little and pushed the others. The real numbers did not change.`);
 }
+
+// ---------------------------------------------------------------- the guest: a chameleon looks into the window and sees itself in all the mirrors
+// The site around this page can ask for it. It gets confused, changes colour and shoots its tongue at itself. All the tongues stick
+// together in the middle, it pulls, the tongue comes loose, the window whirls round, and every piece goes back to its place.
+const SHOW = { in: 0.9, puzzled: 1.1, shoot: 2.0, stuck: 2.14, loose: 3.5, home: 4.5, end: 5.7 };   // seconds
+const SKIN = [0.36, 0.84, 0.08], PINK = [1, 0.30, 0.46], YELLOW = [1, 0.80, 0.05], DARK = [0.10, 0.04, 0.22], WHITE = [1, 1, 0.98];
+const disc = (x, y, r) => Array.from({ length: 8 }, (_, i) => [x + r * Math.cos(i * TAU / 8 + 0.2), y + r * Math.sin(i * TAU / 8 + 0.2)]);
+// Its head from the side, cut in glass. The snout is at 0, 0 and points to the left, the back is at the right, 1 = the length of the head.
+// [name, outline, layer, colour (a number: this much of the colour of the skin, which changes), surface, how much it hides what is behind it]
+const HEAD = [
+  ['back', [[0.72, 0.30], [1.0, 0.44], [1.6, 0.46], [2.2, 0.36], [2.2, -0.40], [1.5, -0.50], [0.95, -0.40], [0.7, -0.22]], 0, 0.5, 3, 0.6],
+  ...[0, 1, 2, 3, 4].map((i) => ['spike', [[1.1 + i * 0.19, 0.38], [1.2 + i * 0.19, 0.66 - i * 0.03], [1.28 + i * 0.19, 0.38]], 1, YELLOW, 4, 0.5]),
+  ['helmet', [[0.40, 0.28], [0.68, 0.56], [1.0, 0.94], [1.12, 0.84], [1.08, 0.36], [0.86, 0.08], [0.5, 0.10]], 1, 0.72, 4, 0.5],
+  ['crest', [[0.58, 0.40], [0.72, 0.52], [1.02, 0.86], [1.06, 0.80], [0.9, 0.5]], 1.5, YELLOW, 4, 0.5],
+  ['throat', [[0.16, -0.04], [0.95, -0.02], [0.92, -0.26], [0.3, -0.18]], 1, [0.62, 0.03, 0.16], 0, 0.7],
+  ['jaw', [[0.03, -0.06], [0.95, -0.02], [0.92, -0.28], [0.58, -0.34], [0.22, -0.23], [0.05, -0.13]], 1.5, 0.8, 3, 0.7],
+  ['face', [[0, 0], [0.02, 0.10], [0.24, 0.27], [0.52, 0.38], [0.84, 0.34], [0.98, 0.10], [0.92, -0.05], [0.1, -0.06]], 3, 1, 3, 0.7],
+  ['nose', disc(0.10, 0.09, 0.022), 4, DARK, 0, 0.9],
+  ...[[0.86, 0.20, 0.05], [0.95, 0.30, 0.036], [0.78, -0.16, 0.05], [0.62, -0.22, 0.036], [0.90, -0.14, 0.036]].map(([x, y, r]) => ['spot', disc(x, y, r), 4, YELLOW, 5, 0.6]),
+  ['lid', disc(0.50, 0.17, 0.20), 4, 0.9, 5, 0.5], ['ball', disc(0.50, 0.17, 0.125), 5, YELLOW, 5, 0.5], ['pupil', disc(0.50, 0.17, 0.056), 6, DARK, 5, 0.9], ['spark', disc(0.50, 0.17, 0.018), 7, WHITE, 0, 1],
+];
+const BEADS = 15;                    // the tongue is a string of beads, the last one is thick and sticky
+function letIn() {
+  const place = S.held && S.held.from !== stage ? S.held.back : goesBackTo();
+  closeHeld(true); forget(); S.back = { place, window: showWindow() }; if (S.opening) openNow();
+  S.begun = true; S.over = null; S.spin = 0; S.turnTo = null;
+  // The mirrors make ten small ones that come from the rim. In the open window it is a single one, far too large, from the right.
+  const flat = S.open, flip = flat ? -1 : 1, rnd = randomFrom('guest');
+  const part = (name, outline, layer, tint, face, calm) => ({ name, ...cutPiece(outline.map(([x, y]) => [x, y * flip])), layer: layer + 12, front: 0, tint, skin: +tint || 0, face, calm, round: outline.length === 8 && face !== 3 ? 0.08 : 0.05, seed: rnd(), tilt: 0, lit: 1, glow: 0, gold: 0, off: false, size: 1 });
+  S.guest = {
+    t: 0, since: performance.now(), flat, flip, from: S.turn, long: flat ? 0.86 : 0.42, stop: flat ? -0.12 : 0.45, away: flat ? 1.2 : 1.08, low: flat ? 0 : -0.3, side: flat ? 0 : UP,
+    head: HEAD.map((h) => part(...h)),
+    tongue: Array.from({ length: BEADS }, (_, i) => part('bead', disc(0, 0, 1), i === BEADS - 1 ? 2.5 : 2, PINK, 5, 0.5)),
+    prey: flat ? chamber.pieces.filter((p) => !p.off).sort((a, b) => Math.hypot(a.x + 0.62, a.y) - Math.hypot(b.x + 0.62, b.y))[0] : null,   // the piece it will catch
+    places: chamber.pieces.map((p) => [p.x, p.y, p.a]),
+  };
+  light(); wake();
+}
+function leave() {                   // everything as it was before
+  const { places, from, prey, since } = S.guest; S.guest = chamber.guest = null; S.turn = from; S.spin = 0; if (prey) prey.held = false;
+  chamber.pieces.forEach((p, i) => { [p.x, p.y, p.a] = places[i]; p.vx = p.vy = p.va = 0; });
+  chamber.awake = false; if (S.playing) S.playAt += performance.now() - since;
+  for (const c of chips) if (c !== S.pressed) raise(c, 0);
+  light(); wake();
+}
+// The chip jumps, its words and its glass together. One that is pressed while it is up stays there until it is let go: otherwise it would
+// fall away from under the finger and the press would be lost.
+function raise(c, height) { c.hop = height; c.el.style.translate = height ? `0 ${-height}px` : ''; }
+function letGo() {
+  const c = S.pressed; if (!c) return; S.pressed = null;
+  setTimeout(() => { if (!S.guest) { raise(c, 0); wake(); } }, 150);   // the click comes right after the finger is up
+}
+addEventListener('pointerup', letGo); addEventListener('pointercancel', letGo);
+function visit(dt) {
+  const g = S.guest, before = g.t, t = g.t += dt, past = (at) => before < at && t >= at, during = (a, b) => clamp((t - a) / (b - a), 0, 1);
+  if (t >= SHOW.end) { leave(); say(`${g.flat ? 'A chameleon took a piece for a fly' : 'A chameleon saw itself in the mirrors'}. Every piece is back in its place.`); return; }
+  if (past(SHOW.loose)) light();
+  const pull = during(SHOW.stuck, SHOW.loose), tug = pull < 1 ? Math.abs(Math.sin(pull * Math.PI * 3)) * (0.4 + 0.6 * pull) : 0, fled = during(SHOW.loose, SHOW.loose + 0.4);
+  // where the head is, and from there to the window: x along the way to the middle, y up from the jaw
+  const at = mix(g.away, g.stop, ease(during(0, SHOW.in))) + Math.sin(t * 6) * 0.012 + g.long * (tug * 0.24 + fled * fled * 2.4), c = Math.cos(g.side), s = Math.sin(g.side);
+  const toWindow = (x, y) => { const u = at + x * g.long, v = (y * g.flip + g.low) * g.long; return [u * c - v * s, u * s + v * c]; };
+  const place = (p, x, y, size, turn = 0) => { [p.x, p.y] = toWindow(x, y); p.a = g.side + turn * g.flip; p.s = size; };
+  // the skin runs through all the colours of the window, and turns red from pulling
+  const palette = ['Java', 'TypeScript', 'JavaScript', 'C++', 'Go', 'Dart'].map((l) => glassOf(l).tint), red = [1, 0.12, 0.06];
+  const skin = (x) => { const i = (t - SHOW.puzzled) * 7 - x * 2; return t < SHOW.shoot && i > 0 ? palette[Math.floor(i) % palette.length] : SKIN.map((v, k) => mix(v, red[k], ease(pull))); };
+  const open = 0.34 * ease(during(SHOW.shoot - 0.16, SHOW.shoot)) * (1 - during(SHOW.loose + 0.1, SHOW.loose + 0.3)) + 0.16 * Math.sin(Math.PI * during(SHOW.puzzled, SHOW.puzzled + 0.5));
+  const wide = 1 + 0.5 * during(SHOW.shoot - 0.1, SHOW.shoot), roll = t < SHOW.puzzled || t > SHOW.shoot ? Math.PI + Math.sin(t * 40) * 0.5 * tug : Math.PI + (t - SHOW.puzzled) / (SHOW.shoot - SHOW.puzzled) * TAU * 2;
+  for (const p of g.head) {
+    let [x, y] = p.middle, turn = 0, size = p.across * g.long; y *= g.flip;
+    if (p.name === 'jaw') { const dx = x - 0.9, dy = y + 0.06; turn = open; x = 0.9 + dx * Math.cos(open) - dy * Math.sin(open); y = -0.06 + dx * Math.sin(open) + dy * Math.cos(open); }
+    if (p.name === 'ball') { x += Math.cos(roll) * 0.05; y += Math.sin(roll) * 0.05; }
+    if (p.name === 'pupil' || p.name === 'spark') { x += Math.cos(roll) * 0.09; y += Math.sin(roll) * 0.09; size *= wide; if (p.name === 'spark') { x -= 0.02; y += 0.025; } }
+    if (p.skin) p.tint = skin(p.middle[0]).map((v) => v * p.skin);
+    place(p, x, y, size, turn);
+  }
+  // the tongue, from the mouth to the middle or to its prey
+  const out = t < SHOW.stuck ? during(SHOW.shoot, SHOW.stuck) : 1 - during(SHOW.loose, SHOW.loose + 0.16), mouth = toWindow(0.16, -0.08), aim = g.prey && pull < 1 ? [g.prey.x, g.prey.y] : [0.05 * c, 0.05 * s];
+  const tip = [mix(mouth[0], aim[0], out), mix(mouth[1], aim[1], out)], long = Math.hypot(tip[0] - mouth[0], tip[1] - mouth[1]) || 1, nx = -(tip[1] - mouth[1]) / long, ny = (tip[0] - mouth[0]) / long;
+  g.tongue.forEach((p, i) => {
+    const f = i / (BEADS - 1), last = i === BEADS - 1, wave = Math.sin(f * TAU + t * 26) * Math.sin(f * Math.PI) * 0.05 * g.long * (1 - tug), r = g.long * (last ? 0.15 + 0.03 * tug : 0.066 - 0.018 * tug);
+    p.x = mix(mouth[0], tip[0], f) + nx * wave; p.y = mix(mouth[1], tip[1], f) + ny * wave; p.a = i; p.s = p.across * r;
+  });
+  chamber.guest = out > 0 ? g.head.concat(g.tongue) : g.head;
+  // the loose glass: pushed away by the head, pulled by the tongue, thrown about when it comes loose
+  const [hx, hy] = toWindow(0.7, 0.05), near = g.long * 0.62;
+  for (const p of chamber.pieces) {
+    const dx = p.x - hx, dy = p.y - hy, d = Math.hypot(dx, dy) + 0.01, r = Math.hypot(p.x, p.y) + 0.01;
+    if (d < near) { const k = (1 - d / near) * 14 * dt; p.vx += dx / d * k; p.vy += dy / d * k; }
+    if (past(SHOW.stuck)) { p.vx += p.x / r * 0.8; p.vy += p.y / r * 0.8; p.va += (p.seed - 0.5) * 12; }
+    if (tug) { p.vx -= p.x * tug * dt * 5; p.vy -= p.y * tug * dt * 5; }
+    if (past(SHOW.loose)) { p.vx += p.x / r * 2.6; p.vy += p.y / r * 2.6; p.va += (p.seed - 0.5) * 40; }
+  }
+  if (g.prey) { g.prey.held = pull > 0 && pull < 1; g.prey.hx = -0.62 + 0.4 * tug; g.prey.hy = 0; }
+  // the window: jerks with every pull, then one whole turn that ends where it began
+  const spun = during(SHOW.loose, SHOW.end - 0.3); S.turn = g.from + (pull < 1 ? Math.sin(pull * Math.PI * 3) * 0.12 * (0.4 + pull) : TAU * (1 - (1 - spun) ** 2));
+  if (t >= SHOW.home) {              // back to their places
+    g.lost ||= chamber.pieces.map((p) => [p.x, p.y, p.a]); const k = ease(during(SHOW.home, SHOW.end - 0.1));
+    chamber.pieces.forEach((p, i) => { const [x0, y0, a0] = g.lost[i], [x1, y1, a1] = g.places[i]; p.x = mix(x0, x1, k); p.y = mix(y0, y1, k); p.a = a0 + Math.atan2(Math.sin(a1 - a0), Math.cos(a1 - a0)) * k; p.vx = p.vy = p.va = 0; });
+  }
+  chips.forEach((c, i) => {          // the pieces on the rim jump one after the other
+    const hop = (from, height) => { const k = (t - from - i * 0.05) / 0.45; return k > 0 && k < 1 ? Math.sin(k * Math.PI) * height : 0; };
+    raise(c, hop(SHOW.shoot, 10) + hop(SHOW.loose, S.wide ? 30 : 14)); c.lift = c.hop;
+  });
+}
+addEventListener('message', (e) => {
+  if (e.source !== parent || e.data !== 'gitlife:crazy' || still.matches || !painter || !S.started) return;
+  parent.postMessage('gitlife:wow', '*'); if (S.guest) S.back.window = showWindow(); else letIn();
+});
 
 // ---------------------------------------------------------------- the clock
 function stillStep() { const a = S.turnTo ?? S.turn; S.turnTo = null; const d = a - S.turn; S.turn = a; chamber.motion = clamp(Math.abs(d) * 4, 0, 0.6); for (let i = 0; i < 6; i++) chamber.step(1 / 60, Math.sin(S.turn), Math.cos(S.turn), 0); chamber.motion = 0; }
@@ -1335,7 +1572,7 @@ function finished(gl) {
   });
 }
 async function sharpPicture() {                            // paints one, and tells how many milliseconds it took
-  const t = performance.now(); paint(0); Q.sharp = true; await finished(painter.gl); return performance.now() - t;
+  const t = performance.now(); paint(0); names(); Q.sharp = true; await finished(painter.gl); return performance.now() - t;
 }
 async function sharpen() {                                 // at rest
   sharpAt = 0; if (raf || !S.visible || !painter) return;
@@ -1351,12 +1588,16 @@ function frame(now) {
   raf = 0; const ms = now - S.last; S.last = now; if (!rested) measure(ms); rested = false;
   let busy = tick(clamp(ms / 1000, 0.001, 0.5), now);
   // a slow computer does not follow the last small movements: it comes to rest, so the sharp picture can be drawn
-  if (busy && slow() && !S.playing && !S.opening && !S.drop && !grip && performance.now() - S.acted > 3000) { busy = false; S.spin = 0; }
+  if (busy && slow() && !S.playing && !S.opening && !S.drop && !S.guest && !grip && performance.now() - S.acted > 3000) { busy = chamber.awake = false; S.spin = 0; }
   if (busy || S.dirty) { S.dirty = false; clearTimeout(sharpAt); sharpAt = 0; const l = level(); paint(l); Q.sharp = l === 0; names(); }
   tip();
   if (busy || grip) { if (!raf && S.visible && !document.hidden) raf = requestAnimationFrame(frame); return; }
   rested = true; Q.sum = Q.n = 0;
   if (!Q.sharp && !sharpAt) sharpAt = setTimeout(sharpen, 300);
+}
+function playOn(now) {               // the years follow real time
+  const t = (now - S.playAt) / 1000; S.year = S.yearTo = clamp(t < 0.9 ? 0 : (t - 0.9) / 2.1, 0, NOW);
+  chamber.setTime(S.year); yearWords(); if (S.year >= NOW) setPlaying(false);
 }
 function tick(dt, now) {
   const calm = still.matches; let busy = false;
@@ -1365,48 +1606,54 @@ function tick(dt, now) {
     busy = true;
     if (S.open) { S.turn += -Math.atan2(Math.sin(S.turn), Math.cos(S.turn)) * (1 - Math.exp(-dt * 7)); S.fan = Math.min(1, S.fan + dt / 0.8); if (S.fan === 1) { if (!S.opened) chamber.unfold(true); S.opened = Math.min(1, S.opened + dt / 1.1); } if (S.opened === 1) { S.opening = 0; S.turn = 0; } }
     else { if (S.opened === 1) chamber.unfold(false); if (S.opened > 0) S.opened = Math.max(0, S.opened - dt / 0.9); else S.fan = Math.max(0, S.fan - dt / 0.8); if (!S.fan) S.opening = 0; }
+    if (!S.opening) S.acted = now;     // from here the pieces have some time to come to rest
     setMirrors();
   } else if (chamber.homing > 0) { chamber.homing = Math.max(0, chamber.homing - dt * 1.2); busy = true; }
   // turning, with weight
   const before = S.turn;
-  if (!S.open && !S.opening) {
+  if (!S.guest && !S.open && !S.opening) {
     if (S.turnTo != null) S.turn += (S.turnTo - S.turn) * (1 - Math.exp(-dt * 16));
     else if (!calm) {
-      const rest = S.over || S.held || grip || slow() || Q.tired || now - S.touched > 45000 ? 0 : S.drift;
+      const rest = S.over || S.held || S.fresh || grip || slow() || Q.tired || now - S.touched > 45000 ? 0 : S.drift;
       S.spin += (rest - S.spin) * (1 - Math.exp(-dt * (slow() ? 1.8 : Math.abs(S.spin) > 0.3 ? 0.9 : 1.6))); S.turn += S.spin * dt;
       if (Math.abs(S.spin) > 0.002) busy = true;
     }
   }
   const speed = (S.turn - before) / dt;
   // years
-  if (S.playing) { const t = (now - S.playAt) / 1000; S.year = S.yearTo = clamp(t < 0.9 ? 0 : (t - 0.9) / 2.1, 0, NOW); chamber.setTime(S.year); yearWords(); busy = true; if (S.year >= NOW) setPlaying(false); }
+  if (S.playing) { if (!S.guest) playOn(now); busy = true; }
   else if (S.year !== S.yearTo) { S.year += (S.yearTo - S.year) * (1 - Math.exp(-dt * 4.5)); if (Math.abs(S.year - S.yearTo) < 0.004) S.year = S.yearTo; chamber.setTime(S.year); yearWords(); busy = true; }
   // pieces
   if (S.drop) { S.drop.t += dt / 0.75; busy = true; if (S.drop.t >= 1) land(); }
   chamber.motion += (clamp(Math.abs(speed) * 0.55, 0, 1.1) - chamber.motion) * (1 - Math.exp(-dt * 6));
-  if (!calm || grip) { const t = Math.min(dt, 0.17), n = Math.ceil(t / 0.034); for (let i = 0; i < n; i++) chamber.step(t / n, Math.sin(S.turn), Math.cos(S.turn), clamp(speed, -6, 6) * (S.opened ? 0 : 1)); }
-  if (chamber.energy > 0.012) busy = true;
+  const stirred = S.opening || chamber.homing > 0 || Math.abs(speed) > 0.002; if (stirred) chamber.awake = true;
+  if (S.guest ? S.guest.t < SHOW.home : chamber.awake && (!calm || grip)) {
+    const t = Math.min(dt, 0.17), n = Math.ceil(t / 0.034); for (let i = 0; i < n; i++) chamber.step(t / n, Math.sin(S.turn), Math.cos(S.turn), clamp(speed, -6, 6) * (S.opened ? 0 : 1));
+    if (chamber.energy > 0.012) busy = true; else if (!stirred) chamber.awake = false;
+  }
   const soft = calm ? 1 : 1 - Math.exp(-dt * 9);
   for (const p of chamber.pieces) {
-    if (p.pulse > 0) { p.pulse -= dt; busy = true; }
-    const g = (p === S.over && !slow()) || p.pulse > 0 ? 1 : 0, l = p.litTo ?? 1;
-    if (Math.abs(p.glow - g) > 0.01 || Math.abs(p.lit - l) > 0.01) { p.glow += (g - p.glow) * soft; p.lit += (l - p.lit) * soft; busy = true; } else { p.glow = g; p.lit = l; }
+    const g = (p === S.over && !slow()) || p === S.fresh ? 1 : 0, l = p.litTo, up = p === S.fresh && !S.drop ? 1 : 0;
+    if (Math.abs(p.glow - g) > 0.01 || Math.abs(p.lift - up) > 0.01) chamber.awake = true;    // it takes more or less room now, light alone moves nothing
+    if (Math.abs(p.glow - g) > 0.01 || Math.abs(p.lit - l) > 0.01 || Math.abs(p.lift - up) > 0.01) { p.glow += (g - p.glow) * soft; p.lit += (l - p.lit) * soft; p.lift += (up - p.lift) * soft; busy = true; } else { p.glow = g; p.lit = l; p.lift = up; }
   }
   for (const c of chips) {
-    const chosen = S.lang === c.lang, l = c.off || (S.lang && !chosen) ? 0 : 1, hot = c.hot && !slow(), g = chosen ? 0.45 : hot ? 0.3 : 0;
+    const chosen = S.lang === c.lang, l = chosen || !(c.off || S.lang) ? 1 : 0, hot = c.hot && !slow(), g = chosen ? 0.45 : hot ? 0.3 : 0;
     if (Math.abs(c.lit - l) + Math.abs(c.glow - g) > 0.01) busy = true;
-    c.lit += (l - c.lit) * soft; c.glow += (g - c.glow) * soft; c.lift = hot ? 2 : 0;
+    c.lit += (l - c.lit) * soft; c.glow += (g - c.glow) * soft; c.lift = c.hop + (hot ? 2 : 0);
     const on = l || !painter ? '' : 'var(--color-ink)'; if (c.ink !== on) { c.ink = on; c.el.style.color = on; }
   }
+  if (S.guest) { visit(dt); busy = true; }
   if (S.seenTo && !calm && !slow()) { S.seen[0] += (S.seenTo[0] - S.seen[0]) * soft; S.seen[1] += (S.seenTo[1] - S.seen[1]) * soft; if (Math.abs(S.seenTo[0] - S.seen[0]) + Math.abs(S.seenTo[1] - S.seen[1]) > 0.01) busy = true; }
   if (S.held) { S.held.t = clamp(S.held.t + S.held.dir * dt / 0.5, 0, 1); if (S.held.t < 1) busy = true; if (S.held.t > 0.8 && S.held.dir > 0) $('held').classList.add('on'); if (S.held.t <= 0 && S.held.dir < 0) S.held = null; }
   return busy;
 }
-function tip() {
-  const e = $('tip'), p = S.over; if (!p || S.held || S.opening) { e.classList.remove('on'); return; }
-  if (S.tipFor !== p) { S.tipFor = p; e.textContent = describe(p); S.tipW = e.offsetWidth; }
-  const at = S.pointer && stage.matches(':hover') ? S.pointer : (({ x, y }) => [x, y])(toScreen(p, S.cx - S.Rg * 0.3, S.cy));
-  const x = clamp(at[0] - S.tipW / 2, 8, S.w - S.tipW - 8), y = at[1] < 72 ? at[1] + 28 : at[1] - 56;
+function tip() {                     // the name of the piece under the pointer, or of the one with the new commit
+  const e = $('tip'), p = S.over || (!S.drop && S.fresh); if (!p || S.held || S.opening) { e.classList.remove('on'); return; }
+  const text = S.over ? describe(p) : `${nameOf(p.project)}, one more commit`;
+  if (S.tipFor !== text) { S.tipFor = text; e.textContent = text; S.tipW = e.offsetWidth; }
+  const at = S.over && S.pointer && stage.matches(':hover') ? S.pointer : (({ x, y }) => [x, y])(toScreen(p, S.cx - S.Rg * 0.2, S.cy - S.Rg * 0.5)), up = S.over ? 56 : p.s * S.Rg * 0.5 + 48;
+  const x = clamp(at[0] - S.tipW / 2, 8, S.w - S.tipW - 8), y = at[1] - up < 8 ? at[1] + up - 32 : at[1] - up;
   e.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`; e.classList.add('on');
 }
 
@@ -1420,7 +1667,7 @@ function paint(level) {
   painter.unitCss = S.Rg; painter.cheap = level > 1 ? 1 : 0;
   const glass = painter.chamber('main', chamber, unit, open, light, seen, open ? ease(S.opened) : 0), lodScale = Math.max(0, Math.log2(unit / (S.Rg * dpr))) * 0.8;
   const k = S.held ? ease(S.held.t) : 0;
-  const set = { uC: [S.cx, S.cy], uRg: S.Rg, uRo: S.Ro, uTurn: S.turn, uFan: ease(S.fan), uOpen: open ? 1 : 0, uYear: S.year, uStep: STEP, uSign: S.sign, uMark: S.mark, uWash: k * 0.32, uAlone: 0, uLodScale: lodScale, uSun: SUN, uDpr: dpr, uZoom: zoom(), uFirst: FIRST, uLast: NOW };
+  const set = { uC: [S.cx, S.cy], uRg: S.Rg, uRo: S.Ro, uTurn: S.turn, uFan: ease(S.fan), uOpen: open ? 1 : 0, uYear: S.year, uStep: S.step, uSign: S.sign, uMark: S.mark, uWash: k * 0.32, uAlone: 0, uLodScale: lodScale, uSun: SUN, uDpr: dpr, uZoom: zoom(), uFirst: FIRST, uLast: NOW };
   painter.floor(W, H, glass, set); painter.view(null, W, H, glass, set);
   painter.loose(chips.map((c) => ({ x: c.hx * dpr, y: (c.hy - c.lift) * dpr, a: c.a * 0.35, size: c.size * dpr, reach: c.reach, bevel: 6 * dpr, seed: c.seed, tint: plateOf(c.lang).tint, lit: c.lit, round: 3 * dpr, face: c.lang === PRIVATE ? 6 : 0, glow: c.glow, tilt: c.tilt, off: [2.5 * dpr, 7 * dpr], clear: c.lang === PRIVATE ? 1.6 : 0.62, planes: c.planes })), W, H, dpr, SUN, null, 0, 16);
   if (S.drop) {
@@ -1438,7 +1685,7 @@ function paint(level) {
 // ---------------------------------------------------------------- lower on the page: five small windows and the full list
 $('minis').style.setProperty('--n', NOW < 7 ? YEARS.length : Math.ceil(YEARS.length / 2));
 for (const [i, y] of YEARS.entries()) {
-  const b = make('button', { type: 'button' }, make('canvas', { width: 16, height: 16 }), make('div', {}, make('strong', { textContent: y }), make('span', { textContent: plural(D.years[y], 'contribution') }), make('span', { className: 'small', textContent: `${num(D.priv[y])} private` })));
+  const b = make('button', { type: 'button' }, make('canvas', { width: 16, height: 16 }), make('div', {}, make('strong', { textContent: y }), make('span', { textContent: `${num(upTo(D.years, i))} so far` }), make('span', { className: 'small', textContent: `${num(D.years[y])} new in ${y}, ${num(D.priv[y])} private` })));
   b.addEventListener('click', () => { goYear(i); hero.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' }); $('dial').focus({ preventScroll: true }); });
   $('minis').append(make('li', {}, b));
 }
@@ -1470,7 +1717,7 @@ for (const { lang, list } of rowsOf) {
   for (const p of list) {
     const about = ABOUT[p.id], cv = make('canvas', { width: 1, height: 1 }), b = make('button', { type: 'button' }, cv);
     b.setAttribute('aria-label', `Hold ${nameOf(p)} up in the window`);
-    b.addEventListener('click', () => { const y = scrollY; S.goBack = null; hero.scrollIntoView({ behavior: 'auto' }); hold(pieceOf(p), b); S.goBack = y; });
+    b.addEventListener('click', () => { const y = scrollY; hero.scrollIntoView({ behavior: 'auto' }); hold(pieceOf(p), b, null, y); });
     icons.push([p, cv]);
     const mid = make('div', {}, make('a', { className: 'name', target: '_blank', rel: 'noopener', href: 'https://github.com/sanjeevnode/' + p.id, textContent: nameOf(p) }));
     if (about && about[1]) mid.append(make('p', { textContent: about[1] }));
@@ -1496,7 +1743,11 @@ const faces = () => Promise.all(['700 14px Figtree', '400 17px Figtree', '700 22
 const fontsIn = new Promise((done) => {                     // not longer than 0.9 s: then the page starts with the fonts of the computer
   setTimeout(done, 900); const link = $('fonts'); if (link.sheet && link.media === 'all') faces().then(done, done); else link.addEventListener('load', () => faces().then(done, done));
 });
-for (const kind of ['pointerdown', 'click', 'keydown']) hero.addEventListener(kind, () => { S.begun = true; }, true);
+for (const kind of ['pointerdown', 'click', 'keydown']) hero.addEventListener(kind, (e) => {
+  S.begun = true; S.back = null; if (!S.guest) return;
+  if (kind === 'pointerdown') S.pressed = chips.find((c) => c.el.contains(e.target)) || null;
+  forget();
+}, true);
 async function start() {
   await fontsIn; for (const c of chips) c.fixed = 0; layout();
   if (!painter) return ready();
@@ -1509,10 +1760,10 @@ async function start() {
 }
 start().catch(ready); addEventListener('error', ready);
 new ResizeObserver(() => layout()).observe(hero);
-const refit = () => { for (const c of chips) c.fixed = 0; layout(); };
+const refit = () => { for (const c of chips) c.fixed = 0; for (const t of nameTags) t.w = 0; layout(); };
 document.fonts.addEventListener('loadingdone', refit);   // fonts that come late
 document.addEventListener('visibilitychange', () => { rested = true; Q.sum = Q.n = 0; if (!document.hidden) { cancelAnimationFrame(raf); raf = 0; wake(); } });
-new IntersectionObserver(([e]) => { S.visible = e.isIntersecting; if (S.visible) { rested = true; wake(); } }).observe(canvas);
+new IntersectionObserver((es) => { S.visible = es.at(-1).isIntersecting; if (S.visible) { rested = true; wake(); } else if (S.guest) forget(); }).observe(canvas);   // nobody looks: the guest leaves
 still.addEventListener?.('change', () => { S.drift = still.matches ? 0 : 0.05; wake(); });
 if (painter) {
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); painter = null; hero.classList.add('flat'); });

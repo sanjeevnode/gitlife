@@ -42,8 +42,6 @@
   --s6: 32px;
   --s7: 48px;
   --s8: 64px;
-  --s9: 96px;
-  --s10: 128px;
   --r1: 6px;
   --r2: 12px;
   --edge: 64px;
@@ -168,7 +166,7 @@ a {
     inset 0 0 0 2px var(--ink),
     0 2px 5px rgb(60 0 10 / 0.3);
 }
-.btn.plain:hover {
+.btn.plain:not(:disabled):hover {
   background: var(--yellow);
 }
 .btn:disabled {
@@ -289,6 +287,7 @@ a {
   left: 0;
   top: 0;
   z-index: 3;
+  width: max-content;
   max-width: min(300px, calc(100% - 32px));
   padding: var(--s2) var(--s3);
   line-height: 1.35;
@@ -310,11 +309,9 @@ a {
   position: absolute;
   z-index: 5;
   left: 0;
-  right: 0;
-  bottom: calc(144px + var(--s5));
-  width: fit-content;
-  max-width: 420px;
-  margin: 0 auto;
+  top: 0;
+  width: max-content;
+  max-width: min(320px, calc(100% - 32px));
   padding: var(--s3) var(--s4);
   font-size: var(--t-body);
   line-height: 1.35;
@@ -365,6 +362,11 @@ a {
     opacity: 0;
     transform: translateY(-10px) scale(0.9);
   }
+}
+
+/* while the ball rolls, the name labels of a skill make room */
+.rolling .caps {
+  visibility: hidden;
 }
 
 /* ---- sticker roll ---- */
@@ -492,6 +494,11 @@ a {
   padding: var(--s2) 6px;
   min-width: 48px;
   border-width: 3px;
+}
+/* no project in this language yet in the chosen year */
+.label.none {
+  background: var(--liner);
+  color: var(--ink-soft);
 }
 .label:hover {
   transform: translateY(-3px);
@@ -682,7 +689,7 @@ a {
 }
 .docket {
   margin-top: -8px;
-  padding: var(--s5) var(--s4) var(--s4);
+  padding: var(--s4);
   text-align: center;
   border-radius: 0 0 var(--r2) var(--r2);
   background: repeating-linear-gradient(135deg, transparent 0 13px, rgb(80 110 150 / 0.07) 13px 15px), var(--liner);
@@ -696,7 +703,7 @@ a {
 }
 .docket strong {
   display: block;
-  font: 400 var(--t-title) / 1.2 var(--font-display);
+  font: 400 var(--t-title) / 1.5 var(--font-display);
 }
 .docket .small {
   font-size: var(--t-small);
@@ -957,7 +964,7 @@ footer a {
   box-shadow: 0 0 0 2px var(--ink);
 }
 
-/* ---- narrow screens: the sticker trunk is taller than the screen, the controls stay under the thumb ---- */
+/* ---- narrow screens: the sticker trunk is taller than the screen, all controls stay under the thumb in one bar ---- */
 @media (max-width: 899px), (max-height: 559px) {
   .sign {
     left: var(--edge);
@@ -969,29 +976,36 @@ footer a {
   .controls {
     position: sticky;
     bottom: 0;
+    pointer-events: auto;
+    display: grid;
+    grid-template: "roll roll" 92px "stamp figures" 104px "play commit" 44px / 144px minmax(0, 1fr);
+    gap: var(--s2) var(--s3);
+    padding: 0 var(--edge) var(--s3);
     background: linear-gradient(180deg, #dd3c23, var(--tomato) 30%, var(--tomato-deep));
     box-shadow:
       0 -2px 0 var(--ink),
       0 -10px 20px rgb(60 0 10 / 0.35),
       inset 0 3px 0 rgb(255 255 255 / 0.25);
-    padding-bottom: var(--s3);
   }
-  .strip {
-    height: auto;
-    padding: 0;
-    display: block;
+  .years,
+  .docket,
+  .strip,
+  .more-acts {
+    display: contents;
   }
   .tape-wrap {
-    height: 100px;
+    grid-area: roll;
+    height: 92px;
+    margin: 0 calc(-1 * var(--edge));
   }
   .tape {
     right: 0;
-    top: 8px;
+    top: 4px;
   }
   .roll {
     width: 72px;
-    top: -2px;
-    height: 98px;
+    top: -6px;
+    height: 94px;
     border-radius: 36px / 12px;
   }
   .roll-top {
@@ -1000,69 +1014,69 @@ footer a {
   .tape::before {
     left: 36px;
   }
-  .cutter {
-    display: none;
-  }
-  .years {
-    position: static;
-    width: auto;
-    display: flex;
-    align-items: stretch;
-    gap: var(--s3);
-    padding: 0 var(--edge);
-  }
-  .controls {
-    display: flex;
-    flex-direction: column-reverse;
-  }
+  .cutter,
   .handle,
-  .bands {
+  .bands,
+  .roomy {
     display: none;
   }
   .dater {
-    width: 144px;
+    grid-area: stamp;
+    width: auto;
     margin: 0;
-    flex: none;
   }
   .frame {
-    height: 108px;
+    height: 104px;
     padding: 8px 0 8px 8px;
   }
   .wheel {
     border-radius: var(--r1);
   }
-  .docket {
-    flex: 1;
-    min-width: 0;
-    margin: 0;
-    padding: var(--s2) var(--s3);
-    border-radius: var(--r2);
-    text-align: left;
+  .figures {
+    grid-area: figures;
     display: grid;
-    align-content: space-between;
+    align-content: center;
+    gap: var(--s1);
+    padding: var(--s1) var(--s3);
+    border-radius: var(--r2);
+    background: repeating-linear-gradient(135deg, transparent 0 13px, rgb(80 110 150 / 0.07) 13px 15px), var(--liner);
+    box-shadow:
+      0 0 0 2px var(--ink),
+      0 8px 14px rgb(60 0 10 / 0.4);
   }
-  .docket .ink {
+  .figures .ink {
     font-weight: 700;
+    font-size: var(--t-small);
   }
-  .docket strong {
+  .figures strong {
     display: inline;
     font-size: var(--t-lead);
+    line-height: 1.2;
   }
-  .docket .small {
+  .docket .figures .small {
     margin: 0;
+    text-wrap: balance;
   }
-  .more-acts {
-    justify-content: center;
-    padding: var(--s5) var(--edge) 0;
+  .controls .btn {
+    padding: 0 var(--s2);
+    white-space: normal;
+    text-align: center;
   }
-  .roomy {
+  #play {
+    grid-area: play;
+  }
+  #demo {
+    grid-area: commit;
+  }
+  /* only there when something was moved */
+  #reset {
+    position: absolute;
+    right: var(--edge);
+    bottom: calc(100% + var(--s3));
+    padding: 0 var(--s4);
+  }
+  #reset:disabled {
     display: none;
-  }
-  .note {
-    position: fixed;
-    bottom: auto;
-    top: var(--s4);
-    max-width: calc(100% - 2 * var(--edge));
   }
   .sheet {
     margin: var(--s5) 0 var(--s7);
@@ -1074,16 +1088,8 @@ footer a {
   }
 }
 @media (min-width: 600px) and (max-width: 899px) {
-  .docket {
-    grid-template-columns: 1fr auto;
-    align-content: center;
-    align-items: center;
-    column-gap: var(--s5);
-    padding: var(--s3) var(--s5);
-  }
-  .docket .btn {
-    grid-column: 2;
-    grid-row: 1 / span 2;
+  .controls {
+    grid-template: "roll roll roll" 92px "stamp figures play" 48px "stamp figures commit" 48px / 144px minmax(0, 1fr) 176px;
   }
 }
 @media (max-width: 499px) {
@@ -1118,28 +1124,21 @@ footer a {
     display: none;
   }
   .controls {
-    flex-direction: row;
-    align-items: center;
+    grid-template: "stamp figures play roll" 48px "stamp figures commit roll" 48px / 144px 184px 176px minmax(0, 1fr);
     padding-top: var(--s3);
   }
-  .years {
-    padding-right: 0;
-    flex: none;
+  .tape-wrap {
+    align-self: center;
+    margin-left: 0;
   }
-  .docket {
-    width: 176px;
-    grid-template-columns: 1fr;
-    align-content: space-between;
-    padding: var(--s2) var(--s3);
+}
+@media (max-height: 559px) and (max-width: 759px) {
+  .controls {
+    grid-template-columns: 144px 136px 112px minmax(0, 1fr);
+    line-height: 1.2;
   }
-  .docket .btn {
-    grid-column: 1;
-    grid-row: auto;
-  }
-  .strip {
-    flex: 1;
-    min-width: 0;
-    padding-left: var(--s4);
+  .figures #d-all {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1193,9 +1192,11 @@ footer a {
           </div>
         </div>
         <div class="docket" id="docket">
-          <p class="ink"><strong id="d-num"></strong> <span class="roomy" id="d-word"></span> in <span id="d-year"></span></p>
-          <p class="small" id="d-priv"></p>
-          <p class="small roomy" id="d-all"></p>
+          <div class="figures">
+            <p class="ink"><strong id="d-num"></strong> <span id="d-word"></span> <span class="roomy">in <span id="d-year"></span></span></p>
+            <p class="small" id="d-priv"></p>
+            <p class="small" id="d-all"></p>
+          </div>
           <button type="button" class="btn" id="play" aria-pressed="false">Play the years</button>
         </div>
       </div>
@@ -1205,7 +1206,7 @@ footer a {
           <div class="tape" id="tape"></div>
           <span class="cutter" aria-hidden="true"></span>
         </div>
-        <div class="more-acts" id="more-acts">
+        <div class="more-acts">
           <button type="button" class="btn" id="demo">Play single commit</button>
           <button type="button" class="btn plain" id="reset" disabled>Put them back</button>
         </div>
@@ -1217,15 +1218,16 @@ footer a {
   <section class="sheet" aria-labelledby="list-title">
     <div class="sheet-head">
       <h2 id="list-title">All public projects</h2>
+      <p id="totals"></p>
       <p>A bigger sticker means more commits. The colour shows the main language. Foil is private work, and only the amount is shown. Choose a name to turn the sticker over.</p>
     </div>
     <div id="years"></div>
-    <noscript><p>This page needs JavaScript to draw the stickers. All projects are at <a href="https://github.com/sanjeevnode">github.com/sanjeevnode</a>.</p></noscript>
+    <noscript><p>This page needs JavaScript to draw the stickers. All projects are at <a href="https://github.com/sanjeevnode" target="_blank" rel="noopener">github.com/sanjeevnode</a>.</p></noscript>
   </section>
 </main>
 <footer>
   <p id="updated"></p>
-  <nav aria-label="Links"><a href="https://sanjeevnode.in">sanjeevnode.in</a><a href="https://github.com/sanjeevnode">github.com/sanjeevnode</a></nav>
+  <nav aria-label="Links"><a href="https://sanjeevnode.in" target="_blank" rel="noopener">sanjeevnode.in</a><a href="https://github.com/sanjeevnode" target="_blank" rel="noopener">github.com/sanjeevnode</a></nav>
 </footer>
 <div id="veil" class="veil"></div>
 <div id="back" class="back" role="dialog" aria-modal="true" aria-labelledby="card-name" hidden>
@@ -3331,7 +3333,8 @@ uniform vec2 uRes, uPos, uOrg, uVp, uSh, uRotCS;      // screen, centre, corner 
 uniform float uPx, uLift, uTh, uZs, uFlip, uShadow;   // px per drawing unit, height, bend angle, bend side
 uniform vec4 uCurl;                                   // direction of the peel x,y - fold line - radius
 uniform vec2 uFlipDir;
-out vec2 vUv; out vec2 vQ; out float vL; out vec3 vPos;
+uniform vec4 uBall; uniform mat3 uTurn;               // the rolling ball: centre, radius, how far this sticker is wrapped round it
+out vec2 vUv; out vec2 vQ; out float vL; out vec3 vPos; out vec3 vN;
 void main(){
   vUv = aP; vec2 q = uOrg + aP * ${SPAN.toFixed(1)} * uPx; vQ = q;
   vec2 w = vec2(q.x*uRotCS.x - q.y*uRotCS.y, q.x*uRotCS.y + q.y*uRotCS.x);
@@ -3341,6 +3344,8 @@ void main(){
   vec2 p = d*a + e*b; z *= uZs;
   if (uFlip > .5) { p -= 2.*dot(p,uFlipDir)*uFlipDir; z = -z; }
   p += uPos; z += uLift;
+  vN = vec3(0., 0., 1.);
+  if (uBall.w > 0.) { float l = length(q), g = min(l / uBall.z, 2.8); vN = uTurn * vec3(q / max(l, .001) * sin(g), cos(g)); p = mix(p, uBall.xy + vN.xy * uBall.z, uBall.w); z = mix(z, 2., uBall.w); }
   if (uShadow > .5) p += uSh * z; else p = uVp + (p - uVp) * (1700. / (1700. - min(z, 900.)));
   vPos = vec3(p, z); gl_Position = vec4(p.x/uRes.x*2.-1., 1.-p.y/uRes.y*2., 0., 1.);
 }`;
@@ -3353,8 +3358,8 @@ vec3 lampDir(vec2 p){ return normalize(vec3((uLamp - p)/720., 1.)); }
 `;
 const FRAG = `#version 300 es
 precision highp float;
-in vec2 vUv; in vec2 vQ; in float vL; in vec3 vPos; out vec4 o;
-uniform sampler2D tArt, tSdf, tFx;
+in vec2 vUv; in vec2 vQ; in float vL; in vec3 vPos; in vec3 vN; out vec4 o;
+uniform sampler2D tArt, tSdf, tFx; uniform vec4 uBall;
 uniform float uPx, uTh, uZs, uFlip, uSeed, uPassN, uDim, uCalm; uniform vec2 uRotCS, uFlipDir, uTilt; uniform vec4 uCurl; uniform int uMat;
 ${LIGHT}
 vec3 hash(vec2 p){ vec3 q = fract(vec3(p.xyx)*vec3(.1031,.1030,.0973)); q += dot(q, q.yxz+33.33); return fract((q.xxy+q.yzz)*q.zyx); }
@@ -3365,6 +3370,8 @@ void main(){
   float sd = texture(tSdf, vUv).r * uPx, al = clamp(sd + .5, 0., 1.); if (al <= 0.) discard;
   vec3 N = vec3(uCurl.xy * sin(ang) * uZs, cos(ang));
   if (uFlip > .5) { N.xy -= 2.*dot(N.xy,uFlipDir)*uFlipDir; N.z = -N.z; }
+  float round = 1.;                                    // on the ball: only the near side shows, and it gets darker away from the light
+  if (uBall.w > .99) { if (vN.z < 0.) discard; N = normalize(vN); al *= smoothstep(.08, .24, N.z); round = .62 + .42*smoothstep(-.2, .75, dot(N, vec3(-.35,-.5,.79))); }
   bool back = N.z < 0.; if (back) N = -N;
   // the cut edge has thickness: tilt the surface outward on the last few pixels
   float thick = 2.6; vec2 g = vec2(0.);
@@ -3395,12 +3402,13 @@ void main(){
     col *= .70 + .37*dif; float rim = pow(1.-max(0.,dot(N,V)), 3.);
     col += w*gloss*(1.-uCalm*.6) + sky*.13 + rim*.12;
   }
-  col *= uDim; o = vec4(clamp(col,0.,1.)*al, al);
+  col *= uDim*round; o = vec4(clamp(col,0.,1.)*al, al);
 }`;
 const SHADE = `#version 300 es
 precision highp float;
-in vec2 vUv; in float vL; in vec3 vPos; out vec4 o; uniform sampler2D tSdf; uniform float uPx, uTh, uPassN, uGhost;
+in vec2 vUv; in float vL; in vec3 vPos; in vec3 vN; out vec4 o; uniform sampler2D tSdf; uniform float uPx, uTh, uPassN, uGhost; uniform vec4 uBall;
 void main(){
+  if (uBall.w > .99 && vN.z < .06) discard;
   float ang = clamp(vL, 0., uTh); if (uPassN < .5 ? ang > 1.36 : ang <= 1.36) discard; float sd = texture(tSdf, vUv).r * uPx;
   if (uGhost > .5) { float a = smoothstep(-1.,1.,sd); float line = a*smoothstep(3.5,1.,sd); o = vec4(vec3(1.,.62,.5)*(.13*a+.16*line), .10*a+.12*line); return; }
   float bl = 3.5 + vPos.z*.42, a = smoothstep(-bl, bl*.75, sd) * mix(.52, .26, clamp(vPos.z/110.,0.,1.)); o = vec4(vec3(.22,.0,.04)*a, a);
@@ -3444,6 +3452,31 @@ void main(){
   vec3 c = texture(tA, vUv).rgb * (.46 + .70*dif); c += vec3(1.,.93,.88)*(w*.34*(1.-uCalm*.7) + sky*.26)*n.z; o = vec4(c, 1.);
 }`;
 
+// the guest: a bouncy ball with eyes. One quad draws, in this order, its shadow, the ball, its eyes, or a dark veil over everything
+const ORBV = `#version 300 es
+in vec2 aP; uniform vec2 uRes; uniform vec4 uBall; uniform int uPart; out vec2 vP;
+void main(){ vP = (aP*2.-1.)*(uPart == 0 ? 1.5 : 1.02); vec2 p = uPart == 3 ? aP*uRes : uBall.xy + vP*uBall.z; gl_Position = vec4(p.x/uRes.x*2.-1., 1.-p.y/uRes.y*2., 0., 1.); }`;
+const ORB = `#version 300 es
+precision highp float; in vec2 vP; out vec4 o; uniform vec4 uBall; uniform mat3 uTurn; uniform vec3 uLook; uniform highp int uPart; ${LIGHT}
+const vec3 INK = vec3(.141,.067,.247);
+void main(){
+  float px = 1.5/uBall.z, d = length(vP);
+  if (uPart == 3) { o = vec4(0., 0., 0., uLook.z); return; }
+  if (uPart == 0) { float a = .5*smoothstep(1.12, .7, length(vP - vec2(.1,.2))); o = vec4(vec3(.22,.0,.04)*a, a); return; }
+  if (uPart == 2) {                                    // big eyes that always face the visitor: uLook = where they look, how big they are
+    if (uLook.z < .02) discard; px /= uLook.z;
+    vec2 q = (vP - vec2(sign(vP.x)*.33, -.08))/uLook.z; float e = length(q), rim = smoothstep(.41+px, .41-px, e); if (rim <= 0.) discard;
+    vec2 s = q - uLook.xy*.13; vec3 c = mix(vec3(1.,.99,.97), INK, smoothstep(.33-px, .33+px, e));
+    c = mix(c, INK, smoothstep(.17+px, .17-px, length(s))); c = mix(c, vec3(1.), smoothstep(.055+px, .055-px, length(s + vec2(.06,.07)))); o = vec4(c*rim, rim); return;
+  }
+  float a = smoothstep(1., 1.-2.*px, d); if (a <= 0.) discard;
+  vec3 N = vec3(vP, sqrt(max(0., 1.-d*d))), b = N*uTurn; float s = (atan(b.y, b.x)/6.2832 + .5)*6., f = abs(fract(s) - .5), r = length(b.xy), w = fwidth(f) ;
+  vec3 col = mod(floor(s), 2.) < .5 ? vec3(1.,.99,.96) : mod(floor(s), 6.) < 1.5 ? vec3(1.,.83,.16) : mod(floor(s), 6.) < 3.5 ? vec3(.08,.78,.82) : vec3(1.,.34,.62);
+  col = mix(col, INK, smoothstep(.5-.035/max(r,.1), .5-.02/max(r,.1), f)); col = mix(vec3(.52,.28,.96), mix(INK, col, step(.34, r)), step(.28, r));
+  vec2 dl = N.xy*.9 - vec2(-.42,-.46); float dif = max(0., dot(N, vec3(-.42,-.5,.757)));
+  col = col*(.5+.62*dif) + win(dl*.9, .03)*.6; col = mix(col, INK, smoothstep(.9, .9+3.*px, d)); o = vec4(clamp(col,0.,1.)*a, a);
+}`;
+
 function makeGL(canvas) {
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: 'high-performance' });
   if (!gl) return null;
@@ -3469,7 +3502,7 @@ function makeGL(canvas) {
     }
     return { p, u };
   };
-  const P = { body: build(VERT, FRAG), shade: build(VERT, SHADE), enamel: build(QUADV, ENAMEL), plate: build(QUADV, PLATE) };
+  const P = { body: build(VERT, FRAG), shade: build(VERT, SHADE), enamel: build(QUADV, ENAMEL), plate: build(QUADV, PLATE), orb: build(ORBV, ORB) };
   const mesh = (n) => {
     const v = [],
       q = [];
@@ -3573,7 +3606,7 @@ function makeGL(canvas) {
     },
     begin(mode, w, h, e) {
       // mode: 'base' starts the still picture, 'add' adds to it, 'top' puts it on screen, 'clear' is an empty screen
-      env = e;
+      env = { ...e, w, h };
       const cw = canvas.width,
         ch = canvas.height,
         k = cw / w;
@@ -3631,7 +3664,7 @@ function makeGL(canvas) {
     draw(s, q, ghost) {
       // s: sticker, q: pose
       const bent = q.th > 0.02,
-        m = !bent ? FLAT : q.fine ? FINE : SOFT,
+        m = !bent && !q.ball ? FLAT : q.fine ? FINE : SOFT,
         c = Math.cos(q.rot),
         n = Math.sin(q.rot),
         R = Math.max(0.5, q.R);
@@ -3652,6 +3685,8 @@ function makeGL(canvas) {
         gl.uniform4f(u.uCurl, q.dx, q.dy, bent ? q.f : -1e5, R);
         gl.uniform2f(u.uFlipDir, c, n);
         gl.uniform1f(u.uPassN, pass);
+        gl.uniform4f(u.uBall, ...(q.ball || [0, 0, 1, 0]));
+        if (q.ball) gl.uniformMatrix3fv(u.uTurn, false, q.turn);
       };
       const sx = Math.max(-0.5, Math.min(0.5, (q.x - env.lamp[0]) / 1500)) + 0.16,
         sy = Math.max(-0.4, Math.min(0.5, (q.y - env.lamp[1]) / 1500)) + 0.4;
@@ -3677,6 +3712,7 @@ function makeGL(canvas) {
         gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0);
       };
       if (ghost) return shade(0);
+      if (q.bare) return body(0);
       const old = q.z;
       q.z += 3;
       shade(0);
@@ -3687,13 +3723,26 @@ function makeGL(canvas) {
         if (q.th > 1.5708) body(1);
       }
     },
+    orb(part, ball, turn, look) {
+      const { p, u } = P.orb;
+      gl.useProgram(p);
+      gl.uniform1i(u.uPart, part);
+      gl.uniform2f(u.uRes, env.w, env.h);
+      gl.uniform4f(u.uBall, ...ball, 1);
+      gl.uniformMatrix3fv(u.uTurn, false, turn);
+      gl.uniform3f(u.uLook, ...look);
+      gl.bindVertexArray(FLAT.vao);
+      gl.drawElements(gl.TRIANGLES, FLAT.n, gl.UNSIGNED_SHORT, 0);
+    },
   };
 }
 /* ---------- 5. The scene: where every sticker is and what it is doing ---------- */
 const $ = (q, el = document) => el.querySelector(q),
   stage = $('#stage'),
   canvas = $('#gl'),
-  stillPic = $('#still');
+  stillPic = $('#still'),
+  space = $('#space'),
+  bar = $('.controls');
 const calmMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const YEARS = Object.keys(D.years).map(Number),
   LAST = YEARS.at(-1);
@@ -3712,7 +3761,25 @@ const seeded = (n) => {
   };
 };
 
-const S = { items: [], year: LAST, skill: null, w: 0, h: 0, scene: 0, narrow: false, lamp: [0, 0], lampTo: [0, 0], top: 1000, over: null };
+// scene = height of the trunk without the control strip; full = the same with all stickers on it; dim = how dark everything but the lit stickers is
+const S = {
+  items: [],
+  year: LAST,
+  skill: null,
+  w: 0,
+  h: 0,
+  scene: 0,
+  full: 0,
+  want: 0,
+  dim: 0,
+  dimTo: 0,
+  ball: null,
+  narrow: false,
+  lamp: [0, 0],
+  lampTo: [0, 0],
+  top: 1000,
+  over: null,
+};
 const rnd = seeded(20261231);
 // private work is cut into foil stickers of 1,000, 500 and the rest; their area follows the amount
 const SEALS = [],
@@ -3782,7 +3849,7 @@ const countAt = (s, year) => {
   return n;
 };
 const weightOf = (s, year = LAST) =>
-  s.kind === 'private' ? Math.max(1, 0.136 * Math.sqrt(s.amount)) : s.kind === 'plus' ? 0.95 : 0.62 + 0.36 * Math.sqrt(Math.max(1, countAt(s, year)));
+  s.kind === 'private' ? Math.max(1, 0.136 * Math.sqrt(s.amount)) : s.kind === 'plus' ? 1.15 : 0.62 + 0.36 * Math.sqrt(Math.max(1, countAt(s, year)));
 const sizeAt = (s, year = S.year) => S.unit * weightOf(s, year) * (s.grow || 1);
 
 // long repo names may break after _ and - and before a capital letter
@@ -3804,11 +3871,41 @@ const keepOut = () =>
       return { x0: b.left - a.left - 14, y0: b.top - a.top - 14, x1: b.right - a.left + 14, y1: b.bottom - a.top + 14 };
     })
     .filter((b) => b.y0 < S.scene);
+// the part of the trunk that can be seen right now, from top to bottom
+const inView = () => {
+  const top = stage.getBoundingClientRect().top;
+  return [Math.max(0, -top), Math.min(S.scene, innerHeight - top - (S.narrow ? bar.offsetHeight : 0))];
+};
+// a text next to a sticker: where it hides the least, never on the sign or the stamp
+function putBeside(el, s, sides) {
+  const w = el.offsetWidth,
+    h = el.offsetHeight,
+    hx = (s.cut.w * s.px) / 2 + 10,
+    hy = (s.cut.h * s.px) / 2 + 10,
+    [y0, y1] = inView(),
+    taken = [...keepOut(), { x0: s.x - hx, x1: s.x + hx, y0: s.y - hy, y1: s.y + hy }],
+    spots = { up: [s.x - w / 2, s.y - hy - h], down: [s.x - w / 2, s.y + hy], right: [s.x + hx, s.y - h / 2], left: [s.x - hx - w, s.y - h / 2] };
+  let best,
+    least = Infinity;
+  for (const side of sides) {
+    const x = clamp(spots[side][0], S.margin, S.w - w - S.margin),
+      y = clamp(spots[side][1], y0 + 12, Math.max(y0 + 12, y1 - h - 12)),
+      hides = taken.reduce(
+        (a, r) => a + Math.max(0, Math.min(x + w, r.x1) - Math.max(x, r.x0)) * Math.max(0, Math.min(y + h, r.y1) - Math.max(y, r.y0)),
+        0,
+      );
+    if (hides < least - 40) {
+      least = hides;
+      best = [x, y];
+    }
+  }
+  el.style.translate = `${Math.round(best[0])}px ${Math.round(best[1])}px`;
+}
 function layout() {
   const list = S.items.filter((s) => s.kind !== 'plus'),
     sum = list.reduce((a, s) => a + weightOf(s) ** 2, 0),
     rects = keepOut();
-  const free = S.w * S.scene - rects.reduce((a, r) => a + (r.x1 - r.x0) * (r.y1 - r.y0), 0);
+  const free = S.w * S.full - rects.reduce((a, r) => a + (r.x1 - r.x0) * (r.y1 - r.y0), 0);
   S.unit = clamp(Math.sqrt((free * (S.narrow ? 1.06 : 0.86)) / sum), 44, 96);
   const pad = S.narrow ? 14 : 34,
     R = seeded(41),
@@ -3817,7 +3914,7 @@ function layout() {
       .map((s, i) => {
         const size = sizeAt(s, LAST),
           r = size * 0.5;
-        return { s, r, x: pad + ((0.37 + i * 0.7548776662) % 1) * (S.w - pad * 2), y: pad + ((0.29 + i * 0.569840291) % 1) * (S.scene - pad * 2) };
+        return { s, r, x: pad + ((0.37 + i * 0.7548776662) % 1) * (S.w - pad * 2), y: pad + ((0.29 + i * 0.569840291) % 1) * (S.full - pad * 2) };
       });
   for (let n = 0; n < 320; n++) {
     const push = n < 260 ? 0.34 : 0.2;
@@ -3841,7 +3938,7 @@ function layout() {
     for (const a of nodes) {
       const m = a.r * 0.93 + pad;
       a.x = clamp(a.x, m, S.w - m);
-      a.y = clamp(a.y, m, S.scene - m);
+      a.y = clamp(a.y, m, S.full - m);
       for (const q of rects) {
         const e = a.r * 0.92,
           l = a.x - (q.x0 - e),
@@ -3853,7 +3950,7 @@ function layout() {
             [l, -1, 0, q.x0 - e > m],
             [r, 1, 0, q.x1 + e < S.w - m],
             [t, 0, -1, q.y0 - e > m],
-            [b, 0, 1, q.y1 + e < S.scene - m],
+            [b, 0, 1, q.y1 + e < S.full - m],
           ]
             .filter((v) => v[3])
             .sort((u, v) => u[0] - v[0])[0];
@@ -3867,7 +3964,7 @@ function layout() {
   }
   for (const a of nodes)
     if (!a.s.placed) a.s.home = { x: a.x, y: a.y, rot: (R() - 0.5) * (a.s.kind === 'private' ? 0.2 : 0.42) };
-    else a.s.home = { ...a.s.home, x: a.s.placed.x * S.w, y: a.s.placed.y * S.scene };
+    else a.s.home = { ...a.s.home, x: a.s.placed.x * S.w, y: a.s.placed.y * S.full };
   for (const a of nodes) a.s.first = { x: a.x, y: a.y, rot: a.s.first?.rot ?? a.s.home.rot };
 }
 // a tidy grid for one skill: the largest cells that still leave the sign and the stamp free
@@ -3941,37 +4038,47 @@ function tidy(list) {
 
 /* ----- deciding who is on the trunk ----- */
 const isOn = (s) => s.year <= S.year && (!S.skill || (s.kind === 'project' && s.lang === S.skill));
-function arrange(fast) {
-  const still = calmMotion.matches,
+function arrange(now) {
+  // now: put everything in its place at once, without flying
+  const still = now || calmMotion.matches,
     chosen = S.skill ? S.items.filter((s) => s.kind === 'project' && isOn(s)).sort((a, b) => countAt(b, S.year) - countAt(a, S.year)) : [],
     slots = S.skill ? tidy(chosen) : null;
+  S.want = S.narrow && slots ? Math.round(Math.max(innerHeight - bar.offsetHeight, ...[...slots.values()].map((q) => q.capY + 80))) : S.full;
+  if (S.want > S.scene || (now && S.want !== S.scene)) setHeight(S.want);
+  S.dimTo = 0;
+  pointAway();
+  stage.classList.remove('holding');
+  note.classList.remove('on');
+  if (S.ball) burst(now);
   let i = 0;
   for (const s of S.items) {
     if (!s.ready) continue;
-    s.held = s.fly = null;
+    s.held = s.fly = s.move = null; // whatever it was doing, only the new place counts
     s.re = 0;
     if (isOn(s)) {
       const to = slots ? slots.get(s) : { ...s.home, size: sizeAt(s) },
         wasOn = s.kT === 0,
-        far = Math.hypot(s.x - to.x, s.y - to.y) > 1 || Math.abs(s.size - to.size) > 0.5 || Math.abs(s.rot - to.rot) > 0.01;
+        far = s.z || Math.hypot(s.x - to.x, s.y - to.y) > 1 || Math.abs(s.size - to.size) > 0.5 || Math.abs(s.rot - to.rot) > 0.01;
       if (still) {
-        Object.assign(s, { x: to.x, y: to.y, rot: to.rot, size: to.size, k: 0, kT: 0, wait: 0, move: null, z: 0 });
+        Object.assign(s, { x: to.x, y: to.y, rot: to.rot, size: to.size, k: 0, kT: 0, wait: 0, z: 0 });
         continue;
       }
       if (s.k >= 1) {
-        Object.assign(s, { x: to.x, y: to.y, rot: to.rot, size: to.size, move: null, z: 0 });
+        Object.assign(s, { x: to.x, y: to.y, rot: to.rot, size: to.size, z: 0 });
         aim(s);
       } else if (far)
         s.move = {
           a: [s.x, s.y, s.rot, s.size],
           b: [to.x, to.y, to.rot, to.size],
+          z: [s.z, 0],
           t: 0,
           wait: wasOn ? (slots ? 0.12 + i * 0.022 : i * 0.006) : 0,
           dur: 0.62,
+          ...s.ball?.blast,
         };
       if (!wasOn) {
         s.kT = 0;
-        s.wait = fast ? 0 : i * 0.02;
+        s.wait = i * 0.02;
       }
       i++;
     } else if (s.kT === 0) {
@@ -3980,11 +4087,13 @@ function arrange(fast) {
         continue;
       }
       aim(s);
+      s.ball = null;
       s.kT = 1;
       s.wait = rnd() * 0.28;
     }
   }
   captions(chosen, slots);
+  if (slots) printLarger(chosen, slots);
   wake();
 }
 const aim = (s) => {
@@ -4029,7 +4138,10 @@ function pose(s) {
   q.flip = false;
   q.fine = false;
   q.vx = q.vy = undefined;
-  q.dim = 1;
+  q.dim = s.lit || s.ball ? 1 : 1 - S.dim;
+  q.ball = s.ball && [...s.ball.at, s.ball.w];
+  q.turn = s.ball?.turn;
+  q.bare = s.ball && level > 1; // a slow computer paints no shadows on the ball
   if (s.held) heldPose(s, q);
   else if (s.k > 0) {
     // peeled off and thrown away; the same path backwards sticks it on
@@ -4135,19 +4247,30 @@ function stepItem(s, dt) {
     const m = s.move;
     if (m.wait > 0) m.wait -= dt;
     else {
+      // curve = how it speeds up, z = height at both ends, hop = extra height on the way, arc = a detour, hit = how hard it lands, next = one more move after this one
       m.t = Math.min(1, m.t + dt / m.dur);
-      const e = ease(m.t);
-      s.x = lerp(m.a[0], m.b[0], e);
-      s.y = lerp(m.a[1], m.b[1], e);
+      const e = (m.curve || ease)(m.t),
+        way = Math.sin(Math.PI * m.t);
+      s.x = lerp(m.a[0], m.b[0], e) + (m.arc ? m.arc[0] * way : 0);
+      s.y = lerp(m.a[1], m.b[1], e) + (m.arc ? m.arc[1] * way : 0);
       s.rot = lerp(m.a[2], m.b[2], e);
       s.size = lerp(m.a[3], m.b[3], e);
-      s.z = Math.sin(Math.PI * m.t) * 46;
+      s.z = (m.z ? lerp(m.z[0], m.z[1], e) : 0) + way * (m.hop ?? 46);
       if (m.t === 1) {
-        s.move = null;
-        s.z = 0;
-        slap(s, 0.45);
+        s.move = m.next ? { a: [s.x, s.y, s.rot, s.size], t: 0, ...m.next } : null;
+        if (!s.move) {
+          s.z = 0;
+          slap(s, m.hit ?? 0.45);
+          m.land?.();
+        }
       }
     }
+  }
+  if (s.ball?.blast) {
+    // off the ball: it becomes flat again in the air
+    busy = true;
+    s.ball.w -= dt * 6;
+    if (s.ball.w <= 0) s.ball = null;
   }
   if (s.held) busy = stepHeld(s, dt) || busy;
   if (s.fly) {
@@ -4184,7 +4307,7 @@ function stepItem(s, dt) {
       s.fly = null;
       s.z = 0;
       s.home = { x: s.x, y: s.y, rot: s.rot };
-      s.placed = { x: s.x / S.w, y: s.y / S.scene };
+      s.placed = { x: s.x / S.w, y: s.y / S.full };
       onMoved();
       slap(s, 1.2);
     }
@@ -4224,6 +4347,8 @@ function stepItem(s, dt) {
   return busy;
 }
 function grab(s, x, y) {
+  const way = s.move;
+  S.dimTo = 0;
   s.move = null;
   s.fly = null;
   s.re = 0;
@@ -4248,7 +4373,7 @@ function grab(s, x, y) {
     thv: 0,
     bend: 0,
     av: 0,
-    trail: [],
+    way,
   };
   S.lampTo = [x, y];
   stage.classList.add('holding');
@@ -4334,6 +4459,8 @@ function letGo(s) {
     s.peel = { dx: h.dx, dy: h.dy, f: h.f, R: h.R, th: h.th };
     s.re = h.th > 0.05 ? 1 : 0;
     if (calmMotion.matches) s.re = 0;
+    // caught in the air and not peeled off: it flies on to its place
+    if (h.way) s.move = { a: [s.x, s.y, s.rot, s.size], b: (h.way.next || h.way).b, z: [s.z, 0], t: 0, wait: 0, dur: 0.4 };
   } else {
     const v = Math.hypot(...h.v),
       m = Math.min(1, 2600 / (v || 1));
@@ -4344,7 +4471,7 @@ function letGo(s) {
 }
 
 /* ----- who is under the pointer ----- */
-const solid = (s) => s.ready && s.k === 0 && s.kT === 0 && !s.hidden;
+const solid = (s) => s.ready && s.k === 0 && s.kT === 0 && !s.hidden && !s.ball;
 function hit(x, y, slack = 0) {
   const list = S.items.filter(solid).sort((a, b) => b.layer - a.layer);
   for (const s of list) {
@@ -4375,6 +4502,7 @@ for (const type of ['pointerdown', 'keydown', 'click'])
     () => {
       touched = true;
       S.show = null;
+      if (S.ball) S.ball.scrolled = null;
     },
     { capture: true },
   );
@@ -4411,7 +4539,15 @@ function frame(t) {
       S.lamp[1] += ly * f;
       if (Math.abs(lx) + Math.abs(ly) > 1) busy = true;
     } // the moving light repaints everything, so it is the first thing to go
-    for (let i = 0; i < n; i++) for (const s of S.items) if (s.ready && !s.hidden) busy = stepItem(s, dt / n) || busy;
+    for (let i = 0; i < n; i++) {
+      for (const s of S.items) if (s.ready && !s.hidden) busy = stepItem(s, dt / n) || busy;
+      if (S.ball) busy = stepBall(dt / n) || busy;
+    }
+    if (S.dim !== S.dimTo) {
+      busy = true;
+      S.dim += clamp(S.dimTo - S.dim, -dt * 3, dt * 3);
+      if (!S.dim) for (const s of S.items) s.lit = false;
+    }
     for (const s of S.items) if (s.held) s.held.inst = null;
   }
   // true time between frames: late for about a quarter of a second means one step down. The first second (shaders, fonts) does not count
@@ -4437,6 +4573,8 @@ function rest() {
   if (raf || playing) return;
   late = 0;
   if (S.over?.blurry) snapshot(fullRes());
+  // a trunk with few stickers gets shorter now, as long as the visitor does not see its end
+  if (!S.over && S.want < S.scene && stage.getBoundingClientRect().top + S.want + bar.offsetHeight >= innerHeight - 1) setHeight(S.want);
   if (fit(fullRes())) render();
   if (level && mean < 20) level--;
 }
@@ -4466,7 +4604,7 @@ function snapshot(res, gone) {
     render();
   }
 }
-const lying = (s, q) => q.th < 0.02 && !q.z && !s.shake && !s.sq && !s.move && !s.held && !s.fly && s.k === 0;
+const lying = (s, q) => q.th < 0.02 && !q.z && !s.shake && !s.sq && !s.move && !s.held && !s.fly && !s.lit && s.k === 0;
 const mark = (s, q) => `${s.id} ${q.x.toFixed(1)} ${q.y.toFixed(1)} ${q.rot.toFixed(3)} ${q.px.toFixed(3)}`;
 let stillKey = '',
   stillList = [];
@@ -4484,8 +4622,8 @@ function render(gone) {
     eye: [S.w / 2, S.narrow ? S.lamp[1] : S.scene * 0.45],
     calm: S.skill ? 0.7 : 0,
   };
-  const list = S.items.filter((s) => s.ready && !s.hidden && !(s.k === 1 && s.kT === 1));
-  for (const s of list) s.ord = s.layer + (s.held || s.fly ? 2e6 : s.k > 0.02 || s.move ? 1e6 : 0);
+  const list = S.items.filter((s) => s.ready && !s.hidden && !(s.k === 1 && s.kT === 1) && (!s.ball || s.ball.blast));
+  for (const s of list) s.ord = s.layer + (s.held || s.fly ? 2e6 : s.k > 0.02 || s.move || s.lit ? 1e6 : 0);
   list.sort((a, b) => a.ord - b.ord);
   const poses = list.map((s) => {
     const q = pose(s);
@@ -4514,7 +4652,10 @@ function render(gone) {
   stillKey = key;
   stillList = marks;
   GL.begin('top', S.w, S.h, env);
+  if (S.dim) GL.orb(3, [0, 0, 1], FLAT_TURN, [0, 0, S.dim]);
+  if (S.ball?.gone) drawBall();
   for (let i = cut; i < list.length; i++) GL.draw(list[i], poses[i]);
+  if (S.ball && !S.ball.gone) drawBall();
 }
 /* ---------- 6. Reading the back: the sticker peels, turns over and grows ---------- */
 const back = $('#back'),
@@ -4533,6 +4674,7 @@ const make = (tag, cls, text) => {
 const link = (href, text, cls) => {
   const a = make('a', cls, text);
   a.href = href;
+  a.target = '_blank'; // the visitor keeps the trunk
   a.rel = 'noopener';
   return a;
 };
@@ -4594,7 +4736,9 @@ let opener = null;
 function openProject(s, from) {
   // from: the element that opened it; the sticker starts there if it is in the list
   if (S.over || (!s?.ready && GL)) return;
-  opener = from || canvas;
+  stopPlay(); // the trunk waits in the year where the visitor left it
+  if (S.ball) arrange(true);
+  opener = from;
   tagOff();
   fillCard(s);
   back.hidden = false;
@@ -4609,55 +4753,45 @@ function openProject(s, from) {
     S.over = { s, flat: true };
     return;
   }
-  const phone = innerWidth < 700,
-    wide = card.offsetWidth + (phone ? 28 : 56),
-    tall = card.offsetHeight + (phone ? 40 : 56),
-    r = quietRect(s.cut, wide / tall),
-    px = Math.max(wide / 2 / r.hw, tall / 2 / (r.hw / (wide / tall)));
   const thumb = from?.closest?.('.row')?.querySelector('canvas'),
-    box = stage.getBoundingClientRect();
-  let a;
-  if (thumb) {
-    const t = thumb.getBoundingClientRect();
-    a = { x: t.left + t.width / 2, y: t.top + t.height / 2, rot: 0, px: t.width / (Math.max(s.cut.w, s.cut.h) + 6) };
-  } else {
-    a = { x: s.x + box.left, y: s.y + box.top, rot: s.rot, px: s.size / Math.sqrt(s.cut.area) };
-  }
-  // the back is a mirror image, so the rectangle is mirrored too
-  const b = { x: innerWidth / 2 + (r.cx - s.cut.cx) * px, y: innerHeight / 2 - (r.cy - s.cut.cy) * px, px },
-    dir = a.x < innerWidth / 2 ? 1 : -1;
+    sharp = canvas.width === Math.round(S.w * fullRes()) || !level,
+    o = { s, thumb, t: 0, to: 1, lampTo: [innerWidth * 0.3, innerHeight * 0.12], calm: 1, pose: null, blurry: !sharp };
+  aimCard(o);
+  o.lamp = [o.a.x, o.a.y];
   if (!thumb) {
     s.hidden = true;
     s.hov = s.hovT = s.sq = s.sqv = s.flut = 0;
   }
   thumb?.classList.add('gone');
-  const sharp = canvas.width === Math.round(S.w * fullRes()) || !level;
   snapshot(sharp ? fullRes() : movingRes(), thumb ? null : s);
   stage.classList.add('still');
-  S.over = {
-    s,
-    thumb,
-    a,
-    b,
-    r,
-    dir,
-    half: [r.hw * px, (r.hw * px) / (wide / tall)],
-    t: 0,
-    to: 1,
-    lamp: [a.x, a.y],
-    lampTo: [innerWidth * 0.3, innerHeight * 0.12],
-    calm: 1,
-    pose: null,
-    blurry: !sharp,
-  };
+  S.over = o;
   canvas.classList.add('over');
   fit(movingRes());
   veil.classList.add('on');
-  if (calmMotion.matches) S.over.t = 1;
+  if (calmMotion.matches) o.t = 1;
   poseOver();
   render();
   if (calmMotion.matches) card.classList.add('shown');
   wake();
+}
+// where the open sticker starts (a) and where it ends (b), for the window as it is now
+function aimCard(o) {
+  const { s, thumb } = o,
+    phone = innerWidth < 700,
+    wide = card.offsetWidth + (phone ? 28 : 56),
+    tall = card.offsetHeight + (phone ? 40 : 56),
+    r = quietRect(s.cut, wide / tall),
+    px = Math.max(wide / 2 / r.hw, tall / 2 / (r.hw / (wide / tall))),
+    box = (thumb || stage).getBoundingClientRect();
+  o.r = r;
+  o.half = [r.hw * px, (r.hw * px) / (wide / tall)];
+  o.a = thumb
+    ? { x: box.left + box.width / 2, y: box.top + box.height / 2, rot: 0, px: box.width / (Math.max(s.cut.w, s.cut.h) + 6) }
+    : { x: s.x + box.left, y: s.y + box.top, rot: s.rot, px: s.size / Math.sqrt(s.cut.area) };
+  // the back is a mirror image, so the rectangle is mirrored too
+  o.b = { x: innerWidth / 2 + (r.cx - s.cut.cx) * px, y: innerHeight / 2 - (r.cy - s.cut.cy) * px, px };
+  o.dir = o.a.x < innerWidth / 2 ? 1 : -1;
 }
 function closeProject() {
   const o = S.over;
@@ -4669,14 +4803,13 @@ function closeProject() {
   if (o.flat) {
     S.over = null;
     back.hidden = true;
-    (opener || canvas).focus({ preventScroll: true });
+    (opener.isConnected ? opener : stage).focus({ preventScroll: true });
     return;
   }
   back.classList.add('leaving');
   o.to = 0;
   if (calmMotion.matches) o.t = 0;
-  const el = opener;
-  (el === canvas ? stage : el)?.focus?.({ preventScroll: true });
+  (opener.isConnected ? opener : stage).focus({ preventScroll: true });
   wake();
 }
 function stepOver(dt) {
@@ -4802,12 +4935,15 @@ back.addEventListener('pointermove', (e) => {
 const tag = $('#tag'),
   ring = $('#ring'),
   say = $('#say');
+// over = the sticker that is pointed at, framed = the one the arrow keys have chosen, named = the one with the name label
 let tagTimer = 0,
   over = null,
   press = null,
-  keyAt = -1;
+  framed = null,
+  named = null;
 function tagOn(s, note) {
   clearTimeout(tagTimer);
+  named = s;
   tag.replaceChildren(
     make('strong', '', s.kind === 'private' ? `${nf(s.amount)} private` : s.kind === 'plus' ? 'One new commit' : nameOf(s.id)),
     make(
@@ -4822,17 +4958,22 @@ function tagOn(s, note) {
     ),
   );
   tag.classList.add('on');
-  const w = tag.offsetWidth,
-    h = tag.offsetHeight,
-    half = (s.cut.h * s.px) / 2,
-    x = clamp(s.x - w / 2, S.margin, S.w - w - S.margin);
-  let y = s.y - half - h - 10;
-  if (y < 12) y = Math.min(s.y + half + 10, S.scene - h - 12);
-  tag.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+  putBeside(tag, s, ['up', 'down', 'right', 'left']);
 }
 const tagOff = () => {
   clearTimeout(tagTimer);
+  named = null;
   tag.classList.remove('on');
+};
+const ringOff = () => {
+  framed = null;
+  ring.classList.remove('on');
+};
+// no sticker is pointed at any more: no bent corner, no name label, no frame
+const pointAway = () => {
+  hover(null);
+  tagOff();
+  ringOff();
 };
 const local = (e) => {
   const b = canvas.getBoundingClientRect();
@@ -4883,6 +5024,8 @@ function tap(s) {
   hover(null);
   openProject(s, stage);
 }
+// the sticker under the finger can be gone before the finger takes it: another year, or the ball was faster
+const stillThere = () => press?.s && hit(press.x0, press.y0, 8) === press.s;
 canvas.addEventListener('pointermove', (e) => {
   if (S.over) return;
   const [x, y] = local(e);
@@ -4902,7 +5045,7 @@ canvas.addEventListener('pointermove', (e) => {
         tagOff();
       }
       wake();
-    } else if (press.s && e.pointerType === 'touch' && Math.abs(x - press.x0) > 9 && Math.abs(x - press.x0) > Math.abs(y - press.y0)) {
+    } else if (stillThere() && e.pointerType === 'touch' && Math.abs(x - press.x0) > 9 && Math.abs(x - press.x0) > Math.abs(y - press.y0)) {
       clearTimeout(press.wait);
       tagOff();
       grab(press.s, press.x0, press.y0);
@@ -4913,7 +5056,8 @@ canvas.addEventListener('pointermove', (e) => {
   if (e.pointerType === 'touch') return;
   S.show = null;
   S.lampTo = [x, y];
-  hover(y < S.scene ? hit(x, y) : null, x, y);
+  const s = y < S.scene ? hit(x, y) : null;
+  hover(s?.move ? null : s, x, y); // a name label cannot follow a sticker in the air
 });
 canvas.addEventListener('pointerdown', (e) => {
   if (S.over || press || e.button > 0) return;
@@ -4929,9 +5073,7 @@ canvas.addEventListener('pointerdown', (e) => {
   }
   if (touch)
     press.wait = setTimeout(() => {
-      if (press?.s && !press.s.held) {
-        grab(press.s, press.x0, press.y0);
-      }
+      if (stillThere() && !press.s.held) grab(press.s, press.x0, press.y0);
     }, 170);
   else {
     canvas.setPointerCapture(e.pointerId);
@@ -4949,9 +5091,10 @@ function lift(e, cancelled) {
   press = null;
   clearTimeout(p.wait);
   if (!p.s) return;
-  if (p.s.held) letGo(p.s);
-  if (!cancelled && !p.far && e.timeStamp - p.at < 420) tap(p.s);
-  else if (p.s.kind === 'private' && p.far && !cancelled) tap(p.s);
+  const held = p.s.held;
+  if (held) letGo(p.s);
+  if (!cancelled && !p.far && solid(p.s) && e.timeStamp - p.at < 420) tap(p.s);
+  else if (!cancelled && p.far && held && p.s.kind === 'private') tap(p.s);
   else if (e.pointerType !== 'touch') hover(null);
 }
 canvas.addEventListener('pointerup', (e) => lift(e));
@@ -4968,20 +5111,16 @@ canvas.addEventListener(
   { passive: false },
 );
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
-const ringOff = () => {
-  ring.classList.remove('on');
-  keyAt = -1;
-};
 stage.addEventListener('keydown', (e) => {
   if (e.target !== stage || S.over) return;
-  const list = S.items.filter(solid),
+  const list = S.items.filter((s) => solid(s) && !s.move),
     go = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
   if (go && list.length) {
     e.preventDefault();
     if (over) over.hovT = 0;
-    keyAt = (keyAt + go + list.length + (keyAt < 0 && go < 0 ? 1 : 0)) % list.length;
-    const s = list[keyAt];
-    over = s;
+    const at = list.indexOf(framed),
+      s = list.at(at < 0 ? Math.min(go, 0) : (at + go) % list.length);
+    over = framed = s;
     s.hd = [0.7, 0.7];
     if (!calmMotion.matches) s.hovT = 1;
     tagOn(s);
@@ -4994,17 +5133,13 @@ stage.addEventListener('keydown', (e) => {
     if (b.top + s.y < 80 || b.top + s.y > innerHeight - 120) scrollBy({ top: b.top + s.y - innerHeight / 2 });
     wake();
   }
-  if ((e.key === 'Enter' || e.key === ' ') && list[keyAt]) {
+  if ((e.key === 'Enter' || e.key === ' ') && framed) {
     e.preventDefault();
-    const s = list[keyAt];
-    tap(s);
+    tap(framed);
   }
 });
 stage.addEventListener('blur', () => {
-  if (!S.over) {
-    ringOff();
-    hover(null);
-  }
+  if (!S.over) pointAway();
 });
 
 /* ---------- 8. The sticker roll: one label for each language ---------- */
@@ -5035,7 +5170,6 @@ const inkOn = (hex) => {
   b.style.setProperty('--c', col);
   b.style.setProperty('--on', inkOn(col));
   b.append(make('span', 'label-name', l), make('span', 'label-count', String(n)));
-  b.setAttribute('aria-label', `${l === 'All' ? 'All languages' : l}, ${plural(n, 'project')}`);
   b.setAttribute('aria-pressed', String(l === 'All'));
   b.dataset.skill = l === 'All' ? '' : l;
   slot.append(b);
@@ -5086,7 +5220,6 @@ function drawTape() {
     l.slot.style.transform = `translateX(${x.toFixed(1)}px) scaleX(${sx.toFixed(3)})`;
     l.slot.style.visibility = o ? 'visible' : 'hidden';
   }
-  roll.style.setProperty('--turn', `${pull / r}rad`);
 }
 function glide(to) {
   to = clamp(to, 0, maxPull);
@@ -5154,7 +5287,7 @@ roll.addEventListener('click', () => {
   if (!tapeDrag?.far) glide(pull >= maxPull - 2 ? 0 : pull + (tape.clientWidth - rollX()) * 0.7);
 });
 
-if (matchMedia('(pointer: coarse)').matches) $('#hint').textContent = 'Hold a sticker and pull to peel it. Tap it to read the back.';
+if (matchMedia('(pointer: coarse)').matches) $('#hint').textContent = 'Hold and pull to peel. Tap to read.';
 const hint = $('#hint'),
   HINT = hint.textContent,
   sign = $('#sign'),
@@ -5163,22 +5296,20 @@ const hint = $('#hint'),
   caps = $('#caps');
 function setSkill(l) {
   S.skill = l;
-  hover(null);
-  ringOff();
   for (const q of labels) q.b.setAttribute('aria-pressed', String((q.b.dataset.skill || null) === l));
-  if (l) reveal(labels.find((q) => q.b.dataset.skill === l).b);
-  arrange();
   if (l) {
-    const m = S.items.filter((s) => s.kind === 'project' && isOn(s)),
+    const own = S.items.filter((s) => s.kind === 'project' && s.lang === l), // oldest first
+      m = own.filter(isOn),
       n = m.reduce((a, s) => a + countAt(s, S.year), 0),
       nm = l === 'Other' ? 'No main language' : l;
-    hint.textContent = m.length ? `${nm}: ${plural(m.length, 'project')}, ${plural(n, 'commit')}` : `${nm}: no project by the end of ${S.year}`;
-    sub.textContent = 'Tap a name or a sticker to read the back. Choose All on the roll to bring every sticker back.';
+    hint.textContent = m.length ? `${nm}: ${plural(m.length, 'project')}, ${plural(n, 'commit')}` : `${nm}: the first project came in ${own[0].year}`;
+    sub.textContent = `${m.length ? 'Tap a name or a sticker to read the back.' : 'Turn the stamp forward to see it.'} Choose All on the roll to bring every sticker back.`;
+    reveal(labels.find((q) => q.b.dataset.skill === l).b);
   } else {
     hint.textContent = HINT;
     sub.textContent = SUB;
   }
-  stage.classList.toggle('sorted', !!l);
+  arrange();
   say.textContent = l ? hint.textContent : 'All stickers are back.';
   const low = innerHeight < 560,
     top = stage.getBoundingClientRect().top + (low ? sign.offsetTop + sign.offsetHeight : 0);
@@ -5255,6 +5386,12 @@ function setYear(y, by) {
   $('#d-all').textContent = i
     ? `${nf(all)} since ${YEARS[0]}, ${nf(priv)} private`
     : `Counted since ${new Date(D.days[0][0]).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })}`;
+  for (const { b } of labels) {
+    const n = D.projects.filter((p) => +p.from.slice(0, 4) <= y && (!b.dataset.skill || p.lang === b.dataset.skill)).length;
+    b.lastChild.textContent = n;
+    b.classList.toggle('none', !n);
+    b.setAttribute('aria-label', `${b.dataset.skill || 'All languages'}, ${plural(n, 'project')}`);
+  }
   if (!changed) return;
   S.year = y;
   dater.classList.remove('thump');
@@ -5299,15 +5436,6 @@ const wheelEnd = () => {
   drum.classList.remove('free');
   if (d.far) {
     setYear(YEARS[clamp(Math.round(turn), 0, YEARS.length - 1)]);
-    addEventListener(
-      'click',
-      (e) => {
-        e.stopPropagation();
-        e.preventDefault();
-      },
-      { capture: true, once: true },
-    );
-    setTimeout(() => 0, 0);
   }
 };
 addEventListener('pointerup', wheelEnd);
@@ -5331,23 +5459,27 @@ play.addEventListener('click', () => {
   go();
 });
 
-/* ---------- 10. Demo of a new commit, and tidying up ---------- */
-// the projects that got a commit last
+/* ---------- 10. A single new commit, and tidying up ---------- */
+// the projects that got a commit last; they take turns
 const DEMO = [...D.projects]
   .sort((a, b) => (a.to < b.to ? 1 : -1))
   .slice(0, 8)
   .map((p) => p.id);
-let demoAt = 0;
+let demoCount = 0;
 const demoBtn = $('#demo'),
   resetBtn = $('#reset'),
   note = $('#note');
-let noteTimer = 0;
+let noteTimer = 0,
+  dimTimer = 0;
 const onMoved = () => {
   resetBtn.disabled = false;
 };
-function tell(t) {
+function tell(t, s) {
+  // the message stands beside the sticker it is about
   clearTimeout(noteTimer);
   note.textContent = t;
+  if (s) putBeside(note, s, ['down', 'left', 'up', 'right']);
+  else note.style.translate = `${Math.round((S.w - note.offsetWidth) / 2)}px ${Math.round(inView()[1] - note.offsetHeight - 24)}px`;
   note.classList.add('on');
   say.textContent = t;
   noteTimer = setTimeout(() => note.classList.remove('on'), 5200);
@@ -5355,9 +5487,17 @@ function tell(t) {
 demoBtn.addEventListener('click', () => {
   if (!GL) return tell('A new commit would add a small sticker here.');
   stopPlay();
+  tagOff();
+  note.classList.remove('on');
+  const full = !S.skill && S.year === LAST && !S.ball; // if not, all stickers come back first
   if (S.skill) setSkill(null);
   if (S.year !== LAST) setYear(LAST);
-  const on = byId(DEMO[demoAt++ % DEMO.length]);
+  if (S.ball) arrange();
+  // a project that can be seen goes first, so that a phone does not have to scroll
+  const [y0, y1] = inView(),
+    id = DEMO.find((q) => byId(q).home.y > y0 + 40 && byId(q).home.y < y1 - 40) || DEMO[0],
+    on = byId(id);
+  DEMO.push(...DEMO.splice(DEMO.indexOf(id), 1));
   if (!on.ready) return;
   const old = S.items.filter((s) => s.kind === 'plus' && s.kT === 0);
   if (old.length > 7) {
@@ -5366,34 +5506,68 @@ demoBtn.addEventListener('click', () => {
   }
   const a = -0.9 + rnd() * 0.7,
     px = sizeAt(on) / Math.sqrt(on.cut.area),
-    at = on.kT === 0 && !on.move ? [on.x, on.y] : [on.home.x, on.home.y],
-    s = newItem({ kind: 'plus', id: `plus-${demoAt}`, on: on.id, lang: on.lang, year: LAST, date: D.updated, layer: ++S.top });
+    at = on.kT === 0 && !on.move ? on : on.home,
+    s = newItem({ kind: 'plus', id: `plus-${++demoCount}`, on: on.id, lang: on.lang, year: LAST, date: D.updated, k: 0, kT: 0 }),
+    big = clamp(S.w * 0.13, 110, 190);
   s.home = {
-    x: clamp(at[0] + Math.cos(a) * on.cut.w * px * 0.42, 40, S.w - 40),
-    y: clamp(at[1] + Math.sin(a) * on.cut.h * px * 0.42, 40, S.scene - 40),
+    x: clamp(at.x + Math.cos(a) * on.cut.w * px * 0.62, 40, S.w - 40),
+    y: clamp(at.y + Math.sin(a) * on.cut.h * px * 0.62, 40, S.scene - 40),
     rot: -0.16 + rnd() * 0.4,
   };
-  prepare(s, 200);
+  prepare(s, pictureSize(big));
   S.items.push(s);
-  Object.assign(s, { x: s.home.x, y: s.home.y, rot: s.home.rot, size: sizeAt(s), out: [0.5, 1], dur: 0.75 });
   on.layer = ++S.top;
   s.layer = ++S.top;
-  if (calmMotion.matches) s.k = 0;
-  s.kT = 0;
   on.grow = Math.min(1.35, (on.grow || 1) * 1.045);
-  setTimeout(
-    () => {
-      on.move = { a: [on.x, on.y, on.rot, on.size], b: [on.x, on.y, on.rot, sizeAt(on)], t: calmMotion.matches ? 1 : 0.5, wait: 0, dur: 0.4 };
-      wake();
-    },
-    calmMotion.matches ? 0 : 800,
-  );
-  const b = stage.getBoundingClientRect(),
-    y = b.top + s.home.y;
-  if (S.narrow && (y < 90 || y > innerHeight - 300)) scrollBy({ top: y - innerHeight * 0.36, behavior: calmMotion.matches ? 'auto' : 'smooth' });
-  if (S.narrow) s.wait = 0.5;
   onMoved();
-  tell(`One new commit on ${nameOf(on.id)}. The real numbers stay as they are.`);
+  const text = `One new commit on ${nameOf(on.id)}. The real numbers stay as they are.`;
+  if (calmMotion.matches) {
+    Object.assign(s, s.home, { size: sizeAt(s) });
+    on.size = sizeAt(on);
+    tell(text, on);
+    return wake();
+  }
+  // it flies out of the button, large, waits a moment over its project and lands with a slap, while everything else is dark
+  const from = demoBtn.getBoundingClientRect(),
+    box = stage.getBoundingClientRect(),
+    start = [from.left + from.width / 2 - box.left, from.top + from.height / 2 - box.top, -0.7, 24],
+    flight = {
+      a: start,
+      b: [s.home.x, s.home.y - big * 0.25, 0.3, big],
+      t: 0,
+      wait: full ? 0 : 1.6,
+      dur: 0.62,
+      z: [0, 150],
+      next: {
+        b: [s.home.x, s.home.y, s.home.rot, sizeAt(s)],
+        wait: 0.16,
+        dur: 0.17,
+        z: [150, 0],
+        hop: 0,
+        curve: (t) => t * t,
+        hit: 1.7,
+        land() {
+          if (!on.held && !on.fly)
+            on.move = { a: [on.x, on.y, on.rot, on.size], b: [on.x, on.y, on.rot, sizeAt(on)], t: 0, wait: 0, dur: 0.36, hop: 26 };
+          tell(text, on);
+          dimTimer = setTimeout(() => {
+            S.dimTo = 0;
+            wake();
+          }, 1400);
+        },
+      },
+    };
+  [s.x, s.y, s.rot, s.size] = start;
+  s.move = flight;
+  clearTimeout(dimTimer);
+  setTimeout(() => {
+    if (s.move !== flight) return; // something else happened in between
+    on.lit = s.lit = true;
+    S.dimTo = 0.5;
+  }, flight.wait * 1000);
+  const y = box.top + s.home.y;
+  if (S.narrow && (y < 60 || y > innerHeight - bar.offsetHeight - 60))
+    scrollBy({ top: y - (innerHeight - bar.offsetHeight) / 2, behavior: 'smooth' });
   wake();
 });
 resetBtn.addEventListener('click', () => {
@@ -5419,7 +5593,218 @@ resetBtn.addEventListener('click', () => {
   }, 1600);
 });
 
-/* ---------- 11. The list: every project as real text ---------- */
+/* ---------- 11. The guest: a stunt that the page around this one can ask for ---------- */
+// A bouncy ball with big eyes rolls over the trunk. Every sticker it touches sticks to it, so it grows and grows, until it bursts.
+const PEEK = 0.75,
+  ROLL = 2.8,
+  STARE = 1; // seconds
+const FLAT_TURN = [1, 0, 0, 0, 1, 0, 0, 0, 1]; // three directions: right, down and towards the visitor
+const WAY = [
+  [-0.15, 0.6],
+  [0.045, 0.62],
+  [0.15, 0.8],
+  [0.33, 0.24],
+  [0.44, 0.82],
+  [0.59, 0.18],
+  [0.75, 0.8],
+  [0.93, 0.42],
+  [0.72, 0.3],
+  [0.34, 0.66],
+];
+// turns the three directions around an axis that lies flat on the trunk
+const spin = (m, kx, ky, angle) => {
+  const c = Math.cos(angle),
+    n = Math.sin(angle),
+    out = [];
+  for (let i = 0; i < 9; i += 3) {
+    const [x, y, z] = m.slice(i, i + 3),
+      d = (kx * x + ky * y) * (1 - c);
+    out.push(x * c + ky * z * n + kx * d, y * c - kx * z * n + ky * d, z * c + (kx * y - ky * x) * n);
+  }
+  return out;
+};
+// a smooth line through the points, u counts the points
+const along = (way, u) => {
+  const i = clamp(Math.floor(u), 0, way.length - 2),
+    t = u - i,
+    [a, b, c, d] = [-1, 0, 1, 2].map((q) => way[clamp(i + q, 0, way.length - 1)]);
+  return [0, 1].map(
+    (q) => 0.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t * t + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t ** 3),
+  );
+};
+// The part of the trunk where the ball plays, and how far the page is scrolled for it (at). On a phone it stays where the visitor is.
+// If the sign takes too much of that, it plays beside the sign, or the page scrolls until the sign is gone.
+function playground() {
+  if (!S.narrow) return { at: 0, x0: 0, y0: 0, y1: S.scene };
+  const ROOM = 240,
+    high = innerHeight - bar.offsetHeight,
+    last = Math.max(0, S.want - high),
+    right = sign.offsetLeft + sign.offsetWidth,
+    end = sign.offsetTop + sign.offsetHeight;
+  let at = clamp(-stage.getBoundingClientRect().top, 0, last);
+  if (at < end && at + high - end < ROOM) {
+    if (S.w - right > ROOM && !S.skill) return { at, x0: right, y0: at, y1: at + high }; // the stickers of a skill are never beside it
+    at = Math.min(end, last);
+  }
+  return { at, x0: 0, y0: Math.max(at, end), y1: Math.min(S.want, at + high) };
+}
+function crazy() {
+  stopPlay();
+  if (S.over) closeProject();
+  pointAway();
+  S.show = null;
+  touched = true; // from here on the picture may get coarser while things move
+  note.classList.remove('on');
+  const { at, x0, y0, y1 } = playground(),
+    from = scrollY,
+    to = Math.round(from + stage.getBoundingClientRect().top + at),
+    middle = S.narrow ? (x0 + S.w) / 2 : (sign.offsetLeft + sign.offsetWidth + $('.years').offsetLeft) / 2,
+    max = Math.min(S.w - x0, y1 - y0) * 0.36,
+    r0 = clamp(max * 0.24, 30, 56),
+    way = [...WAY.map(([x, y]) => [lerp(x0, S.w, x), lerp(y0, y1, y)]), [middle, (y0 + y1) / 2]];
+  S.ball = {
+    t: 0,
+    gone: 0,
+    stare: 0,
+    x: way[0][0],
+    y: way[0][1],
+    v: 0,
+    r: r0,
+    r0,
+    max,
+    area: r0 * r0,
+    count: 0,
+    turn: FLAT_TURN,
+    look: [0, 0],
+    open: 1,
+    way,
+    x0,
+    y0,
+    y1,
+    scrolled: null,
+  };
+  if (Math.abs(to - from) > 4) {
+    S.ball.scrolled = { from, to };
+    scrollTo({ top: to, behavior: 'smooth' });
+  }
+  stage.classList.add('rolling');
+  say.textContent = 'A ball rolls over the trunk, picks up the stickers and bursts. Every sticker goes back to its place.';
+  wake();
+}
+function stepBall(dt) {
+  const o = S.ball,
+    { x, y } = o;
+  o.t += dt;
+  if (o.gone) {
+    // small again and alone: a shocked look, then it runs away
+    o.gone += dt;
+    o.r = lerp(o.r, o.r0, Math.min(1, dt * 14));
+    const run = o.gone > 0.8;
+    if (run) o.x += (o.v += 4200 * dt) * dt;
+    o.open = run ? 1 : 1.25;
+    o.look = run ? [1, 0] : [Math.sin(o.gone * 13), -0.3];
+    if (o.x > S.w + o.r * 2) {
+      // the page goes back too, if the visitor has not done anything in the meantime
+      if (o.scrolled && Math.abs(scrollY - o.scrolled.to) < 4) scrollTo({ top: o.scrolled.from, behavior: 'smooth' });
+      S.ball = null;
+      return true;
+    }
+  } else if (o.t < PEEK) {
+    [o.x, o.y] = along(o.way, easeOut(Math.min(1, o.t / 0.45)));
+    o.look = o.t < 0.5 ? [1, 0] : [0.7, 0.8];
+  } else if (o.t < PEEK + ROLL) {
+    const t = (o.t - PEEK) / ROLL;
+    [o.x, o.y] = along(o.way, 1 + (o.way.length - 2) * lerp(t, t * t * (3 - 2 * t), 0.5));
+    o.r = lerp(o.r, Math.min(o.max, Math.sqrt(o.area)), Math.min(1, dt * 5));
+    const l = Math.hypot(o.x - x, o.y - y) || 1;
+    o.look = [(o.x - x) / l, (o.y - y) / l];
+    o.open = clamp(1.5 - o.count / 10, 0, 1); // the stickers cover its eyes
+    // at the end of its way it pulls in what is left
+    const reach = t > 0.9 ? 1e9 : 0;
+    for (const s of S.items)
+      if (solid(s) && !s.held && !s.move && !s.fly && s.x > o.x0 && s.y > o.y0 - s.size * 0.5 && s.y < o.y1 + s.size * 0.5)
+        if (Math.hypot(s.x - o.x, s.y - o.y) < o.r * 0.8 + s.size * 0.3 + reach) stick(s, o);
+  } else {
+    // as big as it gets: it stops, opens its eyes, looks around, trembles
+    o.stare += dt;
+    const t = o.stare / STARE,
+      [cx, cy] = o.way.at(-1);
+    S.dimTo = 0.4;
+    o.r = Math.min(o.max, Math.sqrt(o.area)) * (1 + 0.12 * t * t * t);
+    o.x = cx + Math.sin(o.stare * 75) * 7 * t * t;
+    o.y = cy;
+    o.open = clamp(t * 6 - 0.6, 0, 1 + 0.2 * t);
+    o.look = t < 0.42 ? [-1, 0.1] : t < 0.68 ? [1, 0.1] : [0, 0];
+    if (t >= 1) {
+      arrange(); // this sends every sticker home
+      return true;
+    }
+  }
+  const dx = o.x - x,
+    dy = o.y - y,
+    l = Math.hypot(dx, dy);
+  if (l) o.turn = spin(o.turn, -dy / l, dx / l, l / o.r);
+  for (const s of S.items)
+    if (s.ball && !s.ball.blast) {
+      const b = s.ball;
+      if (l) b.turn = spin(b.turn, -dy / l, dx / l, l / o.r);
+      b.w = Math.min(1, b.w + dt * 7);
+      b.at = [o.x, o.y, o.r + b.lift];
+      s.x = o.x + b.turn[6] * o.r;
+      s.y = o.y + b.turn[7] * o.r;
+      s.rot = Math.atan2(b.turn[1], b.turn[0]);
+    }
+  return true;
+}
+function stick(s, o) {
+  // it is glued to the underside of the ball, at the spot that touches it, with the print outwards
+  const dx = s.x - o.x,
+    dy = s.y - o.y,
+    d = Math.hypot(dx, dy) || 1,
+    edge = Math.min(0.95, d / o.r),
+    c = Math.cos(s.rot),
+    n = Math.sin(s.rot);
+  if (s === over || s === named) pointAway();
+  s.hov = s.hovT = s.flut = s.sq = s.sqv = s.shake = 0;
+  s.ball = {
+    turn: spin([c, n, 0, -n, c, 0, 0, 0, 1], -dy / d, dx / d, Math.PI - Math.asin(edge)),
+    w: 0,
+    n: o.count++,
+    lift: 1 + (o.count % 3),
+    at: [o.x, o.y, o.r],
+  };
+  o.area += s.size * s.size * 0.07;
+}
+function burst(now) {
+  const o = S.ball;
+  stage.classList.remove('rolling');
+  for (const s of S.items)
+    if (s.ball && now) s.ball = null;
+    else if (s.ball && !s.ball.blast) {
+      const [x, y] = s.ball.turn.slice(6);
+      s.ball.blast = { wait: rnd() * 0.1, dur: 0.8 + rnd() * 0.4, curve: (t) => t ** 1.9, arc: [x * o.r * 1.5, y * o.r * 1.5], hop: 230, hit: 0.9 };
+    }
+  if (now) S.ball = null;
+  else o.gone ||= 1e-6;
+}
+function drawBall() {
+  const o = S.ball,
+    part = (n) => GL.orb(n, [o.x, o.y, o.r], o.turn, [...o.look, o.open]),
+    on = S.items.filter((s) => s.ball && !s.ball.blast).sort((a, b) => a.ball.n - b.ball.n);
+  part(0);
+  for (const s of on) if (s.ball.w < 1) GL.draw(s, pose(s));
+  part(1);
+  if (!o.stare) part(2);
+  for (const s of on) if (s.ball.w === 1 && Math.acos(s.ball.turn[8]) - (s.size * 0.8) / o.r < 1.57) GL.draw(s, pose(s));
+  if (o.stare) part(2);
+}
+addEventListener('message', (e) => {
+  if (e.source !== parent || e.data !== 'gitlife:crazy' || calmMotion.matches || !GL || !S.ready) return;
+  parent.postMessage('gitlife:wow', '*');
+  if (!S.ball) crazy();
+});
+
+/* ---------- 12. The list: every project as real text ---------- */
 const thumbs = new Map();
 function buildList() {
   const box = $('#years');
@@ -5461,7 +5846,9 @@ function buildList() {
   }
 }
 
-/* ---------- 12. Start ---------- */
+/* ---------- 13. Start ---------- */
+// how many pixels a picture needs so that a sticker of this size is sharp
+const pictureSize = (size) => clamp(Math.ceil((size * 1.45 * Math.min(1.5, devicePixelRatio || 1) * 1.12) / 32) * 32, 160, 640);
 function prepare(s, tex) {
   const edge = clamp(((5 + 0.022 * s.size) / s.size) * 178, 7, 15),
     { art, mask } = drawArt(s, tex);
@@ -5474,34 +5861,56 @@ function prepare(s, tex) {
       th.done = true;
     }
   }
-  if (GL) {
-    const c = art.getContext('2d');
-    c.setTransform(1, 0, 0, 1, 0, 0);
-    c.globalCompositeOperation = 'destination-over';
-    c.fillStyle = '#fffdf8';
-    c.fillRect(0, 0, tex, tex);
-    s.tex = GL.upload(art, mask, s.cut.sd, s.mat > 0);
-  }
+  if (GL) inkOnto(s, art, mask);
   s.art = GL ? null : art;
   s.px = s.size / Math.sqrt(s.cut.area);
   s.ready = true;
 }
-const acts = $('#more-acts'),
-  strip = $('.strip');
+function inkOnto(s, art, mask) {
+  const c = art.getContext('2d');
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.globalCompositeOperation = 'destination-over';
+  c.fillStyle = '#fffdf8';
+  c.fillRect(0, 0, art.width, art.width);
+  if (s.tex) GL.free(s.tex);
+  s.tex = GL.upload(art, mask, s.cut.sd, s.mat > 0);
+  s.printed = art.width;
+}
+// under a chosen skill the stickers are much larger than on the full trunk: print them again, larger, one by one while they fly
+let printing = 0;
+async function printLarger(chosen, slots) {
+  const run = ++printing;
+  for (const s of chosen) {
+    const size = pictureSize(slots.get(s).size);
+    if (!GL || size <= s.printed) continue;
+    await new Promise((r) => setTimeout(r, 0));
+    if (run !== printing) return;
+    const { art, mask } = drawArt(s, size);
+    inkOnto(s, art, mask);
+    stillKey = '';
+    wake();
+  }
+}
 const NARROW = matchMedia('(max-width: 899px), (max-height: 559px)'); // the same line as in the CSS
 function measure() {
   S.w = stage.clientWidth;
   S.narrow = NARROW.matches;
-  if (S.narrow !== (acts.parentNode === main)) S.narrow ? stage.after(acts) : strip.append(acts);
   S.margin = parseFloat(getComputedStyle(stage).getPropertyValue('--edge')) || 16;
+  let high = 0;
   if (S.narrow) {
     const sum = S.items.reduce((a, s) => a + weightOf(s) ** 2, 0),
       u = S.w < 500 ? 49 : 60,
       plate = sign.offsetHeight + 32;
-    $('#space').style.height = `${Math.round((sum * u * u) / 1.06 / S.w + plate)}px`;
-  } else $('#space').style.height = '';
+    high = Math.round((sum * u * u) / 1.06 / S.w + plate);
+  }
+  setHeight(high);
+  S.full = S.want = S.scene;
+}
+// how high the trunk is; without a number the style sheet decides
+function setHeight(high) {
+  space.style.height = high ? `${high}px` : '';
+  S.scene = space.offsetHeight;
   S.h = stage.clientHeight;
-  S.scene = $('#space').offsetHeight;
 }
 function drawStill() {
   // no WebGL: a finished, flat picture that can still be clicked
@@ -5526,6 +5935,7 @@ function drawStill() {
       c.restore();
     }
 }
+const sumOf = (o) => Object.values(o).reduce((a, b) => a + b, 0);
 const COUNT = ['No', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 function fillTexts() {
   // everything the data knows is written here, never in the HTML
@@ -5533,6 +5943,8 @@ function fillTexts() {
     full = Math.floor((new Date(D.updated) - new Date(first)) / 31557600000);
   $('#title').textContent = full > 1 ? `Sanjeev’s ${COUNT[full] || full} years of code, in stickers` : 'Sanjeev’s code, in stickers';
   $('#list-title').textContent = `All ${D.projects.length} public projects`;
+  $('#totals').textContent =
+    `${plural(sumOf(D.years), 'contribution')} since ${new Date(first).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })}. ${nf(sumOf(D.priv))} of them are private work.`;
   $('#updated').textContent = `Updated ${longDate(D.updated)}`;
   wheel.setAttribute('aria-valuemin', YEARS[0]);
   wheel.setAttribute('aria-valuemax', LAST);
@@ -5562,11 +5974,10 @@ async function start() {
   S.lamp = [S.w * 0.62, S.scene * 0.3];
   S.lampTo = [...S.lamp];
   // draw every sticker first, out of sight, in short pieces so that the page keeps answering
-  const dpr = Math.min(1.5, devicePixelRatio || 1);
   let t0 = performance.now();
   for (const s of S.items) {
     s.size = sizeAt(s);
-    prepare(s, clamp(Math.ceil((s.size * 1.45 * dpr * 1.12) / 32) * 32, 160, 640));
+    prepare(s, GL ? pictureSize(s.size) : 352);
     if (performance.now() - t0 > 40) {
       await new Promise((r) => setTimeout(r, 0));
       t0 = performance.now();
@@ -5585,6 +5996,7 @@ async function start() {
   } else withoutGL();
   if (S.year !== LAST || S.skill) arrange();
   stage.classList.add('ready');
+  sized(); // the window may have changed in the meantime
   if (GL && !calmMotion.matches) opening();
 }
 function withoutGL() {
@@ -5631,17 +6043,32 @@ const announce = () =>
     }),
   );
 let sizeTimer = 0;
-new ResizeObserver(() => {
+const onSize = () => {
   clearTimeout(sizeTimer);
-  sizeTimer = setTimeout(() => {
-    if (S.over || !S.ready || (stage.clientWidth === S.w && $('#space').offsetHeight === S.scene)) return;
+  sizeTimer = setTimeout(sized, 120);
+};
+function sized() {
+  if (!S.ready) return;
+  const o = S.over;
+  if (stage.clientWidth !== S.w || space.offsetHeight !== S.scene) {
     measure();
     measureTape();
     layout();
-    if (GL) fit(movingRes());
-    arrange();
-  }, 120);
-}).observe(stage);
+    arrange(!!o || !seen); // nobody sees the trunk move now, so it is finished when it comes back into view
+    if (GL && !o && !seen) {
+      fit(fullRes());
+      render();
+    }
+  }
+  if (GL && o) {
+    // the open sticker finds its new place, and the trunk behind it is painted again
+    aimCard(o);
+    poseOver();
+    snapshot(fullRes());
+  }
+}
+new ResizeObserver(onSize).observe(stage);
+addEventListener('resize', onSize);
 new IntersectionObserver(([e]) => {
   seen = e.isIntersecting;
   if (seen) wake();
