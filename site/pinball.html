@@ -65,9 +65,11 @@ button { cursor: pointer; touch-action: manipulation; }
 .shown .words button { display: block; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; text-align: left; font: 400 var(--mid)/1.15 var(--font-display); text-decoration: underline var(--line) 2px; text-underline-offset: 4px; }
 .shown .words button:hover { text-decoration-color: var(--cream); }
 .shown .words button[disabled] { cursor: default; text-decoration: none; }
+.shown .words button { overflow-wrap: anywhere; }
+.shown .words button span, .shown p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .shown p { font-size: var(--small); line-height: 1.4; }
-.shown .words p:first-of-type { display: none; }
-.shown .words { min-height: 84px; }
+.shown .words #what, .shown .lang { display: none; } /* one fixed height, so that the table never moves under the thumbs */
+.shown .words { height: 86px; }
 
 .score { grid-area: score; align-self: center; padding: 0 var(--edge) 0 var(--s3); text-align: right; font-size: var(--small); }
 .reels { display: inline-flex; gap: 2px; padding: 4px; border-radius: 6px; background: var(--ink); }
@@ -96,6 +98,8 @@ button { cursor: pointer; touch-action: manipulation; }
 .proof ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s2); }
 .proof li button { width: 100%; min-height: 44px; padding: var(--s1) var(--s3); border: 0; border-radius: var(--round); background: var(--cream); color: var(--ink); font-size: var(--small); font-weight: 600; line-height: 1.2; text-align: left; overflow-wrap: anywhere; }
 .proof li button:hover { background: var(--white); }
+.proof h2:focus { outline: none; }
+.more { display: none; }
 .proof li button.hit { background: var(--mustard); }
 
 .deeds { grid-area: deeds; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); padding: var(--s4) var(--edge); }
@@ -124,7 +128,7 @@ button { cursor: pointer; touch-action: manipulation; }
   position: fixed; z-index: 5; inset: auto var(--s3) var(--s3); max-height: min(82svh, 640px); overflow: auto; overscroll-behavior: contain;
   padding: var(--s5); border-radius: 14px; background: var(--cream); color: var(--ink); box-shadow: 0 0 0 4px var(--orange), 0 12px 40px var(--shadow);
 }
-#panel canvas { display: block; width: 100%; height: 150px; border-radius: var(--round); margin-bottom: var(--s4); }
+#panel canvas { display: block; width: 100%; height: 112px; border-radius: var(--round); margin-bottom: var(--s4); }
 #panel h2 { padding-right: var(--s7); margin-bottom: var(--s2); overflow-wrap: anywhere; }
 #panel p { margin-bottom: var(--s3); max-width: 60ch; }
 #panel dl { display: grid; grid-template-columns: auto 1fr; gap: var(--s1) var(--s4); margin-bottom: var(--s4); font-variant-numeric: tabular-nums; }
@@ -170,6 +174,11 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; text-und
   .shown { grid-template-columns: minmax(0, 1fr); align-content: start; padding-right: var(--s4); }
   .score { padding: var(--s2) var(--s4) 0 var(--edge); text-align: left; }
   #art { display: none; }
+  .shown .words { height: auto; }
+  .shown .lang { display: inline; }
+  #panel { inset: var(--s3) auto var(--s3) var(--s3); width: 47%; max-height: none; }
+  #panel.right { inset: var(--s3) var(--s3) var(--s3) auto; }
+  #panel canvas { display: none; }
 }
 
 /* ---- wide screens ---- */
@@ -190,14 +199,23 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; text-und
   .reel { width: 32px; height: 52px; font-size: 34px; line-height: 52px; }
   .reel i { height: 52px; }
   #art { width: 100%; height: 100%; min-height: 80px; }
-  .shown .words { min-height: 136px; }
-  .shown .words p:first-of-type { display: block; font-size: var(--text); line-height: 1.4; }
+  .shown .words { height: auto; min-height: 136px; }
+  .shown .words #what { display: block; font-size: var(--text); line-height: 1.4; }
+  .shown .lang { display: inline; }
   .skills { position: relative; padding: var(--s3) var(--s4) var(--s4); background: var(--ground-deep); }
   .skills h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .lamps { display: flex; flex-wrap: wrap; }
   .lamp { flex: 1 1 auto; }
-  .proof { grid-area: shown; position: relative; z-index: 2; margin: var(--s4) var(--s5) var(--s5); padding: var(--s4); border-radius: var(--round); background: var(--teal-deep); overflow: auto; align-self: stretch; }
-  .proof ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .proof { grid-area: shown; position: relative; z-index: 2; margin: var(--s4) var(--s5) var(--s5); padding: var(--s4) 0 0; border-radius: var(--round); background: var(--teal-deep); display: flex; flex-direction: column; overflow: hidden; align-self: stretch; }
+  .proof h2, .proof p { padding: 0 var(--s4); }
+  .proof ul { grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; flex: 1; min-height: 0; padding: var(--s1) var(--s4) var(--s4); overflow: auto; overscroll-behavior: contain; }
+  .proof li button { padding: var(--s1) var(--s2); }
+  .more {
+    position: absolute; inset: auto 0 0; display: flex; align-items: end; justify-content: center; height: 60px; padding: 0 0 var(--s3); border: 0;
+    background: linear-gradient(transparent, var(--teal-deep) 50%); color: var(--cream); font-size: var(--small); font-weight: 600; text-decoration: underline; text-underline-offset: 4px;
+  }
+  .more:hover { color: var(--mustard); }
+  .more:focus-visible { outline-offset: -4px; }
   .machine:has(.proof:not([hidden])) .shown { visibility: hidden; }
   .years { grid-area: table; align-self: start; justify-self: center; position: relative; display: flex; gap: var(--s2); padding: var(--s3) var(--s4); }
   .years #play { min-width: 144px; min-height: 44px; margin-right: var(--s4); }
@@ -228,11 +246,11 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; text-und
     <canvas id="pane" aria-hidden="true"></canvas>
     <header class="head">
       <h1>Play Sanjeev’s code</h1>
-      <p id="lead"><span class="mouse"></span><span class="finger">Tap to launch. Tap left or right to flip.</span></p>
+      <p id="lead"><span class="mouse"></span><span class="finger">Launch the ball, or tap a bumper to see its project.</span></p>
     </header>
     <div class="shown">
       <canvas id="art" aria-hidden="true"></canvas>
-      <div class="words"><button id="open" type="button"></button><p id="what"></p><p id="facts"></p></div>
+      <div class="words"><button id="open" type="button"><span></span></button><p id="what"></p><p id="facts"></p></div>
     </div>
     <div class="score"><div class="reels" id="reels" role="img" aria-label="Score 0"></div><p id="best">Score</p></div>
     <canvas id="board" tabindex="0" role="img"></canvas>
@@ -243,13 +261,13 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; text-und
     </div>
     <div class="years" role="group" aria-label="Years"><button class="key" id="play" type="button" aria-pressed="false">Play the years</button></div>
     <div class="skills"><h2>Pick a skill</h2><div class="lamps" id="lamps" role="group" aria-label="Skills"></div></div>
-    <div class="proof" id="proof" hidden><h2></h2><p></p><ul></ul></div>
+    <div class="proof" id="proof" hidden><h2 tabindex="-1"></h2><p></p><ul></ul><button class="more" id="more" type="button"></button></div>
     <div class="deeds">
       <button class="key gold" id="private" type="button"></button>
       <button class="key" id="demo" type="button">Play single commit</button>
       <button class="key" id="sound" type="button" aria-pressed="false">Sound is off</button>
     </div>
-    <div class="how"><h2>How to play</h2><p><span class="mouse">Space or a click launches the ball. Arrow keys or a click on one side flip.</span><span class="finger">Tap the table to launch the ball. Tap a side or the round buttons to flip.</span> Every hit scores the commits of that project.</p></div>
+    <div class="how"><h2>How to play</h2><p><span class="mouse">Space or the Launch button starts the ball. Arrow keys or a click on one side flip. Click a bumper to see its project.</span><span class="finger">The Launch button starts the ball. Tap a side or the round buttons to flip. Tap a bumper to see its project.</span> Every hit scores its commits.</p></div>
     <div id="panel" role="dialog" aria-labelledby="panel-name"></div>
   </section>
   <div class="stripes"></div>
@@ -384,7 +402,7 @@ function print(g, picture, size, colour) {
 /* ==== the shape of the table ====
    All lengths below are "table units": about one CSS pixel on a wide screen, fewer pixels on a phone. */
 const board = $('board'), g2 = board.getContext('2d', { alpha: false });
-const BALL = 13, LIFT = 0.6;                 // a thing z units high is drawn z * LIFT further up
+const BALL = 16.5, BODY = 15, LIFT = 0.6;    // the ball as it is drawn and as it hits; a thing z units high is drawn z * LIFT further up
 let geo = null, things = [], tags = [];
 
 function measure(w, h) {
@@ -396,7 +414,7 @@ function measure(w, h) {
   const W = w / s, H = h / s, rail = (w < 700 ? 12 : 24) / s, years = on('.years'), how = on('.how'), deeds = on('.deeds'), thumbs = on('#launch'), right = on('#right');
   const T = (years ? years.b + 10 : 0) + rail * 0.9, L = rail, X = W - rail, R = X - BALL * 2 - 14 - 8;
   const cx = (L + R) / 2, A = (thumbs ? thumbs.t : H - 60) - 14 / s;
-  const bat = 112, rest = 0.44, px = bat * Math.cos(rest) + 27, py = A - bat * Math.sin(rest) - 16;
+  const bat = 112, rest = 0.44, px = bat * Math.cos(rest) + 29, py = A - bat * Math.sin(rest) - 16;
   // The slopes run from the flippers up to the walls, and stay above the cards that lie on the apron.
   const over = (card, inner) => card ? (py - card.t + 22) / Math.max(20, inner) : 0;
   const slope = clamp(Math.max(0.3, over(how, cx - px - (how?.r ?? 0)), over(deeds, (deeds?.l ?? 0) - cx - px)), 0.3, 0.75);
@@ -433,11 +451,11 @@ function arrange() {
   // Volume follows the amount, by one rule for gold and for projects: radius = k * cube root of the contributions.
   let k = 8.9 * Math.sqrt(area / 9.2e5);
   for (let round = 0; ; round++) {
-    const size = (o) => k * Math.cbrt(o.n);
+    const size = (o) => k * Math.cbrt(o.n), least = clamp(k / 6.4, 0.6, 1); // on a small table the smallest things shrink too, so that gold stays the biggest
     for (const o of golds) o.r = size(o);
-    for (const o of bumpers) o.r = Math.max(20, size(o));
-    for (const o of pins) o.r = Math.max(12.5, size(o) * 0.9);
-    for (const o of [...plates, ...spinners]) { o.r = Math.max(21, size(o) * 1.12); o.w = o.r * 2.3; o.high = o.r * 2.25; }
+    for (const o of bumpers) o.r = Math.max(20 * least, size(o));
+    for (const o of pins) o.r = Math.max(12.5 * least, size(o) * 0.9);
+    for (const o of [...plates, ...spinners]) { o.r = Math.max(21 * least, size(o) * 1.12); o.w = o.r * 2.3; o.high = o.r * 2.25; }
 
     // rows for the gold bumpers: a wide one, a narrow one, a wide one ...
     const wide = (R - L) / (py - T), perRow = Math.max(2, Math.round(Math.sqrt(golds.length * wide * 1.25)));
@@ -456,7 +474,7 @@ function arrange() {
     spread(bumpers, 0.31); spread(spinners, 0.12); spread(pins, 0.63);
     const solid = [...golds, ...bumpers, ...spinners, ...pins, ...plates];
     for (const o of solid) if (!o.bank) { o.x = o.ax; o.y = o.ay; }
-    const gap = BALL * 2 + 6;                      // room for the ball between two things
+    const gap = BODY * 2 + 5;                      // room for the ball between two things
     const slings = [-1, 1].map((d) => ({ x: cx + d * (geo.px + 92), y: floor(cx + geo.px + 92) - 92, r: 62, fixed: true }));
     const flippers = { x: cx, y: py, r: reach - gap, fixed: true };
     let worst = 0;
@@ -477,7 +495,8 @@ function arrange() {
           const mx = d < 0 ? L + corner : R - corner, dx = a.x - mx, dy = a.y - T - corner, far = Math.hypot(dx, dy);
           if (dx * d > 0 && dy < 0 && far > corner - side) { a.x -= dx / far * (far - corner + side); a.y -= dy / far * (far - corner + side); }
         }
-        a.x = clamp(a.x, L + side, R - side); a.y = clamp(a.y, T + 92 + a.r * 1.35, floor(a.x) - a.r - gap - 4);
+        const lane = a.x > geo.lanes[0].x - 60 - a.r && a.x < geo.lanes.at(-1).x + 60 + a.r; // under the year lanes the ball needs room to roll away
+        a.x = clamp(a.x, L + side, R - side); a.y = clamp(a.y, T + 92 + Math.max(a.r * 1.35, lane ? a.r + gap : 0), floor(a.x) - a.r - gap - 4);
       });
       for (const b of banks) { // the targets of a bank move together
         const n = b.own.length; b.x += b.own.reduce((q, o) => q + o.x - b.x - o.dx, 0) / n * 1.6 + (b.ax - b.x) * pull; b.y += b.own.reduce((q, o) => q + o.y - b.y - o.dy, 0) / n * 1.6 + (b.ay - b.y) * pull;
@@ -514,7 +533,7 @@ function arrange() {
     [o.x, o.y] = place; placed.push(o);
   }
   const all = [...solid, ...lights];
-  for (const o of all) Object.assign(o, { high: tall(o), size: 1, up: 1, wantSize: 1, wantUp: 1, delay: 0, kick: 0, lit: 0, down: 0, turn: 0, spin: 0, slant: (o.x - cx) * 0.00035 });
+  for (const o of all) Object.assign(o, { high: tall(o), size: 1, up: 1, wantSize: 1, wantUp: 1, delay: 0, kick: 0, wave: 0, jump: 0, raise: 0, lit: 0, down: 0, turn: 0, spin: 0, slant: (o.x - cx) * 0.00035 });
   return all;
 }
 
@@ -587,10 +606,16 @@ function drawGoldCap(g, r) {
   g.restore();
   g.beginPath(); g.arc(0, 0, r * 0.93, Math.PI * 1.05, Math.PI * 1.5); g.lineWidth = r * 0.045; g.lineCap = 'round'; g.strokeStyle = 'rgb(255 255 240 / 0.95)'; g.stroke();
   // the plate for the amount
-  disc(g, 0, 0, r * 0.53, GOLD[5]); disc(g, 0, 0, r * 0.5, INK.cream); ringLine(g, 0, 0, r * 0.45, Math.max(1, r * 0.03), INK.orange);
+  disc(g, 0, 0, r * 0.6, GOLD[5]); disc(g, 0, 0, r * 0.57, INK.cream); ringLine(g, 0, 0, r * 0.52, Math.max(1, r * 0.03), INK.orange);
+}
+// The amount keeps clear of the orange ring, whatever number it is.
+function drawAmount(g, n, r) {
+  const text = G.num(n), font = (px) => { g.font = `${px}px "Titan One", system-ui`; }; font(100);
+  const wide = g.measureText(text).width, px = Math.max(Math.min(r * 0.42, r * 76 / wide), Math.min(13 / geo.s, r * 84 / wide)); font(px); // 13 pixels on the screen, if they fit
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = INK.key; g.fillText(text, 0, px * 0.06);
 }
 const amounts = new Map();
-const amountSheet = (n, r) => { const key = `${n} ${Math.round(r)}`; if (!amounts.has(key)) amounts.set(key, sheet(r * 1.1, r * 0.7, r * 0.55, r * 0.35, (g) => { const text = G.num(n), px = r * (text.length < 4 ? 0.5 : 0.34); g.font = `${px}px "Titan One", system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = INK.key; g.fillText(text, 0, px * 0.06); })); return amounts.get(key); };
+const amountSheet = (n, r) => { const key = `${n} ${Math.round(r)}`; if (!amounts.has(key)) amounts.set(key, sheet(r * 1.1, r * 0.7, r * 0.55, r * 0.35, (g) => drawAmount(g, n, r))); return amounts.get(key); };
 
 function dress(o) {
   const r = o.r, pad = 6;
@@ -600,7 +625,7 @@ function dress(o) {
   } else if (o.kind === 'bumper' || o.kind === 'pin') {
     const colour = paint(o.p.lang);
     o.cap = sheet(r * 2 + pad * 2, r * 2.2 + pad * 2, r + pad, r + pad, (g) => drawCap(g, o, r));
-    o.foot = r * (o.kind === 'pin' ? 0.72 : 1.02); o.waist = r * (o.kind === 'pin' ? 0.5 : 0.62); o.tone = [INK.cream, blend(colour, '#ffffff', 0.25), blend(colour, INK.key, 0.6)]; o.skirt = [INK.cream, colour];
+    o.foot = r * (o.kind === 'pin' ? 0.72 : 1.02); o.waist = r * (o.kind === 'pin' ? 0.5 : 0.62); o.tone = [INK.cream, blend(colour, '#ffffff', 0.25), blend(colour, INK.key, 0.6)]; o.skirt = [o.kind === 'pin' ? blend(colour, INK.cream, 0.3) : INK.cream, colour];
   } else if (o.kind === 'light') {
     for (const lit of [0, 1]) o[lit ? 'on' : 'off'] = sheet(r * 3, r * 3, r * 1.5, r * 1.5, (g) => drawLamp(g, o, r, lit));
     return;
@@ -612,14 +637,14 @@ function dress(o) {
   // the turned foot: a wafer with a coloured ring, and the round body, lit from the left
   const f = o.foot;
   o.base = sheet(f * 2 + 12, f * 2 + 16, f + 6, f + 6, (g) => {
-    disc(g, 0, 5, f, INK.key); disc(g, 0, 0, f, line(g, -f, -f, f, f, [0, '#ffffff'], [0.45, o.skirt[0]], [1, blend(o.skirt[0], INK.key, 0.45)])); ringLine(g, 0, 0, f, 1.4, INK.key);
+    disc(g, 0, 5, f, INK.key); disc(g, 0, 0, f, line(g, -f, -f, f, f, [0, blend(o.skirt[0], '#ffffff', 0.6)], [0.45, o.skirt[0]], [1, blend(o.skirt[0], INK.key, 0.45)])); ringLine(g, 0, 0, f, 1.4, INK.key);
     ringLine(g, 0, 0, f * 0.86, f * 0.1, o.skirt[1]);
   });
 }
 function drawLamp(g, o, r, lit) {
   const colour = paint(o.p.lang), glass = lit ? colour : blend(colour, INK.key, 0.45);
   if (lit) disc(g, 0, 0, r * 1.45, fade(g, 0, 0, r * 0.8, r * 1.45, [0, 'rgb(255 226 140 / 0.65)'], [1, 'rgb(255 226 140 / 0)']));
-  star(g, 0, 0, r * 1.2, 12, 0.86); g.fillStyle = INK.key; g.fill(); disc(g, 0, 0, r * 0.98, INK.cream); disc(g, 0, 0, r * 0.88, INK.key);
+  star(g, 0, 0, r * 1.2, 12, 0.86); g.fillStyle = INK.key; g.fill(); disc(g, 0, 0, r * 0.98, lit ? INK.cream : blend(colour, INK.key, 0.25)); disc(g, 0, 0, r * 0.88, INK.key);
   disc(g, 0, 0, r * 0.82, fade(g, -r * 0.2, -r * 0.25, 0, r, [0, lit ? '#fffdf0' : blend(glass, '#ffffff', 0.2)], [lit ? 0.45 : 0.5, lit ? blend(colour, '#fff3c4', 0.7) : glass], [0.72, glass], [1, blend(glass, INK.key, lit ? 0.2 : 0.4)]));
   g.strokeStyle = lit ? 'rgb(255 255 255 / 0.35)' : 'rgb(255 255 255 / 0.12)'; g.lineWidth = 0.8; for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; g.beginPath(); g.moveTo(Math.cos(a) * r * 0.3, Math.sin(a) * r * 0.3); g.lineTo(Math.cos(a) * r * 0.8, Math.sin(a) * r * 0.8); g.stroke(); }
   g.save(); g.globalAlpha = lit ? 1 : 0.55; print(g, pictureOf(o.p), r * 1.16, lit ? colour : blend(colour, INK.key, 0.2)); g.restore();
@@ -765,11 +790,13 @@ function paintApron(g) {
   edge(0); g.lineWidth = 2; g.strokeStyle = INK.key; g.stroke();
 }
 
-/* ==== the ball and everything it can hit ==== */
+/* ==== the balls and everything they can hit ==== */
 const GRAVITY = 820, SPIN_UP = 19, SPIN_DOWN = 9;
-const ball = { x: 0, y: 0, vx: 0, vy: 0, mode: 'wait', inside: false, age: 0, still: 0, hx: 0, hy: 0, ghost: 0, slung: 0, saved: false }; // wait (on the plunger) or play
+const newBall = (more) => ({ x: 0, y: 0, vx: 0, vy: 0, mode: 'wait', inside: false, age: 0, still: 0, hx: 0, hy: 0, near: 0, nx: 0, ny: 0, ghost: 0, slung: 0, saved: false, last: null, again: 0, tired: 0, over: new Set(), trail: [], ...more }); // mode: wait (on the plunger) or play
+const ball = newBall(); // the one of the plunger
+let others = [];        // the ones that join it in a multiball
 const flippers = [{ side: -1, on: false, angle: 0, speed: 0 }, { side: 1, on: false, angle: 0, speed: 0 }];
-let walls = [], posts = [], slings = [], plunger = 0, score = 0, best = 0;
+let walls = [], posts = [], slings = [], plunger = 0, score = 0, best = 0, golds = 0;
 
 function buildWalls() {
   const { L, R, X, T, H, cx, px, py, corner: c, floor, gate, lanes } = geo;
@@ -780,85 +807,112 @@ function buildWalls() {
   wall(R + 4, gate, R + 4, H, 4);
   wall(R + 4, gate, R + 4, T, 0, { gate: true });                                // closes behind the ball
   wall(L, floor(L), cx - px, py, 0, { spring: 0.25 }); wall(R, floor(R), cx + px, py, 0, { spring: 0.25 });
+  for (const d of [-1, 1]) wall(cx + d * (px + 80), floor(cx + px + 80), cx + d * px, py - 13, 0, { spring: 0.1 }); // up to the top of the flipper, so that a slow ball rolls on to it
   for (let i = 0; i <= lanes.length; i++) { // the dividers of the year lanes
     const step = lanes[1].x - lanes[0].x, x = i ? lanes[i - 1].x + step / 2 : lanes[0].x - step / 2;
     posts.push({ x, y0: T + 44, y1: T + 82 }); wall(x, T + 44, x, T + 82, 5);
   }
   slings = [-1, 1].map((d) => {
     const at = (u, up) => { const x = cx + d * (px + u); return [x, floor(x) - up]; };
-    const a = at(26, 50), b = at(134, 50), t = [b[0] + d * 6, b[1] - 88];
+    const a = at(26, 54), b = at(134, 54), t = [b[0] + d * 6, b[1] - 88];
     wall(...a, ...b, 6); wall(...b, ...t, 6);
     const s = { d, a, b, t, hit: 0 }; wall(...a, ...t, 6, { sling: s, spring: 0.5 }); return s;
   });
 }
-function rest() { Object.assign(ball, { x: (geo.R + 8 + geo.X) / 2, y: geo.start - BALL, vx: 0, vy: 0, mode: 'wait', inside: false, age: 0, still: 0, ghost: 0, slung: 0 }); }
+function rest() { Object.assign(ball, { x: (geo.R + 8 + geo.X) / 2, y: geo.start - BALL, vx: 0, vy: 0, mode: 'wait', inside: false, age: 0, still: 0, ghost: 0, slung: 0, tired: 0, trail: [] }); ball.over.clear(); }
 function launch(again = false) {
   if (ball.mode !== 'wait') return;
-  if (!again) { best = Math.max(best, score); score = 0; ball.saved = false; showScore(); }
-  ball.mode = 'play'; ball.age = 0; ball.vy = -Math.sqrt(2 * GRAVITY * (ball.y - geo.T)) * (1.34 + Math.random() * 0.14); plunger = 1; sound.knock(); table.wake(); showLaunch();
+  if (!again) { best = Math.max(best, score); score = golds = 0; ball.saved = false; showScore(); }
+  ball.mode = 'play'; ball.age = 0; ball.vy = -Math.sqrt(2 * GRAVITY * (ball.y - geo.T)) * (1.34 + Math.random() * 0.14); plunger = 1; sound.knock(); wake(); showLaunch();
 }
 function flip(i, on) {
   const f = flippers[i]; if (f.on === on) return; f.on = on; (i ? $('right') : $('left')).classList.toggle('on', on);
-  if (on) sound.flap(); table.wake();
+  if (on) sound.flap(); wake();
 }
-const speedLimit = () => { const v = Math.hypot(ball.vx, ball.vy), max = 1750; if (v > max) { ball.vx *= max / v; ball.vy *= max / v; } };
-// Push the ball out of a rounded line and turn it back. Answers the normal when it hit.
-function bump(ax, ay, bx, by, r, spring, moves) {
-  const ux = bx - ax, uy = by - ay, t = clamp(((ball.x - ax) * ux + (ball.y - ay) * uy) / (ux * ux + uy * uy || 1)), px = ax + ux * t, py = ay + uy * t;
-  let nx = ball.x - px, ny = ball.y - py; const d = Math.hypot(nx, ny), reach = BALL + (typeof r === 'number' ? r : mix(r[0], r[1], t)); if (d >= reach || !d) return null;
-  nx /= d; ny /= d; ball.x = px + nx * reach; ball.y = py + ny * reach;
-  const [mx, my] = moves ? moves(px + nx * (reach - BALL), py + ny * (reach - BALL)) : [0, 0], v = (ball.vx - mx) * nx + (ball.vy - my) * ny;
-  if (v < 0) { ball.vx -= (1 + spring) * v * nx; ball.vy -= (1 + spring) * v * ny; }
+const speedLimit = (b) => { const v = Math.hypot(b.vx, b.vy), max = 1750; if (v > max) { b.vx *= max / v; b.vy *= max / v; } };
+// Push the ball b out of a rounded line and turn it back. Answers the normal when it hit.
+function bump(b, ax, ay, bx, by, r, spring, moves) {
+  const ux = bx - ax, uy = by - ay, t = clamp(((b.x - ax) * ux + (b.y - ay) * uy) / (ux * ux + uy * uy || 1)), px = ax + ux * t, py = ay + uy * t;
+  let nx = b.x - px, ny = b.y - py; const d = Math.hypot(nx, ny), reach = BODY + (typeof r === 'number' ? r : mix(r[0], r[1], t)); if (d >= reach || !d) return null;
+  nx /= d; ny /= d; b.x = px + nx * reach; b.y = py + ny * reach;
+  const [mx, my] = moves ? moves(px + nx * (reach - BODY), py + ny * (reach - BODY)) : [0, 0], v = (b.vx - mx) * nx + (b.vy - my) * ny;
+  if (v < 0) { b.vx -= (1 + spring) * v * nx; b.vy -= (1 + spring) * v * ny; }
   return { nx, ny, v: -v };
 }
-const kick = (hit, least) => { const v = ball.vx * hit.nx + ball.vy * hit.ny; if (v < least) { ball.vx += (least - v) * hit.nx; ball.vy += (least - v) * hit.ny; } };
+const kick = (b, hit, least) => { const v = b.vx * hit.nx + b.vy * hit.ny; if (v < least) { b.vx += (least - v) * hit.nx; b.vy += (least - v) * hit.ny; } };
 
 const pivot = (f) => geo.cx + f.side * geo.px;
 const batAngle = (f) => mix(geo.rest, -geo.rest * 1.05, f.angle); // angle 0 = hangs, 1 = up
-function step(dt) {
-  ball.vy += GRAVITY * dt; ball.vx *= 1 - 0.06 * dt; ball.vy *= 1 - 0.06 * dt; speedLimit();
-  ball.x += ball.vx * dt; ball.y += ball.vy * dt; ball.age += dt;
-  if (!ball.inside && ball.x < geo.R - BALL) ball.inside = true;
+function moveFlippers(dt) { for (const f of flippers) { const before = f.angle; f.angle = clamp(f.angle + (f.on ? SPIN_UP : -SPIN_DOWN) * dt / (geo.rest * 2.05)); f.speed = -(f.angle - before) * geo.rest * 2.05 / dt; } }
+// One small step of the whole game: the flippers once, then every ball, then steel on steel.
+function play(dt) {
+  moveFlippers(dt);
+  const all = [ball, ...others].filter((b) => b.mode === 'play'); for (const b of all) step(b, dt);
+  for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
+    const a = all[i], b = all[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (!d || d >= BODY * 2) continue;
+    const nx = dx / d, ny = dy / d, push = BODY - d / 2, v = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny; a.x -= nx * push; a.y -= ny * push; b.x += nx * push; b.y += ny * push;
+    if (v > 0) { a.vx -= v * nx; a.vy -= v * ny; b.vx += v * nx; b.vy += v * ny; }
+  }
+}
+function step(b, dt) {
+  b.vy += GRAVITY * (1 + Math.min(1.5, b.tired * 0.04)) * dt; // with every bumper the ball gets a little heavier until a flipper hits it, so it always comes back to the player
+  b.vx *= 1 - 0.06 * dt; b.vy *= 1 - 0.06 * dt; speedLimit(b);
+  b.x += b.vx * dt; b.y += b.vy * dt; b.age += dt;
+  if (!b.inside && b.x < geo.R - BALL) b.inside = true;
   for (const f of flippers) {
-    const before = f.angle; f.angle = clamp(f.angle + (f.on ? SPIN_UP : -SPIN_DOWN) * dt / (geo.rest * 2.05)); f.speed = -(f.angle - before) * geo.rest * 2.05 / dt;
     const x = pivot(f), a = batAngle(f), dir = -f.side, tx = x + Math.cos(a) * geo.bat * dir, ty = geo.py + Math.sin(a) * geo.bat;
-    bump(x, geo.py, tx, ty, [14, 8], 0.35, (qx, qy) => { const w = f.speed * dir; return [-(qy - geo.py) * w, (qx - x) * w]; });
+    const hit = bump(b, x, geo.py, tx, ty, [14, 8], 0.35, (qx, qy) => { const w = f.speed * dir; return [-(qy - geo.py) * w, (qx - x) * w]; }); if (hit) b.tired = 0;
   }
   for (const w of walls) {
-    if (w.gate && !ball.inside) continue;
-    const hit = bump(w.ax, w.ay, w.bx, w.by, w.r, w.spring);
-    if (hit && w.sling && hit.v > 60) { kick(hit, 540 * 0.72 ** ball.slung++); w.sling.hit = 1; sound.flap(); } // weaker each time, or the two would play alone for ever
+    if (w.gate && !b.inside) continue;
+    const hit = bump(b, w.ax, w.ay, w.bx, w.by, w.r, w.spring);
+    if (hit && w.sling && hit.v > 60) { kick(b, hit, 540 * 0.72 ** b.slung++); w.sling.hit = 1; sound.flap(); } // weaker each time, or the two would play alone for ever
   }
-  if (ball.ghost > 0) ball.ghost -= dt;
+  // things that lie flat or let the ball through count once, when it comes over them
+  const passes = (o, on, off, more) => { if (on && !b.over.has(o)) { b.over.add(o); more(); struck(o, b); } else if (off) b.over.delete(o); };
+  if (b.ghost > 0) b.ghost -= dt;
   else for (const o of things) {
     if (o.up < 0.5 || o.size < 0.05) continue;
-    const far = Math.hypot(ball.x - o.x, ball.y - o.y), r = o.r * o.size;
-    if (o.kind === 'light') { if (far < r + 6 && !o.over) { o.over = true; o.lit = 3; struck(o); } else if (far > r + 16) o.over = false; continue; }
-    if (o.kind === 'spinner') { if (Math.abs(ball.y - o.y) < 10 && Math.abs(ball.x - o.x) < o.w / 2 && !o.over) { o.over = true; o.spin = clamp(ball.vy / 28, -30, 30) || 8; o.lit = 1.5; struck(o); } else if (far > o.w) o.over = false; continue; }
+    const far = Math.hypot(b.x - o.x, b.y - o.y), r = o.r * o.size;
+    if (o.kind === 'light') { passes(o, far < r + 6, far > r + 16, () => { o.lit = 3; }); continue; }
+    if (o.kind === 'spinner') { passes(o, Math.abs(b.y - o.y) < 10 && Math.abs(b.x - o.x) < o.w / 2, far > o.w, () => { o.spin = clamp(b.vy / 28, -30, 30) || 8; o.lit = 1.5; }); continue; }
     if (o.kind === 'target') {
       if (o.down > 0) continue;
-      const hit = bump(o.x - o.w / 2 + 6, o.y, o.x + o.w / 2 - 6, o.y, 7, 0.5);
-      if (hit) { kick(hit, 190); o.down = 7; struck(o); }
+      const hit = bump(b, o.x - o.w / 2 + 6, o.y, o.x + o.w / 2 - 6, o.y, 7, 0.5);
+      if (hit) { kick(b, hit, 190); o.down = 7; struck(o, b); }
       continue;
     }
-    const hit = far < r + BALL && bump(o.x, o.y, o.x, o.y + 0.01, r, 0.6);
-    if (hit) { const turn = (Math.random() - 0.5) * 0.3; kick({ nx: hit.nx - hit.ny * turn, ny: hit.ny + hit.nx * turn }, o.kind === 'gold' ? 940 : o.kind === 'pin' ? 250 : 640); o.kick = 1; o.lit = 0.8; struck(o); }
+    const hit = far < r + BODY && bump(b, o.x, o.y, o.x, o.y + 0.01, r, 0.6);
+    if (hit) { // the same thing again and again: every time a wilder angle, so that the ball gets away
+      b.again = b.last === o ? b.again + 1 : 0; b.last = o; const turn = (Math.random() - 0.5) * (0.3 + Math.min(4, b.again) * 0.4); kick(b, { nx: hit.nx - hit.ny * turn, ny: hit.ny + hit.nx * turn }, (o.kind === 'gold' ? 940 : o.kind === 'pin' ? 250 : 600) * Math.max(0.55, 0.98 ** b.tired++)); o.kick = 1; o.lit = 0.8; struck(o, b);
+    }
   }
-  for (const lane of geo.lanes) { const over = Math.abs(ball.x - lane.x) < 18 && Math.abs(ball.y - geo.T - 62) < 14; if (over && !lane.over) sound.chime(lane.year % 5); lane.over = over; }
-  // a ball that stays in one spot, wedged or lying still, gets a push and slips past everything for a moment
-  if (!ball.inside || flippers.some((f) => f.on) || Math.hypot(ball.x - ball.hx, ball.y - ball.hy) > 24) { ball.still = 0; ball.hx = ball.x; ball.hy = ball.y; } else ball.still += dt;
-  if (ball.still > 1) { ball.vx = (Math.random() - 0.5) * 500; ball.vy = -320; ball.still = 0; ball.ghost = 0.25; }
-  if (!ball.inside && ball.vy > 0 && ball.y > geo.start - BALL) { rest(); launch(true); }  // did not get out of the lane: once more
-  if (ball.y > geo.A + 34) lost();
+  if (b === ball) for (const lane of geo.lanes) { const over = Math.abs(b.x - lane.x) < 18 && Math.abs(b.y - geo.T - 62) < 14; if (over && !lane.over) sound.chime(lane.year % 5); lane.over = over; }
+  // a ball that stays in one spot gets a push and slips past everything for a moment: soon when it lies still, later when it only jumps to and fro
+  if (!b.inside || flippers.some((f) => f.on) || Math.hypot(b.x - b.hx, b.y - b.hy) > 24) { b.still = 0; b.hx = b.x; b.hy = b.y; } else b.still += dt;
+  if (b.still > 1) { b.vx = (Math.random() - 0.5) * 500; b.vy = -320; b.still = 0; b.ghost = 0.25; }
+  if (!b.inside || Math.hypot(b.x - b.nx, b.y - b.ny) > 110) { b.near = 0; b.nx = b.x; b.ny = b.y; } else if ((b.near += dt) > 2.2) { b.near = 0; b.ghost = 0.35; b.vy = Math.max(b.vy, 260); }
+  // the way it came, for the streak behind it
+  const last = b.trail.at(-1); if (!last || Math.hypot(b.x - last.x, b.y - last.y) > 9) b.trail.push({ x: b.x, y: b.y, age: b.age });
+  while (b.trail.length && b.age - b.trail[0].age > 0.26) b.trail.shift();
+  if (!b.inside && b.vy > 0 && b.y > geo.start - BALL) { rest(); launch(true); }  // did not get out of the lane: once more
+  if (b.y > geo.A + 34) lost(b);
 }
-function lost() {
+function lost(b) {
+  if (b !== ball) { others = others.filter((o) => o !== b); return; }
+  if (others.length) { Object.assign(ball, others.pop()); return; } // the game goes on with the next ball
   if (ball.age < 7 && !ball.saved) { ball.saved = true; rest(); launch(true); return; } // a ball lost at once comes back for free, one time
   rest(); best = Math.max(best, score); sound.low(); showScore(); showLaunch();
 }
-function struck(o) {
-  ball.slung = 0; const points = o.p ? commitsBy(o.p, when) : goldAt(o.i);
-  score += points; showScore(); showThing(o); sound.chime(o.kind === 'gold' ? 0 : 1 + G.hash(o.p.id) % 4, o.kind === 'gold');
-  if (o.p) document.querySelectorAll('#proof button').forEach((b) => b.classList.toggle('hit', b.dataset.id === o.p.id));
+// A ball drops through one of the year lanes.
+function pour(i) { const lane = geo.lanes[i % geo.lanes.length]; others.push(newBall({ x: lane.x + (Math.random() - 0.5) * 30, y: geo.T + BALL + 4, vx: (Math.random() - 0.5) * 260, vy: 160, mode: 'play', inside: true })); wake(); }
+const EXTRA = 15; // so many hits on gold with one ball bring two more
+function struck(o, b) {
+  b.slung = 0; const points = o.p ? commitsBy(o.p, when) : goldAt(o.i);
+  if (stunt) stunt.points += points; else score += points; showScore(); sound.chime(o.kind === 'gold' ? 0 : 1 + G.hash(o.p.id) % 4, o.kind === 'gold');
+  if (stunt) return;
+  if (o.kind === 'gold' && b === ball && !others.length && ++golds === EXTRA) { pour(golds); pour(golds + 2); glass({ key: 'extra' + performance.now(), name: 'Multiball!', text: 'That was a lot of gold, so two more balls join.', facts: 'Two more balls for you' }); } else showThing(o);
+  if (o.p) document.querySelectorAll('#proof button').forEach((q) => q.classList.toggle('hit', q.dataset.id === o.p.id));
 }
 
 /* ==== the state of the table: a day in time and a skill ==== */
@@ -868,16 +922,24 @@ const goldAt = (i) => clamp(Math.round(privateNow) - i * GOLD_UNIT, 0, GOLD_UNIT
 function setTable(soft = true) {
   let n = 0;
   for (const o of things) {
-    const have = o.p ? commitsBy(o.p, when) : goldAt(o.i), size = Math.cbrt(have / o.n), up = have && (!skill || o.p?.lang === skill) ? 1 : 0;
+    const have = o.p ? commitsBy(o.p, when) : goldAt(o.i), size = Math.cbrt(have / o.n), up = have && (!skill || stunt || o.p?.lang === skill) ? 1 : 0;
     if (up !== o.wantUp || (size > 0) !== (o.wantSize > 0)) o.delay = soft ? (n++ % 24) * 0.018 : 0;
     o.wantSize = size; o.wantUp = up;
     if (!soft) { o.size = size; o.up = up; }
   }
-  makeTags(); table?.redraw();
+  makeTags(); redraw();
 }
 
 /* ==== name tags on the board, only where they cover nothing ==== */
 const tagSheets = new Map();
+function tagSheet(text, px) {
+  const key = text + px;
+  if (!tagSheets.has(key)) {
+    g2.font = `600 ${px}px Rubik, system-ui`; const w = g2.measureText(text).width + px * 1.1, h = px * 1.65;
+    tagSheets.set(key, sheet(w + 4, h + 6, w / 2 + 2, h / 2 + 2, (g) => { g.beginPath(); g.roundRect(-w / 2 + 1, -h / 2 + 3, w, h, 5); g.fillStyle = 'rgb(43 10 40 / 0.6)'; g.fill(); g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, 5); g.fillStyle = INK.cream; g.fill(); g.lineWidth = 1.5; g.strokeStyle = INK.key; g.stroke(); g.font = `600 ${px}px Rubik, system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = INK.key; g.fillText(text, 0, px * 0.06); }));
+  }
+  return tagSheets.get(key);
+}
 function makeTags() {
   const px = Math.max(13.5 / geo.s, 13.5), many = skill ? 40 : geo.w > 900 ? 14 : 6;
   const seen = things.filter((o) => o.p && o.wantUp && o.wantSize > 0 && (skill || o.kind === 'bumper')).sort((a, b) => b.n - a.n).slice(0, many);
@@ -886,12 +948,7 @@ function makeTags() {
   for (const q of slings) flat.push({ l: Math.min(q.a[0], q.t[0]) - 10, r: Math.max(q.a[0], q.t[0]) + 10, t: q.t[1] - 24, b: q.a[1] + 12 });
   const half = (geo.lanes.at(-1).x - geo.lanes[0].x) / 2 + 70, middle = (geo.lanes.at(-1).x + geo.lanes[0].x) / 2;
   for (const o of seen) {
-    const text = o.p.name.length > 22 ? o.p.name.slice(0, 20) + '…' : o.p.name, key = text + px;
-    if (!tagSheets.has(key)) {
-      g2.font = `600 ${px}px Rubik, system-ui`; const w = g2.measureText(text).width + px * 1.1, h = px * 1.65;
-      tagSheets.set(key, sheet(w + 4, h + 6, w / 2 + 2, h / 2 + 2, (g) => { g.beginPath(); g.roundRect(-w / 2 + 1, -h / 2 + 3, w, h, 5); g.fillStyle = 'rgb(43 10 40 / 0.6)'; g.fill(); g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, 5); g.fillStyle = INK.cream; g.fill(); g.lineWidth = 1.5; g.strokeStyle = INK.key; g.stroke(); g.font = `600 ${px}px Rubik, system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = INK.key; g.fillText(text, 0, px * 0.06); }));
-    }
-    const s = tagSheets.get(key), w = s.w / 2, h = s.h / 2, low = o.y + (o.kind === 'target' ? 14 : o.r * 1.14) + h + 2, high = o.y - o.r - o.high * LIFT * (o.kind === 'light' ? 0 : 1) - h - 2;
+    const s = tagSheet(o.p.name.length > 22 ? o.p.name.slice(0, 20) + '…' : o.p.name, px), w = s.w / 2, h = s.h / 2, low = o.y + (o.kind === 'target' ? 14 : o.r * 1.14) + h + 2, high = o.y - o.r - o.high * LIFT * (o.kind === 'light' ? 0 : 1) - h - 2;
     const spots = [[o.x, low], [o.x + w * 0.5, low], [o.x - w * 0.5, low], [o.x, high], [o.x + w * 0.5, high], [o.x - w * 0.5, high], [o.x + o.r * 1.15 + w, o.y], [o.x - o.r * 1.15 - w, o.y], [o.x + o.r * 0.95 + w, o.y + o.r * 0.7], [o.x - o.r * 0.95 - w, o.y + o.r * 0.7], [o.x + o.r + w, o.y - o.high * LIFT], [o.x - o.r - w, o.y - o.high * LIFT], [o.x + w * 0.8, low], [o.x - w * 0.8, low], [o.x + w * 0.8, high], [o.x - w * 0.8, high]];
     for (const [x, y] of spots) {
       const me = { l: x - w, r: x + w, t: y - h, b: y + h }, hits = (b) => me.l < b.r && me.r > b.l && me.t < b.b && me.b > b.t;
@@ -902,7 +959,11 @@ function makeTags() {
 }
 
 /* ==== one picture ==== */
-let dusk = 0, glow = null, steel = null, batSheets = null, slingSheets = null, shade = null, madeFor = '';
+// The game itself often wakes the table. While a picture is being painted that must not start a second loop: it only asks for the next picture.
+let table = null, painting = false, again = false;
+const wake = () => { if (painting) again = true; else table?.wake(); };
+const redraw = () => { if (painting) again = true; else table?.redraw(); };
+let dusk = 0, gloom = 0, glow = null, steel = null, bulbs = null, batSheets = null, slingSheets = null, shade = null, madeFor = '';
 function prepare() {
   const { W, H, s } = geo; sharp = s * Math.min(1.5, Math.max(1, devicePixelRatio || 1));
   amounts.clear(); tagSheets.clear();
@@ -913,14 +974,43 @@ function prepare() {
   things.forEach(dress);
   shade = sheet(80, 80, 40, 40, (g) => disc(g, 0, 0, 40, fade(g, 0, 0, 0, 40, [0, 'rgb(35 5 32 / 0.62)'], [0.62, 'rgb(35 5 32 / 0.5)'], [1, 'rgb(35 5 32 / 0)'])));
   glow = sheet(120, 120, 60, 60, (g) => disc(g, 0, 0, 60, fade(g, 0, 0, 12, 60, [0, 'rgb(255 214 110 / 0.95)'], [0.5, 'rgb(255 170 60 / 0.5)'], [1, 'rgb(255 140 40 / 0)'])));
-  steel = sheet(BALL * 2 + 4, BALL * 2 + 4, BALL + 2, BALL + 2, (g) => {
-    disc(g, 0, 0, BALL, fade(g, -BALL * 0.1, -BALL * 0.15, BALL * 0.3, BALL * 1.05, [0, 'rgb(230 236 244 / 0.12)'], [0.6, 'rgb(90 96 116 / 0.35)'], [1, 'rgb(24 16 34 / 0.92)']));
-    g.beginPath(); g.ellipse(-BALL * 0.12, -BALL * 0.48, BALL * 0.66, BALL * 0.36, -0.15, 0, TAU); g.fillStyle = line(g, 0, -BALL, 0, 0, [0, 'rgb(255 255 255 / 0.98)'], [1, 'rgb(225 236 250 / 0.35)']); g.fill();
-    g.beginPath(); g.arc(0, 0, BALL * 0.84, Math.PI * 0.15, Math.PI * 0.6); g.lineWidth = 1.6; g.strokeStyle = 'rgb(255 214 150 / 0.75)'; g.stroke(); ringLine(g, 0, 0, BALL, 2.2, INK.key);
-  });
+  steel = steelSheet(BALL); bulbs = [0, 1].map((lit) => sheet(16, 16, 8, 8, (g) => { disc(g, 0, 0, 6.6, INK.key); disc(g, 0, 0, 5, fade(g, -1.4, -1.6, 0, 6, [0, lit ? '#ffffff' : '#d79a4c'], [0.5, lit ? '#ffe89a' : '#8c4f1d'], [1, lit ? '#f8a51e' : '#4b2408'])); }));
   batSheets = [-1, 1].map((side) => sheet(geo.bat + 40, 44, side < 0 ? 18 : geo.bat + 22, 20, (g) => drawBat(g, side)));
   slingSheets = slings.map((q) => { const xs = [q.a[0], q.b[0], q.t[0]], ys = [q.a[1], q.b[1], q.t[1]], l = Math.min(...xs) - 16, t = Math.min(...ys) - 34; return sheet(Math.max(...xs) - l + 20, Math.max(...ys) - t + 20, -l, -t, (g) => drawSling(g, q)); });
-  rest(); setTable(false);
+  // a new table size: the same things stand in new places
+  const same = (o) => things.find((q) => (o.p ? q.p?.id === o.p.id : !q.p && q.i === o.i));
+  stars = stars.map(same).filter(Boolean); for (const o of stars) o.raise = limelight; if (demo.o) demo.o = same(demo.o);
+  others = []; stunt = null; rest(); setTable(false);
+}
+// A chrome ball seen from above: the lamps of the ceiling in the middle, the dark room around them, the printed board along the rim.
+function steelSheet(r) {
+  return sheet(r * 2 + 8, r * 2 + 8, r + 4, r + 4, (g) => {
+    disc(g, 0, 0, r, fade(g, -r * 0.1, -r * 0.14, 0, r * 1.1, [0, '#ffffff'], [0.42, '#eef4fb'], [0.6, 'rgb(196 210 228 / 0.92)'], [0.74, 'rgb(112 122 148 / 0.6)'], [0.86, 'rgb(60 50 80 / 0.3)'], [1, 'rgb(22 10 30 / 0.85)']));
+    g.save(); g.beginPath(); g.arc(0, 0, r * 0.97, 0, TAU); g.clip();
+    g.beginPath(); g.ellipse(r * 0.08, r * 0.2, r * 0.62, r * 0.3, 0.12, 0, TAU); g.fillStyle = line(g, 0, -r * 0.1, 0, r * 0.5, [0, 'rgb(74 82 110 / 0.5)'], [1, 'rgb(120 132 158 / 0)']); g.fill();
+    g.beginPath(); g.ellipse(-r * 0.2, -r * 0.42, r * 0.5, r * 0.27, -0.42, 0, TAU); g.fillStyle = '#ffffff'; g.fill();
+    g.beginPath(); g.arc(0, 0, r * 0.84, Math.PI * 0.12, Math.PI * 0.6); g.lineWidth = r * 0.1; g.lineCap = 'round'; g.strokeStyle = 'rgb(255 214 150 / 0.85)'; g.stroke();
+    g.restore();
+    ringLine(g, 0, 0, r, 3.4, INK.key);
+  });
+}
+// The big ball of the stunt, as the airbrush artists of the 1970s painted chrome: blue sky, a dark horizon, warm ground, a window and a spark.
+function chromeSheet(r) {
+  const on = (u, v) => [r * Math.sin(u) * Math.cos(v * 0.5), r * Math.sin(v) * Math.cos(u * 0.5)]; // a point of the room as the ball shows it
+  const patch = (g, u0, v0, u1, v1) => { g.beginPath(); for (let i = 0; i <= 32; i++) { const t = i / 8 % 1, side = Math.floor(i / 8) % 4; g.lineTo(...on([mix(u0, u1, t), u1, mix(u1, u0, t), u0][side], [v0, mix(v0, v1, t), v1, mix(v1, v0, t)][side])); } g.closePath(); };
+  return sheet(r * 2 + 12, r * 2 + 12, r + 6, r + 6, (g) => {
+    g.save(); g.beginPath(); g.arc(0, 0, r, 0, TAU); g.clip();
+    const shore = (dy) => { g.beginPath(); g.moveTo(-r, r * (0.02 + dy)); g.bezierCurveTo(-r * 0.6, r * (0.34 + dy), -r * 0.2, r * (0.2 + dy), r * 0.1, r * (0.3 + dy)); g.bezierCurveTo(r * 0.4, r * (0.4 + dy), r * 0.7, r * (0.24 + dy), r, r * (0.02 + dy)); };
+    shore(0); g.lineTo(r, -r); g.lineTo(-r, -r); g.closePath(); g.fillStyle = line(g, 0, -r, 0, r * 0.32, [0, 'rgb(28 74 134 / 0.96)'], [0.3, 'rgb(92 164 214 / 0.92)'], [0.66, 'rgb(214 238 250 / 0.94)'], [1, '#ffffff']); g.fill();
+    shore(0); g.lineTo(r, r); g.lineTo(-r, r); g.closePath(); g.fillStyle = line(g, 0, r * 0.12, 0, r, [0, 'rgb(43 10 40 / 0.98)'], [0.16, 'rgb(110 38 22 / 0.8)'], [0.42, 'rgb(239 100 32 / 0.35)'], [0.75, 'rgb(255 210 120 / 0.3)'], [1, 'rgb(255 240 205 / 0.6)']); g.fill();
+    shore(-0.035); g.lineWidth = r * 0.03; g.strokeStyle = 'rgb(255 255 255 / 0.95)'; g.stroke();
+    for (const [u0, u1] of [[-0.86, -0.52], [-0.47, -0.13]]) for (const [v0, v1] of [[-0.94, -0.66], [-0.61, -0.33]]) { patch(g, u0, v0, u1, v1); g.fillStyle = '#ffffff'; g.fill(); }
+    patch(g, 0.62, -0.5, 0.78, 0.02); g.fillStyle = 'rgb(255 255 255 / 0.75)'; g.fill();
+    disc(g, 0, 0, r, fade(g, -r * 0.08, -r * 0.1, r * 0.62, r * 1.02, [0, 'rgb(22 10 30 / 0)'], [0.7, 'rgb(22 10 30 / 0.26)'], [1, 'rgb(22 10 30 / 0.78)']));
+    g.beginPath(); g.arc(0, 0, r * 0.93, Math.PI * 0.08, Math.PI * 0.62); g.lineWidth = r * 0.03; g.lineCap = 'round'; g.strokeStyle = 'rgb(255 226 170 / 0.9)'; g.stroke();
+    g.restore(); ringLine(g, 0, 0, r, 5, INK.key);
+    const [x, y] = on(-0.13, -0.94); star(g, x, y, r * 0.3, 4, 0.13); g.fillStyle = '#ffffff'; g.fill(); star(g, x, y, r * 0.15, 4, 0.2, -Math.PI / 4); g.fill(); disc(g, x, y, r * 0.05, '#ffffff');
+  });
 }
 function drawBat(g, side) {
   const n = geo.bat, way = (r0, r1, y) => { const a = Math.asin((r0 - r1) / n); g.beginPath(); g.arc(0, y, r0, Math.PI / 2 - a, -Math.PI / 2 + a); g.arc(n, y, r1, -Math.PI / 2 + a, Math.PI / 2 - a); g.closePath(); };
@@ -946,44 +1036,54 @@ function drawSling(g, q) {
   tri(-16, 1.02); g.lineWidth = 2; g.strokeStyle = 'rgb(255 255 255 / 0.45)'; g.stroke();
   for (const [px, py] of [q.a, q.b, q.t]) { disc(g, px, py - 16, 5, INK.key); disc(g, px - 0.5, py - 17, 3.8, '#e8dcc8'); disc(g, px - 1.4, py - 18, 1.4, '#ffffff'); }
 }
+const JUMP = 46;
 function drawThing(g, o) {
-  const k = o.size, up = o.up; if (k < 0.03) return;
+  const k = o.size * (1 + o.raise * (Math.max(1.12, 27 / o.r) - 1)), up = o.up, hop = Math.min(1, o.kick) * 7 + Math.sin(Math.min(1, o.jump) * Math.PI) * JUMP + o.raise * 20; if (k < 0.03) return;
   if (o.kind === 'target') {
     const rise = up * (o.down > 0 ? clamp(o.fall ?? 0) : 1), s = o.plate, seen = s.h * rise; if (rise < 0.04) return;
-    g.drawImage(s.c, 0, 0, s.c.width, s.c.height * rise, o.x - s.ox * k, o.y + 5 - seen * k, s.w * k, seen * k); return;
+    g.drawImage(s.c, 0, 0, s.c.width, s.c.height * rise, o.x - s.ox * k, o.y + 5 - seen * k - hop * LIFT * up, s.w * k, seen * k); return;
   }
   if (o.kind === 'spinner') {
-    if (up < 0.04) return; const s = o.plate, turn = Math.cos(o.turn), y = o.y - o.high * 0.62 * up;
+    if (up < 0.04) return; const s = o.plate, turn = Math.cos(o.turn), y = o.y - (o.high * 0.62 + hop * LIFT) * up;
     for (const d of [-1, 1]) { g.fillStyle = INK.key; g.fillRect(o.x + d * (o.w / 2 + 5) - 3, o.y - o.high * 0.75 * up, 6, o.high * 0.75 * up + 3); g.fillStyle = '#f3ead9'; g.fillRect(o.x + d * (o.w / 2 + 5) - 1.8, o.y - o.high * 0.75 * up, 2.2, o.high * 0.75 * up + 2); }
     g.fillStyle = INK.key; g.fillRect(o.x - o.w / 2 - 8, y - 2, o.w + 16, 4);
     g.save(); g.translate(o.x, y); g.scale(k, up * (Math.abs(turn) < 0.08 ? 0.08 : turn)); g.drawImage(s.c, -s.ox, -s.oy + o.high * 0.5, s.w, s.h); g.restore(); return;
   }
-  const hop = o.kick * 7, z = (o.high * up + hop) * k, x = o.x + o.slant * z * (o.kind === 'gold' ? 1.3 : 1), y = o.y - z * LIFT;
+  const z = (o.high * up + hop) * k, x = o.x + o.slant * z * (o.kind === 'gold' ? 1.3 : 1), y = o.y - z * LIFT;
   if (up > 0.04) {
+    if (o.lit > 0) { g.globalAlpha = Math.min(1, o.lit * 2); put(g, glow, o.x, o.y, o.r * k * 1.9 / 60); g.globalAlpha = 1; } // a hit: light falls out from under the cap
     put(g, o.base, o.x, o.y - 3 * up, k);
     const w = o.waist * k; o.fill ||= line(g, -o.waist, 0, o.waist, 0, [0, o.tone[1]], [0.25, o.tone[0]], [0.6, o.tone[1]], [1, o.tone[2]]);
     g.save(); g.translate(o.x, o.y - 4); g.beginPath(); g.arc(0, 0, w, 0, Math.PI); g.lineTo(-w + (x - o.x), y - o.y); g.lineTo(w + (x - o.x), y - o.y); g.closePath(); g.fillStyle = o.fill; g.fill(); g.lineWidth = 1.4; g.strokeStyle = INK.key; g.stroke();
     if (o.kind !== 'pin') { // the metal ring that snaps down on the ball
-      const ry = mix(-z * LIFT * 0.42, 2, o.kick), r = o.r * k * 0.93; g.beginPath(); g.ellipse((x - o.x) * 0.4, ry, r, r * 0.97, 0, 0.12, Math.PI - 0.12); g.lineWidth = 5.5; g.strokeStyle = INK.key; g.stroke(); g.lineWidth = 3; g.strokeStyle = o.kind === 'gold' ? GOLD[1] : '#f2f0ee'; g.stroke();
+      const ry = mix(-z * LIFT * 0.42, 2, Math.min(1, o.kick)), r = o.r * k * 0.93; g.beginPath(); g.ellipse((x - o.x) * 0.4, ry, r, r * 0.97, 0, 0.12, Math.PI - 0.12); g.lineWidth = 5.5; g.strokeStyle = INK.key; g.stroke(); g.lineWidth = 3; g.strokeStyle = o.kind === 'gold' ? GOLD[1] : '#f2f0ee'; g.stroke();
     }
     g.restore();
   }
   put(g, o.cap, x, y, k);
   if (o.kind === 'gold') { const n = goldAt(o.i); if (n) put(g, amountSheet(n, o.r), x, y, k); }
-  if (o.lit > 0 || (skill && up > 0.5)) { g.globalAlpha = clamp(skill && up > 0.5 ? 0.16 + o.lit * 0.4 : o.lit * 0.55); g.globalCompositeOperation = 'lighter'; disc(g, x, y, o.r * k * 0.96, '#ffcf70'); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
+  if (o.lit > 0 || (skill && !stunt && up > 0.5)) { g.globalAlpha = Math.min(0.3, skill && !stunt && up > 0.5 ? 0.16 + o.lit * 0.4 : o.lit * 0.55); g.globalCompositeOperation = 'lighter'; disc(g, x, y, o.r * k * 0.96, '#ffcf70'); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
   if (up < 0.5) { g.globalAlpha = (0.5 - up) * 1.1; disc(g, x, y, o.r * k * 0.99, INK.night); g.globalAlpha = 1; } // sunk into the board, in its own shade
 }
-function drawBall(g) {
-  const { x, y, vx, vy, mode } = ball, k = Math.min(0.045, 90 / (Math.hypot(vx, vy) || 1));
-  put(g, shade, x + 10, y + 9, 0.44); put(g, shade, x + 3, y + 5, 0.42);
-  if (mode === 'play') { // a short streak, so that the eye does not lose it
-    g.lineCap = 'round'; for (const [w, c] of [[BALL * 1.5, 'rgb(240 246 255 / 0.22)'], [BALL * 0.8, 'rgb(255 255 255 / 0.35)']]) { g.beginPath(); g.moveTo(x, y); g.lineTo(x - vx * k, y - vy * k); g.lineWidth = w; g.strokeStyle = c; g.stroke(); }
+// The streak: a printed ribbon along the way the ball came, dark edge outside, white inside, so that the eye keeps hold of it.
+function drawStreak(g, b) {
+  const way = [...b.trail, b], n = way.length - 1; if (b.mode !== 'play' || n < 1) return;
+  const side = way.map((p, i) => { const q = way[Math.max(0, i - 1)], w = way[Math.min(n, i + 1)], d = Math.hypot(w.x - q.x, w.y - q.y) || 1, wide = BALL * mix(0.12, 0.92, i / n) / d; return [(q.y - w.y) * wide, (w.x - q.x) * wide]; });
+  for (const [colour, k, more] of [[INK.key, 1.22, 0.55], [INK.cream, 1, 1], ['#ffffff', 0.5, 1]]) for (let i = 0; i < n; i++) {
+    const [p, q, u, v] = [way[i], way[i + 1], side[i], side[i + 1]]; g.globalAlpha = more * ((i + 1) / n) ** 1.3; g.fillStyle = colour;
+    g.beginPath(); g.moveTo(p.x + u[0] * k, p.y + u[1] * k); g.lineTo(q.x + v[0] * k, q.y + v[1] * k); g.lineTo(q.x - v[0] * k, q.y - v[1] * k); g.lineTo(p.x - u[0] * k, p.y - u[1] * k); g.closePath(); g.fill();
   }
-  // steel mirrors the board around it: the printed picture, small and upside down
-  g.save(); g.beginPath(); g.arc(x, y, BALL, 0, TAU); g.clip(); g.fillStyle = '#c3cedd'; g.fillRect(x - BALL, y - BALL, BALL * 2, BALL * 2);
-  const a = 80, sx = clamp(x - a, 0, geo.W - a * 2), sy = clamp(y - a * 0.4, 0, geo.H - a * 2);
-  g.globalAlpha = 0.42; g.translate(x, y); g.scale(1, -1); g.drawImage(field.c, sx * sharp, sy * sharp, a * 2 * sharp, a * 2 * sharp, -BALL * 1.15, -BALL * 1.15, BALL * 2.3, BALL * 2.3); g.restore();
-  put(g, steel, x, y);
+  g.globalAlpha = 1;
+}
+// Steel mirrors the board around it: the printed picture, small and upside down, under the shine of the sheet.
+function drawSteel(g, x, y, r, s, k = 1, seen = 5, fromX = x, fromY = y) {
+  const a = Math.min(r * seen, geo.W / 2, geo.H / 2), sx = clamp(fromX - a, 0, geo.W - a * 2), sy = clamp(fromY - a, 0, geo.H - a * 2);
+  g.save(); g.beginPath(); g.arc(x, y, r * k, 0, TAU); g.clip(); g.translate(x, y); g.scale(1, -1); g.drawImage(field.c, sx * sharp, sy * sharp, a * 2 * sharp, a * 2 * sharp, -r * k, -r * k, r * k * 2, r * k * 2); g.restore();
+  put(g, s, x, y, k);
+}
+function drawBall(g, b) {
+  const { x, y } = b; put(g, shade, x + 14, y + 13, BALL / 26); put(g, shade, x + 3, y + 3, BALL / 21); // the dark ring sets it off from everything pale
+  drawSteel(g, x, y, BALL, steel);
 }
 function drawFlipper(g, f, i) {
   const x = pivot(f), a = batAngle(f) * -f.side;
@@ -1002,20 +1102,30 @@ function draw({ dt, w, h, px, still }) {
   g.drawImage(field.c, 0, 0, geo.W, geo.H);
   if (dusk) { g.globalAlpha = dusk * 0.5; g.fillStyle = INK.night; fieldPath(g); g.fill(); g.globalAlpha = dusk; for (const o of things) if (o.wantUp && o.size > 0.1) put(g, glow, o.x, o.y + 4, o.r * 1.9 * o.up / 60); g.globalAlpha = 1; } // a chosen skill: the board gets dark, its things get light
   // 1. everything flat: lamps, shadows, tags
-  for (const o of things) if (o.kind === 'light' && o.size > 0.02) { put(g, o.up > 0.5 && Math.floor(o.lit * 7) % 2 === 0 ? o.on : o.off, o.x, o.y, o.size); if (o.up < 0.5 && dusk) { g.globalAlpha = dusk * 0.5; disc(g, o.x, o.y, o.r * 1.2 * o.size, INK.night); g.globalAlpha = 1; } }
+  const chase = stunt ? Math.floor(stunt.t * 9) : 0;
+  things.forEach((o, i) => {
+    if (o.kind !== 'light' || o.size < 0.02) return;
+    const bright = o.up > 0.5 && (stunt ? (i + chase) % 3 === 0 : Math.floor(o.lit * 7) % 2 === 0); put(g, bright ? o.on : o.off, o.x, o.y, o.size);
+    if (bright && gloom && !stunt && !o.lit) { g.globalAlpha = gloom * 0.8; put(g, o.off, o.x, o.y, o.size); g.globalAlpha = 1; }
+    if (o.up < 0.5 && dusk) { g.globalAlpha = dusk * 0.5; disc(g, o.x, o.y, o.r * 1.2 * o.size, INK.night); g.globalAlpha = 1; }
+  });
   for (const o of things) if (o.kind !== 'light' && o.up * o.size > 0.05) {
-    const z = o.high * o.up * o.size;
+    const z = (o.high * o.up + Math.sin(Math.min(1, o.jump) * Math.PI) * JUMP) * o.size;
     if (o.plate) { if (o.down > 0) continue; g.save(); g.translate(o.x, o.y + 3); g.transform(1, 0, 0.9, 0.55, 0, 0); g.globalAlpha = 0.42; g.fillStyle = INK.key; g.fillRect(-o.w / 2 + 4, -2, o.w - 4, z * 0.62); g.restore(); }
     else { const r = o.r * o.size; put(g, shade, o.x + z * 0.34, o.y + z * 0.2, r * 1.2 / 34); put(g, shade, o.x + z * 0.62, o.y + z * 0.34, r * 1.08 / 34); }
   }
+  for (const b of [ball, ...others]) drawStreak(g, b);
   // 2. everything that stands up, from back to front
-  const queue = [...things.filter((o) => o.kind !== 'light').map((o) => [o.y, () => drawThing(g, o)]), ...posts.map((p) => [p.y1, () => drawPost(g, p)]), ...slings.map((q, i) => [Math.max(q.a[1], q.b[1]), () => { put(g, slingSheets[i], 0, q.hit * 2); }]), ...flippers.map((f, i) => [geo.py + 4, () => drawFlipper(g, f, i)]), [ball.y, () => drawBall(g)]];
+  const queue = [...things.filter((o) => o.kind !== 'light').map((o) => [o.y, () => drawThing(g, o)]), ...posts.map((p) => [p.y1, () => drawPost(g, p)]), ...slings.map((q, i) => [Math.max(q.a[1], q.b[1]), () => { put(g, slingSheets[i], 0, q.hit * 2); }]), ...flippers.map((f, i) => [geo.py + 4, () => drawFlipper(g, f, i)]), ...[ball, ...others].map((b) => [b.y, () => drawBall(g, b)])];
   drawPlunger(g);
   for (const [, paintIt] of queue.sort((a, b) => a[0] - b[0])) paintIt();
-  for (const t of tags) { g.globalAlpha = clamp(t.o.up * t.o.size * 2 - 1); if (g.globalAlpha > 0) put(g, t.s, t.x, t.y); } g.globalAlpha = 1;
+  if (ball.mode === 'play') { g.globalAlpha = 0.45; put(g, steel, ball.x, ball.y); g.globalAlpha = 1; } // behind a tall bumper it still shines through
+  for (const t of tags) { g.globalAlpha = clamp(t.o.up * t.o.size * 2 - 1) * (1 - t.o.raise) * (stunt ? 0 : 1); if (g.globalAlpha > 0) put(g, t.s, t.x, t.y); } g.globalAlpha = 1;
   put(g, apron, 0, 0);
   if (geo.printed) { g.font = `${Math.max(14 / geo.s, 14)}px "Titan One", system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; for (const l of geo.lanes) { g.lineWidth = 5; g.lineJoin = 'round'; g.strokeStyle = INK.key; g.strokeText(l.year, l.x, geo.T + 22); g.fillStyle = l.year === year ? INK.mustard : INK.cream; g.fillText(l.year, l.x, geo.T + 22); } }
+  if (limelight) drawStars(g);
   if (demo.t < 1) drawDemo(g);
+  if (stunt) drawStunt(g);
   return moving;
 }
 function drawPost(g, p) {
@@ -1023,57 +1133,153 @@ function drawPost(g, p) {
 }
 // A golden token flies in from the top and lands on the newest project.
 function drawDemo(g) {
-  const o = demo.o, t = demo.t, x = mix(geo.cx, o.x, t), y = mix(geo.T, o.y - o.high * LIFT, t * t) - Math.sin(t * Math.PI) * 60, r = 17;
-  put(g, shade, mix(geo.cx, o.x, t) + 14, mix(geo.T, o.y, t * t) + 14, 0.5); g.save(); g.translate(x, y); g.scale(Math.cos(t * 16) || 0.1, 1); disc(g, 0, 0, r, INK.key); disc(g, 0, 0, r - 1.5, GOLD[2]); disc(g, 0, 0, r - 5, GOLD[1]); g.font = '17px "Titan One"'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = INK.key; g.fillText('+1', 0, 1); g.restore();
+  const o = demo.o, t = demo.t, x = mix(geo.cx, o.x, t), y = mix(geo.T, o.y - o.high * LIFT, t * t) - Math.sin(t * Math.PI) * 60, r = Math.max(20, 15 / geo.s), k = 1.5 - t * 0.5;
+  put(g, shade, x + 14 + r * (1 - t), mix(geo.T, o.y, t * t) + 14, r / 30); g.save(); g.translate(x, y); g.scale((Math.cos(t * 16) || 0.1) * k, k); disc(g, 0, 0, r, INK.key); disc(g, 0, 0, r - 1.5, GOLD[2]); disc(g, 0, 0, r - 5, GOLD[1]); g.font = `${r}px "Titan One"`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = INK.key; g.fillText('+1', 0, 1); g.restore();
+}
+
+/* ==== the limelight: the opened project, or the place where a new commit landed ====
+   The table around it gets darker, the thing rises, a ring of bulbs runs around it and its name stands beside it. */
+let stars = [], starsFor = 0, starsAge = 0, limelight = 0;
+const RUN = 1.5; // seconds the bulbs run before they all stay lit
+function feature(list, seconds = Infinity) {
+  if (list.length) { for (const o of things) o.raise = 0; stars = list; starsAge = 0; }
+  starsFor = list.length ? seconds : 0; wake();
+}
+// The ring around a thing, from its foot to its cap.
+const halo = (o) => { const tall = o.kind === 'light' ? 0 : (o.high + 20) * LIFT; return { x: o.x, y: o.y - tall / 2, r: Math.max(o.r * 1.12, 27) + tall / 2 + 13 }; };
+const signOf = (o) => { const s = tagSheet(o.p.name, Math.max(18, 15 / geo.s)), a = halo(o), low = a.y + a.r + s.h / 2 + 4; return { s, x: clamp(o.x, geo.L + s.w / 2 + 6, geo.R - s.w / 2 - 6), y: low + s.h / 2 < geo.H - 8 ? low : a.y - a.r - s.h / 2 - 4 }; };
+function drawStars(g) {
+  const a = limelight, one = stars.length === 1 ? halo(stars[0]) : null, soft = [0, 1].map((k) => `rgb(36 10 33 / ${k * 0.62 * a})`);
+  g.fillStyle = one ? fade(g, one.x, one.y, one.r, one.r * 3, [0, soft[0]], [1, soft[1]]) : soft[1]; g.fillRect(0, 0, geo.W, geo.H);
+  const step = Math.floor(starsAge * 10), done = starsAge >= RUN;
+  for (const o of [...stars].sort((q, w) => q.y - w.y)) {
+    const h = halo(o), n = Math.max(12, Math.round(h.r * TAU / 21 / 3) * 3); g.globalAlpha = a; put(g, glow, h.x, h.y, h.r * 1.25 / 60);
+    for (let i = 0; i < n; i++) { const q = i / n * TAU - Math.PI / 2; put(g, bulbs[done || (i + step) % 3 ? 1 : 0], h.x + Math.cos(q) * h.r, h.y + Math.sin(q) * h.r); }
+    g.globalAlpha = 1; if (o.kind === 'light') put(g, o.on, o.x, o.y, o.size * (1 + o.raise * (27 / o.r - 1))); else drawThing(g, o);
+  }
+  if (one && stars[0].p) { const t = signOf(stars[0]); g.globalAlpha = a; put(g, t.s, t.x, t.y); g.globalAlpha = 1; }
+}
+
+/* ==== the stunt behind the "Go crazy" button ====
+   Steel balls pour out of all year lanes. Then comes one that is far too big: it flattens what it lands on, until two tiny flippers throw it out. */
+const POUR = 15, FALL = 1.25, LANDS = [1.95, 2.7, 3.4], GONE = 4.35, SIGN = 1.5, DRAIN = 4.4, SETTLED = 7;
+let stunt = null; // { t, poured, landed, points, r, sheet, big, bangs }
+function goCrazy() {
+  if (stunt || !geo) return;
+  leaveCard(); stopYears(); feature([]);
+  showTable().then(() => {
+    if (stunt) return; const r = Math.min(geo.R - geo.L, geo.py - geo.T) * 0.22;
+    stunt = { t: 0, poured: 0, landed: 0, points: 0, r, sheet: chromeSheet(r), big: null, bangs: [] };
+    setTable(); rock(1); wake();
+    glass({ key: 'stunt', name: 'Multiball!', text: `${POUR} steel balls, and one that is far too big.`, facts: 'Hold on to the table' });
+  });
+}
+// The whole cabinet tips, as if somebody had kicked it.
+function rock(way, size = 1) { document.querySelector('.machine').animate([0, 1.5, -1.1, 0.7, -0.35, 0.12, 0].map((a, i) => ({ transform: `translate(${a * way * size * 5}px, ${i % 2 * size * 7}px) rotate(${a * way * size}deg)` })), { duration: 850, easing: 'ease-out' }); }
+function bigBall(t) {
+  const { L, R, T, cx, py } = geo, r = stunt.r, stops = [[FALL, 0.24, 0.36], [LANDS[0], 0.27, 0.4], [LANDS[1], 0.72, 0.5], [LANDS[2]], [GONE]];
+  const at = stops.map(([s, u, v], i) => [s, i > 2 ? cx : mix(L, R, u), i === 3 ? py - r * 0.95 : i === 4 ? T - r * 3.4 : mix(T, py, v)]);
+  const i = stops.findIndex(([s], j) => t >= s && t < (stops[j + 1]?.[0] ?? 0)); if (i < 0) return null;
+  const u = (t - at[i][0]) / (at[i + 1][0] - at[i][0]), arch = 4 * u * (1 - u), z = [1500 * (1 - u * u), 230 * arch, 170 * arch, 1700 * u][i];
+  return { x: mix(at[i][1], at[i + 1][1], u), y: mix(at[i][2], at[i + 1][2], u), z, up: i === 3 ? 0 : z * LIFT }; // thrown out, it flies at the visitor
+}
+function landBig(i) {
+  const { x, y } = bigBall(LANDS[i]) || stunt.big; stunt.bangs.push({ x, y, t: 0 }); rock(i % 2 ? -1 : 1, 1.3); sound.low(); sound.knock();
+  for (const o of things) {
+    const far = Math.hypot(o.x - x, o.y - y);
+    if (i < 2 && far < stunt.r * 1.02) { o.up = 0; o.delay = 0.45 + far / 900; o.wave = o.delay + 0.2; } else if (o.wantUp) o.wave = 0.02 + far / 1500; // flat under the ball, a jump all around it
+  }
+  if (i === 2) { flip(0, true); flip(1, true); }
+}
+function tickStunt(dt) {
+  const s = stunt; s.t += dt;
+  while (s.poured < POUR && s.t > 0.15 + s.poured * 0.075) pour(s.poured++ * 2);
+  const gold = things.filter((o) => o.kind === 'gold' && o.up > 0.5), turn = Math.floor(s.t * 8); if (gold.length && s.turn !== turn) { s.turn = turn; const o = gold[turn % gold.length]; o.kick = 1; o.lit = 0.5; if (turn % 2) sound.chime(turn % 5); }
+  while (s.landed < LANDS.length && s.t >= LANDS[s.landed]) landBig(s.landed++);
+  if (s.t > LANDS[2] + 0.5) { flip(0, false); flip(1, false); }
+  for (const b of s.bangs) b.t += dt;
+  s.big = bigBall(s.t);
+  if (s.big && s.big.z < 60) for (const b of others) { const hit = bump(b, s.big.x, s.big.y, s.big.x, s.big.y + 0.01, s.r, 0.6); if (hit) kick(b, hit, 800); b.x = clamp(b.x, geo.L + BALL, geo.R - BALL); }
+  if (s.t > DRAIN) for (const b of others) b.ghost = 1; // the rest falls through everything, out of the game
+  if (s.t > SETTLED || (s.t > DRAIN && !others.length)) { others = []; stunt = null; setTable(); showScore(); for (const o of things) o.down = Math.min(o.down, 0.3); if (skill) glassSkill(); else showThing(things.find((o) => o.p?.id === newest.id)); }
+}
+function drawStunt(g) {
+  const { big, bangs, r } = stunt;
+  for (const b of bangs) { // a printed burst where it lands
+    const t = b.t / 0.42; if (t > 1) continue; const q = r * mix(1.1, 1.75, 1 - (1 - t) ** 3);
+    g.globalAlpha = clamp(2.2 - t * 2.2); for (const [k, c] of [[1, INK.key], [0.95, INK.cream], [0.78, INK.key], [0.75, INK.mustard]]) { star(g, b.x, b.y, q * k, 15, 0.72, b.x); g.fillStyle = c; g.fill(); } g.globalAlpha = 1;
+  }
+  if (big) {
+    const k = 1 + big.z / 1300, y = big.y - big.up, dark = r / 40 * (1 + big.z / 900);
+    g.globalAlpha = clamp(1.1 - big.z / 700); put(g, shade, big.x + r * 0.22 + big.z * 0.5, big.y + r * 0.26 + big.z * 0.25, dark * 1.12); put(g, shade, big.x + r * 0.1 + big.z * 0.5, big.y + r * 0.14 + big.z * 0.25, dark * 1.05); g.globalAlpha = 1;
+    drawSteel(g, big.x, y, r, stunt.sheet, k, 2.6, big.x, big.y);
+  }
+  const s = stunt.t - GONE + 0.35; if (s > 0 && s < SIGN) { // the word every player fears
+    const px = Math.min((geo.R - geo.L) * 0.17, (geo.py - geo.T) * 0.26), k = (s < 0.22 ? 1.25 * Math.sin(s / 0.22 * 1.9) : 1 + 0.18 * Math.exp(-(s - 0.22) * 9)) * clamp((SIGN - s) * 6);
+    g.save(); g.translate(geo.cx, mix(geo.T, geo.py, 0.46)); g.rotate(-0.1); g.scale(k, k);
+    g.save(); g.scale(1.35, 0.86); for (const [q, c] of [[1.62, INK.key], [1.56, INK.cream], [1.4, INK.key], [1.36, INK.teal]]) { star(g, 0, 0, px * q, 19, 0.8, 0.3); g.fillStyle = c; g.fill(); }
+    g.clip(); g.fillStyle = INK.deep; for (let i = 0; i < 24; i += 2) { g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, px * 2, i / 24 * TAU, (i + 1) / 24 * TAU); g.fill(); } g.restore();
+    g.font = `${px}px "Titan One", system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = px * 0.2; g.strokeStyle = INK.key; g.strokeText('TILT!', px * 0.03, px * 0.06); g.strokeText('TILT!', 0, 0); g.fillStyle = INK.orange; g.fillText('TILT!', px * 0.03, px * 0.045); g.fillStyle = INK.mustard; g.fillText('TILT!', 0, 0); g.restore();
+  }
 }
 // Moves everything on by dt seconds. Answers true while something moves.
 function advance(dt) {
-  let moving = playing || (ball.mode === 'play' && !card.isOpen);
+  const runs = (ball.mode === 'play' || others.length > 0) && !card.isOpen; let moving = playing || runs;
   if (playing) tickYears(dt);
-  if (dt && ball.mode === 'play' && !card.isOpen) { const n = Math.min(5, Math.max(1, Math.ceil(dt * 240))), one = Math.min(dt / n, 0.009); for (let i = 0; i < n && ball.mode === 'play'; i++) step(one); }
+  if (dt && runs) { const n = Math.min(5, Math.max(1, Math.ceil(dt * 240))), one = Math.min(dt / n, 0.009); for (let i = 0; i < n; i++) play(one); }
   else if (dt) for (const f of flippers) { const to = f.on ? 1 : 0; if (f.angle !== to) { f.angle = clamp(f.angle + Math.sign(to - f.angle) * dt * 14); moving = true; } }
+  if (stunt && dt && !card.isOpen) { tickStunt(dt); moving = true; }
   const toward = (o, name, to, speed) => { if (o[name] === to) return; o[name] = Math.abs(o[name] - to) < speed * dt ? to : o[name] + Math.sign(to - o[name]) * speed * dt; moving = true; };
-  const evening = skill ? 1 : 0; if (dusk !== evening) { dusk = !dt || G.calm.matches ? evening : clamp(dusk + Math.sign(evening - dusk) * dt * 3.5); moving = true; }
+  const evening = skill && !stunt ? 1 : 0; if (dusk !== evening) { dusk = !dt || G.calm.matches ? evening : clamp(dusk + Math.sign(evening - dusk) * dt * 3.5); moving = true; }
+  const low = ball.mode === 'play' ? 1 : 0; if (gloom !== low) { gloom = clamp(gloom + Math.sign(low - gloom) * dt * 3); moving = true; }
+  if (starsFor && starsFor !== Infinity) { starsFor = Math.max(0, starsFor - dt); moving = true; }
+  const light = starsFor ? 1 : 0; if (limelight !== light) { limelight = G.calm.matches ? light : clamp(limelight + Math.sign(light - limelight) * dt * 4.5); for (const o of stars) o.raise = limelight; moving = true; }
+  if (limelight && starsAge < RUN) { starsAge = G.calm.matches ? RUN : starsAge + dt; moving = true; }
   if (plunger) { plunger = Math.max(0, plunger - dt * 5); moving = true; }
   for (const q of slings) if (q.hit) { q.hit = Math.max(0, q.hit - dt * 9); moving = true; }
   for (const o of things) {
     if (G.calm.matches) { o.size = o.wantSize; o.up = o.wantUp; }
     if (o.delay > 0) { o.delay -= dt; moving = true; } else { toward(o, 'size', o.wantSize, 2.6); toward(o, 'up', o.wantUp, 4.5); }
+    if (o.wave > 0) { o.wave -= dt; moving = true; if (o.wave <= 0) { o.jump = 0.01; o.lit = 0.6; } }
+    if (o.jump) { o.jump += dt / 0.38; if (o.jump >= 1) o.jump = 0; moving = true; }
     if (o.kick) { o.kick = Math.max(0, o.kick - dt * 6); moving = true; }
     if (o.lit > 0) { o.lit = Math.max(0, o.lit - dt); moving = true; }
     if (o.down > 0) { o.down = Math.max(0, o.down - dt); o.fall = o.down > 6.75 ? (o.down - 6.75) * 4 : o.down < 0.3 ? 1 - o.down / 0.3 : 0; moving = true; }
     if (o.spin || o.turn) { o.turn += o.spin * dt; o.spin *= Math.exp(-dt * 1.1); if (Math.abs(o.spin) < 1.6) { o.turn %= TAU; const near = Math.round(o.turn / TAU) * TAU; o.turn += (near - o.turn) * Math.min(1, dt * 7); o.spin = 0; if (Math.abs(near - o.turn) < 0.02) o.turn = 0; } moving = true; }
   }
-  if (demo.t < 1) { demo.t = Math.min(1, demo.t + dt / 0.9); moving = true; if (demo.t === 1) landed(); }
+  if (demo.t < 1) { demo.t = Math.min(1, demo.t + dt / 1.1); moving = true; if (demo.t === 1) landed(); }
   return moving;
 }
 
 /* ==== sound: three chimes and some knocks, only after the visitor asked for it ==== */
 const sound = (() => {
-  let audio = null, on = false;
+  let audio = null, on = false, last = 0;
   const tone = (freq, long, loud, type = 'sine') => { if (!on) return; const t = audio.currentTime, o = audio.createOscillator(), v = audio.createGain(); o.type = type; o.frequency.value = freq; v.gain.setValueAtTime(loud, t); v.gain.exponentialRampToValueAtTime(0.0008, t + long); o.connect(v).connect(audio.destination); o.start(t); o.stop(t + long); };
   return {
     toggle() { on = !on; if (on) { audio ||= new AudioContext(); audio.resume(); tone(784, 0.8, 0.12); } return on; },
-    chime: (i, big) => { const f = [392, 523, 587, 659, 784][i]; tone(f, big ? 1.6 : 0.8, big ? 0.16 : 0.1); tone(f * 2.76, 0.3, 0.03); if (big) tone(98, 0.18, 0.2, 'triangle'); },
+    chime: (i, big) => { if (!on || audio.currentTime - last < 0.05) return; last = audio.currentTime; const f = [392, 523, 587, 659, 784][i]; tone(f, big ? 1.6 : 0.8, big ? 0.16 : 0.1); tone(f * 2.76, 0.3, 0.03); if (big) tone(98, 0.18, 0.2, 'triangle'); },
     flap: () => tone(120, 0.05, 0.12, 'square'), knock: () => tone(82, 0.14, 0.2, 'triangle'), low: () => { tone(262, 0.7, 0.12); tone(196, 1.1, 0.12); },
   };
 })();
 
 /* ==== the score glass ==== */
 const reels = Array.from({ length: 6 }, () => { const strip = G.el('span', {}, ...Array.from({ length: 10 }, (_, i) => G.el('i', { textContent: i }))); $('reels').append(G.el('div', { className: 'reel' }, strip)); return strip; });
-function showScore() {
-  String(score % 1e6).padStart(6, '0').split('').forEach((d, i) => { reels[i].style.transform = `translateY(${-10 * d}%)`; });
-  $('reels').setAttribute('aria-label', `Score ${G.num(score)}`); $('best').textContent = best ? `Best ${G.num(best)}` : 'Score';
+function showScore() { // the points of the stunt spin the reels, but nobody keeps them
+  const now = score + (stunt?.points || 0); String(now % 1e6).padStart(6, '0').split('').forEach((d, i) => { reels[i].style.transform = `translateY(${-10 * d}%)`; });
+  $('reels').setAttribute('aria-label', `Score ${G.num(now)}`); $('best').textContent = best ? `Best ${G.num(best)}` : 'Score';
 }
 function showLaunch() { const wait = ball.mode === 'wait'; $('launch').disabled = !wait; $('launch').textContent = wait ? 'Launch' : 'Playing'; }
-const kindWords = (p) => `${p.lang === 'Other' ? 'Other files' : p.lang}, ${G.many(p.n, 'commit')}, ${p.from.slice(0, 4) === p.to.slice(0, 4) ? p.to.slice(0, 4) : `${p.from.slice(0, 4)} to ${p.to.slice(0, 4)}`}`;
+const factsOf = (p) => `${G.many(p.n, 'commit')}, ${p.from.slice(0, 4) === p.to.slice(0, 4) ? p.to.slice(0, 4) : `${p.from.slice(0, 4)} to ${p.to.slice(0, 4)}`}`;
+// Long names may break after a hyphen or an underscore, not in the middle of a word.
+const broken = (name) => name.match(/[^_-]+[_-]*|[_-]+/g).flatMap((part, i) => (i ? [G.el('wbr'), part] : [part]));
 let shown = null, shownAt = 0, later = 0;
 function glass(next) { // at most three changes a second, so that it can be read
   clearTimeout(later); const wait = 330 - (performance.now() - shownAt); if (wait > 0) { later = setTimeout(glass, wait, next); return; }
   shownAt = performance.now(); if (shown && shown.key === next.key) return; shown = next;
-  $('open').textContent = next.name; $('open').disabled = !next.open; $('what').textContent = next.text; $('facts').textContent = next.facts; paintArt($('art'), next);
+  $('open').firstChild.replaceChildren(...broken(next.name)); $('open').disabled = !next.open; $('what').textContent = next.text;
+  $('facts').replaceChildren(next.lang ? G.el('span', { className: 'lang' }, `${next.lang}, `) : '', next.facts); paintArt($('art'), next);
 }
-const thingGlass = (o) => o.p ? { key: o.p.id, name: o.p.name, text: o.p.text, facts: kindWords(o.p), p: o.p, open: (from) => openProject(o.p, from) }
+const thingGlass = (o) => o.p ? { key: o.p.id, name: o.p.name, text: o.p.text, lang: o.p.lang === 'Other' ? 'Other files' : o.p.lang, facts: factsOf(o.p), p: o.p, open: (from) => openProject(o.p, from) }
   : { key: 'private', name: 'Private work', text: `One gold bumper is ${G.num(GOLD_UNIT)} private contributions. Only the amount is shown.`, facts: `${G.num(G.private)} of ${G.num(G.total)} contributions`, open: openPrivate };
 const showThing = (o) => glass(thingGlass(o));
 $('open').onclick = (e) => shown?.open?.(e.currentTarget);
@@ -1087,7 +1293,7 @@ function paintArt(canvas, { p }) {
   raster(g, 0, 0, w, h, 6, blend(colour, INK.key, 0.45), (u, v) => clamp((Math.hypot(u - x, v - y) - r) / far * 1.7) * 0.9);
   if (w > h * 1.4) for (const d of [-1, 1]) for (const [u, v, q] of [[1.75, -0.45, 0.2], [1.5, 0.62, 0.13], [2.35, 0.35, 0.26], [2.9, -0.5, 0.17]]) { star(g, x + d * u * r + 1.5, y + v * r + 1.5, q * r + 2.5, 4, 0.34); g.fillStyle = INK.key; g.fill(); star(g, x + d * u * r, y + v * r, q * r, 4, 0.34); g.fillStyle = INK.cream; g.fill(); }
   g.save(); g.translate(x, y - r * 0.05);
-  if (p) drawCap(g, { p, kind: 'bumper' }, r); else { drawGoldCap(g, r); g.font = `${r * 0.36}px "Titan One"`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = INK.key; g.fillText(G.num(GOLD_UNIT), 0, 2); }
+  if (p) drawCap(g, { p, kind: 'bumper' }, r); else { drawGoldCap(g, r); drawAmount(g, GOLD_UNIT, r); }
   g.restore();
 }
 // The printed back glass behind the title: only on wide screens.
@@ -1100,23 +1306,51 @@ function paintPane() {
   g.beginPath(); g.moveTo(w * 0.72, 0); g.lineTo(w * 0.94, 0); g.lineTo(w * 0.5, h); g.lineTo(w * 0.28, h); g.fillStyle = 'rgb(255 255 255 / 0.045)'; g.fill(); g.restore();
 }
 
+/* ==== small screens: the controls lie below the table, so it rolls back into view when something happens on it ==== */
+let cameFrom = null; // where the visitor was before a card opened: { y, to }
+function roll(y) {
+  if (Math.abs(y - scrollY) < 6) return Promise.resolve();
+  scrollTo({ top: y, behavior: G.calm.matches ? 'auto' : 'smooth' });
+  return new Promise((done) => { const end = () => { clearTimeout(timer); removeEventListener('scrollend', end); done(); }, timer = setTimeout(end, 1000); addEventListener('scrollend', end); });
+}
+function showTable(least = 0.9) { // nothing to do while so much of the table can be seen
+  const b = board.getBoundingClientRect(), seen = Math.min(b.bottom, innerHeight) - Math.max(b.top, 0);
+  return seen >= Math.min(b.height, innerHeight) * least ? Promise.resolve() : roll(scrollY + Math.min(b.top, b.bottom - innerHeight));
+}
+
 /* ==== the card of a project, the card of private work ==== */
-const panelBox = $('panel'), card = G.panel(panelBox, { onclose: () => { if (location.hash) history.replaceState(null, '', location.pathname + location.search); table?.wake(); } });
+const panelBox = $('panel'), card = G.panel(panelBox, { onclose: () => {
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  feature([]); if (cameFrom && Math.abs(scrollY - cameFrom.to) < 60) roll(cameFrom.y); cameFrom = null;
+} });
+const leaveCard = () => { cameFrom = null; if (card.isOpen) card.close(false); };
 const cross = () => { const b = G.el('button', { id: 'shut', type: 'button', onclick: () => card.close() }); b.setAttribute('aria-label', 'Close'); b.innerHTML = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>'; return b; };
 const facts = (rows, className = '') => G.el('dl', { className }, ...rows.flatMap(([a, b]) => [G.el('dt', {}, a), G.el('dd', {}, b)]));
 function openCard(from, what, ...children) {
   const art = G.el('canvas'); art.setAttribute('aria-hidden', 'true');
   panelBox.replaceChildren(cross(), art, ...children); card.open(from); panelBox.scrollTop = 0; paintArt(art, what);
 }
+// While a card is open, its thing on the table stands in the light, and on a phone it is moved to the free strip above the card.
+function light(list) {
+  feature(list); if (!list.length || getComputedStyle(panelBox).position !== 'fixed') return;
+  const y = scrollY, h = halo(list[0]), box = panelBox.getBoundingClientRect(), low = list[0].p ? Math.max(h.y + h.r, signOf(list[0]).y + 14 / geo.s) : h.y + h.r, top = board.getBoundingClientRect().top + y, middle = (h.y - h.r + low) / 2 * geo.s;
+  panelBox.classList.toggle('right', h.x < geo.cx);
+  const to = box.top > innerHeight * 0.1 ? Math.max(0, top + middle - box.top / 2) : Math.max(0, Math.min(top, top + board.clientHeight - innerHeight));
+  cameFrom ??= { y }; cameFrom.to = to; roll(to);
+}
+
 function openProject(p, from) {
-  openCard(from, { p }, G.el('h2', { id: 'panel-name' }, p.name), p.text && G.el('p', {}, p.text),
+  stopYears(); if (p.from > when) goTo(G.now); if (skill && skill !== p.lang) pickSkill(''); // it must stand on the table
+  openCard(from, { p }, G.el('h2', { id: 'panel-name' }, ...broken(p.name)), p.text && G.el('p', {}, p.text),
     facts([['Language', p.lang === 'Other' ? 'Other files' : p.lang], ['Commits', G.many(p.n, 'commit')], ['First day', G.date(p.from)], ['Last day', G.date(p.to)]]),
     G.el('p', { className: 'links' }, G.el('a', { href: p.repo }, 'See the code'), p.live && G.el('a', { href: p.live }, 'Open it')));
   if (location.hash.slice(1) !== p.id) history.replaceState(null, '', '#' + p.id);
+  const o = things.find((q) => q.p?.id === p.id); showThing(o); light([o]);
 }
 function openPrivate(from) {
   openCard(from, {}, G.el('h2', { id: 'panel-name' }, 'Private work'), G.el('p', {}, `${G.num(G.private)} of ${G.num(G.total)} contributions are private. A gold bumper holds ${G.num(GOLD_UNIT)} of them, the last one holds the rest. Only the amount is shown.`),
     facts([...G.years.map((y) => [`${y}`, `${G.num(D.priv[y])} of ${G.num(D.years[y])}`])], 'sums'));
+  light(things.filter((o) => o.kind === 'gold' && o.wantSize > 0));
 }
 $('private').onclick = (e) => openPrivate(e.currentTarget);
 const fromAddress = () => { const p = G.byId[decodeURIComponent(location.hash.slice(1))]; if (p) openProject(p); };
@@ -1125,26 +1359,40 @@ addEventListener('hashchange', fromAddress);
 /* ==== skills and years ==== */
 const lamps = G.langs.map(({ name, projects }) => {
   const b = G.el('button', { className: 'lamp', type: 'button', title: G.many(projects.length, 'project') }, name === 'Other' ? 'Other' : name); b.dataset.lang = name; b.setAttribute('aria-pressed', 'false'); b.style.setProperty('--lamp', paint(name));
-  b.onclick = () => pickSkill(skill === name ? '' : name); $('lamps').append(b); return b;
+  b.onclick = () => { leaveCard(); feature([]); pickSkill(skill === name ? '' : name); if (skill) showTable(); }; $('lamps').append(b); return b;
 });
-function pickSkill(name) {
-  skill = name; lamps.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === name)));
-  const box = $('proof'), group = G.langs.find((l) => l.name === name); box.hidden = !group;
-  if (group) {
-    box.querySelector('h2').textContent = name === 'Other' ? 'Other files' : name; box.querySelector('p').textContent = `${G.many(group.projects.length, 'project')}, ${G.many(group.commits, 'commit')}.`;
-    box.querySelector('ul').replaceChildren(...[...group.projects].sort((a, b) => b.n - a.n).map((p) => { const b = G.el('button', { type: 'button', onclick: (e) => openProject(p, e.currentTarget) }, p.name); b.dataset.id = p.id; return G.el('li', {}, b); })); box.scrollTop = 0;
-  }
-  setTable(); table.wake();
+const group = () => G.langs.find((l) => l.name === skill);
+// On a phone the glass above the table tells what is lit and leads to the list of projects further down.
+function glassSkill() {
+  const { name, projects, commits } = group(), first = [...projects].sort((a, b) => b.n - a.n)[0];
+  glass({ key: 'skill' + name, name: G.many(projects.length, `${name === 'Other' ? 'other' : name} project`), text: '', facts: `${G.many(commits, 'commit')}, see list`, p: first, open: () => { const h = $('proof').querySelector('h2'); roll(scrollY + h.getBoundingClientRect().top - 24).then(() => h.focus({ preventScroll: true })); } });
 }
-const yearKeys = G.years.map((y) => { const b = G.el('button', { className: 'key', type: 'button' }, y); b.dataset.year = y; b.setAttribute('aria-pressed', String(y === year)); b.onclick = () => { stopYears(); goTo(y); }; document.querySelector('.years').append(b); return b; });
+function pickSkill(name) {
+  const before = skill; skill = name; lamps.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === name)));
+  const box = $('proof'), own = group(); box.hidden = !own;
+  if (own) {
+    box.querySelector('h2').textContent = name === 'Other' ? 'Other files' : name; box.querySelector('p').textContent = `${G.many(own.projects.length, 'project')}, ${G.many(own.commits, 'commit')}.`;
+    const list = box.querySelector('ul'); list.replaceChildren(...[...own.projects].sort((a, b) => b.n - a.n).map((p) => { const b = G.el('button', { type: 'button', onclick: (e) => openProject(p, e.currentTarget) }, ...broken(p.name)); b.dataset.id = p.id; return G.el('li', {}, b); })); list.scrollTop = 0;
+    if (!stunt) glassSkill();
+  } else if (before && !stunt) showThing(things.find((o) => o.p?.id === newest.id));
+  setTable(); wake(); countMore();
+}
+// The list on the score glass can be longer than its box: say so.
+function countMore() {
+  const list = $('proof').querySelector('ul'), end = list.getBoundingClientRect().bottom - 40, n = [...list.children].filter((li) => li.getBoundingClientRect().bottom > end + 16).length;
+  const more = list.scrollHeight > list.clientHeight + 4 && list.scrollTop + list.clientHeight < list.scrollHeight - 12; $('more').hidden = !more; $('more').textContent = `Scroll for ${n} more`;
+}
+$('proof').querySelector('ul').addEventListener('scroll', countMore, { passive: true }); addEventListener('resize', countMore);
+$('more').onclick = () => { const list = $('proof').querySelector('ul'); list.scrollBy({ top: list.clientHeight - 72, behavior: G.calm.matches ? 'auto' : 'smooth' }); };
+const yearKeys = G.years.map((y) => { const b = G.el('button', { className: 'key', type: 'button' }, y); b.dataset.year = y; b.setAttribute('aria-pressed', String(y === year)); b.onclick = () => { leaveCard(); feature([]); stopYears(); goTo(y); showTable(0.55); }; document.querySelector('.years').append(b); return b; });
 document.querySelector('.years').style.setProperty('--years', G.years.length);
 function markYear(y) { year = y; yearKeys.forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.year === y))); }
-const yearGlass = (y) => { const last = [...G.projects].filter((p) => p.from.slice(0, 4) <= y).sort((a, b) => commitsBy(b, lastDay(y)) - commitsBy(a, lastDay(y)))[0]; return { key: 'year' + y, name: `The table in ${y}`, text: `${G.num(D.years[y])} contributions that year, ${G.num(D.priv[y])} of them private.`, facts: `Biggest project so far: ${last.name}`, p: last, open: (from) => openProject(last, from) }; };
-function goTo(y) { markYear(y); when = lastDay(y); privateNow = G.at(y).private; setTable(); glass(yearGlass(y)); table.wake(); }
+const yearGlass = (y) => { const last = [...G.projects].filter((p) => p.from.slice(0, 4) <= y).sort((a, b) => commitsBy(b, lastDay(y)) - commitsBy(a, lastDay(y)))[0]; return { key: 'year' + y, name: `The table in ${y}`, text: `${G.num(D.years[y])} contributions that year, ${G.num(D.priv[y])} of them private.`, facts: `Biggest so far: ${last.name}`, p: last, open: (from) => openProject(last, from) }; };
+function goTo(y) { markYear(y); when = lastDay(y); privateNow = G.at(y).private; setTable(); glass(yearGlass(y)); wake(); }
 let playing = false, playedFor = 0, wholeDay = '';
 const YEARS_LAST = 12; // seconds for all years
 function stopYears() { playing = false; $('play').setAttribute('aria-pressed', 'false'); $('play').textContent = 'Play the years'; }
-$('play').onclick = () => { if (playing) { stopYears(); goTo(G.now); return; } playing = true; playedFor = 0; wholeDay = ''; $('play').setAttribute('aria-pressed', 'true'); $('play').textContent = 'Stop'; table.wake(); };
+$('play').onclick = () => { if (playing) { stopYears(); goTo(G.now); return; } leaveCard(); feature([]); playing = true; playedFor = 0; wholeDay = ''; $('play').setAttribute('aria-pressed', 'true'); $('play').textContent = 'Stop'; showTable(0.55); wake(); };
 function tickYears(dt) {
   playedFor += dt; const at = playedFor / YEARS_LAST * G.years.length, i = Math.min(G.years.length - 1, Math.floor(at)), y = G.years[i];
   if (at >= G.years.length) { stopYears(); goTo(G.now); return; }
@@ -1154,10 +1402,17 @@ function tickYears(dt) {
   if (day === wholeDay) return; wholeDay = day; when = day; privateNow = (i ? G.at(G.years[i - 1]).private : 0) + D.priv[y] * part; setTable();
 }
 
-/* ==== the demo of a new commit ==== */
+/* ==== what one new commit does ==== */
 const newest = [...G.projects].sort((a, b) => b.to.localeCompare(a.to) || b.n - a.n)[0];
-$('demo').onclick = () => { if (demo.t < 1) return; stopYears(); if (skill && skill !== newest.lang) pickSkill(''); if (year !== G.now) goTo(G.now); demo.o = things.find((o) => o.p === newest || o.p?.id === newest.id); demo.t = G.calm.matches ? 0.99 : 0; table.wake(); };
-function landed() { const o = demo.o; o.kick = 1; o.lit = 1.6; o.size = 1.35; o.down = 0; sound.chime(4, true); glass({ ...thingGlass(o), key: 'demo' + performance.now(), text: 'A new commit landed here. The thing grows a little and is worth one point more.' }); }
+$('demo').onclick = () => {
+  if (demo.t < 1 || stunt) return; leaveCard(); stopYears(); if (skill && skill !== newest.lang) pickSkill(''); if (year !== G.now) goTo(G.now); demo.o = things.find((o) => o.p?.id === newest.id);
+  showTable().then(() => { demo.t = G.calm.matches ? 0.99 : 0; wake(); });
+};
+function landed() {
+  const o = demo.o; o.kick = 1; o.lit = 1.6; o.down = 0; sound.chime(4, true); feature([o], 3);
+  glass({ ...thingGlass(o), key: 'demo' + performance.now(), lang: '', text: 'A new commit landed here, so it grows a little.', facts: 'One new commit, one point more' });
+}
+G.crazy(goCrazy);
 
 /* ==== hands: keys, clicks, thumbs ==== */
 const spot = (e) => { const b = board.getBoundingClientRect(); return { x: (e.clientX - b.left) / geo.s, y: (e.clientY - b.top) / geo.s }; };
@@ -1188,9 +1443,8 @@ $('count').textContent = `${G.num(G.projects.length)} public projects with ${G.n
 board.setAttribute('aria-label', `Pinball table with ${G.num(G.projects.length)} projects. Space launches the ball, the left and right arrow keys move the flippers. All projects are listed below as text.`);
 G.list($('list')); document.querySelectorAll('.g-group').forEach((s, i) => s.style.setProperty('--lamp', paint(G.langs[i].name))); G.footer($('foot'));
 showScore(); showLaunch();
-let table = null;
 const inView = () => { const b = board.getBoundingClientRect(); return b.bottom > 80 && b.top < innerHeight - 80; };
-const begin = () => { table = G.stage(board, { draw }); table.start(); glass(thingGlass(things.find((o) => o.p?.id === newest.id))); fromAddress(); };
+const begin = () => { table = G.stage(board, { draw: (frame) => { painting = true; again = false; const moving = draw(frame); painting = false; return moving || again; } }); table.start(); showThing(things.find((o) => o.p?.id === newest.id)); fromAddress(); };
 Promise.race([Promise.all([document.fonts.load('40px "Titan One"'), document.fonts.load('600 14px Rubik')]), new Promise((done) => setTimeout(done, 1800))]).then(begin, begin);
 }
 </script>

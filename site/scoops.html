@@ -84,8 +84,8 @@
       .biscuit[aria-pressed='true'] { border-color: var(--choc-edge); background: linear-gradient(var(--choc-light), var(--choc) 55%); color: var(--icing); }
       .cherry { border-color: var(--wafer); background: linear-gradient(var(--cherry-light), var(--cherry) 55%); color: var(--white); }
 
-      #side { grid-area: 1 / 1; z-index: 1; justify-self: start; align-self: start; width: 392px; max-height: 100%; margin-left: var(--edge); padding: var(--s5) 0; display: grid; grid-template-rows: auto auto auto minmax(0, 1fr); gap: var(--s4); pointer-events: none; }
-      #side > * { pointer-events: auto; }
+      #side { grid-area: 1 / 1; z-index: 1; justify-self: start; align-self: start; width: 392px; max-height: 100%; margin-left: var(--edge); padding: var(--s5) 0; display: flex; flex-direction: column; gap: var(--s4); pointer-events: none; }
+      #side > * { flex: none; pointer-events: auto; }
       #sign { padding: var(--s4); }
       #sign h1 { font-size: var(--title); }
       #sign p { margin-top: var(--s2); }
@@ -96,7 +96,7 @@
       #private:active { transform: translateY(3px); }
       #private strong { grid-row: span 2; font: 400 var(--head) / 1 var(--display); font-variant-numeric: tabular-nums; }
       #private b { font-weight: 700; }
-      #proof { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: var(--s4); align-self: start; max-height: 100%; }
+      #side #proof { flex: 0 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: var(--s4); }
       #proof h2 { font-size: var(--lead); }
       #proof ul { list-style: none; margin-top: var(--s3); display: flex; flex-wrap: wrap; gap: var(--s2); }
       #proof button { min-height: 44px; padding: var(--s2) var(--s3); border: 2px solid var(--wafer); border-radius: 8px; background: var(--white); font-weight: 700; font-size: var(--small); line-height: 1.2; text-align: left; overflow-wrap: anywhere; }
@@ -120,11 +120,14 @@
       #langs [aria-pressed='true'] canvas { transform: translateY(-12px) scale(1.14); }
       #langs [aria-pressed='true'] span { background: var(--choc); color: var(--icing); }
 
-      #note { grid-area: 1 / 1; z-index: 1; justify-self: center; align-self: end; margin: 0 var(--s4) var(--s6); padding: var(--s2) var(--s4); max-width: 440px; border-radius: 14px; background: var(--night); color: var(--icing); text-align: center; }
+      #note { padding: var(--s3) var(--s4); border-radius: 14px; background: linear-gradient(var(--choc-light), var(--choc) 55%); box-shadow: 0 4px 0 var(--choc-edge), 0 8px 12px var(--shade); color: var(--icing); }
 
       #panel { grid-area: 1 / 1; z-index: 2; justify-self: end; align-self: center; width: 392px; max-height: calc(100% - 32px); margin-right: calc(var(--edge) + 96px + var(--s6)); padding: var(--s5); overflow: auto; overscroll-behavior: contain; }
       #panel:focus { outline: none; }
-      #panel .top { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: var(--s4); align-items: center; }
+      #panel .top { display: grid; grid-template-columns: 88px minmax(0, 1fr) 44px; gap: var(--s4); align-items: center; }
+      #panel .plain { grid-template-columns: minmax(0, 1fr) 44px; }
+      #panel .shut { align-self: start; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border: 2px solid var(--wafer); border-radius: 12px; background: var(--white); }
+      #panel .shut:hover { background: var(--icing-deep); }
       #panel canvas { width: 88px; height: 88px; }
       #panel h2 { font-size: var(--title); overflow-wrap: anywhere; }
       #panel p { margin-top: var(--s3); }
@@ -134,7 +137,7 @@
       #panel .links { margin-top: var(--s4); display: flex; flex-wrap: wrap; gap: var(--s3); }
       #panel .links a { display: inline-grid; place-items: center; color: inherit; }
       #panel .links a.cherry { color: var(--white); }
-      #panel .steps { margin-top: var(--s5); display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--s2); }
+      #panel .steps { margin-top: var(--s5); display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
       #panel .steps button { min-height: 44px; border: 2px solid var(--wafer); border-radius: 8px; background: var(--white); font-weight: 700; font-size: var(--small); }
       #panel .steps button:hover { background: var(--icing-deep); }
       #panel .steps button:disabled { opacity: 0.45; cursor: default; }
@@ -189,9 +192,22 @@
         #acts { grid-template-columns: 1fr; }
         #private { grid-template-columns: 1fr; }
         #private strong { grid-row: auto; margin-bottom: var(--s2); }
-        #panel { justify-self: center; align-self: end; margin: 0 var(--s4) var(--s4); width: min(480px, calc(100% - 32px)); }
+        #stage:has(#panel:not([hidden])) #proof { display: none; }   /* one board at a time */
       }
-      @media (max-width: 1280px) { #langs canvas { margin-top: 0; } #langs { padding-top: 0; border-top: 8px solid var(--wafer); } #langs button { flex: 0 0 96px; } #langs [aria-pressed='true'] canvas { transform: scale(1.12); } }
+      @media (min-width: 700px) and (max-width: 900px) and (min-height: 521px) {
+        /* tablet: the open board lies below everything else, the years move up beside the title */
+        #years { align-self: start; margin-top: var(--s5); }
+        #panel { justify-self: stretch; align-self: end; width: auto; margin: 0 var(--edge) var(--s5); display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--s6); align-content: start; }
+        #panel .top, #panel p { grid-column: 1 / -1; }
+        #panel:has(table) p { grid-column: 1; }
+        #panel table { grid-column: 2; grid-row: 2 / span 2; margin-top: 0; }
+        #panel th, #panel td { padding: var(--s1) 0; }
+        #panel dl { grid-row: span 2; align-content: start; }
+        #panel .steps { margin-top: var(--s3); align-self: end; }
+      }
+      @media (max-width: 1280px) { #langs canvas { margin-top: 0; } #langs { padding-top: 0; border-top: 8px solid var(--wafer); } #langs button { flex: 0 0 96px; } #langs [aria-pressed='true'] canvas { transform: scale(1.12); }
+        #langs::after { content: ''; position: sticky; z-index: 1; right: calc(-1 * var(--edge)); flex: 0 0 72px; margin-block: calc(-1 * var(--s3)); background: linear-gradient(var(--counter), var(--counter-deep)); -webkit-mask-image: linear-gradient(90deg, transparent, #000 75%); mask-image: linear-gradient(90deg, transparent, #000 75%); pointer-events: none; }   /* more cups follow */
+      }
       @media (max-width: 699px) {
         :root { --edge: var(--s4); --head: 32px; --title: 24px; }
         #climb { height: calc(100svh + 260vh); }
@@ -214,16 +230,25 @@
         #langs { grid-area: 4 / 1; justify-content: flex-start; gap: 0; padding: var(--s1) var(--s2) var(--s2); background: none; border: 0; }
         #langs button { flex: 0 0 82px; }
         #langs::before { display: none; }
-        #proof { grid-area: 1 / 1; z-index: 2; align-self: end; margin: 0 var(--s2) var(--s5); padding: var(--s2) var(--s3) var(--s3); max-height: 46%; border-width: 6px; }
-        #proof ul { margin-top: var(--s2); }
-        #note { margin-bottom: 96px; font-size: var(--small); }
+        #langs::after { background: var(--counter); }
+        #side #proof { grid-area: 1 / 1; z-index: 2; align-self: end; margin: 0 var(--s2) var(--s5); padding: var(--s2) 0 var(--s3); border-width: 6px; border-radius: 16px; display: grid; grid-template-columns: auto 1fr; column-gap: var(--s3); align-items: baseline; }
+        #proof h2 { padding-left: var(--s3); }
+        #proof p { font-size: var(--small); }
+        #proof ul { grid-column: 1 / -1; min-width: 0; margin-top: var(--s2); padding: 0 var(--s3) 2px; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior: contain; scrollbar-width: none; }
+        #proof li { flex: none; }
+        /* a message takes the place of the title for a moment, so it never lies on the ice cream */
+        #note { grid-area: 1 / 1; z-index: 2; align-self: start; margin: var(--s2); padding: var(--s3) var(--s4); font-size: var(--small); text-align: center; }
+        #stage:has(#note:not([hidden])) #sign { visibility: hidden; }
         #panel { grid-area: 1 / 1 / 5 / 2; align-self: end; margin: 0 var(--s2) var(--s2); width: auto; justify-self: stretch; padding: var(--s4); max-height: 64%; }
-        #panel .top { grid-template-columns: 64px minmax(0, 1fr); }
+        #panel .top { grid-template-columns: 64px minmax(0, 1fr) 44px; gap: var(--s3); }
+        #panel .plain { grid-template-columns: minmax(0, 1fr) 44px; }
+        #panel .more { display: none; }
         #panel canvas { width: 64px; height: 64px; }
         #panel p { margin-top: var(--s2); }
         #panel dl { margin-top: var(--s2); }
         #panel .links { margin-top: var(--s3); gap: var(--s2); }
-        #panel .links .biscuit { padding: var(--s2) var(--s3); }
+        #panel .links .biscuit { flex: 1 1 0; padding: var(--s2) var(--s3); }
+        #panel th, #panel td { padding: var(--s1) 0; }
         #panel .steps { margin-top: var(--s3); }
         #all { padding-block: var(--s7); }
         .g-group ul { grid-template-columns: 1fr; }
@@ -234,28 +259,40 @@
         #years .biscuit { min-height: 48px; }
       }
       @media (min-width: 700px) and (max-height: 520px) {
+        /* phone on its side */
         :root { --title: 20px; --head: 28px; }
-        #side { width: 260px; gap: var(--s2); padding: var(--s2) 0; }
+        #side { width: 284px; gap: var(--s2); padding: var(--s2) 0; }
         #sign { padding: var(--s1) var(--s3); border-width: 6px; }
-        #sign p { display: none; }
-        #acts { grid-template-columns: 1fr 1fr; gap: var(--s2); }
+        #sign h1 { white-space: nowrap; }
+        #lead { display: none; }
+        #sign p { margin-top: 0; font-size: var(--small); }
+        #acts { grid-template-columns: 1fr 1.2fr; gap: var(--s2); }
         #acts .biscuit { padding: var(--s1); font-size: var(--small); }
         #private { padding: var(--s1) var(--s3); font-size: var(--small); grid-template-columns: auto 1fr; }
         #private strong { grid-row: span 2; margin-bottom: 0; }
+        #note { padding: var(--s2) var(--s3); font-size: var(--small); }
+        #side #proof { padding: var(--s2) var(--s3); border-width: 6px; }
         #years { flex-direction: row; flex-wrap: wrap-reverse; width: 152px; }
         #years .biscuit { width: 72px; min-height: 44px; padding: 0; border-width: 3px; }
         #years b { font-size: var(--body); }
         #years span { display: none; }
         #years [aria-pressed='true'] { transform: none; }
-        #langs canvas { display: none; }
         #langs { padding: var(--s1) var(--edge); }
-        #langs button { align-items: center; }
-        #panel { justify-self: start; align-self: start; width: 356px; margin: var(--s1) 0 0 var(--s4); padding: var(--s2) var(--s3); max-height: calc(100% - 12px); }
-        #panel .links .biscuit { min-height: 44px; padding: var(--s1) var(--s3); }
-        #panel .top { grid-template-columns: 48px minmax(0, 1fr); }
+        #langs button { flex: 0 0 auto; padding-right: var(--s3); grid-auto-flow: column; align-items: center; }
+        #langs canvas { width: 40px; height: 40px; }
+        #langs::after { margin-block: calc(-1 * var(--s1)); }
+        #panel { justify-self: start; align-self: start; width: 420px; margin: var(--s1) 0 0 var(--s4); padding: var(--s2) var(--s3); max-height: calc(100% - 12px); border-width: 6px; }
+        #panel .top { grid-template-columns: 48px minmax(0, 1fr) 44px; align-items: center; }
+        #panel .plain { grid-template-columns: minmax(0, 1fr) 44px; }
         #panel canvas { width: 48px; height: 48px; }
-        #panel p, #panel dl, #panel .links, #panel .steps { margin-top: var(--s2); }
-        #panel dl { gap: 0 var(--s4); font-size: var(--small); line-height: 1.35; }
+        #panel .more { display: none; }
+        #panel p, #panel dl, #panel .links, #panel .steps, #panel table { margin-top: var(--s2); }
+        #panel p, #panel table { font-size: var(--small); line-height: 1.35; }
+        #panel th, #panel td { padding: 2px 0; }
+        #panel dl { grid-template-columns: auto auto auto 1fr; gap: 0 var(--s3); font-size: var(--small); line-height: 1.35; }
+        #panel dd:first-of-type { grid-column: 2 / -1; width: 0; min-width: 100%; }
+        #panel .links { flex-wrap: nowrap; gap: var(--s2); }
+        #panel .links .biscuit { flex: 1 1 0; min-height: 44px; padding: 0 var(--s2); border-width: 3px; border-radius: 12px; font-size: var(--small); }
       }
       @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
     </style>
@@ -276,10 +313,10 @@
               <button type="button" id="demo" class="biscuit">Play single commit</button>
             </div>
             <button type="button" id="private"></button>
+            <p id="note" role="status" hidden></p>
             <section id="proof" class="board" aria-live="polite" hidden></section>
           </div>
           <div id="years" role="group" aria-label="Years"></div>
-          <p id="note" role="status" hidden></p>
           <aside id="panel" class="board" role="dialog" aria-labelledby="panel-name"></aside>
           <div id="langs" role="group" aria-label="Skills"></div>
         </div>
@@ -346,6 +383,7 @@
     for (const s of tower) s.d = across(s.p.n + s.spoons) * 1.06;      // the golden bell: the scoop and its caramel together
   }
   const lastOf = (year) => { let at = -1; for (const s of tower) if (s.year <= year) at = s.i; return at; };
+  const bestOf = (year) => { const own = tower.filter((s) => s.year === year); return own.length ? own.reduce((a, b) => (b.p.n > a.p.n ? b : a)).i : Math.max(0, lastOf(year)); };
 
   /* ---- iced biscuits: every project carries one that fits what it does ----
      shape = the biscuit, icing = its colour, lines = piped sugar [path, colour, width], fills = flat sugar [path, colour] */
@@ -700,12 +738,14 @@
 
   /* ---- where everything stands: the tower winds away into the distance, above and below you ---- */
   const cam = { c: -0.4, to: -0.4, v: 0 };
-  const view = { W: 0, H: 0, px: 1, z: 1, fx: 0, fy: 0, phone: false, left: 0, right: 0, top: 8, low: 8, free: null, room: [0, 0], aside: 0 };   // left, right, top, low: what the boards cover. room, free: what an open panel leaves, and its middle
+  // left, right, top, low: what the boards cover, leftEnd and rightEnd: how far down they reach. room, free: what an open panel leaves at its side, and the middle of it.
+  // floor: where a board from below begins, as a part of the height. thin: 1 while a skill is chosen and all caramel is only a film
+  const view = { W: 0, H: 0, px: 1, z: 1, fx: 0, fy: 0, phone: false, left: 0, right: 0, top: 8, low: 8, free: null, room: [0, 0], leftEnd: 0, rightEnd: 0, aside: 0, floor: 1, floorTo: 1, thin: 0 };
   let shown = N;                                   // how many scoops stand there now (fewer only while the years are played)
   const heights = new Float32Array(N + 1);         // the middle of each scoop; the last one is the very top
-  const wide = (s) => mix(mix(s.w, Math.max(s.w * 1.15, 235), s.out), s.w * 0.66, s.small), tall = (s) => mix(1, 0.34, s.small);
-  const gold = (s) => clamp((s.d / s.w - 1.1) / 0.3);          // 0: a thin sauce that only drips out below the scoop, 1: a heavy bell around it
-  const bell = (s) => Math.max(mix(s.w, s.d, gold(s)) * mix(1, 0.72, s.small), wide(s)) * mix(0.8, 1, s.slabIn);
+  const wide = (s) => s.w * mix(1 + 0.16 * s.out, 0.7, s.small), tall = (s) => mix(1, 0.05, s.small);   // small: pressed as flat as a wafer
+  const gold = (s) => clamp((s.d / s.w - 1.1) / 0.3) * (1 - view.thin);   // 0: a thin sauce that only drips out below the scoop, 1: a heavy bell around it
+  const bell = (s) => Math.max(mix(s.w, s.d, gold(s)) * (1 - 0.3 * s.small), wide(s)) * mix(0.8, 1, s.slabIn) * (1 - 0.22 * view.thin);
   function stack() {
     let h = 0, below = 0;                          // the lower edge of each bell hangs over the top of the scoop below it
     for (const s of tower) {
@@ -715,36 +755,42 @@
     heights[N] = h + 0.95 * below;
   }
   const heightAt = (c) => { if (c <= 0) return heights[0] + c * 150; const i = Math.min(N - 1, Math.floor(c)); return mix(heights[i], heights[i + 1] ?? heights[i], c - i); };
-  const rails = [{ sign: -1, pts: [], calm: 0.06 }, { sign: 1, pts: [], calm: 0.20 }];   // calm: how long the way stays straight
+  const scoopAt = (h) => { let i = 0; while (i < N - 1 && heights[i + 1] <= h) i++; return i + (h - heights[i]) / Math.max(1, heights[i + 1] - heights[i]); };   // the other way round
+  const rails = [{ sign: -1, pts: [] }, { sign: 1, pts: [] }];   // the way up and the way down. calm: how long it stays straight, b: how long the scoops keep their true size
   const STEP = 12;
   const depth = (rail, x) => (x < rail.b ? [x, 1] : [rail.b + rail.a * Math.log(1 + (x - rail.b) / rail.a), rail.a / (rail.a + x - rail.b)]);
   function lay(rail, reach, space, bend) {         // bend the way so that all of the tower fits into the picture
     const n = Math.ceil(depth(rail, reach)[0] / STEP) + 2, lead = 0.10 * rail.sign * bend, wave = view.H * (view.phone ? 0.78 : 1.15);
     const run = (much, keep) => {
-      let x = view.fx, y = view.fy;
+      let x = view.fx, y = view.fy, far = 0;
       for (let k = 0; k < n; k++) {
-        const L = k * STEP, grow = ease(clamp((L - view.H * rail.calm) / (view.H * 0.46))), turn = lead * (1 - grow) + much * grow * Math.sin((L - view.H * rail.calm) / wave * 6.2832 + 0.2 + view.wind) * bend;
+        const L = k * STEP, grow = ease(clamp((L - rail.calm) / (view.H * 0.34))), turn = lead * (1 - grow) + much * grow * Math.sin((L - rail.calm) / wave * 6.2832 + 0.2 + view.wind) * bend;
         if (keep) rail.pts[k] = [x, y, turn];
-        x += Math.sin(turn) * STEP; y += rail.sign * Math.cos(turn) * STEP;
+        x += Math.sin(turn) * STEP; y += rail.sign * Math.cos(turn) * STEP; far = Math.max(far, rail.sign * (y - view.fy));
       }
-      return Math.abs(y - view.fy);
+      return far;
     };
     let lo = 0.12, hi = 2.1; if (run(lo) <= space) hi = lo; else for (let k = 0; k < 8; k++) { const m = (lo + hi) / 2; if (run(m) > space) lo = m; else hi = m; }
     run(hi, true);
+    // the boards at the sides stay free: a bend that would run under them is pressed together
+    const rim = view.phone ? 24 : Math.min(72, (view.W - view.left - view.right) * 0.2), from = view.left + rim, to = view.W - view.right - rim, pts = rail.pts.slice(0, n), over = Math.max(1, (Math.max(...pts.map((p) => p[0])) - view.fx) / (to - view.fx)), under = Math.max(1, (view.fx - Math.min(...pts.map((p) => p[0]))) / (view.fx - from));
+    if (over > 1 || under > 1) for (const p of pts) { const k = p[0] > view.fx ? over : under; p[0] = view.fx + (p[0] - view.fx) / k; p[2] = Math.atan2(Math.sin(p[2]) / k, Math.cos(p[2])); }
   }
   function place(h) {
     const d = (h - view.at) * view.z, rail = rails[d < 0 ? 1 : 0], [L, f] = depth(rail, Math.abs(d)), k = Math.min(rail.pts.length - 2, L / STEP), i = Math.floor(k), a = rail.pts[i], b = rail.pts[i + 1], t = k - i;
     return { x: mix(a[0], b[0], t), y: mix(a[1], b[1], t), turn: mix(a[2], b[2], t) * (d < 0 ? -1 : 1), f, z: f * view.z };
   }
+  const BIGGEST = Math.max(...tower.map((s) => s.d));
   function aim() {
     const { W, H } = view, up = clamp(cam.c / (N - 1)); stack();
-    let step = 0, disc = 0, sum = 0;
-    for (let i = Math.max(0, Math.floor(cam.c) - 3); i <= Math.min(N - 1, Math.floor(cam.c) + 5); i++) { const m = Math.exp(-((i - cam.c - 0.6) ** 2) / 5); step += m * ((heights[i + 1] ?? 0) - (heights[i - 1] ?? 0)) / 2; disc += m * bell(tower[i]); sum += m; }
-    view.z = Math.min((H * mix(0.215, 0.27, up)) / (step / sum), (view.phone ? W * 0.86 : Math.min(W * 0.29, (W - view.left - view.right) * 0.8)) / (disc / sum), 2.6);
-    view.z *= 1 - 0.34 * tower.reduce((a, s) => a + s.small, 0) / N;
-    view.at = heightAt(cam.c); view.wind = up * 2.2; const usual = view.phone ? W / 2 : Math.max(W / 2, view.left + Math.min(260, (W - view.left - view.right) / 2)); view.fx = mix(usual, view.free ?? usual, view.aside); view.fy = H * mix(0.67, 0.40, ease(clamp(up * 1.5)));
-    rails[0].b = H * 0.27; rails[0].a = H * 0.19; rails[1].b = H * 0.30; rails[1].a = H * 0.22;
-    lay(rails[0], (heights[N] - view.at) * view.z, view.fy - Math.max(view.top, H * 0.06), 1); lay(rails[1], (view.at + 200) * view.z, H * 1.02 - view.fy, up > 0.5 ? -1 : -1);
+    let size = 0, sum = 0;                         // the zoom follows the scoops around only a little: twice as big must look about twice as big anywhere on the tower
+    for (const s of tower) { const m = Math.exp(-((s.i - cam.c - 0.6) ** 2) / 30) * (1 - s.small); size += m * bell(s); sum += m; }
+    const floor = H * view.floor, high = Math.max(H * 0.62, Math.min(H, 310)), across = view.phone ? W * 0.78 : Math.min(W * 0.29, (W - view.left - view.right) * 0.8);
+    view.z = (Math.min(mix(high, Math.min(high, (floor - view.top) * 0.72), view.thin), across) / BIGGEST) * (BIGGEST / Math.max(size / sum, 1)) ** 0.3 * mix(1, 0.84, view.thin);
+    view.at = heightAt(cam.c); view.wind = up * 2.2; const usual = view.phone ? W * 0.44 : Math.max(W > 900 ? W / 2 : 0, view.left + Math.min(260, (W - view.left - view.right) * 0.44)); view.fx = mix(usual, view.free ?? usual, view.aside);
+    const covered = clamp((1 - view.floor) / 0.15); view.fy = mix(H * mix(0.67, 0.42, ease(clamp(up * 1.5))), mix(view.top, floor, 0.55), Math.max(covered, view.thin));
+    rails[0].b = view.fy * 0.72; rails[0].calm = view.fy * mix(0.26, 0.45, view.thin); rails[0].a = H * 0.20; rails[1].b = (floor - view.fy) * 0.85; rails[1].calm = (floor - view.fy) * mix(0.45, 0.65, view.thin); rails[1].a = H * 0.22;
+    lay(rails[0], (heights[N] - view.at) * view.z, view.fy - Math.max(view.top, H * 0.06), 1); lay(rails[1], (view.at + 200) * view.z, H * 1.02 - view.fy, -1);
   }
 
   /* ---- the world around it ---- */
@@ -847,7 +893,9 @@
     if (cone.y < view.H + cw * 3 && cw > 0.6) { c.save(); c.translate(cone.x, cone.y); c.rotate(-cone.turn); c.drawImage(world.cone, -1.1 * cw, -0.15 * cw, 2.2 * cw, 2.8 * cw); c.restore(); }
     for (const s of all) {
       const { x, y, r, t } = s.m, turn = s.m.turn * 0.8 + s.turn * (1 - s.small) * (1 - s.out) + ((tower[s.i + 1]?.x ?? s.x) - (tower[s.i - 1]?.x ?? 0)) * 0.42 + s.spin, q = 1 + s.q;
-      s.m.lean = turn; c.save(); c.translate(x, y); c.rotate(turn); c.translate(0, 0.62 * r * t); c.scale(1 / Math.sqrt(Math.max(0.5, q)), t * q); c.translate(0, -0.62 * r);
+      s.m.lean = turn; c.save(); c.translate(x, y); c.rotate(turn);
+      if (t < 0.2) { paintWafer(c, s, r, t); c.restore(); spots.push({ s, x, y, r, t }); continue; }
+      c.translate(0, 0.62 * r * t); c.scale(1 / Math.sqrt(Math.max(0.5, q)), t * q); c.translate(0, -0.62 * r);
       if (s.slabIn > 0.02) {                       // the caramel stands behind its scoop and runs down over the one below
         const w = bell(s) * s.m.z * 1.15, g = gold(s), up = s.i === N - 1 ? -w * 0.16 : mix(-0.15 * r, w * 0.05, g);
         put(c, s.gold, s.i * 2 + 1, -s.out * s.side * r * 0.62 - w / 2, -up - (w * 1.05) / 2.3, w, w, px);
@@ -858,6 +906,12 @@
       c.restore(); spots.push({ s, x, y, r, t });
     }
   }
+  function paintWafer(c, s, r, t) {                // a scoop that is pressed flat: a thin disc of its flavour on a film of caramel
+    const w = r * 0.62, h = Math.max(2.4, r * t * 1.7), { base } = s.taste;
+    c.fillStyle = '#b5700f'; c.beginPath(); c.roundRect(-w * 1.06, -h * 0.1, w * 2.12, h * 0.9, h * 0.45); c.fill();
+    c.fillStyle = css(base.map((v) => v * v * 0.9)); c.beginPath(); c.roundRect(-w, -h * 0.6, w * 2, h, h * 0.5); c.fill();
+    c.fillStyle = css(base); c.beginPath(); c.roundRect(-w, -h * 0.6, w * 1.7, h * 0.55, h * 0.27); c.fill();
+  }
   function paintCrown(c, r) {                      // whipped cream and a cherry on the newest scoop
     const w = r * 1.5; c.drawImage(world.crown, -w / 2, -r * 0.62 - w * 0.86, w, w);
     if (!cherry) c.drawImage(world.cherry, -r * 0.30, -r * 0.62 - w * 0.86 - r * 0.36, r * 0.62, r * 0.62);
@@ -866,32 +920,51 @@
   /* ---- little paper flags with the names ---- */
   const FONT = "'Albert Sans', system-ui, sans-serif", sizes = new Map();
   const widthOf = (c, text, font) => { const key = font + text; if (!sizes.has(key)) { c.font = font; sizes.set(key, c.measureText(text).width); } return sizes.get(key); };
-  function flagOf(c, s, strong) {                  // the flag goes to the side where it covers less of the other scoops
-    const low = view.phone || view.H < 420, big = low ? 14 : 16, sub = 13, note = s.plus ? `${s.p.n} + 1 commits` : G.many(s.p.n, 'commit'), { x, y, r } = s.m;
-    const w = Math.max(widthOf(c, s.p.name, `700 ${big}px ${FONT}`), widthOf(c, note, `500 ${sub}px ${FONT}`)) + 26, h = low ? 42 : 48;
-    const [from, to] = !card.hidden && view.free !== null ? view.room : [view.left, view.W - view.right], lo = from + 20, hi = Math.max(lo, to - w - 20), top = Math.min(view.H - h - 8, Math.max(8, y - h * 0.62)), away = Math.max(r * 0.95, 14) + 16;
-    const at = (side) => Math.max(lo, Math.min(hi, side > 0 ? x + away : x - away - w));
-    const cost = (side) => { const fx = at(side); let sum = (side === s.side ? 0 : 1600) + (side === (s.flag ?? s.side) ? 0 : 500); for (const o of spots) if (o.r > 12) sum += Math.max(0, Math.min(fx + w, o.x + o.r) - Math.max(fx, o.x - o.r)) * Math.max(0, Math.min(top + h, o.y + o.r * 0.8) - Math.max(top, o.y - o.r * 0.8)); return sum; };
-    const side = (s.flag = cost(1) <= cost(-1) ? 1 : -1);
-    return { s, side, x: strong && r < 20 ? clamp(x + 18, 20, view.W - w - 20) : at(side), y: top, w, h, big, sub, note };
+  function shorten(c, text, font, room) { if (widthOf(c, text, font) <= room) return text; let n = text.length - 1; while (n > 3 && widthOf(c, text.slice(0, n) + '…', font) > room) n--; return text.slice(0, n).trimEnd() + '…'; }
+  const cross = (ax, ay, aw, ah, bx, by, bw, bh) => Math.max(0, Math.min(ax + aw, bx + bw) - Math.max(ax, bx)) * Math.max(0, Math.min(ay + ah, by + bh) - Math.max(ay, by));
+  function flagsOf(c, s) {                         // the places for a flag, the best first: beside the scoop or below it. A long name is cut, a scoop is not covered
+    const low = view.phone || view.H < 420 || view.W <= 900, big = low ? 14 : 16, sub = 13, note = s.plus ? `${s.p.n} + 1 commits` : G.many(s.p.n, 'commit'), { x, y, r } = s.m, bold = `700 ${big}px ${FONT}`;
+    const least = widthOf(c, note, `500 ${sub}px ${FONT}`) + 26, full = Math.max(widthOf(c, s.p.name, bold) + 26, least), h = low ? 42 : 48, TAIL = low ? 9 : 12;
+    const [from, to] = !card.hidden && view.free !== null ? view.room : [view.left, view.W - view.right], bottom = Math.min(view.H - view.low, view.H * view.floor - 12), ways = [], open = card.hidden || view.free === null;
+    const span = (top) => [(open && top > view.leftEnd ? 0 : from) + (view.phone ? 4 : 20) + TAIL, (open && top > view.rightEnd ? view.W : to) - (view.phone ? 4 : 20) - TAIL];   // below the boards the sky is free
+    for (const side of [1, -1]) for (const up of r > 60 ? [0, 0.8 * r] : [0]) {   // a big scoop has room at its shoulder
+      const top = clamp(y - up - h * 0.62, view.top + 4, Math.max(view.top + 4, bottom - h - 4)), near = Math.max(0, top - y, y - top - h), away = Math.max(Math.sqrt(Math.max(0, r * r - near * near)), 14) + 10;
+      const [lo, hi] = span(top), w = Math.min(full, side > 0 ? hi - x - away : x - away - lo); if (w >= least) ways.push({ side, w, x: side > 0 ? x + away : x - away - w, y: top, pole: [x + side * Math.min(r * 0.7, 60), y - up * 0.6 + 6], extra: up ? 900 : 0 });
+    }
+    { const side = s.side, top = Math.min(bottom - h - 4, y + r * 0.86 + 6), [lo, hi] = span(top), w = Math.min(full, hi - lo); ways.push({ side, w, x: clamp(x - w / 2, lo, hi - w), y: top, pole: [x - side * w * 0.3, y + r * 0.5], extra: 6000, below: true }); }
+    for (const f of ways) {
+      f.covers = 0; for (const o of spots) if (o.r > 5) f.covers += cross(f.x, f.y, f.w, h, o.x - o.r, o.y - o.r * 0.8 * o.t, o.r * 2, o.r * 1.6 * o.t) * (o.s === s ? 4 : 1);
+      f.cost = f.covers + (f.side === s.side ? 0 : 1200) + (f.side === (s.flag ?? s.side) ? 0 : 500) + f.extra + (full - f.w) * (low ? 40 : 120);
+      Object.assign(f, { s, h, TAIL, narrow: low, big, sub, note, name: shorten(c, s.p.name, bold, f.w - 25) });
+    }
+    return ways.sort((a, b) => a.cost - b.cost);
   }
   function paintFlag(c, f) {
-    const { s, side, x, y, w, h } = f, px = s.m.x + side * Math.min(s.m.r * 0.7, 60), py = s.m.y + 6, base = side > 0 ? x + 5 : x + w - 5;
+    const { s, side, x, y, w, h, pole: [px, py] } = f, base = side > 0 ? x + 5 : x + w - 5;
     c.lineCap = 'round'; c.strokeStyle = 'rgb(50 8 40 / .3)'; c.lineWidth = 5; c.beginPath(); c.moveTo(px + 2, py + 3); c.lineTo(base + 2, y + 6); c.stroke();
     c.strokeStyle = '#c98f4e'; c.lineWidth = 4; c.beginPath(); c.moveTo(px, py); c.lineTo(base, y + 2); c.stroke();
-    const cloth = () => { const tail = side > 0 ? x + w + 12 : x - 12, inner = side > 0 ? x + w : x, start = side > 0 ? x : x + w; c.beginPath(); c.moveTo(start, y); c.quadraticCurveTo((start + inner) / 2, y + 5, tail, y - 1); c.lineTo(inner, y + h / 2); c.lineTo(tail, y + h - 1); c.quadraticCurveTo((start + inner) / 2, y + h + 5, start, y + h); c.closePath(); };
+    const cloth = () => { const tail = side > 0 ? x + w + f.TAIL : x - f.TAIL, inner = side > 0 ? x + w : x, start = side > 0 ? x : x + w; c.beginPath(); c.moveTo(start, y); c.quadraticCurveTo((start + inner) / 2, y + 5, tail, y - 1); c.lineTo(inner, y + h / 2); c.lineTo(tail, y + h - 1); c.quadraticCurveTo((start + inner) / 2, y + h + 5, start, y + h); c.closePath(); };
     c.save(); c.translate(3, 6); cloth(); c.fillStyle = 'rgb(44 6 44 / .30)'; c.fill(); c.restore();
     cloth(); c.fillStyle = '#fff8ee'; c.fill(); c.fillStyle = css(s.taste.base); c.fillRect(side > 0 ? x : x + w - 7, y, 7, h); c.strokeStyle = 'rgb(120 60 60 / .35)'; c.lineWidth = 1; cloth(); c.stroke();
     c.textBaseline = 'alphabetic'; c.textAlign = 'left'; const tx = side > 0 ? x + 15 : x + 8;
-    c.fillStyle = '#3a0f33'; c.font = `700 ${f.big}px ${FONT}`; c.fillText(s.p.name, tx, y + h * 0.46); c.fillStyle = '#6d3a5c'; c.font = `500 ${f.sub}px ${FONT}`; c.fillText(f.note, tx, y + h * 0.82);
+    c.fillStyle = '#3a0f33'; c.font = `700 ${f.big}px ${FONT}`; c.fillText(f.name, tx, y + h * 0.46); c.fillStyle = '#6d3a5c'; c.font = `500 ${f.sub}px ${FONT}`; c.fillText(f.note, tx, y + h * 0.82);
   }
+  // the caramel and the scoops above hang over a scoop: how much of it can still be seen?
+  const hides = (o, px, py) => {
+    const a = -(o.s.m.lean ?? 0), dx = px - o.x, dy = py - o.y, u = Math.cos(a) * dx - Math.sin(a) * dy, v = Math.sin(a) * dx + Math.cos(a) * dy, w = (bell(o.s) * o.s.m.z) / 2;
+    return Math.hypot(u, v) < o.r * 0.9 || (gold(o.s) > 0.3 && Math.hypot(u, Math.min(0, v)) < w * 0.94 && v < w * 0.58);
+  };
+  const seen = (s) => { const above = spots.filter((o) => o.s.i > s.i && o.t > 0.2), { x, y, r } = s.m; return [[0, 0], [-0.5, 0.2], [0.5, 0.2], [-0.3, 0.6], [0.3, 0.6], [0, 0.4]].filter(([u, v]) => y + v * r < view.H * view.floor - 6 && !above.some((o) => hides(o, x + u * r, y + v * r))).length >= 3; };
   let flags = [];
   function paintFlags(c) {
-    flags = []; const clear = (f) => f.y > view.top && f.y + f.h < view.H - view.low && flags.every((o) => f.x > o.x + o.w + 10 || o.x > f.x + f.w + 10 || f.y > o.y + o.h + 8 || o.y > f.y + f.h + 8);
-    if (over && over.m && !held) flags.push(flagOf(c, over, true));
-    const list = tower.filter((s) => s.m && s !== over && !s.fall && (lang ? s.p.lang === lang : s.m.r > (view.phone ? 24 : 27)) && s.m.r > 9 && s.m.y > 0 && s.m.y < view.H);
+    flags = []; const bottom = Math.min(view.H - view.low, view.H * view.floor - 12), apart = (f, o, dx, dy) => f.x > o.x + o.w + dx || o.x > f.x + f.w + dx || f.y > o.y + o.h + dy || o.y > f.y + f.h + dy;
+    const clear = (f) => f.y > view.top && f.y + f.h < bottom && flags.every((o) => apart(f, o, 26, 8)) && ants.every((a) => apart(f, { x: a.x - a.r, y: a.y - a.r, w: a.r * 2, h: a.r * 2 }, 12, 2));
+    const add = (s, must) => { const ways = flagsOf(c, s), f = ways.find((f) => clear(f) && (must || (f.narrow ? f.covers < 2600 : f.covers < 800 && !f.below))) ?? (must ? ways[0] : null); if (f) { s.flag = f.side; flags.push(f); } };
+    if (over && over.m && !held) add(over, true);
+    // only scoops that can be seen and are big enough to be recognised
+    const list = tower.filter((s) => s.m && s !== over && !s.fall && (!lang || s.p.lang === lang) && s.m.r >= 25 && s.m.y > view.top + s.m.r * 0.2 && s.m.y < bottom - s.m.r * 0.2);
     list.sort((a, b) => (b === chosen) - (a === chosen) || Math.abs(a.i - cam.c - 0.4) - Math.abs(b.i - cam.c - 0.4));
-    for (const s of list) { const f = flagOf(c, s); if (clear(f)) flags.push(f); if (flags.length > (view.H < 420 ? 1 : view.phone ? 5 : 8)) break; }
+    for (const s of list) { if (seen(s)) add(s, s === chosen); if (flags.length > (view.H < 420 ? 2 : view.phone ? 4 : 8)) break; }
     for (const f of [...flags].reverse()) paintFlag(c, f);
   }
 
@@ -912,10 +985,15 @@
   function paintAnts(c) {
     const size = clamp(view.H * 0.055, 26, 44), team = [], flying = tower.findIndex((s) => s.fall), top = flying < 0 ? shown : flying; if (top < 3) return;
     for (let k = 0; k < 3; k++) {
-      const at = Math.min(cam.c + 1.5 - k * 0.62, top - 0.55 - k * 0.45), i = clamp(Math.round(at), 0, N - 1), s = tower[i]; if (!s.m) return;
-      const off = at - i, r = s.m.r, edge = -1, bend = Math.sqrt(1 - clamp(Math.abs(off) * 1.2, 0, 0.9) ** 2), w = s.d > s.w * 1.4 ? (bell(s) * s.m.z) / 2 : r;
-      const lx = edge * w * bend * 0.97 - s.out * s.side * r * 0.62, ly = -off * r * 1.3, a = s.m.lean, swing = fright * Math.sin(clock * 5 + k) * 26;
-      team.push({ x: s.m.x + Math.cos(a) * lx - Math.sin(a) * ly - fright * 60 + swing, y: s.m.y + Math.sin(a) * lx + Math.cos(a) * ly + fright * (30 + k * 26), turn: a + off * 0.5 + fright * Math.sin(clock * 7 + k) * 1.4 });
+      const h = Math.min(heightAt(cam.c) + (view.H * 0.24) / view.z, heightAt(top - 0.55)) - (k * size * 2.4) / view.z, m = place(h), a = m.turn * 0.8, cs = Math.cos(a), sn = Math.sin(a), swing = fright * Math.sin(clock * 5 + k) * 26;
+      let edge = 0;                                // the left outline of the tower at this height
+      for (const { s, x, y, r, t } of spots) {
+        const u = (x - m.x) * cs + (y - m.y) * sn, v = (x - m.x) * sn - (y - m.y) * cs, w = (bell(s) * s.m.z) / 2;   // v: how far the ant is below the middle of this scoop
+        if (t < 0.2) { if (Math.abs(v) < 5) edge = Math.min(edge, u - r * 0.6); continue; }
+        if (Math.abs(v) < r * 0.95) edge = Math.min(edge, u - Math.sqrt(r * r - v * v) * 0.97);
+        if (gold(s) > 0.3 && v > -w * 0.9 && v < w * 0.45) edge = Math.min(edge, u - s.out * s.side * r * 0.62 - Math.sqrt(w * w - Math.min(0, v) ** 2) * 0.95);
+      }
+      team.push({ x: Math.max(size * 0.4, m.x + cs * edge) - fright * 60 + swing, y: m.y + sn * edge + fright * (30 + k * 26), turn: a + fright * Math.sin(clock * 7 + k) * 1.4 });
     }
     c.strokeStyle = '#fff3d6'; c.lineWidth = 2; c.beginPath(); c.moveTo(team[0].x, team[0].y);
     for (let k = 1; k < 3; k++) c.quadraticCurveTo((team[k - 1].x + team[k].x) / 2 - 16, (team[k - 1].y + team[k].y) / 2 + 12, team[k].x, team[k].y); c.stroke();
@@ -929,13 +1007,18 @@
   const FLY = 0.55;                                // seconds a scoop needs to land
   function nudge(i, side, down, reach = 3) { for (const s of tower) { const d = Math.abs(s.i - i); if (d < reach) { const k = 1 - d / reach; s.vx += side * k; s.vq -= down * k; } } }
   function springs(dt) {
-    let busy = 0; const n = Math.min(5, Math.max(1, Math.ceil(dt * 120))), h = Math.min(dt, 5 / 120) / n;
+    let busy = 0; const n = clamp(Math.ceil(dt * 60), 1, 5), h = Math.min(dt, 5 / 60) / n, hand = held?.item && !calm() ? held : null;
     for (let k = 0; k < n; k++) {
+      const far = tower.reduce((a, s) => Math.max(a, Math.abs(s.x)), 0), slow = mix(7, 1.3, clamp(far / 0.12));   // a big swing runs free, a small one comes to rest
       for (let i = 0; i < N; i++) {
         const s = tower[i], a = tower[i - 1], b = tower[i + 1];
-        s.vx += (-34 * s.x + 300 * ((a ? a.x : 0) - s.x + (b ? b.x - s.x : 0)) - 2.3 * s.vx) * h; s.vq += (-430 * s.q + 420 * ((a ? a.q : 0) - s.q + (b ? b.q - s.q : 0)) - 7 * s.vq) * h;
+        s.vx += (-34 * s.x + 120 * ((a ? a.x : 0) - s.x + (b ? b.x - s.x : 0)) - slow * s.vx) * h; s.vq += (-430 * s.q + 420 * ((a ? a.q : 0) - s.q + (b ? b.q - s.q : 0)) - 7 * s.vq) * h;
       }
-      for (const s of tower) { s.x = clamp(s.x + s.vx * h, -1.6, 1.6); s.q = clamp(s.q + s.vq * h, -0.45, 0.5); }
+      if (hand) for (const s of tower) {           // the hand holds one scoop, the ones around it come along, each a little less
+        const grip = Math.exp(-((s.i - hand.item.i) ** 2) / 14); if (grip < 0.02) continue;
+        const go = (hand.pull * grip - s.x) * Math.min(1, 16 * h) * grip; s.x += go; s.vx = mix(s.vx, go / h, grip);
+      }
+      for (const s of tower) { s.x = clamp(s.x + s.vx * h * (hand ? 0.3 : 1), -2.6, 2.6); s.q = clamp(s.q + s.vq * h, -0.45, 0.5); }
     }
     for (const s of tower) busy = Math.max(busy, Math.abs(s.x), Math.abs(s.vx) * 0.15, Math.abs(s.q) * 2, Math.abs(s.vq) * 0.1);
     return busy > 0.012;
@@ -953,6 +1036,7 @@
       if (s.warm !== hot) { const d = (hot > s.warm ? 1.1 : -0.55) * dt; s.warm = Math.abs(hot - s.warm) <= Math.abs(d) ? hot : s.warm + d; if (s.m) busy = true; }
       if (s.fall) { s.time += dt; const u = clamp(s.time / FLY); s.fall = u < 1 ? (3400 / view.z) * (1 - u ** 1.7) : 0; s.spin = (1 - u) * s.side * 2.4; s.slabIn = clamp((u - 0.5) * 2); busy = true; if (u >= 1) { s.spin = 0; s.vq -= 3.4; nudge(s.i - 1, s.side * 0.35, 2.4, 4); } }
     }
+    for (const [key, to] of [['floor', view.floorTo], ['thin', +!!lang]]) if (view[key] !== to) { view[key] = calm() ? to : toward(view[key], to, dt, 7); busy = true; }
     const aside = +(!card.hidden && view.free !== null); if (view.aside !== aside) { view.aside = calm() ? aside : toward(view.aside, aside, dt, 7); busy = true; }
     for (const thing of [spoon, cherry, cow]) if (thing) { thing.t += dt; thing.move(dt); busy = true; }
     fright = toward(fright, cow && cow.t > 3.1 && cow.t < 5 ? 1 : 0, dt, 5); if (fright) busy = true;
@@ -976,7 +1060,7 @@
   }
 
   /* ---- the climb: the place on the tower is the place on the page ---- */
-  const climb = $('#climb'), box = $('#stage'); let set = -1, owed = false, year = G.first;
+  const climb = $('#climb'), box = $('#stage'); let set = NaN, owed = false, year = G.first, long = 0, below = false;   // set: the place the page was put to, below: the visitor reads the list
   const span = () => Math.max(1, climb.offsetHeight - box.offsetHeight);
   const settle = () => { owed = false; set = Math.round(climb.offsetTop + ((cam.to - C0) / (C1 - C0)) * span()); scrollTo({ top: set, behavior: 'instant' }); };
   function climbTo(c, later) {                     // later: while something still moves the page keeps its place, it follows at the end
@@ -984,8 +1068,12 @@
     showYear(yearAt()); wake();
   }
   const yearAt = () => (cam.to >= N - 1.2 ? G.now : tower[clamp(Math.round(cam.to), 0, N - 1)].year);
+  function turned() {                              // the window has a new size: stay at the same scoop
+    if (span() === long) return false; const first = !long; long = span(); if (!first && !below) settle(); return true;
+  }
+  addEventListener('resize', turned);
   addEventListener('scroll', () => {
-    if (!stage) return; if (Math.abs(scrollY - set) < 2.5) return; set = -1; if (scrollY > climb.offsetTop + span() + 4 && cam.to === C1) return;
+    if (!stage || turned()) return; if (Math.abs(scrollY - set) < 2.5) return; set = NaN; below = scrollY > climb.offsetTop + span() + 4; if (below && cam.to === C1) return;
     if (playing || owed) return; loose = 0; cam.to = mix(C0, C1, clamp((scrollY - climb.offsetTop) / span())); showYear(yearAt()); wake();
   }, { passive: true });
   for (const kind of ['wheel', 'touchmove']) addEventListener(kind, () => { if (playing) stop(); if (owed && !held) { loose = 0; settle(); } }, { passive: true });
@@ -1013,7 +1101,7 @@
 
   /* ---- one commit, by spoon ---- */
   let noteTimer = 0;
-  function say(text, seconds = 5) { clearTimeout(noteTimer); $('#note').textContent = text; $('#note').hidden = !text; if (text) noteTimer = setTimeout(() => say(''), seconds * 1000); }
+  function say(text, seconds = 5) { clearTimeout(noteTimer); $('#note').textContent = text; $('#note').hidden = !text; makeRoom(); if (text) noteTimer = setTimeout(() => say(''), seconds * 1000); }
   $('#demo').onclick = () => {
     closeAll(); if (playing) stop(); const s = tower.reduce((a, b) => (b.p.to >= a.p.to ? b : a)); climbTo(Math.max(C0, s.i - 0.1)); if (spoon) spoon.end();
     say(`Example: one new commit is one more spoonful. It lands on ${s.p.name}, and the scoop grows.`);
@@ -1113,13 +1201,13 @@
     const p = at(e), dx = pointer ? p.x - pointer.x : 0, dy = pointer ? p.y - pointer.y : 0; pointer = p;
     if (held) {
       held.far += Math.abs(dx) + Math.abs(dy); const now = performance.now();
-      if (held.touch) { if (held.item && !calm()) nudge(held.item.i, dx * 0.06, 0, 5); }
-      else { const gain = dy / (view.H * 0.22); climbTo(cam.to + gain, true); held.speed = mix(held.speed, gain / Math.max(0.008, (now - held.time) / 1000), 0.35); held.time = now; if (held.item) nudge(held.item.i, dx * 0.030, 0, 5); }
+      held.pull = clamp((p.x - held.from) * 0.5 / (130 * view.z), -2.4, 2.4);
+      if (!held.touch) { const gain = clamp(scoopAt(heightAt(cam.to) + dy / view.z), C0, C1) - cam.to; climbTo(cam.to + gain, true); held.speed = mix(held.speed, gain / Math.max(0.008, (now - held.time) / 1000), 0.35); held.time = now; }
     } else if (over && !calm()) nudge(over.i, clamp(dx, -30, 30) * 0.022, 0, 2.5);
     wake();
   });
   canvas.addEventListener('pointerdown', (e) => {
-    if (e.button) return; pointer = at(e); over = find(pointer, 8); held = { far: 0, item: over, touch: e.pointerType !== 'mouse', speed: 0, time: performance.now() }; loose = 0;
+    if (e.button) return; pointer = at(e); over = find(pointer, 8); held = { far: 0, from: pointer.x, pull: 0, item: over, touch: e.pointerType !== 'mouse', speed: 0, time: performance.now() }; loose = 0;
     if (!held.touch) canvas.setPointerCapture(e.pointerId); if (playing) stop(); if (over && !calm()) { over.vq -= 3.2; nudge(over.i, 0, 1.4, 3); } canvas.classList.add('held'); wake();
   });
   const release = () => { if (held && !held.touch && held.far > 6 && performance.now() - held.time < 80 && !calm()) loose = clamp(held.speed, -26, 26); const was = held; held = null; canvas.classList.remove('held'); if (was?.touch) { pointer = over = null; } wake(); return was; };
@@ -1136,12 +1224,23 @@
   });
 
   /* ---- one panel for a project and for the private work ---- */
-  const card = $('#panel'), panel = G.panel(card, { onclose() { chosen = null; if (location.hash) history.replaceState(null, '', location.pathname + location.search); wake(); } });
-  function makeRoom() {                            // the tower steps to the middle of the space beside the open panel
-    const b = card.getBoundingClientRect(); view.free = null; if (view.phone || b.width > view.W / 2) return;
-    view.room = b.left > view.W / 2 ? [view.left, b.left] : [b.right, view.W - view.right]; view.free = Math.min(view.W * 0.62, (view.room[0] + view.room[1]) / 2); if (b.left > view.W / 2) view.free = Math.min(view.free, view.W / 2);
+  const card = $('#panel'), panel = G.panel(card, { onclose() { chosen = null; makeRoom(); if (location.hash) history.replaceState(null, '', location.pathname + location.search); wake(); } });
+  function makeRoom() {                            // the tower steps to the middle of the space that the open boards leave
+    const top = canvas.getBoundingClientRect().top, b = card.getBoundingClientRect(), p = $('#proof').getBoundingClientRect(); view.free = null; view.floorTo = 1;
+    view.leftEnd = Math.max(...[...$('#side').children].map((e) => e.getBoundingClientRect().bottom)) - top + 12; view.rightEnd = $('#years').getBoundingClientRect().bottom - top + 12;
+    if (view.phone && p.height) view.floorTo = (p.top - top) / view.H;
+    if (!b.height) return;
+    if (b.width > view.W * 0.6) { view.floorTo = clamp((b.top - top) / view.H, 0.3, 1); return; }
+    view.room = b.left > view.W / 2 ? [view.left, b.left] : [b.right, view.W - view.right]; view.free = Math.min(view.W * 0.67, (view.room[0] + view.room[1]) / 2); if (b.left > view.W / 2) view.free = Math.min(view.free, view.W / 2);
   }
+  const shut = () => { const b = button('', () => panel.close(), { className: 'shut', innerHTML: '<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>' }); b.setAttribute('aria-label', 'Close'); return b; };
   const button = (text, press, props = {}) => G.el('button', { type: 'button', textContent: text, onclick: press, ...props });
+  function amid(own) {                             // the nearest place where the chosen scoops fill the window above and below
+    const half = Math.min(2.5, (own.length - 1) / 2), near = own.reduce((a, s, j) => (Math.abs(s.i - cam.to) < Math.abs(own[a].i - cam.to) ? j : a), 0), k = clamp(near, half, own.length - 1 - half);
+    const group = own.slice(Math.ceil(k - half), Math.floor(k + half) + 1), whole = group.reduce((a, s) => a + s.w, 0); let h = 0, best = [1e9, 0];
+    group.forEach((s, j) => { for (const [d, c] of [[h + s.w / 2, s.i], [h + s.w, (s.i + (group[j + 1]?.i ?? s.i)) / 2]]) if (Math.abs(d - whole / 2) < best[0]) best = [Math.abs(d - whole / 2), c]; h += s.w; });
+    return best[1];
+  }
   function pick(name) {                            // a skill: its scoops swell and slide out, the others make themselves small
     const own = G.langs.find((l) => l.name === name); lang = own ? name : null;
     for (const b of document.querySelectorAll('[data-lang]')) b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
@@ -1149,9 +1248,9 @@
     if (own) {
       proof.replaceChildren(G.el('h2', {}, name === 'Other' ? 'Other files' : name), G.el('p', {}, `${G.many(own.projects.length, 'project')}, ${G.many(own.commits, 'commit')}`),
         G.el('ul', {}, ...tower.filter((s) => s.p.lang === name).reverse().map((s) => { const b = G.el('button', { type: 'button', onclick: () => open(s.p.id, b) }, s.p.name, ' ', G.el('small', {}, G.num(s.p.n))); return G.el('li', {}, b); })));
-      proof.scrollTop = 0; const all = tower.filter((s) => s.p.lang === name); climbTo(all.reduce((a, b) => (Math.abs(b.i - cam.to) < Math.abs(a.i - cam.to) ? b : a)).i);
+      proof.scrollTop = 0; proof.querySelector('ul').scrollLeft = 0; climbTo(amid(tower.filter((s) => s.p.lang === name)));
     }
-    wake();
+    makeRoom(); wake();
   }
   function closeAll() { panel.close(false); if (lang) pick(null); say(''); }
   function open(id, from) {
@@ -1159,30 +1258,29 @@
     const art = G.el('canvas', { width: 176, height: 176 }), c = art.getContext('2d'); c.translate(84, 82); c.scale(1.42, 1.42); biscuit(c, biscuitOf(p)); art.setAttribute('aria-hidden', 'true');
     const facts = [['Made with', [...new Set([p.lang, ...p.langs])].slice(0, 4).join(', ')], ['Size', G.many(p.n, 'commit')], ['First day', G.date(p.from)], ['Last day', G.date(p.to)]];
     const next = (d) => { const o = tower[s.i + d]; return button(d > 0 ? 'One up' : 'One down', () => { open(o.p.id); card.focus({ preventScroll: true }); }, { disabled: !o }); };
-    card.replaceChildren(G.el('div', { className: 'top' }, art, G.el('h2', { id: 'panel-name' }, p.name.replace(/([a-z])(?=[A-Z])|([_-])/g, '$1$2\u200b'))), p.text && G.el('p', {}, p.text),
+    card.replaceChildren(G.el('div', { className: 'top' }, art, G.el('h2', { id: 'panel-name' }, p.name.replace(/([a-z])(?=[A-Z])|([_-])/g, '$1$2\u200b')), shut()), p.text && G.el('p', {}, p.text),
       G.el('dl', {}, ...facts.flatMap(([a, b]) => [G.el('dt', {}, a), G.el('dd', {}, b)])),
       G.el('div', { className: 'links' }, p.live && G.el('a', { href: p.live, className: 'biscuit cherry' }, `Open ${p.name}`), G.el('a', { href: p.repo, className: 'biscuit' }, 'Code on GitHub')),
-      G.el('div', { className: 'steps' }, next(-1), next(1), button('Close', () => panel.close())));
+      G.el('div', { className: 'steps' }, next(-1), next(1)));
     [...card.childNodes].forEach((n) => n.nodeType === 3 && n.remove()); panel.open(from ?? (document.activeElement === document.body ? canvas : document.activeElement)); card.scrollTop = 0; chosen = s; makeRoom();
     if (location.hash.slice(1) !== id) history.replaceState(null, '', `#${encodeURIComponent(id)}`);
   }
   $('#private').onclick = (e) => {
     if (playing) stop(); if (lang) pick(null); chosen = null; const open_ = G.total - G.private, times = (G.private / open_).toFixed(1);
     const rows = [...G.years].reverse().map((y) => { const bar = G.el('i'); bar.style.setProperty('--part', `${D.years[y] ? (100 * D.priv[y]) / D.years[y] : 0}%`); return G.el('tr', {}, G.el('th', { scope: 'row' }, String(y)), G.el('td', {}, G.num(D.priv[y])), G.el('td', {}, G.num(D.years[y])), G.el('td', { className: 'bar', ariaHidden: 'true' }, bar)); });
-    card.replaceChildren(G.el('h2', { id: 'panel-name' }, `${G.num(G.private)} of ${G.num(G.total)} are private`),
-      G.el('p', {}, `Most of Sanjeev’s work is in private projects. That is the golden caramel: for each spoon of ice cream there are ${times} spoons of caramel, as in the real numbers.`), G.el('p', {}, 'This page shows only how much. It never shows what.'),
-      G.el('table', {}, G.el('thead', {}, G.el('tr', {}, G.el('th', { scope: 'col' }, 'Year'), G.el('th', { scope: 'col' }, 'Private'), G.el('th', { scope: 'col' }, 'All'), G.el('th'))), G.el('tbody', {}, ...rows)),
-      G.el('div', { className: 'steps' }, button('Close', () => panel.close())));
+    card.replaceChildren(G.el('div', { className: 'top plain' }, G.el('h2', { id: 'panel-name' }, `${G.num(G.private)} of ${G.num(G.total)} are private`), shut()),
+      G.el('p', {}, G.el('span', { className: 'more' }, 'Most of Sanjeev’s work is in private projects. That is the golden caramel. '), `For each spoon of ice cream there are ${times} spoons of caramel, as in the real numbers.`), G.el('p', {}, 'You see only how much, never what.'),
+      G.el('table', {}, G.el('thead', {}, G.el('tr', {}, G.el('th', { scope: 'col' }, 'Year'), G.el('th', { scope: 'col' }, 'Private'), G.el('th', { scope: 'col' }, 'All'), G.el('th'))), G.el('tbody', {}, ...rows)));
     panel.open(e.currentTarget); makeRoom(); if (!calm()) tower.forEach((s) => { s.vx += s.side * 0.9; s.vq -= 2; }); wake();
   };
   const fromAddress = () => { const id = decodeURIComponent(location.hash.slice(1)); if (G.byId[id]) open(id); };
 
   /* ---- words and buttons ---- */
   $('#lead').textContent = `${G.projects.length} public projects, one scoop each. The newest sits on top.`;
-  $('#hint').textContent = G.touch.matches ? 'Swipe up to climb. Tap a scoop to taste it.' : 'Scroll to climb, or pull the tower down. Click a scoop to taste it.';
+  $('#hint').textContent = G.touch.matches ? 'Swipe up to climb, tap a scoop.' : 'Scroll to climb, or pull the tower down and sideways. Click a scoop to taste it.';
   $('#count').textContent = `${G.many(G.projects.length, 'public project')} with ${G.many(G.publicCommits, 'commit')}, from ${G.first} to today. One flavour for each language.`;
   canvas.setAttribute('aria-label', `A very tall ice cream with ${G.projects.length} scoops, one for each public project, and golden caramel for ${G.num(G.private)} private contributions. Arrow keys climb, Enter opens a scoop. The same projects are listed as text below.`);
-  $('#years').append(...G.years.map((y) => { const b = button('', () => { if (playing) stop(); if (lang) pick(null); panel.close(false); climbTo(y === G.now ? C1 : lastOf(y)); showYear(y); }, { className: 'biscuit' }); b.dataset.year = y; b.append(G.el('b', {}, String(y)), G.el('span', {}, G.num(D.years[y]))); b.setAttribute('aria-label', `${y}: ${G.many(D.years[y], 'contribution')}`); return b; }));
+  $('#years').append(...G.years.map((y) => { const b = button('', () => { if (playing) stop(); if (lang) pick(null); panel.close(false); climbTo(bestOf(y)); showYear(y); }, { className: 'biscuit' }); b.dataset.year = y; b.append(G.el('b', {}, String(y)), G.el('span', {}, G.num(D.years[y]))); b.setAttribute('aria-label', `${y}: ${G.many(D.years[y], 'contribution')}`); return b; }));
   $('#langs').append(...G.langs.map((l) => { const cup = G.el('canvas', { width: 144, height: 144 }), b = button('', () => { if (playing) stop(); panel.close(false); pick(lang === l.name ? null : l.name); }, {}); b.dataset.lang = l.name; b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', `${l.name}: ${G.many(l.projects.length, 'project')}`); cup.setAttribute('aria-hidden', 'true'); b.append(cup, G.el('span', {}, l.name)); return b; }));
   function cookCups() {                            // each language sits in its own paper cup
     const cups = [...document.querySelectorAll('[data-lang]')], row = Math.floor(POT / 150), tray = paper(POT), spot = (k) => [(k % row) * 150, Math.floor(k / row) * 150];
@@ -1204,7 +1302,7 @@
   function size({ w, h, px }) {
     const fresh = view.W !== w || view.H !== h, phone = w < 700, side = $('#side').getBoundingClientRect(), lift = $('#years').getBoundingClientRect(), wideSide = !phone && side.width < w * 0.6;
     Object.assign(view, { W: w, H: h, px, phone, left: wideSide ? side.right : 0, right: wideSide ? w - lift.left : 0, top: phone ? $('#sign').offsetHeight + 16 : 8, low: phone ? 88 : 20 });
-    if (panel.isOpen) makeRoom();
+    makeRoom(); if (fresh) { view.floor = view.floorTo; }
     if (fresh) { cookLand(); for (const s of tower) s.big = s.gold = null; }
   }
   let stage;
@@ -1212,7 +1310,7 @@
     cookWorld(); cookSmall(); cookCups(); showYear(G.first); cam.c = cam.to = C0;
     stage = G.stage(canvas, { draw, size }); addEventListener('hashchange', fromAddress); if (location.hash) { fromAddress(); cam.c = cam.to; }
     if (scrollY > climb.offsetTop) { cam.to = cam.c = mix(C0, C1, clamp((scrollY - climb.offsetTop) / span())); showYear(yearAt()); }
-    stage.start();
+    turned(); stage.start();
     Promise.all(['500', '700'].map((w) => document.fonts.load(`${w} 16px ${FONT}`))).then(() => { sizes.clear(); stage.redraw(); }, () => {});   // the flags again, in their own lettering
   } else { climb.replaceChildren($('#sign')); climb.style.cssText = 'height: auto; padding: 24px'; $('#hint').remove(); G.ready(); }   // no graphics at all: the title and the list below still say everything
 }

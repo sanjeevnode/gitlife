@@ -75,7 +75,9 @@ h1 { font-size: var(--t4); margin-bottom: var(--s2); word-spacing: -.08em; }
 .sign h2 { font-size: var(--t3); padding-right: var(--s7); }
 .sign h2 + p { margin-top: var(--s2); }
 .sign .toy { display: none; }
+#panel { display: flex; flex-direction: column; }
 #panel::after { content: ""; position: absolute; top: calc(100% - 4px); right: calc(var(--tail, 0px) - 15px); border: solid transparent; border-width: 22px 16px 0; border-top-color: var(--white); }
+.sheet { min-height: 0; overflow: auto; margin: calc(-1 * var(--s2)); padding: var(--s2); }
 .facts { margin-top: var(--s2); }
 .links { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s4); }
 .links .knob { box-shadow: inset 0 3px 0 var(--shine), inset 0 -5px 7px var(--dent); } .links .knob:not(.warm) { background: var(--line); }
@@ -85,11 +87,19 @@ h1 { font-size: var(--t4); margin-bottom: var(--s2); word-spacing: -.08em; }
 .sign table { width: 100%; margin-top: var(--s3); border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .sign th, .sign td { padding: var(--s1) 0; text-align: right; font-weight: 400; border-top: 1px solid var(--line); } .sign th:first-child { text-align: left; } .sign thead th { border: 0; font-size: var(--t1); } .sign tbody th { font-weight: 700; }
 #proof { overflow: auto; } #proof.away { visibility: hidden; }
-#proof ul { list-style: none; padding: 0; margin-top: var(--s2); columns: 2; column-gap: var(--s4); }
+#proof header { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--s4); } #proof h2 { padding: 0; } #proof h2 + p { margin: 0; }
+#proof ul { list-style: none; padding: 0; margin-top: var(--s2); columns: var(--columns, 2); column-gap: var(--s4); }
 #proof li { break-inside: avoid; }
-#proof li button { width: 100%; min-height: 44px; display: flex; justify-content: space-between; align-items: center; gap: var(--s2); text-align: left; font-weight: 700; line-height: 1.15; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+#proof li button { width: 100%; min-height: 44px; padding: 0; display: flex; justify-content: space-between; align-items: center; gap: var(--s2); text-align: left; font-weight: 700; line-height: 1.15; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 #proof li small { white-space: nowrap; font-size: var(--t1); font-weight: 400; font-variant-numeric: tabular-nums; }
 @media (hover: hover) { #proof li button:hover { background: var(--mint); } }
+/* on a wide screen a sign hangs above the sponge. Without room there it is a tall board on the floor, in front of the whole stool */
+@media (min-width: 1200px) and (min-height: 640px) {
+  .split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: var(--s6); } .split h2 { grid-column: 1 / -1; } .split table { margin-top: var(--s1); } .split th, .split td { line-height: 1.25; }
+  #proof li button { min-height: 34px; }
+  .tall .split { display: block; } .tall .split table { margin-top: var(--s3); } .tall .split th, .tall .split td { line-height: 1.5; }
+  #panel.tall::after { display: none; } #panel.tall .toy { position: static; display: block; width: 88px; height: 88px; margin: 0 0 var(--s2) calc(-1 * var(--s1)); }
+}
 
 /* every project as text */
 .all { background: var(--mint); padding: var(--s8) var(--edge) var(--s8); }
@@ -115,16 +125,16 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; margin-r
   .scene { position: relative; height: clamp(320px, 78svh, 900px); }
   #board, #skills { position: static; padding-inline: var(--edge); margin-top: var(--s4); }
   #board { justify-items: start; } #skills { justify-content: flex-start; }
-  #title { top: var(--s4); max-width: 620px; right: var(--edge); } #count { display: none; }
+  #title { top: var(--s4); max-width: 620px; right: var(--edge); }
   .sign { width: auto; }
-  #panel { position: fixed; left: var(--s4); right: var(--s4); bottom: var(--s4); max-width: 520px; max-height: 70svh; margin-inline: auto; overflow: auto; } #panel::after { display: none; }
+  #panel { position: fixed; left: var(--s4); right: var(--s4); bottom: var(--s4); max-width: 520px; max-height: 70svh; margin-inline: auto; } #panel::after { display: none; }
   .sign .toy { position: static; display: block; width: 88px; height: 88px; margin: 0 0 var(--s2) calc(-1 * var(--s1)); } /* here the sign covers the sponge, so the toy moves in */
   #proof { position: static; margin: var(--s4) var(--edge) 0; }
 }
 @media (max-width: 1360px) { #skills { gap: var(--s3) var(--s2); } .soap { padding-inline: var(--s3); } }
 @media (max-width: 759px) {
   :root { --edge: var(--s4); --t4: 27px; --t3: 20px; }
-  .scene { height: clamp(430px, 70svh, 640px); }
+  .scene { height: clamp(450px, 74svh, 680px); }
   #board { justify-items: stretch; } #board .row { display: grid; }
   #play { grid-column: 1 / -1; order: 1; }
   #time { grid-template-columns: 1fr; } #years { display: grid; grid-template-columns: repeat(var(--many), minmax(0, 1fr)); gap: var(--s2); } #years .tile { min-width: 0; padding-inline: 0; }
@@ -505,17 +515,48 @@ void main() {
 }`;
 
   // Pictures in the scene: the baked room, toys, props, the duck. One quad for each.
+  // Things that float are cut off by the water: a bent line, lowest in front, with small waves. In half sizes of the thing.
+  const FLOAT = `
+float waterline(float x, float time) { return .055 * (1. - 1.3 * x * x) + .011 * sin(x * 10. + time * 1.9) + .006 * sin(x * 23. - time * 2.7); }`;
   const PLATE = HEAD + `
-layout(location = 0) in vec4 aAt; layout(location = 1) in vec4 aFrom; layout(location = 2) in vec4 aMore; // middle, half size / place in the sheet / turn, cut, strength
-uniform vec2 uSize; out vec2 uv; flat out vec4 more; out float yy;
+layout(location = 0) in vec4 aAt; layout(location = 1) in vec4 aFrom; layout(location = 2) in vec4 aMore; // middle, half size / place in the sheet / turn, cut, strength, half size if it floats
+uniform vec2 uSize; out vec2 uv; flat out vec4 more; out float yy, across;
 void main() {
   vec2 q = vec2(gl_VertexID & 1, gl_VertexID >> 1), p = (q * 2. - 1.) * aAt.zw; float c = cos(aMore.x), s = sin(aMore.x);
-  p = aAt.xy + vec2(p.x * c - p.y * s, p.x * s + p.y * c); uv = aFrom.xy + q * aFrom.zw; more = aMore; yy = p.y;
+  p = aAt.xy + vec2(p.x * c - p.y * s, p.x * s + p.y * c); uv = aFrom.xy + q * aFrom.zw; more = aMore; yy = p.y; across = (p.x - aAt.x) / aAt.z;
   gl_Position = vec4(p.x / uSize.x * 2. - 1., 1. - p.y / uSize.y * 2., 0, 1);
 }`;
-  const PRINT = HEAD + `
-in vec2 uv; flat in vec4 more; in float yy; uniform sampler2D uSheet; out vec4 o;
-void main() { o = texture(uSheet, uv) * more.z; if (yy > more.y) o = vec4(0); }`;
+  const PRINT = HEAD + FLOAT + `
+in vec2 uv; flat in vec4 more; in float yy, across; uniform float uTime; uniform sampler2D uSheet; out vec4 o;
+void main() {
+  float line = more.y + more.w * waterline(across, uTime); o = texture(uSheet, uv) * more.z;
+  if (more.w > 0.) o.rgb = mix(o.rgb, vec3(.10, .55, .52) * o.a, .5 * smoothstep(line - more.w * .13, line, yy));   // the water colours it a little
+  o *= 1. - smoothstep(line - .6, line + .6, yy);
+}`;
+
+  // The water in front of the duck: its mirror image, rings of light that run away from it, and the wet line where it floats.
+  const POOL = HEAD + SHELL + FLOAT + `
+uniform vec2 uSize; uniform float uPx, uTime, uLine, uStrong; uniform vec4 uTub, uDuck; uniform sampler2D uSheet; uniform sampler2D uNoise; out vec4 o; // uDuck: middle, half size, turn
+vec4 duck(vec2 q) { float c = cos(uDuck.w), s = sin(uDuck.w); q = vec2(q.x * c + q.y * s, q.y * c - q.x * s) * .5 + .5; return texture(uSheet, clamp(q, 0., 1.)); }
+void main() {
+  vec2 p = vec2(gl_FragCoord.x, uSize.y * uPx - gl_FragCoord.y) / uPx, t = (p - uTub.xy) / uTub.z; t.y = -t.y;
+  float x = t.x / .985, y = t.y - lift(x), inner = OPEN - RIM * 1.02, wet = 1. - smoothstep(.9, 1., pow(abs(x) / .97, 3.4) + y * y / (inner * inner));
+  if (wet <= 0.) discard;
+  vec2 d = vec2(p.x - uDuck.x, p.y - uLine) / uDuck.z; float px = 1. / (uDuck.z * uPx), line = waterline(d.x, uTime), under = d.y - line, foot = (uLine - uDuck.y) / uDuck.z;
+  vec4 w = textureLod(uNoise, vec2(d.x * .16 + uTime * .01, d.y * .9), 0.), body = duck(vec2(d.x, foot + line - .03));
+  o = vec4(0);
+  if (under > 0.) {
+    vec4 m = duck(vec2(d.x * 1.02 + (w.x - .5) * .22 + .02 * sin(d.y * 60. + uTime * 2.), foot + line - under * 1.5));
+    o = vec4(m.rgb * vec3(.72, .86, .62), m.a) * .62 * smoothstep(.42, .05, under + (w.y - .5) * .2);                        // mirror image
+    o = mix(o, vec4(.01, .16, .17, 1.), .60 * body.a * smoothstep(.055, .0, under));                                          // shade right below the belly
+  }
+  float ring = length(vec2(d.x, (d.y - .01) / .135)) + (w.z - .5) * .16, open = under > 0. ? 1. : 1. - duck(vec2(d.x, foot + d.y)).a;
+  float wave = sin((ring - uTime * .10) * 20.), fade = smoothstep(.80, .92, ring) * exp(-max(0., ring - .9) * 1.5) * open, soft = clamp(.05 / px * .135, .25, 1.);
+  o = mix(o, vec4(.02, .30, .31, 1.), .45 * smoothstep(-.3, -.95, wave) * fade * soft);
+  o = mix(o, vec4(.88, 1., .96, 1.), .85 * smoothstep(.45, .95, wave) * fade * soft);
+  o = mix(o, vec4(.90, 1., .96, 1.), (.35 + .6 * smoothstep(.35, .65, w.z)) * body.a * (1. - smoothstep(px * .3, px * (1. + 1.2 * w.x), abs(under - px * .8))));                     // the wet line
+  o *= wet * uStrong;
+}`;
 
   // The soap film. Its colour comes from its thickness: light that bounces off the front and off the back of the film adds up or cancels.
   const FILM_AT = HEAD + `
@@ -594,7 +635,7 @@ void main() {
   vec2 p = aBall.xy; float high = max(0., uShake.z - p.y) * .01;
   p += vec2(uShake.x * high, uShake.y * high) + vec2(sin(aMore.z * 40. + uShake.x), cos(aMore.z * 60.)) * abs(uShake.x) * .08;
   for (int i = 0; i < 4; i++) { vec2 d = p - uDent[i].xy; float l = length(d); p += d / max(l, 1.) * uDent[i].z * exp(-l * l / (uDent[i].w * uDent[i].w)); }
-  q = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.; more = aMore; deep = vec2(aBall.z, r) / uDeep;
+  q = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.; more = aMore; more.y = mix(max(more.y, .92), more.y, smoothstep(60., 700., uCount)); deep = vec2(aBall.z, r) / uDeep;
   p += q * vec2(1, -1) * r; gl_Position = r < .4 ? vec4(2) : vec4((p - uBox.xy) / uBox.zw * vec2(2, -2) + vec2(-1, 1), 0, 1);
 }`;
   const FOAM = HEAD + WINDOW + `
@@ -708,7 +749,7 @@ void main() { float l = dot(q, q); if (l > 1.) discard; float c = smoothstep(1.,
   }
   const SHEET = { noise: texture(noise, { repeat: true, mips: true }), rainbow: texture(rainbow), toys: texture(toySheet.canvas, { mips: true }), props: texture(propSheet.canvas, { mips: true }), duck: texture(duckSheet.canvas, { mips: true }) };
   const paint = {
-    room: program(FULL, ROOM, { uNoise: 'noise' }), tub: program(FULL, TUB, { uNoise: 'noise' }), plate: program(PLATE, PRINT),
+    room: program(FULL, ROOM, { uNoise: 'noise' }), tub: program(FULL, TUB, { uNoise: 'noise' }), plate: program(PLATE, PRINT), pool: program(FULL, POOL, { uSheet: 'duck', uNoise: 'noise' }),
     film: program(FILM_AT, FILM, { uNoise: 'noise', uRainbow: 'rainbow' }), foam: program(FOAM_AT, FOAM, { uNoise: 'noise', uRainbow: 'rainbow' }), drop: program(DROP_AT, DROP),
   };
   const roomLayer = layer(), tubLayer = layer(), foamLayer = layer(true), nothing = gl.createVertexArray();
@@ -725,16 +766,16 @@ void main() { float l = dot(q, q); if (l > 1.) discard; float c = smoothstep(1.,
     for (let i = 0; i < wide / 4; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribDivisor(i, 1); }
     point(0); gl.bindVertexArray(null);
     return {
-      fill(data, n) { gl.bindBuffer(gl.ARRAY_BUFFER, b); if (n * wide > room) { room = n * wide * 2; gl.bufferData(gl.ARRAY_BUFFER, room * 4, usage); } gl.bufferSubData(gl.ARRAY_BUFFER, 0, data, 0, n * wide); },
+      fill(data, n) { if (n < 1) return; gl.bindBuffer(gl.ARRAY_BUFFER, b); if (n * wide > room) { room = n * wide * 2; gl.bufferData(gl.ARRAY_BUFFER, room * 4, usage); } gl.bufferSubData(gl.ARRAY_BUFFER, 0, data, 0, n * wide); },
       draw(n, from = 0) { if (n < 1) return; gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, b); point(from); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); },
     };
   }
   const plates = crowd(12), films = crowd(28), foam = crowd(8, gl.STATIC_DRAW), drawDrops = crowd(8), goldBalls = crowd(8);
   const plateData = new Float32Array(12 * 256);
-  // list = [x, y, half width, half height, u, v, du, dv, turn, cut, strength]
+  // list = [x, y, half width, half height, u, v, du, dv, turn, cut, strength, half size if it floats]
   function stick(sheet, list, size) {
-    list.forEach((p, i) => { plateData.set(p, i * 12); plateData[i * 12 + 9] = p[9] ?? 1e6; plateData[i * 12 + 10] = p[10] ?? 1; });
-    use('plate', { uSize: size }); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, sheet); gl.uniform1i(paint.plate.at.uSheet, 0);
+    list.forEach((p, i) => { plateData.set(p, i * 12); plateData[i * 12 + 9] = p[9] ?? 1e6; plateData[i * 12 + 10] = p[10] ?? 1; plateData[i * 12 + 11] = p[11] ?? 0; });
+    use('plate', { uSize: size, uTime: time }); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, sheet); gl.uniform1i(paint.plate.at.uSheet, 0);
     plates.fill(plateData, list.length); plates.draw(list.length);
   }
   const prop = (name, x, y, w, h, turn = 0) => [x, y, w, h, PROPS.indexOf(name) / PROPS.length, 0, 1 / PROPS.length, 1, turn];
@@ -745,14 +786,15 @@ void main() { float l = dot(q, q); if (l > 1.) discard; float c = smoothstep(1.,
   const OPEN = 0.056;
   function place(w, h) {
     const small = w < 760, floor = floorLine(w, h);
-    const half = (small ? w * 0.79 : Math.min(w * 0.66, h * 1.42)) / 2, edge = small ? 10 : w < 1100 ? 28 : 48;
+    const half = (small ? w * 0.79 : Math.min(w * 0.66, h * (h < 400 ? 1.2 : 1.42))) / 2, edge = small ? 10 : w < 1100 ? 28 : 48;
     const tub = { x: edge + half * 1.01, half, high: half * (small ? 0.52 : 0.40) }; tub.y = floor - tub.high; const deep = (tub.deep = half * (small ? 0.62 : 0.42));
     const right = tub.x + half, room = w - right;
     const stool = { w: Math.min(half * 0.42, room * 0.72) }; stool.x = right + room * 0.5; stool.y = floor + stool.w * 0.04 - stool.w * 0.74;
-    Object.assign(L, { words: [inPicture($('title')).right, inPicture($('title')).bottom], w, h, small, floor, tub, stool, one: Math.min((small ? 0.0134 : 0.0124) * Math.sqrt(w * h), Math.cbrt((0.13 * h * Math.PI * half * deep) / (4.19 * Math.max(1500, G.private)))), tile: small ? 44 : clamp(h * 0.1, 60, 92), wall: floor - half * 0.09 });
+    Object.assign(L, { words: [inPicture($('title')).right, inPicture($('title')).bottom], w, h, small, floor, tub, stool, least: h < 400 ? 9 : 11, one: Math.min((small ? 0.0134 : 0.0124) * Math.sqrt(w * h), Math.cbrt((0.13 * h * Math.PI * half * deep) / (4.19 * Math.max(1500, G.private)))), tile: small ? 44 : clamp(h * 0.1, 60, 92), wall: floor - half * 0.09 });
     heap();
   }
-  const sizeOf = (commits) => L.one * Math.cbrt(commits); // the same air for each commit
+  // The same air for each commit. On a small screen every bubble gets a little extra, so that one commit still is a bubble of about 20 pixels.
+  const sizeOf = (commits) => L.one * Math.cbrt(commits + Math.max(0, (L.least / L.one) ** 3 - 1));
 
   /* ---- the gold foam: one bubble for each private contribution, packed into a heap ---- */
   const HILLS = [[-0.36, 0.05, 1, 0.3], [0.2, -0.1, 0.78, 0.24], [0.62, 0.1, 0.5, 0.2], [-0.78, 0, 0.42, 0.16], [-0.08, 0.3, 0.55, 0.2]];
@@ -860,7 +902,7 @@ void main() { float l = dot(q, q); if (l > 1.) discard; float c = smoothstep(1.,
     wave: [0, 0, 0, 0], wv: [0, 0, 0, 0], toy: { x: 0, y: 0, vx: 0, vy: 0, turn: 0, spin: 0, size: 0 }, state: 'air', deep: false, burst: 0, tear: [0, 0], boost: 0,
   }));
   const GOLD = linear('#ffb40a'), WHITE = [0.8, 0.95, 1];
-  let guests = [], drops = [], time = 0, skill = null, year = G.now, tour = null, stunt = null, resting = null, breath = null, note = null, touched = false;
+  let guests = [], ducklings = [], drops = [], time = 0, skill = null, year = G.now, tour = null, stunt = null, resting = null, breath = null, note = null, touched = false;
   const sponge = { squash: 0, v: 0 }, duck = { squash: 0, v: 0, calls: 0, gone: 0 }, giant = { up: 0, r: 0, x: 0, y: 0, burst: 0 };
   const still = () => G.calm.matches;
   const joined = (a, b) => 0.5 * (Math.sqrt(a * a + b * b - a * b) + 0.82 * (a + b)); // how close two bubbles come when they stick
@@ -869,27 +911,35 @@ void main() { float l = dot(q, q); if (l > 1.) discard; float c = smoothstep(1.,
 
   let moving = 0; // until then the bubbles hurry a little
   // Free places in the air: large ones first, about half of the small ones stick to a neighbour.
-  function spread(list, name, { grow = 1, room = 0, guestShare = 0.5, right = L.w, done = [], shut = null } = {}) {
+  // The largest ones also keep a place for their name free, "named" = from this many commits on.
+  const ruler = paper(1);
+  function spread(list, name, { grow = 1, room = 0, guestShare = 0.5, right = L.w, done = [], shut = null, named = [...bubbles].sort((a, b) => b.p.n - a.p.n)[Math.min(bubbles.length - 1, L.small || L.h < 480 ? 3 : 14)].p.n } = {}) {
+    ruler.font = getComputedStyle($('names')).font;
     const pick = G.random(name), title = inPicture($('title')), board = wide.matches ? inPicture($('board')) : { left: 1e6, bottom: 0 }, { tub, stool } = L;
     const duckX = tub.x + tub.half * 0.44, duckY = topAt(duckX, fullTop) - tub.half * 0.1;
     const top = (x, r) => Math.max(12, x - r < title.right + 20 ? title.bottom + 10 : 0, x + r > board.left - 20 ? board.bottom + 14 : 0) + r;
     const bottom = (x, r) => Math.min(topAt(x, fullTop) - r - 8, topAt(x - r * 0.8, fullTop) - r * 0.6, topAt(x + r * 0.8, fullTop) - r * 0.6, x + r > stool.x - stool.w * 0.6 ? stool.y - stool.w * 0.5 - r : 1e6, x > tub.x + tub.half * 0.95 ? L.floor - r - tub.high * 0.4 : 1e6) - room;
     const fits = (x, y, r) => !(shut && x + r > shut.left - 10 && y + r > shut.top - 10 && y - r < shut.bottom + 24) && x > r + 8 && x < right - r - 8 && y > top(x, r) && y < bottom(x, r) && Math.hypot(x - duckX, y - duckY) > tub.half * 0.19 + r;
+    const meets = (l, o, gap) => o.x + o.r + gap > l.x && o.x - o.r - gap < l.x + l.w && o.y + o.r + gap > l.y && o.y - o.r - gap < l.y + 20;
+    const plate = (x, y, r, w) => [y + r + 3, y - r - 23].map((y) => ({ x: x - w / 2, y, w })).find((l) => l.x > 10 && l.x + w < right - 10 && l.y > top(x, w / 2) - w / 2 && [0, 0.5, 1].every((k) => l.y + 24 + room * 0.7 < topAt(l.x + w * k, fullTop)) // under it or over it
+      && (l.x + w < stool.x - stool.w * 0.6 || l.y + 24 < stool.y - stool.w * 0.5) && !meets(l, { x: duckX, y: duckY, r: tub.half * 0.17 }, 0) && !(shut && l.x + w > shut.left - 6 && l.y > shut.top - 30 && l.y < shut.bottom)
+      && done.every((o) => !meets(l, o, 5) && !(o.label && Math.abs(o.label.y - l.y) < 25 && o.label.x < l.x + w + 6 && l.x < o.label.x + o.label.w + 6)));
     for (const b of [...list].sort((p, q) => q.p.n - p.p.n || p.i - q.i)) {
-      const r = sizeOf(b.p.n) * grow; let best = null, score = -1e9;
+      const r = sizeOf(b.p.n) * grow, long = b.p.n >= named ? ruler.measureText(b.p.name).width + 16 : 0; let best = null, score = -1e9;
       const sticks = done.length > 4 && pick() < guestShare;
-      for (let t = 0; t < 150; t++) {
+      for (let t = 0; t < 240; t++) {
         let x, y, host = null;
-        if (sticks && t < 110) { host = done[Math.floor(pick() * done.length)]; const a = pick() * TAU, d = joined(host.r, r); x = host.x + Math.cos(a) * d; y = host.y + Math.sin(a) * d; }
+        if (sticks && t < 170) { host = done[Math.floor(pick() * done.length)]; const a = pick() * TAU, d = joined(host.r, r); x = host.x + Math.cos(a) * d; y = host.y + Math.sin(a) * d; }
         else { x = pick() * right; const a = top(x, r), z = bottom(x, r); if (z < a) continue; y = mix(a, z, pick()); }
         if (!fits(x, y, r)) continue;
         let near = 1e9; for (const o of done) if (o !== host) near = Math.min(near, Math.hypot(o.x - x, (o.y - y) * (room ? 0.8 : 1)) - o.r - r);
-        const s = Math.min(near, L.one * 5) + (near < 5 ? -500 + near : 0) + (host ? host.r * 0.2 : 0);
-        if (s > score) { score = s; best = [x, y]; }
+        const label = long ? plate(x, y, r, long) : null, covers = done.some((o) => o.label && meets(o.label, { x, y, r }, 5));
+        const s = Math.min(near, L.one * 5) + (near < 5 ? -500 + near : 0) + (host ? host.r * 0.2 : 0) - (long && !label ? 300 : 0) - (covers ? 700 : 0);
+        if (s > score) { score = s; best = [x, y, label]; }
       }
-      if (shut && score < 0) best = [mix(shut.left + r, shut.right - r, pick()), shut.top + r + 14]; // no room: it waits behind the sign
+      if (shut && score < 0) best = [mix(shut.left + r, shut.right - r, pick()), shut.top + r + 24, null, true]; // no room: it waits behind the sign
       best ||= [mix(tub.x, right * 0.5, pick()), top(tub.x, r)];
-      done.push({ b, x: best[0], y: best[1], r });
+      done.push({ b, x: best[0], y: best[1], r, label: best[2], behind: best[3] });
     }
     return done;
   }
@@ -910,17 +960,18 @@ void main() { float l = dot(q, q); if (l > 1.) discard; float c = smoothstep(1.,
     if (skill) {
       const own = bubbles.filter((b) => b.p.lang === skill && b.had > 0), area = Math.PI * own.reduce((a, b) => a + sizeOf(b.p.n) ** 2, 0) || 1;
       const grow = clamp(Math.sqrt((right * (L.foamTop - 40) * 0.24) / area), 1, 2.1);
-      homes = new Map(spread(own, skill, { grow, room: 20, guestShare: 0, right }).map((o) => [o.b.i, o]));
+      homes = new Map(spread(own, skill, { grow, room: 20, guestShare: 0, right, named: 0 }).map((o) => [o.b.i, o]));
     } else homes = new Map(spread(bubbles, 'homes').map((o) => [o.b.i, o]));
     aside.clear(); moving = time + 2.5; aim();
   }
+  const sunkAt = (b) => topAt(b.tx) + b.size * 0.78 + (b.had ? 0 : 20); // the foam grows and shrinks, so this place moves
   function aim() {
     const { tub } = L;
     for (const b of bubbles) {
       const home = aside.get(b.i) || homes.get(b.i), out = b.had > 0;
-      if (out && home) { b.size = home.r * Math.cbrt(b.had / b.p.n); b.tx = home.x; b.ty = home.y; b.sunk = false; if (b.deep) b.wasIn = true; }
+      if (out && home) { b.size = home.r * sizeOf(b.had) / sizeOf(b.p.n); b.tx = home.x; b.ty = home.y; b.behind = home.behind; b.sunk = false; if (b.deep) b.wasIn = true; }
       else {
-        const x = tub.x + (((b.i * 0.618) % 1) * 2 - 1) * tub.half * 0.84; b.size = out ? sizeOf(b.had) : 0; b.tx = x; b.ty = topAt(x) + b.size * 0.78 + (out ? 0 : 20); b.sunk = true;
+        const x = tub.x + (((b.i * 0.618) % 1) * 2 - 1) * tub.half * 0.84; b.size = out ? sizeOf(b.had) : 0; b.tx = x; b.sunk = true; b.ty = sunkAt(b);
       }
     }
   }
@@ -928,7 +979,8 @@ void main() { float l = dot(q, q); if (l > 1.) discard; float c = smoothstep(1.,
     for (const b of bubbles) if (b.state === 'air') { b.x = b.tx; b.y = b.ty; b.vx = b.vy = 0; b.r = b.size; b.deep = b.sunk; b.wasIn = false; b.wave.fill(0); b.wv.fill(0); b.burst = 0; settleToy(b); }
     shake.count = shake.goal; Object.assign(shake, { x: 0, y: 0, vx: 0, vy: 0, dents: [] });
   }
-  const settleToy = (b) => Object.assign(b.toy, { x: b.x, y: b.y + b.r * 0.05, vx: 0, vy: 0, turn: b.tilt, spin: 0, size: b.r * 0.66 });
+  const settleToy = (b) => Object.assign(b.toy, { x: b.x, y: b.y + b.r * 0.05, vx: 0, vy: 0, turn: b.tilt, spin: 0, size: b.r * inside() });
+  const inside = () => (L.one < L.least ? 0.76 : 0.66); // how much of its bubble a toy fills
   shake.goal = G.private;
 
   /* ---- time ---- */
@@ -968,6 +1020,7 @@ void main() { float l = dot(q, q); if (l > 1.) discard; float c = smoothstep(1.,
   }
   function burst(b, x = b.x, y = b.y) { // the film tears where it was touched
     b.tear = [clamp((x - b.x) / b.r, -0.8, 0.8), clamp((b.y - y) / b.r, -0.8, 0.8)]; b.burst = 0.001; splash(b.x, b.y, b.r, b.dye, Math.min(34, 8 + b.r * 0.4)); sound.pop(b.r);
+    if (b.inside && b.r > 8) { ducklings.push({ x: b.x, y: b.y, vx: (Math.random() - 0.5) * 160, vy: -320, size: b.r * 0.6, turn: 0 }); sound.squeak(1.5); }
   }
   function pour(dt) { // the tap runs while the years go by
     const { tub } = L, x = tub.x - tub.half * 0.66, y = tub.y - tub.half * 0.36;
@@ -991,9 +1044,11 @@ void main() { float l = dot(q, q); if (l > 1.) discard; float c = smoothstep(1.,
       if (held) { ax = (pointer.x - b.x) * 160 - b.vx * 18; ay = (pointer.y - b.r * 0.4 - b.y) * 160 - b.vy * 18; }
       else if (guest) { ax = Math.sin(time * 0.5 + b.seed) * 10 - b.vx * 1.1; ay = -9 - b.vy * 1.1 + Math.max(0, 40 + b.r - b.y) * 4; }
       else {
-        const sink = b.sunk;
+        const sink = b.sunk; if (sink) b.ty = sunkAt(b);
         const pull = busy || sink || skill ? 5 : 1.7, drag = busy || sink || skill ? 3.6 : 1.9;
         ax = (b.tx - b.x) * pull - b.vx * drag; ay = (b.ty + bob - b.y) * pull - b.vy * drag;
+        const over = Math.min(L.words[1] + 6 - b.y + b.r, L.words[0] + 6 - b.x + b.r); if (over > 0 && !b.away && !sink) ay += Math.min(over, 40) * 45; // the words stay free
+        ax += (Math.max(0, b.r + 4 - b.x) - Math.max(0, b.x + b.r + 4 - L.w)) * 45; // and nobody is pushed out of the room
         if (b.wasIn && b.y < topAt(b.x) - b.r) { b.wasIn = false; b.deep = false; }
         if (sink && b.y > topAt(b.x) - b.r * 0.9) b.deep = true;
       }
@@ -1008,7 +1063,7 @@ void main() { float l = dot(q, q); if (l > 1.) discard; float c = smoothstep(1.,
       for (let k = 0; k < 4; k++) { b.wv[k] += (-b.wave[k] * stiff * (k > 1 ? 1.9 : 1) - b.wv[k] * 3) * dt; b.wave[k] = clamp(b.wave[k] + b.wv[k] * dt, -0.13, 0.13); }
     }
     for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) { // bubbles that touch: some stick, some bounce
-      const a = all[i], b = all[j]; if (a.sunk || b.sunk || a.away || b.away) continue;
+      const a = all[i], b = all[j]; if (a.sunk || b.sunk || a.away || b.away || a.behind || b.behind) continue;
       const dx = b.x - a.x, dy = b.y - a.y, far = a.r + b.r, d = Math.hypot(dx, dy) || 1; if (d > far + 3) continue;
       const nx = dx / d, ny = dy / d, sticks = !skill && (!a.p || !b.p || Math.hypot(a.tx - b.tx, a.ty - b.ty) < far * 1.05), want = sticks ? joined(a.r, b.r) : far + 1.5;
       if (!sticks && d > want) continue;
@@ -1018,10 +1073,11 @@ void main() { float l = dot(q, q); if (l > 1.) discard; float c = smoothstep(1.,
     }
     for (const b of bubbles) {
       const t = b.toy;
-      if (b.state === 'air') { // it swings inside its bubble
+      if (b.state === 'air' && !b.size && b.r <= 2) b.r = t.size = 0; // not born yet in this year: nothing may stay behind
+      else if (b.state === 'air') { // it swings inside its bubble
         t.vx += ((b.x - t.x) * 70 - (t.vx - b.vx) * 9) * dt; t.vy += ((b.y + b.r * 0.05 - t.y) * 70 - (t.vy - b.vy) * 9) * dt; t.x += t.vx * dt; t.y += t.vy * dt;
         const dx = t.x - b.x, dy = t.y - b.y, d = Math.hypot(dx, dy), most = b.r * 0.3; if (d > most) { t.x = b.x + (dx / d) * most; t.y = b.y + (dy / d) * most; }
-        t.spin += ((b.tilt - t.turn) * 12 - t.spin * 2.2 + (b.vx - t.vx) * 0.02) * dt; t.turn += t.spin * dt; t.size += (b.r * 0.66 - t.size) * (1 - Math.exp(-dt * 8));
+        t.spin += ((b.tilt - t.turn) * 12 - t.spin * 2.2 + (b.vx - t.vx) * 0.02) * dt; t.turn += t.spin * dt; t.size += (b.r * inside() - t.size) * (1 - Math.exp(-dt * 8));
       } else if (b.state === 'fall') {
         const to = restAt(); t.vy += t.g * dt; t.x += t.vx * dt; t.y += t.vy * dt; t.turn += t.spin * dt; t.left -= dt; t.size += (to.size - t.size) * (1 - Math.exp(-dt * 5));
         if (t.left <= 0) { b.state = 'rest'; t.turn = 0; t.spin = 0; sponge.v = 11; splash(to.x, to.y + to.size, to.size * 0.8, [0.6, 0.45, 1], 18, 0.8); sound.squish(); }
@@ -1039,6 +1095,8 @@ void main() { float l = dot(q, q); if (l > 1.) discard; float c = smoothstep(1.,
     if (tour && tour.at < G.years.length - 0.15) pour(dt);
     for (const d of drops) { if (d.pours && d.y > topAt(d.x) + 6) { d.life = 0; if (Math.random() < 0.1) splash(d.x, d.y - 8, 6, WHITE, 2, 0.5); } d.vy += 1100 * dt; d.vx *= 1 - 1.6 * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.life -= dt; }
     drops = drops.filter((d) => d.life > 0 && d.y < L.h + 20);
+    for (const d of ducklings) { d.vy += 1100 * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.turn += d.vx * 0.05 * dt; if (!d.wet && d.vy > 0 && d.y > topAt(d.x)) { d.wet = true; if (Math.abs(d.x - L.tub.x) < L.tub.half) { dent(d.x, d.y + 20, 9, 60); splash(d.x, d.y, d.size, GOLD, 10); } } }
+    ducklings = ducklings.filter((d) => d.y < L.h + d.size);
     // foam, sponge and duck are springs
     shake.vx += (-shake.x * 120 - shake.vx * 5) * dt; shake.x += shake.vx * dt; shake.vy += (-shake.y * 150 - shake.vy * 6) * dt; shake.y += shake.vy * dt;
     for (const d of shake.dents) { d.v += (-d.push * 90 - d.v * 6) * dt; d.push += d.v * dt; }
@@ -1046,8 +1104,8 @@ void main() { float l = dot(q, q); if (l > 1.) discard; float c = smoothstep(1.,
     for (const s of [sponge, duck]) { s.v += (-s.squash * 260 - s.v * 11) * dt; s.squash += s.v * dt; }
     wind.power = Math.max(0, wind.power - dt * 5);
   }
-  const energy = () => Math.abs(shake.x) + Math.abs(shake.y) + Math.abs(shake.vx) * 0.1 + shake.dents.length + Math.abs(shake.goal - shake.count) + drops.length + guests.length * 0.1 + Math.abs(sponge.v) + Math.abs(duck.v)
-    + bubbles.reduce((a, b) => a + (b.state === 'fall' || b.state === 'tumble' || b.burst % 1 ? 9 : b.state === 'air' && b.r > 1 ? Math.max(0, Math.hypot(b.vx, b.vy) - 16) * 0.2 + Math.abs(b.size - b.r) * 0.2 : 0), 0);
+  const energy = () => Math.abs(shake.x) + Math.abs(shake.y) + Math.abs(shake.vx) * 0.1 + shake.dents.length + Math.abs(shake.goal - shake.count) + drops.length + ducklings.length * 9 + guests.length * 0.1 + Math.abs(sponge.v) + Math.abs(duck.v)
+    + bubbles.reduce((a, b) => a + (b.state === 'fall' || b.state === 'tumble' || b.burst % 1 ? 9 : b.state === 'air' && b.r > 1 ? Math.max(0, Math.hypot(b.vx, b.vy) - 26) * 0.2 + Math.abs(b.size - b.r) * 0.2 : 0), 0);
 
   /* ---- things that happen ---- */
   let errands = [], clump = [], commits = 0;
@@ -1135,6 +1193,7 @@ void main() { float l = dot(q, q); if (l > 1.) discard; float c = smoothstep(1.,
   function pickYear(y) {
     if (tour) stopTour(); if (resting && !(reached(growth[resting.i], y - G.first + 1) > 0)) closePanel(false);
     mark(y); setTime(y - G.first + 1); aim(); tell();
+    if (skill && !bubbles.some((b) => b.p.lang === skill && b.had)) say(`No ${langName(skill)} projects yet in ${y}.`, { x: L.w * 0.4, y: L.h * 0.4 });
     if (still()) { jump(); view.redraw(); } else view.wake();
   }
 
@@ -1145,6 +1204,7 @@ void main() { float l = dot(q, q); if (l > 1.) discard; float c = smoothstep(1.,
     for (const b of bubbles) if (b.state === 'air' && b.r > 2 && !b.burst && !(b.deep && y > topAt(x))) { const d = Math.hypot(b.x - x, b.y - y) - b.r; if (d < score) { score = d; best = b; } }
     return best;
   }
+  const hitGuest = (x, y) => guests.findLast((g) => !g.burst && Math.hypot(g.x - x, g.y - y) < g.r + (G.touch.matches ? 10 : 3)); // the last one is drawn on top
   const overDuck = (x, y) => { const d = duckAt(); return Math.abs(x - d.x) < d.s && Math.abs(y - d.y) < d.s * 0.95 && y < topAt(x) + 6; };
   const overFoam = (x, y) => shake.count > 0 && y > topAt(x) && y < L.tub.y + L.tub.half * 0.12 && Math.abs(x - L.tub.x) < L.tub.half;
   const placeOf = (e) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
@@ -1158,23 +1218,23 @@ void main() { float l = dot(q, q); if (l > 1.) discard; float c = smoothstep(1.,
     if (!breath.b) { breath.b = guest(pointer.x, pointer.y, 3, { inside: Math.random() < 0.2 }); sound.blow(1.2); hideTag(); }
     breath.b.size = (L.small ? 34 : 74) * (1 - Math.exp(-breath.t / 1.0)) + 8; if (Math.random() < 0.12) kick(breath.b, Math.random() * 6, 0.05);
   }
-  function release(e, keep = true) {
+  function release(keep = true) {
     const down = pointer.down; pointer.down = null; if (!down) return;
     const made = breath?.b; breath = null;
-    if (made) { made.vx = clamp(pointer.wind.vx * 0.1, -80, 80); made.vy = -30; kick(made, 1, 0.35); return; }
-    if (!keep || Math.hypot(pointer.x - down.x, pointer.y - down.y) > 12 || e.timeStamp - down.t > 600) return;
-    const { x, y } = down, b = hit(x, y);
-    if (b) openProject(b.p.id, x, y); else if (overDuck(x, y)) squeak(); else if (overFoam(x, y)) openPrivate(x, y);
+    if (made) { made.vx = clamp(pointer.wind.vx * 0.1, -80, 80); made.vy = -30; kick(made, 1, 0.35); hover(pointer.x, pointer.y); return; }
+    if (!keep || Math.hypot(pointer.x - down.x, pointer.y - down.y) > 12) return;
+    const { x, y } = down, own = hitGuest(x, y), b = hit(x, y);
+    if (own) { burst(own, x, y); view.wake(); } else if (b) openProject(b.p.id, x, y); else if (overDuck(x, y)) squeak(); else if (overFoam(x, y)) openPrivate(x, y);
     else if (!still()) { for (let i = 0; i < 3; i++) guest(x + (i - 1) * 9, y - i * 5, 2, { size: (L.small ? 6 : 9) + i * 4, vx: (i - 1) * 46, vy: -30 - i * 26, life: 3 + i }); sound.blow(0.3); view.wake(); }
   }
   canvas.addEventListener('pointerdown', (e) => {
-    if (e.button || stunt) return; const [x, y] = placeOf(e); Object.assign(pointer, { x, y, t: e.timeStamp, down: { x, y, t: e.timeStamp } });
-    if (!still() && !hit(x, y) && !overDuck(x, y) && !overFoam(x, y)) { breath = { t: 0, b: null }; view.wake(); }
+    if (e.button || stunt) return; const [x, y] = placeOf(e); Object.assign(pointer, { x, y, t: e.timeStamp, down: { x, y } });
+    if (!still() && !hitGuest(x, y) && !hit(x, y) && !overDuck(x, y) && !overFoam(x, y)) { breath = { t: 0, b: null }; view.wake(); }
     if (e.pointerType === 'mouse') canvas.setPointerCapture(e.pointerId);
   });
   canvas.addEventListener('pointermove', (e) => { moved(e); if (e.pointerType === 'mouse' && !breath?.b) hover(pointer.x, pointer.y); });
-  canvas.addEventListener('pointerup', (e) => release(e));
-  canvas.addEventListener('pointercancel', (e) => release(e, false));
+  canvas.addEventListener('pointerup', () => release());
+  canvas.addEventListener('pointercancel', () => release(false));
   canvas.addEventListener('pointerleave', () => hideTag());
   canvas.addEventListener('contextmenu', (e) => { if (breath || G.touch.matches) e.preventDefault(); });
 
@@ -1202,6 +1262,11 @@ void main() { float l = dot(q, q); if (l > 1.) discard; float c = smoothstep(1.,
     use('foam', { uBox: [0, 0, ...size], uCount: 1e4, uDeep: 1, uShake: [0, 0, 0], uSoft: 0.12 }); gl.uniform4fv(paint.foam.at.uDent, new Float32Array(16)); goldBalls.fill(data, list.length); goldBalls.draw(list.length);
   }
   const toyPlate = (b) => { const [cx, cy] = toyCell(b.i), t = b.toy, flat = b.state === 'rest' ? sponge.squash * 0.35 : 0; return [t.x, t.y + t.size * flat, t.size * (1 + flat), t.size * (1 - flat), cx / COLUMNS, cy / ROWS, 1 / COLUMNS, 1 / ROWS, t.turn]; };
+  function pool(px, size, uDuck, uLine, uStrong) { // only the few pixels around the duck
+    const [x, , s] = uDuck, { tub } = L; gl.enable(gl.SCISSOR_TEST); gl.scissor(Math.floor((x - s * 3) * px), Math.floor((L.h - uLine - s * 0.5) * px), Math.ceil(s * 6 * px), Math.ceil(s * px));
+    use('pool', { uSize: size, uPx: px, uTime: time, uTub: [tub.x, tub.y, tub.half, tub.high], uDuck, uLine, uStrong }); gl.bindVertexArray(nothing); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.SCISSOR_TEST);
+  }
+  const waterAt = (x) => L.tub.y - boatLift((x - L.tub.x) / L.tub.half) * L.tub.half; // the water in the middle of the tub
   const rimAt = (x) => { const u = clamp((x - L.tub.x) / L.tub.half, -0.98, 0.98); return L.tub.y + L.tub.half * (OPEN * Math.sqrt(1 - Math.abs(u) ** 3.4) - 0.024 - boatLift(u)); };
   const duckAt = () => { const s = L.tub.half * 0.17, x = L.tub.x + L.tub.half * 0.44, y = topAt(x) - s * 0.62 + (still() ? 0 : Math.sin(time * 0.9) * 2.5) + shake.y * 0.5 + duck.gone * s * 2.4; return { x, y, s }; };
   const mouth = () => { const d = duckAt(); return { x: d.x + d.s * 0.98, y: d.y - d.s * 0.34 }; };
@@ -1217,8 +1282,12 @@ void main() { float l = dot(q, q); if (l > 1.) discard; float c = smoothstep(1.,
       const s = Math.min(L.h * 0.40, L.w * 0.42, L.tub.half * 0.62), x = L.tub.x + L.tub.half * 0.02, y = mix(rimAt(x) + s, rimAt(x) - s * 0.72, giant.up) + Math.sin(time * 7) * s * 0.012;
       giant.mouth = { x: x + s * 0.98, y: y - s * 0.32 }; stick(SHEET.duck, [[x, y, s * (1 + duck.squash * 0.12), s * (1 - duck.squash * 0.12), 0, 0, 1, 1, Math.sin(time * 5) * 0.03, rimAt(x)]], size);
     }
-    if (duck.gone < 0.98) { const d = duckAt(), q = duck.squash * 0.35; stick(SHEET.duck, [[d.x, d.y + d.s * q, d.s * (1 + q), d.s * (1 - q), 0, 0, 1, 1, -0.08 + Math.sin(time * 0.6) * 0.03, rimAt(d.x)]], size); }
-    if (below.length) { stick(SHEET.toys, below.filter((b) => b.state === 'air').map(toyPlate), size); filmsOf(below, size, px, true); }
+    if (duck.gone < 0.98) {
+      const d = duckAt(), q = duck.squash * 0.35, turn = -0.08 + Math.sin(time * 0.6) * 0.03, water = waterAt(d.x); stick(SHEET.duck, [[d.x, d.y + d.s * q, d.s * (1 + q), d.s * (1 - q), 0, 0, 1, 1, turn, water, 1, d.s]], size);
+      const strong = clamp((d.y + d.s * 0.92 - water) / (d.s * 0.2)) * (1 - duck.gone); if (strong) pool(px, size, [d.x, d.y, d.s, turn], water, strong);
+    }
+    if (below.length) { stick(SHEET.toys, below.filter((b) => b.state === 'air').map((b) => [...toyPlate(b), rimAt(b.toy.x)]), size); filmsOf(below, size, px, true); }
+    if (ducklings.length) stick(SHEET.duck, ducklings.map((d) => [d.x, d.y, d.size, d.size, 0, 0, 1, 1, d.turn, Math.abs(d.x - L.tub.x) < L.tub.half ? rimAt(d.x) : 1e6]), size);
     const [fx, fy, fw, fh] = L.foamBox; stick(foamLayer.t, [[fx + fw / 2 + hop * 2, fy + fh / 2 - Math.abs(hop) * 3, fw / 2, fh / 2, 0, 1, 1, -1, 0]], size);
     const sw = L.stool.w * 0.42, flat = sponge.squash * 0.16; stick(SHEET.props, [prop('sponge', L.stool.x, L.stool.y - L.stool.w * 0.1 + sw * flat * 0.6, sw * (1 + flat * 0.5), sw * (1 - flat))], size);
     const duckling = guests.filter((g) => g.inside && g.r > 8).map((g) => [g.x, g.y + g.r * 0.1, g.r * 0.6, g.r * 0.6, 0, 0, 1, 1, Math.sin(time + g.seed) * 0.2]);
@@ -1256,7 +1325,8 @@ void main() { float l = dot(q, q); if (l > 1.) discard; float c = smoothstep(1.,
     const w = tag.offsetWidth, h = tag.offsetHeight, words = inPicture($('title')), left = clamp(x - w / 2, 8, L.w - w - 8), top = y - h - 10; tag.style.transform = `translate(${left}px, ${top < (left < words.right ? words.bottom + 8 : 8) ? y + 26 : top}px)`; }
   function hideTag() { if (!note) tag.hidden = true; }
   function hover(x, y) {
-    if (note) return; const b = hit(x, y), duckHere = !b && overDuck(x, y), foamHere = !b && !duckHere && overFoam(x, y); canvas.classList.toggle('on', Boolean(b || duckHere || foamHere));
+    const own = hitGuest(x, y), b = !own && hit(x, y), duckHere = !own && !b && overDuck(x, y), foamHere = !own && !b && !duckHere && overFoam(x, y);
+    canvas.classList.toggle('on', Boolean(own || b || duckHere || foamHere)); if (note) return;
     if (b) showTag(b.x, b.y - b.r, b.p.name, `${many(b.had, 'commit')}, ${langName(b.p.lang)}`); else if (foamHere) showTag(x, y - 6, 'Private work', `${num(Math.round(shake.goal))} gold bubbles, one for each contribution`); else hideTag();
   }
   function say(text, at) { // a short message in the picture, also read aloud
@@ -1270,21 +1340,21 @@ void main() { float l = dot(q, q); if (l > 1.) discard; float c = smoothstep(1.,
   function names(now) {
     if (!now && labelTime >= 0 && time - labelTime < 0.12) { for (const [b, l] of labels) if (!l.off) l.e.style.transform = `translate(${b.x + l.dx}px, ${b.y + l.dy}px)`; return; }
     labelTime = time; const taken = [], air = bubbles.filter((b) => b.state === 'air' && !b.burst && b.r > 3), box = nameBox.getBoundingClientRect().width;
-    const wanted = tour || stunt ? [] : air.filter((b) => !b.sunk && (skill || b.r > L.one * 2.2)).sort((p, q) => q.r - p.r).slice(0, L.small && !skill ? 9 : 22);
+    const wanted = tour || stunt ? [] : air.filter((b) => !b.sunk && (skill || b.had > 10)).sort((p, q) => q.r - p.r).slice(0, L.small && !skill ? 9 : 22);
     for (const b of wanted) if (!labels.has(b)) { const e = nameBox.appendChild(el('span', { textContent: b.p.name })); labels.set(b, { e, w: e.offsetWidth, off: true }); }
-    const swim = duckAt(), clear = (b, x, y, w) => x > 6 && x + w < box - 6 && y > 4 && y + 22 < topAt(b.x) && taken.every((t) => x > t[0] + t[2] + 4 || x + w + 4 < t[0] || Math.abs(y - t[1]) > 24)
-      && air.every((o) => o.x + o.r < x || o.x - o.r > x + w || o.y + o.r < y + 2 || o.y - o.r > y + 20) && !(x + w > swim.x - swim.s && x < swim.x + swim.s && y + 22 > swim.y - swim.s) && !crowded.some((c) => x + w > c.left && x < c.right && y + 22 > c.top && y < c.bottom);
+    const swim = duckAt(), clear = (b, x, y, w, gap) => x > 6 && x + w < box - 6 && y > 4 && y + 22 < Math.min(topAt(x), topAt(b.x), topAt(x + w)) && taken.every((t) => x > t[0] + t[2] + 4 || x + w + 4 < t[0] || Math.abs(y - t[1]) > 24)
+      && air.every((o) => { const g = o === b ? 0 : gap; return o.x + o.r + g < x || o.x - o.r - g > x + w || o.y + o.r + g < y + 2 || o.y - o.r - g > y + 20; }) && !(x + w > swim.x - swim.s && x < swim.x + swim.s && y + 22 > swim.y - swim.s) && !crowded.some((c) => x + w > c.left && x < c.right && y + 22 > c.top && y < c.bottom);
     const crowded = [$('title'), ...(wide.matches ? [$('board'), $('panel'), $('proof')] : [])].filter((e) => e.offsetWidth).map(inPicture).concat({ left: L.stool.x - L.stool.w / 2, right: L.stool.x + L.stool.w / 2, top: L.stool.y - L.stool.w * 0.4, bottom: L.h });
     for (const [b, l] of labels) {
       l.off = true;
-      if (wanted.includes(b) && Math.hypot(b.vx, b.vy) < 60) for (const [dx, dy] of [[-l.w / 2, b.r + 3], [-l.w / 2, -b.r - 23], [b.r + 4, -10], [-b.r - l.w - 4, -10], [b.r * 0.55, b.r * 0.85], [-b.r * 0.55 - l.w, b.r * 0.85]]) // under it, over it or beside it
-        if (clear(b, b.x + dx, b.y + dy, l.w)) { l.off = false; l.dx = dx; l.dy = dy; taken.push([b.x + dx, b.y + dy, l.w]); l.e.style.transform = `translate(${b.x + dx}px, ${b.y + dy}px)`; break; }
+      if (wanted.includes(b) && Math.hypot(b.vx, b.vy) < 60) for (const [dx, dy, gap] of [[-l.w / 2, b.r + 3, 0], [-l.w / 2, -b.r - 23, 0], [b.r + 4, -10, 12], [-b.r - l.w - 4, -10, 12], [b.r * 0.55, b.r * 0.85, 12], [-b.r * 0.55 - l.w, b.r * 0.85, 12]]) // under it, over it or beside it
+        if (clear(b, b.x + dx, b.y + dy, l.w, gap)) { l.off = false; l.dx = dx; l.dy = dy; taken.push([b.x + dx, b.y + dy, l.w]); l.e.style.transform = `translate(${b.x + dx}px, ${b.y + dy}px)`; break; }
       l.e.classList.toggle('off', l.off);
     }
   }
 
   function mark(y) { year = y; for (const b of document.querySelectorAll('[data-year]')) b.setAttribute('aria-pressed', String(+b.dataset.year === y)); count(); }
-  function count() { const s = G.at(year); $('count').textContent = `${num(s.total)} contributions ${year === G.now ? `since ${since}` : `by the end of ${year}`}. Gold foam: the ${s.private === 1 ? 'private one' : `${num(s.private)} private ones`}.`; }
+  function count() { const s = G.at(year); $('count').textContent = !wide.matches ? `Gold foam: ${num(s.private)} private of ${num(s.total)} contributions.` : `${num(s.total)} contributions ${year === G.now ? `since ${since}` : `by the end of ${year}`}. Gold foam: the ${s.private === 1 ? 'private one' : `${num(s.private)} private ones`}.`; }
   const tell = () => { $('say').textContent = $('count').textContent; };
 
   /* the sign over the sponge: one project, or the private work */
@@ -1295,11 +1365,22 @@ void main() { float l = dot(q, q); if (l > 1.) discard; float c = smoothstep(1.,
   } });
   const closePanel = (back = true) => panel.close(back);
   const closer = () => { const b = el('button', { className: 'close', type: 'button', ariaLabel: 'Close', innerHTML: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg>' }); b.onclick = () => closePanel(); return b; };
-  function putSign() { // the sign hangs right above the sponge, or stays at the bottom of a small screen
-    if (!wide.matches) { sign.style.cssText = ''; return; }
+  const space = () => { // the free wall for a sign: below the buttons, above the sponge, right of the duck
+    const right = inPicture($('board')).right, duckHere = duckAt(); return { top: inPicture($('board')).bottom + 16, foot: L.stool.y - L.stool.w * 0.52, right, most: right - duckHere.x - duckHere.s - 16 };
+  };
+  function putSign(broad = 420) { // the sign hangs right above the sponge, or stays at the bottom of a small screen
+    sign.classList.remove('tall'); if (!wide.matches) { sign.style.cssText = ''; return; }
     $('proof').classList.add('away');
-    const top = inPicture($('board')).bottom + 16, foot = L.stool.y - L.stool.w * 0.52; sign.style.cssText = `top:auto;bottom:${L.h - foot}px;max-height:${foot - top}px;--tail:${sign.getBoundingClientRect().right - canvas.getBoundingClientRect().left - L.stool.x}px`;
-    stepAside({ ...inPicture(sign), bottom: L.stool.y });
+    const { top, foot, right, most } = space(); sign.style.cssText = `top:auto;bottom:${L.h - foot}px;width:${Math.max(420, Math.min(broad, most))}px;--tail:${right - L.stool.x}px`;
+    const tall = sign.offsetHeight > foot - top; sign.classList.toggle('tall', tall);
+    if (tall) sign.style.cssText = `top:${top}px;height:${L.floor - top}px`;
+    stepAside({ ...inPicture(sign), bottom: tall ? L.floor : L.stool.y });
+  }
+  function putProof(proof) { // a long list gets three columns, so that the sponge stays free
+    if (!wide.matches) { proof.style.cssText = ''; return; }
+    const { top, foot, most } = space();
+    for (const columns of [2, 3]) { proof.style.cssText = `top:${top}px;width:${columns < 3 ? 420 : clamp(most, 420, 660)}px;--columns:${columns}`; if (proof.offsetHeight <= foot - top) return; }
+    proof.style.cssText = `top:${top}px;height:${L.floor - top}px`;
   }
   function toyPicture(p) {
     const [cx, cy] = toyCell(G.projects.indexOf(p)), g = paper(CELL); g.drawImage(toySheet.canvas, cx * CELL, cy * CELL, CELL, CELL, 0, 0, CELL, CELL);
@@ -1309,21 +1390,21 @@ void main() { float l = dot(q, q); if (l > 1.) discard; float c = smoothstep(1.,
     const p = G.byId[id]; if (!p || stunt) return; const b = bubbles[G.projects.indexOf(p)]; if (resting === b && panel.isOpen) return;
     if (tour || !b.had) pickYear(G.now);
     if (resting) { const old = resting; resting = null; wrap(old); } clump = [];
-    sign.replaceChildren(closer(), toyPicture(p), el('h2', { id: 'panel-title' }, p.name), p.text && el('p', {}, p.text),
+    sign.replaceChildren(closer(), el('div', { className: 'sheet' }, toyPicture(p), el('h2', { id: 'panel-title' }, p.name), p.text && el('p', {}, p.text),
       el('p', { className: 'facts' }, `${langName(p.lang)}. ${many(p.n, 'commit')}, ${p.from === p.to ? `on ${date(p.from)}` : `from ${date(p.from)} to ${date(p.to)}`}.`),
-      el('div', { className: 'links' }, el('a', { className: 'knob', href: p.repo }, 'Code on GitHub'), p.live && el('a', { className: 'knob warm', href: p.live }, `Open ${p.name}`)));
+      el('div', { className: 'links' }, el('a', { className: 'knob', href: p.repo }, 'Code on GitHub'), p.live && el('a', { className: 'knob warm', href: p.live }, `Open ${p.name}`))));
     hideTag(); panel.open(from); putSign();
     resting = b; b.deep = false; if (b.r < 8) { b.x = b.toy.x = L.tub.x; b.y = b.toy.y = topAt(L.tub.x); b.r = 8; }
     if (still()) { b.state = 'rest'; Object.assign(b.toy, restAt(), { turn: 0 }); view.redraw(); } else { burst(b, x, y); fall(b); view.wake(); }
     if (decodeURIComponent(location.hash.slice(1)) !== id) history.replaceState(null, '', '#' + encodeURIComponent(id));
   }
   function openPrivate(x = L.tub.x - L.tub.half * 0.3, y = topAt(x), from) {
-    if (stunt) return; if (tour) pickYear(G.now); if (panel.isOpen) { const old = resting; resting = null; if (old) wrap(old); if (location.hash) history.replaceState(null, '', location.pathname + location.search); }
-    sign.replaceChildren(closer(), el('h2', { id: 'panel-title' }, 'Private work'),
+    if (stunt) return; if (tour || year !== G.now) pickYear(G.now); if (panel.isOpen) { const old = resting; resting = null; if (old) wrap(old); if (location.hash) history.replaceState(null, '', location.pathname + location.search); }
+    sign.replaceChildren(closer(), el('div', { className: 'sheet split' }, el('h2', { id: 'panel-title' }, 'Private work'),
       el('p', {}, `${num(G.private)} of ${num(G.total)} contributions are private. Each one is a gold bubble in the tub. What it is stays private, only the amount is shown.`),
       el('table', {}, el('thead', {}, el('tr', {}, ...['Year', 'Private', 'All'].map((t) => el('th', { scope: 'col' }, t)))),
-        el('tbody', {}, ...G.years.map((n) => el('tr', {}, el('th', { scope: 'row' }, String(n)), el('td', {}, num(D.priv[n])), el('td', {}, num(D.years[n])))))));
-    hideTag(); panel.open(from); putSign();
+        el('tbody', {}, ...G.years.map((n) => el('tr', {}, el('th', { scope: 'row' }, String(n)), el('td', {}, num(D.priv[n])), el('td', {}, num(D.years[n]))))))));
+    hideTag(); panel.open(from); putSign(480);
     const to = restAt(), s = L.stool.w; clump = [[-0.17, 0.05, 0.1], [0.02, 0.03, 0.13], [0.2, 0.06, 0.09], [-0.07, -0.13, 0.09], [0.11, -0.15, 0.075], [0.03, -0.27, 0.06]].map(([a, b, r], i) => ({ x: to.x + a * s, y: to.y + (b + 0.09) * s, r: still() ? r * s : 1, size: r * s, seed: i * 1.7, dye: GOLD, wave: [0, 0, 0, 0], burst: 0 }));
     if (still()) view.redraw(); else { splash(x, y, 40, GOLD, 40, 1.3); dent(x, y, 26, L.tub.half * 0.2); shake.vy += 24; sound.squish(); view.wake(); }
   }
@@ -1333,9 +1414,9 @@ void main() { float l = dot(q, q); if (l > 1.) discard; float c = smoothstep(1.,
     const proof = $('proof'), l = G.langs.find((o) => o.name === name); proof.hidden = !l;
     if (l) {
       if (tour) stopTour(); if (year !== G.now) { mark(G.now); setTime(G.years.length); }
-      proof.replaceChildren(el('h2', {}, langName(l.name)), el('p', {}, `${many(l.projects.length, 'project')}, ${many(l.commits, 'commit')}`),
+      proof.replaceChildren(el('header', {}, el('h2', {}, langName(l.name)), el('p', {}, `${many(l.projects.length, 'project')}, ${many(l.commits, 'commit')}`)),
         el('ul', {}, ...[...l.projects].sort((a, b) => b.n - a.n).map((p) => { const b = el('button', { type: 'button' }, el('span', {}, p.name.replace(/[_-]/g, '$&\u200b')), el('small', {}, num(p.n))); b.onclick = () => openProject(p.id, undefined, undefined, b); return el('li', {}, b); })));
-      if (wide.matches) proof.style.cssText = `top:${inPicture($('board')).bottom + 16}px;max-height:${L.floor - inPicture($('board')).bottom - 20}px`; else proof.style.cssText = '';
+      putProof(proof);
     }
     arrange(); if (still()) { jump(); view.redraw(); } else { shake.vy += l ? 22 : -14; view.wake(); }
   }
@@ -1360,7 +1441,7 @@ void main() { float l = dot(q, q); if (l > 1.) discard; float c = smoothstep(1.,
   });
   const fromAddress = () => { const id = decodeURIComponent(location.hash.slice(1)); if (id && G.byId[id]) { touched = true; openProject(id); } };
   addEventListener('hashchange', fromAddress); fromAddress();
-  wide.addEventListener('change', () => { closePanel(false); if (skill) pickSkill(skill); });
+  wide.addEventListener('change', () => { count(); closePanel(false); if (skill) pickSkill(skill); });
   G.crazy(goCrazy);
 }
 </script>

@@ -105,22 +105,22 @@ h1 { font-size: var(--t-title); }
 
 /* ---- the scene: a called species lines up here, and an open pair of wings carries the text ---- */
 .scene { grid-area: scene; min-height: 0; }
-#proof { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr)); gap: var(--s2) var(--s3); pointer-events: none; }
-#proof li { display: flex; align-items: flex-end; justify-content: center; min-width: 0; }
-#proof button { pointer-events: auto; max-width: 100%; min-height: 44px; font-size: var(--t-small); overflow-wrap: break-word; }
+#proof { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: var(--s2) var(--s3); pointer-events: none; }
+#proof li { display: flex; align-items: flex-start; justify-content: center; min-width: 0; }
+#proof button { position: relative; pointer-events: auto; max-width: 100%; min-height: 44px; font-size: var(--t-small); overflow-wrap: break-word; }
 #proof.beside { row-gap: var(--s1); }
 #proof.beside li { align-items: center; justify-content: flex-start; padding-left: 56px; min-height: 44px; }
 #proof.beside button { padding: var(--s1) var(--s2); text-align: left; line-height: 1.1; }
 #tag { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; padding: var(--s1) var(--s3); border-radius: var(--round); background: var(--ink); color: var(--cream); font-size: var(--t-small); font-weight: 700; white-space: nowrap; }
 .covered { visibility: hidden; }
 
-#panel { position: absolute; z-index: 3; left: 50%; top: 50%; width: min(960px, 100%); translate: -50% -50%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 184px; padding-top: 160px; color: var(--ink); user-select: text; -webkit-user-select: text; }
+#panel { position: absolute; z-index: 3; left: 50%; top: 50%; width: min(960px, 100%); translate: -50% -50%; --lift: 160px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 184px; padding-top: var(--lift); color: var(--ink); user-select: text; -webkit-user-select: text; }
 #panel:focus { outline: none; box-shadow: none; }
-#panel .half { min-height: 316px; padding: var(--s7) var(--s6) var(--s5); display: flex; flex-direction: column; justify-content: center; }
-#panel .half:first-child { padding: var(--s7) 0 var(--s5) var(--s7); }
-#panel .half:nth-child(2) { padding: var(--s7) var(--s7) var(--s5) 0; }
+#panel .half { min-height: 336px; padding-block: var(--s9) var(--s7); display: flex; flex-direction: column; justify-content: center; }
+#panel .half:first-child { padding-left: var(--s7); }
+#panel .half:nth-child(2) { padding-right: var(--s7); }
 #panel h2 { font-size: var(--t-head); }
-#panel p { margin-top: var(--s3); }
+#panel p { margin-top: var(--s3); text-wrap: pretty; }
 #panel dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s1) var(--s4); }
 #panel dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 #panel table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
@@ -131,7 +131,7 @@ h1 { font-size: var(--t-title); }
 #panel .links a { display: grid; place-content: center; min-height: 44px; padding: var(--s1) var(--s4); border-radius: var(--round); background: var(--teal); color: var(--cream); font-weight: 700; text-decoration: none; }
 #panel .links a:hover { background: var(--teal-light); }
 #panel .links a:active { background: var(--teal-deep); }
-#panel .close { position: absolute; right: var(--s5); top: 100px; width: 48px; height: 48px; padding: 0; display: grid; place-content: center; }
+#panel .close { position: absolute; right: var(--s7); top: calc(var(--lift) + var(--s6) + var(--s2)); width: 48px; height: 48px; padding: 0; display: grid; place-content: center; }
 #panel .close svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
 #panel > * { animation: unfold 0.25s 0.34s backwards; }
 @keyframes unfold { from { opacity: 0; } }
@@ -164,16 +164,20 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
   #play { grid-column: auto; }
   .skills { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); }
   .extra { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #panel { column-gap: 152px; padding-top: 80px; }
-  #panel .half:nth-child(n) { min-height: 264px; padding-block: var(--s7) var(--s5); }
-  #panel .close { top: 32px; }
+  #panel { --lift: 80px; column-gap: 152px; }
+  #panel .half { min-height: 264px; padding-bottom: var(--s6); }
+  #panel .close { right: var(--s6); top: calc(var(--lift) + var(--s6)); }
 }
 @media (min-width: 640px) and (max-width: 1099px) {
   #panel { left: auto; right: 0; translate: 0 -50%; width: calc(100% + 236px); max-width: 880px; }
 }
+@media (min-width: 640px) and (max-width: 1099px) and (max-height: 559px) { /* a phone on its side: the text starts beside the cross */
+  #panel .half { padding-block: var(--s8) var(--s5); }
+  #panel .half:nth-child(2) > :first-child { margin-right: var(--s7); }
+}
 @media (max-width: 639px) {
   .wall { grid: "head" auto "scene" 508px "time" auto "skills" auto "extra" auto / minmax(0, 1fr); gap: var(--s4); padding-block: var(--s4) var(--s6); }
-  .scene { min-height: 0; }
+  .scene { min-height: 0; scroll-margin-top: 192px; } /* the title and the message stay in view above it */
   .head { display: grid; gap: var(--s2); }
   #status { margin: 0; min-height: 3em; line-height: 1.4; }
   .time { grid-template-columns: 48px; gap: var(--s1); }
@@ -185,12 +189,13 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
   .skill { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; padding: var(--s1); font-size: var(--t-small); }
   .skill small { display: none; }
   #proof { gap: var(--s1) var(--s2); }
-  #panel { top: 0; translate: -50% 0; grid-template-columns: minmax(0, 1fr); padding: 112px 0 0; height: 100%; align-content: start; }
-  #panel .half:nth-child(n) { min-height: 0; padding: var(--s6) var(--s6) 0; display: block; }
+  #panel { --lift: 112px; top: 0; translate: -50% 0; grid-template-columns: minmax(0, 1fr); height: 100%; align-content: start; }
+  #panel .half:nth-child(n) { min-height: 0; padding: var(--s7) var(--s6) 0; display: block; }
+  #panel h2 { margin-right: var(--s7); }
   #panel .half:nth-child(2) { padding-top: var(--s2); }
   #panel p { margin-top: var(--s2); line-height: 1.4; }
   #panel th, #panel td { padding-bottom: 0; line-height: 1.35; }
-  #panel .close { right: 0; top: 24px; }
+  #panel .close { right: var(--s5); }
   .g-group ul { row-gap: var(--s4); }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -340,8 +345,8 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
       horns: 'fan',
     },
     // The leaves at the edge are cut and lit like the shells.
-    broadleaf: { head: null, collar: null, shell: '0 0.004, 0.05 0.012, 0.09 0.05, 0.16 0.19, 0.3 0.31, 0.44 0.33, 0.6 0.27, 0.75 0.165, 0.88 0.062, 1 0', dome: 0 },
-    longleaf: { head: null, collar: null, shell: '0 0.004, 0.07 0.011, 0.13 0.05, 0.28 0.135, 0.45 0.165, 0.65 0.14, 0.84 0.066, 1 0', dome: 0 },
+    broadleaf: { head: null, collar: null, shell: '0 0.004, 0.05 0.012, 0.09 0.05, 0.16 0.185, 0.29 0.3, 0.43 0.335, 0.58 0.318, 0.71 0.254, 0.82 0.156, 0.905 0.062, 0.96 0.022, 1 0', dome: 0 },
+    longleaf: { head: null, collar: null, shell: '0 0.004, 0.07 0.011, 0.13 0.05, 0.28 0.138, 0.45 0.176, 0.62 0.164, 0.77 0.112, 0.88 0.046, 0.95 0.016, 1 0', dome: 0 },
   };
   const TAU = Math.PI * 2;
   const SAMPLES = 256;
@@ -995,9 +1000,9 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
   /* The hind wings, a clear skin with veins. Upper half of the sheet: one wing, hinge on the left. Lower half, for narrow
      screens: both wings together, hanging down like a cape. Text is written on them, so the middle stays quiet. */
   function paintWings(c, w, h) {
-    const wing = 'M0 .3C.2 .02 .72-.05 .93 .12C1.03 .24 1.01 .66 .9 .85C.76 1.03 .32 1.02 .12 .86C.02 .74 0 .5 0 .3Z';
+    const wing = 'M0 .3C.2 .02 .72-.05 .93 .12C1.03 .24 1.01 .7 .91 .87C.78 1.03 .28 1.04 .09 .94C.01 .87 0 .5 0 .3Z';
     const cape =
-      'M.5 .01C.62-.02 .84 .02 .94 .1C1.02 .2 1.01 .72 .95 .87C.88 1.02 .62 1.01 .5 .955C.38 1.01 .12 1.02 .05 .87C-.01 .72-.02 .2 .06 .1C.16 .02 .38-.02 .5 .01Z';
+      'M.5 .01C.62-.02 .84 .02 .94 .1C1.02 .2 1.01 .74 .96 .91C.9 1.02 .62 1.01 .5 .965C.38 1.01 .1 1.02 .04 .91C-.01 .74-.02 .2 .06 .1C.16 .02 .38-.02 .5 .01Z';
     const veins = [
       [
         ['M0 .3C.3 .34 .7 .36 1 .42M0 .34C.25 .5 .6 .6 .98 .7M0 .38C.2 .62 .45 .8 .72 .98M.02 .45C.1 .7 .2 .86 .34 1', 0.005, 'rgba(176,92,40,.15)'],
@@ -1007,7 +1012,7 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
       ],
       [
         ['M.5 .02V.95M.5 .02C.42 .3 .36 .7 .3 1M.5 .02C.58 .3 .64 .7 .7 1M.48 .02C.3 .2 .2 .6 .14 .98M.52 .02C.7 .2 .8 .6 .86 .98', 0.004, 'rgba(176,92,40,.13)'],
-        ['M.46 .02C.16 .04 .05 .14 .035 .5S.05 .84 .09 .93M.54 .02C.84 .04 .95 .14 .965 .5S.95 .84 .91 .93', 0.0065, '#a2551f'],
+        ['M.47 .022C.36 0 .18 .05 .09 .125C.03 .19 .012 .42 .024 .66S.04 .86 .062 .93M.53 .022C.64 0 .82 .05 .91 .125C.97 .19 .988 .42 .976 .66S.96 .86 .938 .93', 0.0065, '#a2551f'],
         [
           Array.from({ length: 9 }, (_, i) => `M0 ${0.2 + i * 0.075}L.06 ${0.22 + i * 0.075}M1 ${0.2 + i * 0.075}L.94 ${0.22 + i * 0.075}`).join(''),
           0.0035,
@@ -2197,14 +2202,14 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
           ry,
           dir,
           L,
-          bend: (rnd() - 0.5) * 0.12,
+          bend: (i < n / 2 ? -1 : 1) * (0.03 + rnd() * 0.07), // the outer ones hang to the outside
           seed: rnd() * 9,
           push: 0,
           v: 0,
           order: i % 2,
         });
       }
-      zones.push({ x: rx + Math.cos(aim) * long * 0.36, y: ry + Math.sin(aim) * long * 0.36, r: long * 0.32, leaf: true });
+      zones.push({ x: rx + Math.cos(aim) * long * 0.36, y: ry + Math.sin(aim) * long * 0.36, r: long * 0.32, leaf: { rx, ry, aim, open, long } });
       scene.clear.push({ x: rx + Math.cos(aim) * long * 0.34, y: ry + Math.sin(aim) * long * 0.34, r: long * 0.52 });
     }
     leaves.sort((a, b) => a.order - b.order);
@@ -2298,28 +2303,58 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
     }
     const a = b.luck * TAU + d,
       k = Math.sqrt((b.seed % 1) * 0.9) * best.r;
-    return { x: clamp(best.x + Math.cos(a) * k, scene.x - (scene.narrow ? 200 : -10), scene.x + scene.w + (scene.stacked ? 200 : -10)), y: best.y + Math.sin(a) * k };
+    return { x: clamp(best.x + Math.cos(a) * k, scene.x - (scene.narrow ? 200 : -10), scene.x + scene.w + (scene.stacked ? 200 : -10)), y: best.y + Math.sin(a) * k, leaf: best.leaf };
   }
 
+  /* When it has been quiet for a while, two under each group of leaves put their heads out. If nothing happens to them,
+     the others follow in small groups. */
+  let scouts = false,
+    crowd = 0;
+  function comeBack() {
+    if (hero?.open) return;
+    const hidden = beetles.filter((b) => b.mode === 'hidden' || b.mode === 'peek');
+    if (!hidden.length) return;
+    crowd = Math.max(crowd, hidden.length);
+    const quiet = clock - lastScare,
+      wait = 2 + 0.6 * Math.min(1, crowd / 60); // seconds
+    if (quiet > wait - 1.1 && !scouts) {
+      scouts = true;
+      for (const { leaf } of zones) {
+        const under = hidden.filter((b) => b.goal.leaf === leaf),
+          pair = [under.find((b) => b.layer === 1), under.find((b) => b.layer === 3)];
+        pair.forEach((b, i) => {
+          if (!b) return;
+          const a = leaf.aim + (i ? 0.3 : -0.22) * leaf.open,
+            far = leaf.long * (i ? 0.96 : 0.88);
+          Object.assign(b, { mode: 'peek', alert: 1, order: 0, goal: { leaf, x: leaf.rx + Math.cos(a) * far, y: leaf.ry + Math.sin(a) * far, a: a + Math.PI / 2 } });
+        });
+      }
+    }
+    if (quiet > wait) {
+      const most = Math.ceil((quiet - wait) / 0.26) / Math.ceil(crowd / 12);
+      for (const b of hidden) if (b.order < most) b.mode = 'home';
+    }
+  }
+
+  const flee = (b, x, y) => Object.assign(b, { goal: escape(b, x, y), mode: 'run', since: clock, alert: 1, order: (b.luck * 7 + clock) % 1 });
   function scare(x, y, reach) {
     if (skill || hero?.open || ball || G.calm.matches) return;
     let any = false;
+    lastScare = clock; // a restless pointer also keeps the hidden ones under the leaves
+    scouts = false;
+    crowd = 0;
     for (const b of beetles) {
-      if (b.mode !== 'home' && b.mode !== 'run') continue;
+      if (!['home', 'run', 'peek'].includes(b.mode)) continue;
       const d = Math.hypot(b.x - x, b.y - y);
       if (d > reach * (b.layer === 1 ? 0.85 : 1.3) + b.L * 0.3) continue;
       if (b.mode === 'run' && clock - b.since < 0.35) continue;
-      b.goal = escape(b, x, y);
-      b.mode = 'run';
-      b.since = clock;
-      b.alert = 1;
+      flee(b, x, y);
       any = true;
       if (b.layer === 3 && b.luck > 0.86) {
         b.openTo = 0.8;
       }
     }
     if (any) {
-      lastScare = clock;
       pointer.over = null;
       tag.hidden = true;
       stage.wake();
@@ -2400,7 +2435,11 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
         if (hero?.open) break;
         busy = true;
         stepLegs(b, 0, 0, 0, h);
-        if (clock - lastScare > 0.8 + b.luck * 0.5) b.mode = 'home';
+        break;
+      case 'peek':
+        busy = true;
+        b.alert = Math.max(b.alert, 0.5);
+        walk(b, b.goal.x, b.goal.y, b.goal.a, m * 0.4, h);
         break;
       case 'leave':
         busy = true;
@@ -2504,6 +2543,7 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
       }
     }
     if (hero && moveHero(dt)) busy = true;
+    comeBack();
     const gx = glow.power;
     glow.power = Math.abs(glow.to - glow.power) < 0.01 ? glow.to : mix(glow.power, glow.to, 1 - Math.exp(-8 * dt));
     if (gx !== glow.power) busy = true;
@@ -2532,8 +2572,11 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
     for (const b of on) if (b.layer === 3 && !b.m && b.mode !== 'line') beetle(R, b, true, t);
     for (const b of on) if (b.layer === 3 && !b.m && b.mode !== 'line' && !up(b)) beetle(R, b, false, t);
     if (ball) drawBall(true, t);
-    for (const l of leaves) leaf(l, true, t);
-    for (const l of leaves) leaf(l, false, t);
+    for (const l of leaves) leaf(l, 1, t);
+    for (const l of leaves) {
+      leaf(l, 0.45, t); // each leaf darkens the ones it lies on
+      leaf(l, 0, t);
+    }
     // the line walks over the leaves, so that nobody in it is hidden
     for (const dark of [true, false]) for (const b of on) if (b.mode === 'line') beetle(R, b, dark, t);
     for (const b of on) if (up(b)) beetle(R, b, false, t);
@@ -2557,14 +2600,15 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
     if (!still) quick = mix(quick, dt < 0.026 ? 1 : 0, 0.12);
     return busy || (quick > 0.5 && 'idle'); // feelers and breath only where they cost nothing
   }
-  function leaf(l, shadow, t) {
+  // drop: 0 = the leaf itself, 1 = its shadow on the wall, less = a closer and sharper shadow
+  function leaf(l, drop, t) {
     const a = l.dir - Math.PI / 2 + Math.sin(t * 0.9 + l.seed) * 0.014 + l.push * 0.12,
       c = Math.cos(a) * l.L,
       s = Math.sin(a) * l.L,
       x = l.rx - s * 0.5,
       y = l.ry + c * 0.5,
       b = l.sheet.cell;
-    if (shadow) R.put(c, s, -s, c, x + 11 * unit, y + 17 * unit, SHADE, 9 * unit, b.build.index * 4 + 3, 0, 0, 0, 0, 0, l.bend, 0.5);
+    if (drop) R.put(c, s, -s, c, x + 11 * unit * drop, y + 17 * unit * drop, SHADE, 9 * unit * drop, b.build.index * 4 + 3, 0, 0, 0, 0, 0, l.bend, 0.5);
     else R.put(c, s, -s, c, x, y, LEAF, 0, ...b.uv, l.sheet.row, b.build.index, l.bend, 1);
   }
 
@@ -2578,20 +2622,19 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
     hero = { b, back: b.mode === 'gone' ? 'gone' : b.mode === 'line' ? 'line' : 'home', from, t: G.calm.matches ? 1 : 0, open: true, project };
     b.mode = 'held';
     b.stride = 0;
+    fitText();
     if (!skill && !G.calm.matches) {
-      const p = heroPlace();
+      const p = heroPlace(b),
+        behind = (o, { x, y }) => Math.abs(x - p.cx) < p.w / 2 + o.L * 0.4 && y > p.top - 10 && y < p.bottom + o.L * 0.4;
       lastScare = clock;
       for (const o of beetles)
-        if (o !== b && o.mode === 'home' && Math.abs(o.x - p.cx) < p.w / 2 + o.L * 0.4 && o.y > p.top - 10 && o.y < p.bottom + o.L * 0.4) {
-          o.goal = escape(o, p.cx, (p.top + p.bottom) / 2);
-          o.mode = 'run';
-          o.since = clock;
-          o.alert = 1;
+        if (o !== b && (o.mode === 'home' || o.mode === 'peek') && (behind(o, o) || behind(o, o.home))) {
+          flee(o, p.cx, (p.top + p.bottom) / 2);
         }
     }
     stage.wake();
   }
-  function heroPlace() {
+  function heroPlace(b) {
     const p = panel.getBoundingClientRect(),
       o = clay.getBoundingClientRect(),
       half = panel.querySelector('.half').getBoundingClientRect(),
@@ -2600,16 +2643,20 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
       top = half.top - o.top,
       bottom = last.bottom - o.top;
     const cape = last.top > half.top + 4,
-      L = cape ? 128 : clamp((half.top - p.top) * 1.95, 150, 312);
+      L = cape ? 128 : Math.min(clamp((half.top - p.top) * 1.95, 150, 312), 96 / b.b.wide);
     return {
       cx,
       cape,
       L,
       w: p.width,
       top: cape ? top - 14 : top,
-      bottom: cape ? Math.max(bottom + 14, p.bottom - o.top) : bottom,
+      bottom: cape ? Math.max(bottom + 28, p.bottom - o.top) : bottom,
       y: cape ? top - 14 + L * 0.2 : top + (bottom - top) * 0.3 + L * 0.17,
     };
+  }
+  // The two columns of text keep clear of the body between them, and a scarab is far wider than a jewel beetle.
+  function fitText() {
+    if (hero?.open) panel.style.columnGap = `${Math.round(2 * hero.b.b.wide * heroPlace(hero.b).L) + 64}px`;
   }
   function moveHero(dt) {
     const was = hero.t;
@@ -2625,12 +2672,11 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
       if (back === 'home' && !places.has(b)) b.mode = 'gone';
       return true;
     }
-    if (hero.open && !skill && hero.t > 0.9) lastScare = Math.max(lastScare, clock - 0.4); // the others wait until the wings are closed
     return hero.t !== was;
   }
   function drawHero(t) {
     const { b, from } = hero,
-      p = (hero.place = hero.open || !hero.place ? heroPlace() : hero.place),
+      p = (hero.place = hero.open || !hero.place ? heroPlace(b) : hero.place),
       come = ease(hero.t / 0.6),
       lift = ease((hero.t - 0.38) / 0.45),
       spread = ease((hero.t - 0.5) / 0.5);
@@ -2642,7 +2688,7 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
       z: come * 34,
       L: mix(from.L, p.L, come),
       size: 0,
-      open: lift * 1.86,
+      open: lift * 1.98,
       hop: 0,
       pop: 0,
       m: null,
@@ -2690,7 +2736,8 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
   function release(now) {
     if (!hero) return;
     hero.open = false;
-    lastScare = clock - 0.3;
+    lastScare = clock - 1.8; // the wings are closed: the others come back soon, without looking out first
+    scouts = true;
     if (now || G.calm.matches) {
       const { b, back, from } = hero;
       b.mode = back === 'home' && !places.has(b) ? 'gone' : back;
@@ -2701,6 +2748,8 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
   }
 
   /* ---- a species marches out in one line ---- */
+  const breakable = (name) => name.replace(/[_-](?=.)|[a-z](?=[A-Z])/g, '$&\u200b'); // a long name may break between its words
+  const FEELERS = 1.2; // a beetle with its feelers, measured in body lengths
   function march(lang) {
     const own = jewels.filter((b) => b.project.lang === lang).sort((a, b) => b.project.n - a.project.n),
       n = own.length,
@@ -2711,7 +2760,7 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
     for (let c = 1; c <= n; c++) {
       const cw = w / c,
         ch = h / Math.ceil(n / c),
-        fit = Math.min(cw * 1.05, (ch - 60) * 0.94);
+        fit = Math.min(cw * 1.05, (ch - 84) / FEELERS); // 84 = the name, the gap to it, and a clear gap to the next row
       if (cw >= 124 && fit > best) {
         best = fit;
         cols = c;
@@ -2730,22 +2779,26 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
           G.el(
             'button',
             { type: 'button', className: 'plate', onclick: (e) => openProject(b.id, e.currentTarget) },
-            b.project.name.replace(/[_-](?=.)|[a-z](?=[A-Z])/g, '$&\u200b'),
+            breakable(b.project.name),
           ),
         ),
       ),
     );
+    // In a row all tails end on one line, with the names right below it. The free height is left between the rows.
     const o = clay.getBoundingClientRect(),
-      spots = [...proof.children].map((li, i) => {
+      items = [...proof.children],
+      long = own.map((b) => Math.min(best, 190 * unit) * clamp(0.62 + Math.sqrt(b.project.n) * 0.045, 0.68, 1)),
+      spots = items.map((li, i) => {
         const q = li.getBoundingClientRect(),
-          bh = li.firstChild.offsetHeight;
-        return beside
-          ? { x: q.left - o.left + 27, y: q.top - o.top + q.height / 2, L: Math.min(56, q.height * 0.98) }
-          : {
-              x: q.left - o.left + q.width / 2,
-              y: q.top - o.top + (q.height - bh) / 2,
-              L: Math.min(best, 190 * unit) * clamp(0.62 + Math.sqrt(own[i].project.n) * 0.045, 0.62, 1),
-            };
+          x = q.left - o.left,
+          y = q.top - o.top;
+        if (beside) return { x: x + 27, y: y + q.height / 2, L: Math.min(56, q.height * 0.98) };
+        const from = i - (i % cols),
+          tall = Math.max(...long.slice(from, from + cols)) * FEELERS,
+          names = Math.max(...items.slice(from, from + cols).map((e) => e.firstChild.offsetHeight)),
+          tails = Math.max(0, (q.height - tall - 10 - names) / 2) + tall;
+        li.firstChild.style.top = `${Math.round(tails + 10)}px`;
+        return { x: x + q.width / 2, y: y + tails - long[i] / 2, L: long[i] };
       });
     // the line runs through the rows, to the right and back again
     const way = spots.map((_, i) => {
@@ -2809,19 +2862,23 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
     const newest = [...jewels].filter((b) => places.has(b)).sort((a, b) => (a.project.to < b.project.to ? 1 : -1)),
       b = newest[(commits++ * 5) % Math.min(20, newest.length)];
     if (!b) return;
-    status.textContent = `One new commit lands on ${b.project.name}. Its beetle grows a little, and the whole wall feels it.`;
+    tell(`One new commit lands on ${b.project.name}. Its beetle grows a little, and the whole wall feels it.`);
+    const moves = showScene();
     if (G.calm.matches) return;
     look(b);
-    tag.textContent = `${b.project.name}: one new commit`;
+    const news = `${b.project.name}: one new commit`;
+    tag.textContent = news;
     setTimeout(() => {
-      if (tag.textContent.endsWith('one new commit')) look(null);
+      if (tag.textContent === news) look(null);
     }, 4000);
-    bead = { b, x: b.x, y: b.y, z: 620 * unit, v: 0 };
+    bead = { b, x: b.x, y: b.y, z: 620 * unit, v: 0, wait: moves ? 0.7 : 0 };
     b.alert = 1;
     stage.wake();
   }
   function dropping(h) {
     const { b } = bead;
+    bead.wait -= h;
+    if (bead.wait > 0) return;
     bead.v += 2300 * unit * h;
     bead.z -= bead.v * h;
     bead.x = b.x;
@@ -2853,6 +2910,7 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
     ball = { giant, r, x: scene.cx, y: scene.y - r * 1.3, from: scene.y - r * 1.3, to: scene.y + scene.h - r * 0.55, t: 0, turn: 0, stuck: 0, burst: 0 };
     giant.x = ball.x;
     giant.a = 0;
+    clearTimeout(moment);
     status.textContent = 'Somebody has made a very big ball. Hold on, everybody.';
     stage.wake();
   }
@@ -2868,7 +2926,7 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
       const moved = Math.max(0, ball.y - was);
       ball.turn += moved / ball.r;
       for (const b of beetles) {
-        if (['home', 'run', 'hidden', 'fly'].includes(b.mode)) {
+        if (['home', 'run', 'hidden', 'peek', 'fly'].includes(b.mode)) {
           const dx = ball.x - b.x,
             dy = ball.y - b.y,
             d = Math.hypot(dx, dy);
@@ -3020,7 +3078,7 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
       if (b.mode === 'home') {
         b.twirl = clock + Math.hypot(b.x - scene.cx, b.y - scene.cy) / (760 * unit);
       }
-    status.textContent = 'You knocked three times. They know that rhythm.';
+    tell('You knocked three times. They know that rhythm.');
     ripple(scene.cx, scene.cy, 1);
     lastScare = -9;
   }
@@ -3034,7 +3092,7 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
     let best = null,
       least = Infinity;
     for (const b of beetles) {
-      if (!['home', 'line', 'run'].includes(b.mode)) continue;
+      if (!['home', 'line', 'run', 'peek'].includes(b.mode)) continue;
       const dx = x - b.x,
         dy = y - b.y,
         c = Math.cos(b.a),
@@ -3131,8 +3189,8 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
     clearSkill();
     shut();
     stop();
+    tell('They hide under the leaves. Keep still, and they come back.');
     if (G.calm.matches) {
-      status.textContent = 'They are hiding under the leaves. They will be back.';
       beetles.forEach((b) => {
         b.mode = 'gone';
       });
@@ -3168,6 +3226,14 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
     proof.classList.toggle('covered', sheet.isOpen);
   }
   const cross = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
+  // Answers true if the page has to move first. least = the part of the picture that must be on the screen already.
+  function showScene(least = 1) {
+    const q = sceneBox.getBoundingClientRect(),
+      seen = (Math.min(innerHeight, q.bottom) - Math.max(0, q.top)) / Math.min(innerHeight, q.height);
+    if (innerWidth >= 1100 || seen >= least) return false;
+    sceneBox.scrollIntoView({ block: 'nearest', behavior: G.calm.matches ? 'auto' : 'smooth' });
+    return true;
+  }
   function fillPanel(left, right, b, project, opener) {
     const x = G.el('button', { type: 'button', className: 'close niche', innerHTML: cross, onclick: () => sheet.close() });
     x.setAttribute('aria-label', 'Close');
@@ -3181,7 +3247,7 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
       hold(b, project);
       refresh();
     }
-    if (innerWidth < 1100) sceneBox.scrollIntoView({ block: 'nearest', behavior: G.calm.matches ? 'auto' : 'smooth' });
+    showScene();
   }
   function openProject(id, opener) {
     const p = G.byId[id],
@@ -3205,7 +3271,7 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
         .flatMap(([k, v]) => [G.el('dt', {}, k), G.el('dd', {}, v)]),
     );
     fillPanel(
-      [G.el('h2', { id: 'panel-name' }, p.name), p.text && G.el('p', {}, p.text)].filter(Boolean),
+      [G.el('h2', { id: 'panel-name' }, breakable(p.name)), p.text && G.el('p', {}, p.text)].filter(Boolean),
       [facts, G.el('div', { className: 'links' }, G.el('a', { href: p.repo }, 'Code on GitHub'), p.live && G.el('a', { href: p.live }, 'Open it'))],
       b,
       p,
@@ -3252,7 +3318,14 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
   $('#private').append(`${G.num(G.private)} private contributions`);
   $('#private').addEventListener('click', (e) => openPrivate(null, e.currentTarget));
 
+  let moment = 0;
+  function tell(text) {
+    clearTimeout(moment);
+    status.textContent = text;
+    moment = setTimeout(say, 5000);
+  }
   function say() {
+    clearTimeout(moment);
     if (skill) {
       const l = G.langs.find((q) => q.name === skill);
       status.textContent = `${skill === 'Other' ? 'Other files' : skill}: ${G.many(l.projects.length, 'project')} with ${G.many(l.commits, 'commit')}. Choose a beetle to read about it.`;
@@ -3307,7 +3380,7 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
       proof.style.setProperty('--cols', 2);
     }
     say();
-    if (innerWidth < 1100) sceneBox.scrollIntoView({ block: 'nearest', behavior: G.calm.matches ? 'auto' : 'smooth' });
+    showScene();
   }
   function showYear(y, how) {
     dropBall();
@@ -3341,6 +3414,7 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
         onclick: () => {
           stop();
           showYear(y, 'fly');
+          showScene(0.6);
         },
       },
       G.el('b', {}, String(y)),
@@ -3388,7 +3462,7 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
         b.goal = escape(b, scene.cx, scene.cy);
         b.mode = 'leave';
       }
-    playing = setTimeout(next, 400);
+    playing = setTimeout(next, showScene(0.6) ? 900 : 400);
   });
   $('#demo').addEventListener('click', commit);
 
@@ -3481,6 +3555,7 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
         if (skill) march(skill);
         else settle(year, 'set');
         if (sheet.isOpen) cover();
+        fitText();
       },
     });
     small();

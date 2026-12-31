@@ -52,6 +52,7 @@
 }
 @media (max-width: 1599px) { :root { --edge: 48px; } }
 @media (max-width: 899px), (max-height: 520px) { :root { --edge: 24px; --t-title: 40px; } }
+@media (max-width: 639px), (max-height: 520px) { :root { --t-title: 30px; } } /* on a phone held upright the title fits in one line */
 @media (max-width: 639px) { :root { --edge: 16px; } }
 
 * { box-sizing: border-box; margin: 0; }
@@ -67,7 +68,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 svg { display: block; overflow: visible; }
 
 /* ---- the evening: one picture behind everything ---- */
+/* --layout tells the script which of the three layouts is on: wide, tall (a phone held upright) or lying (a phone on its side) */
 .sky {
+  --layout: wide;
   position: relative; display: grid; gap: var(--s4) var(--s6); padding: var(--s6) var(--edge) 0;
   grid: "head time" auto "proof ." minmax(0, 1fr) "perch perch" auto / 400px minmax(0, 1fr);
   min-height: max(100svh, 720px); overflow: clip; user-select: none; -webkit-user-select: none;
@@ -81,8 +84,10 @@ svg { display: block; overflow: visible; }
 
 .head { grid-area: head; align-self: start; }
 h1 { font-size: var(--t-title); line-height: 1.1; text-wrap: balance; }
-#status { margin-top: var(--s4); min-height: 4.5em; }
+#status { margin-top: var(--s4); }
 #hint { margin-top: var(--s2); text-wrap: balance; color: var(--gold-light); font-weight: 700; }
+.head.told #hint { display: none; } /* a language, a project or the gold birds are on show: the proof follows the sentence at once */
+.head.full #status { min-height: 4.5em; } /* only while the dark cloud is painted: it has room for three lines */
 
 /* ---- cloth flags: every button that carries words ---- */
 .cloth { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; padding: var(--s1) var(--s5) var(--s1) var(--s4); color: var(--ink); font-weight: 700; line-height: 1.2; text-align: left; text-decoration: none; --cloth: var(--cream); --point: var(--cream-deep); }
@@ -94,10 +99,10 @@ h1 { font-size: var(--t-title); line-height: 1.1; text-wrap: balance; }
 .dark { --cloth: var(--wine); --point: var(--wine-light); color: var(--cream); }
 .dark:active { color: var(--ink); }
 
-.time { grid-area: time; justify-self: end; display: grid; justify-items: end; align-content: start; gap: var(--s3); }
+.time { grid-area: time; justify-self: end; align-self: start; display: grid; justify-items: end; gap: var(--s3); }
 .years, .extra { display: flex; align-items: center; gap: var(--s3); }
 .eggs { display: flex; align-items: flex-end; gap: var(--s2); }
-#play { min-width: 172px; }
+#play { min-width: 172px; white-space: nowrap; }
 #play .stop, #play[aria-pressed="true"] .go { display: none; }
 #play[aria-pressed="true"] .stop { display: block; }
 
@@ -114,11 +119,12 @@ h1 { font-size: var(--t-title); line-height: 1.1; text-wrap: balance; }
 .egg:active svg { transform: translateY(2px); }
 
 /* ---- the perch: one parrot for each language ---- */
-.perch { grid-area: perch; display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr)); margin: 0 calc(-1 * var(--edge)); padding: 0 var(--edge) var(--s3); }
-.perch > canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
-.parrot { display: grid; justify-items: center; grid-template-rows: 116px 48px; }
-.parrot > svg { width: 94px; height: 135px; margin-bottom: calc(-1 * var(--s4) - var(--s1)); }
-.parrot > .toes { position: relative; grid-area: 1 / 1; align-self: end; width: 94px; height: 18px; margin-bottom: calc(-1 * var(--s2)); z-index: 2; }
+/* all of them sit on one bough; where it is longer than the screen, it slides sideways */
+.perch { --seat: 104px; --bird: 94px; isolation: isolate; grid-area: perch; display: grid; grid-template-columns: repeat(var(--count), minmax(var(--seat), 1fr)); margin: calc(-1 * var(--s2)) calc(-1 * var(--edge)) 0; padding: var(--s2) var(--edge) var(--s3); overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
+.perch > canvas { position: absolute; left: 0; top: 0; width: max(100%, calc(var(--count) * var(--seat) + 2 * var(--edge))); height: 100%; z-index: 1; pointer-events: none; }
+.parrot { display: grid; justify-items: center; grid-template-rows: calc(var(--bird) * 1.234) 48px; }
+.parrot > svg { width: var(--bird); height: calc(var(--bird) * 1.436); margin-bottom: calc(var(--bird) * -0.213); }
+.parrot > .toes { position: relative; grid-area: 1 / 1; align-self: end; width: var(--bird); height: calc(var(--bird) * 0.191); margin-bottom: calc(var(--bird) * -0.085); z-index: 2; }
 .parrot > svg:first-child { grid-area: 1 / 1; }
 .parrot > span { position: relative; z-index: 2; align-self: center; padding: var(--s1) var(--s3); font-size: var(--t-body); font-weight: 700; line-height: 1.2; }
 .parrot[aria-pressed="true"] > span { background: var(--gold); color: var(--ink); }
@@ -147,30 +153,32 @@ h1 { font-size: var(--t-title); line-height: 1.1; text-wrap: balance; }
 @keyframes blink { 0%, 78%, 100% { transform: scaleY(0.32); } 86%, 92% { transform: scaleY(1); } }
 
 /* ---- the panel: a cloth with its parrot on the edge ---- */
-#panel { position: absolute; right: var(--edge); bottom: calc(100% - var(--panel-bottom, 700px)); z-index: 3; width: 420px; color: var(--ink); user-select: text; -webkit-user-select: text; }
+/* the script gives it the free height between the buttons and the perch (--room) and the height of the bird that is left (--bird) */
+#panel { --room: 560px; --bird: 144px; position: absolute; right: var(--edge); z-index: 3; width: 420px; color: var(--ink); user-select: text; -webkit-user-select: text; }
 #panel:focus { outline: none; box-shadow: none; }
-#panel .bird { position: relative; z-index: 1; width: 118px; height: 144px; margin: 0 0 calc(-1 * var(--s1)) var(--s5); pointer-events: none; }
-#panel .bird svg { width: 100%; height: 169px; }
+#panel .bird { position: relative; z-index: 1; width: calc(var(--bird) * 0.82); height: var(--bird); margin: 0 0 calc(-1 * var(--s1)) var(--s5); pointer-events: none; }
+#panel .bird svg { width: 100%; height: calc(var(--bird) * 1.174); }
 #panel .bird .lid { transform: scaleY(0.35); }
-#panel .sheet { background: var(--cream); padding: calc(var(--s5) + var(--s4)) var(--s5) var(--s7); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 28px), 0 100%); }
+#panel .cloths { position: relative; }
+#panel .sheet { max-height: calc(var(--room) - var(--bird)); overflow-y: auto; background: var(--cream); padding: var(--s5) var(--s5) var(--s7); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 28px), 0 100%); }
 #panel h2 { font-size: calc(var(--t-lead) * 1.5); padding-right: var(--s8); }
 #panel p { margin-top: var(--s2); max-width: 60ch; }
 #panel dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s1) var(--s4); margin: var(--s4) 0; }
 #panel dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
-#panel table { width: 100%; border-collapse: collapse; margin: var(--s4) 0 var(--s2); }
+#panel table { width: 100%; border-collapse: collapse; margin: var(--s3) 0 0; line-height: 1.25; }
 #panel th, #panel td { text-align: right; padding: var(--s1) 0; font-variant-numeric: tabular-nums; border-bottom: 1px solid var(--cream-deep); }
 #panel th:first-child { text-align: left; }
 #panel .links { display: flex; flex-wrap: wrap; gap: var(--s2); }
 #panel .links .cloth { --cloth: var(--cream-deep); --point: var(--gold-light); }
 #panel .links .gold { --cloth: var(--gold); }
-#panel .close { position: absolute; z-index: 1; right: var(--s3); top: 155px; width: 44px; height: 44px; display: grid; place-items: center; }
+#panel .close { position: absolute; z-index: 1; right: var(--s3); top: var(--s3); width: 44px; height: 44px; display: grid; place-items: center; }
 #panel .close:hover { background: var(--cream-deep); }
 #panel .close:active { background: var(--gold); }
 #panel .close svg { width: 20px; height: 20px; }
 
 /* ---- all projects ---- */
 .all { padding: var(--s8) var(--edge) var(--s8); }
-.all h2 { font-size: calc(var(--t-title) * 0.75); }
+.all h2 { font-size: max(30px, calc(var(--t-title) * 0.75)); }
 .all > p { margin: var(--s3) 0 var(--s6); max-width: 60ch; }
 #list { columns: 4 320px; column-gap: var(--s7); }
 .g-group { margin-bottom: var(--s6); }
@@ -187,41 +195,91 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: va
 footer a { display: inline-flex; align-items: center; min-height: 44px; margin-right: var(--s4); color: var(--gold-light); font-weight: 700; text-underline-offset: 3px; }
 footer p:last-child { align-self: center; }
 
-/* ---- small and low screens: the picture first, the controls on the land below ---- */
-@media (max-width: 899px), (max-height: 520px) {
-  .sky { grid: "scene" auto "years" auto "perch" auto "proof" auto "extra" auto / minmax(0, 1fr); gap: var(--s5) 0; padding: 0 var(--edge); min-height: 0; }
-  .scene { grid-area: scene; position: relative; inset: auto; height: max(62svh, 460px); margin: 0 calc(-1 * var(--edge)); }
-  .head { grid-area: scene; align-self: start; padding-top: var(--s5); max-width: 420px; }
-  #status { margin-top: var(--s2); min-height: 0; }
-  .time { display: contents; }
-  .years { grid-area: years; justify-self: stretch; flex-wrap: wrap; justify-content: space-between; gap: var(--s4) var(--s2); }
-  .extra { grid-area: extra; flex-wrap: wrap; margin-bottom: var(--s2); }
-  #proof { height: auto; }
+/* ---- tall: a phone held upright, a small window. The picture stays at the top while the controls move under it ---- */
+@media (max-width: 899px) and (min-height: 521px), (max-width: 639px) {
+  .sky { --layout: tall; --scene: max(56svh, 400px); grid: var(--scene) auto auto / minmax(0, 1fr); gap: var(--s4) 0; padding: 0 var(--edge) var(--s3); min-height: 0; }
+  .scene, .head, #proof { grid-area: 1 / 1 / -1 / 1; align-self: start; }
+  .scene { inset: auto; position: relative; z-index: 1; height: var(--scene); margin: 0 calc(-1 * var(--edge)); }
+  .head { z-index: 2; padding-top: var(--s4); max-width: 420px; }
+  #status { margin-top: var(--s2); }
+  .time { grid-area: 2 / 1; justify-self: stretch; display: flex; flex-wrap: wrap; gap: var(--s3) var(--s2); }
+  .years, .extra { display: contents; }
+  .time .cloth { flex: 1 1 auto; padding: var(--s1) var(--s5) var(--s1) var(--s3); }
+  #play { min-width: 0; flex-basis: 150px; } /* the same width with "Stop" */
+  #demo { flex-basis: 150px; order: 1; }
+  .eggs { order: 2; flex: 1 0 100%; justify-content: space-between; margin-top: var(--s3); }
+  #private, #sound { order: 3; }
   .dark { --cloth: var(--rose); --point: var(--rose-light); }
-  .perch { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: var(--s4); padding-bottom: 0; }
-  #panel { position: fixed; left: 0; right: 0; bottom: 0; width: auto; max-width: 560px; margin: 0 auto; }
-  #panel .bird { width: 84px; height: 103px; margin-left: var(--edge); }
-  #panel .bird svg { height: 121px; }
-  #panel .sheet { max-height: 62svh; overflow-y: auto; clip-path: none; padding: var(--s6) var(--edge) var(--s5); }
-  #panel .close { top: 120px; }
+  .perch { --seat: 94px; --bird: 74px; grid-area: 3 / 1; padding-bottom: 0; }
+  .parrot { grid-template-rows: calc(var(--bird) * 1.234) 40px; }
+  #proof { z-index: 2; margin-top: calc(var(--scene) - 60px); }
+  #panel { position: fixed; left: 0; right: 0; bottom: 0; width: auto; max-width: 560px; margin: 0 auto; --bird: 76px; --room: calc(50svh + 76px); }
+  #panel .bird { margin-left: var(--edge); }
+  #panel .sheet { min-height: calc(100svh - var(--scene)); clip-path: none; padding: var(--s5) var(--edge) var(--s5); } /* it covers the controls, not the birds */
 }
-@media (min-width: 640px) and (max-width: 899px) { .perch { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
-@media (max-width: 899px) and (min-aspect-ratio: 6/5), (max-height: 520px) { .scene { height: max(100svh, 340px); } .head { max-width: 300px; } }
-@media (max-height: 520px) { /* a phone on its side: the panel stands on the right, the title stays free */
-  #panel { left: auto; width: 440px; max-width: calc(100% - 340px); }
-  #panel .bird { display: none; }
-  #panel .sheet { max-height: 100svh; padding: var(--s5) var(--s5); }
-  #panel .close { top: var(--s3); }
+@media (min-width: 900px) and (max-width: 1099px) and (min-height: 521px) {
+  :root { --t-title: 48px; }
+  .sky { grid-template-columns: 300px minmax(0, 1fr); }
+  .egg { flex: 0 1 60px; min-width: 44px; }
+}
+@media (min-width: 900px) and (max-width: 1343px) {
+  .perch { --seat: 64px; --bird: 66px; }
+  .parrot > span { font-size: var(--t-small); padding: var(--s1); white-space: nowrap; }
+}
+@media (max-width: 899px) and (min-height: 600px) {
+  .scene, .head, #proof { position: sticky; top: 0; }
+  #proof { top: calc(var(--scene) - 60px); }
+  .time button, .perch button { scroll-margin-top: calc(var(--scene) + 16px); }
 }
 @media (max-width: 639px) {
+  .eggs { margin-top: var(--s2); }
   .egg { width: 52px; height: 66px; font-size: 22px; padding-bottom: var(--s3); }
-  #play { flex: 1 0 100%; justify-content: center; }
-  .eggs { flex: 1; justify-content: space-between; }
-  .parrot { grid-template-rows: 100px 44px; }
-  .parrot > svg:first-child { width: 80px; height: 115px; }
-  .parrot > .toes { width: 80px; }
-  .parrot > span { font-size: var(--t-small); padding: var(--s1) var(--s2); }
+  .perch { --seat: calc((100vw - 16px) / 4.4); } /* the fifth parrot is cut by the edge: there are more */
 }
+@media (max-width: 385px) {
+  .perch { --seat: calc((100vw - 16px) / 3.5); }
+  .time .cloth { font-size: var(--t-small); }
+}
+
+/* ---- lying: a phone on its side. Everything is on one screen, the words and small buttons left, the birds right ---- */
+@media (max-height: 520px) and (min-width: 640px) {
+  .sky { --layout: lying; grid: "head years" 166px "extra ." auto ". ." minmax(0, 1fr) "perch perch" auto / 300px minmax(0, 1fr); gap: var(--s2) var(--s5); padding: var(--s4) var(--edge) 0; height: 100svh; min-height: 372px; }
+  .head { font-size: var(--t-small); }
+  h1 { line-height: 1; }
+  #status { margin-top: var(--s2); }
+  #hint { margin-top: var(--s1); }
+  .time { display: contents; }
+  .years { grid-area: years; justify-self: end; align-self: start; gap: var(--s2); }
+  .extra { grid-area: extra; flex-wrap: wrap; gap: var(--s2); }
+  .time .cloth { padding: var(--s1) var(--s5) var(--s1) var(--s3); }
+  #play { min-width: 160px; }
+  .eggs { gap: var(--s1); }
+  .egg { width: 44px; height: 56px; font-size: 17px; padding-bottom: var(--s2); }
+  .perch { --seat: 94px; --bird: 46px; margin-top: 0; padding-bottom: 0; padding-top: 0; }
+  .parrot { grid-template-rows: calc(var(--bird) * 1.234) 28px; }
+  #proof { grid-area: head; align-self: end; mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); }
+  #panel { left: 0; right: auto; top: 0; width: 348px; } /* the panel takes the place of the words, the birds stay in view */
+  #panel .bird { display: none; }
+  #panel .sheet { max-height: var(--room); clip-path: none; padding: var(--s4) var(--s5); font-size: var(--t-small); }
+  #panel h2 { font-size: var(--t-title); }
+  #panel th, #panel td { padding: 2px 0; }
+  #panel .close { top: var(--s1); right: var(--s1); }
+}
+@media (max-height: 385px) and (min-width: 640px) {
+  .sky { padding-top: var(--s2); min-height: 360px; }
+  .perch { --bird: 34px; }
+  .parrot { grid-template-rows: calc(var(--bird) * 1.234) 24px; }
+}
+@media (max-height: 520px) and (min-width: 640px) and (max-width: 739px) { #play { min-width: 0; width: 132px; white-space: normal; } }
+
+/* tall and lying: the projects of a language are one row of flags that slides sideways */
+@media (max-width: 899px), (max-height: 520px) {
+  .parrot > span { font-size: var(--t-small); padding: var(--s1); white-space: nowrap; }
+  #proof { height: auto; flex-wrap: nowrap; margin-inline: calc(-1 * var(--edge)); padding: var(--s1) var(--edge); overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none; pointer-events: auto; }
+  #proof:empty { display: none; }
+  #proof li { flex: none; }
+}
+@media (pointer: fine) { .perch, #proof { scrollbar-width: thin; scrollbar-color: var(--rose-light) transparent; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
@@ -283,7 +341,7 @@ footer p:last-child { align-self: center; }
     Java: { body: '#ff5da2', wing: '#a9a3c4', flight: '#6c6694', belly: '#ffc0d9', tail: '#8d87b1', beak: '#fff1cf', face: '#ffc0d9', head: 'tuft' },
     'C++': { body: '#7b3bea', wing: '#5220b8', flight: '#2f0f7d', belly: '#c9a5ff', tail: '#5220b8', beak: '#1c0a2e', face: '#ffd84a', head: 'eyering' },
     AutoHotkey: { body: '#8fe8c4', wing: '#3fb893', flight: '#1c6b66', belly: '#e6fff2', tail: '#3fb893', beak: '#ff9d2e', face: '#ff9d2e', head: 'cheek' },
-    Rust: { body: '#33172f', wing: '#1f0c1f', flight: '#4a2744', belly: '#5a3350', tail: '#e3123f', beak: '#a59aa8', face: '#e3123f', head: 'crest' },
+    Rust: { body: '#6d5b8c', wing: '#54437a', flight: '#d5c8ea', belly: '#a797c4', tail: '#ff2b45', beak: '#efe6f3', face: '#ff2b45', head: 'crest', tailSize: 1.3 },
     Go: { body: '#7fdcff', wing: '#3aa9e0', flight: '#1c5e9e', belly: '#ffffff', tail: '#3aa9e0', beak: '#46506e', face: '#ffffff', head: 'cheek' },
     Kotlin: { body: '#c9a1ff', wing: '#8d5be0', flight: '#ff7ac0', belly: '#f1e2ff', tail: '#8d5be0', beak: '#fff1cf', face: '#f1e2ff', head: 'tuft' },
     HTML: { body: '#a80f2c', wing: '#1f4fc2', flight: '#12307d', belly: '#d92a45', tail: '#1f4fc2', beak: '#ffb02e', face: '#a80f2c', head: 'cap' },
@@ -320,7 +378,10 @@ footer p:last-child { align-self: center; }
   /* ================================ the body of a bird ================================ */
   // One bird is built here from polygons, in two poses: flying (a) and sitting (b). The graphics chip mixes the poses and beats the wings.
   // Forward is +x, up is +y, the right wing is +z. Colours are places in the palette: 0 body, 1 wing, 2 flight feathers, 3 belly, 4 tail, 5 beak, 6 face, 7 eye.
-  const FLOATS = 18;
+  // "span" is the place along a wing. Two parts have a mark there instead, because they differ from species to species: the crest and the tail.
+  const FLOATS = 18,
+    CREST = -1,
+    TAIL = -2;
   function buildBird({ rings, sides, feathers, fan = false, eye = false }) {
     const verts = [],
       index = [];
@@ -330,12 +391,12 @@ footer p:last-child { align-self: center; }
     };
     const NECK = 0.2,
       BOW = -1.05; // sitting birds look ahead: the head turns down round the neck
-    const bow = ([x, y, z]) => {
-      const t = Math.min(1, Math.max(0, (x - NECK) / 0.16)) * BOW,
+    const bow = ([x, y, z], all = false) => {
+      const t = (all ? 1 : Math.min(1, Math.max(0, (x - NECK) / 0.16))) * BOW,
         dx = x - NECK,
         c = Math.cos(t),
         s = Math.sin(t);
-      return x < NECK ? [x, y, z] : [NECK + dx * c - y * s, dx * s + y * c, z];
+      return x < NECK && !all ? [x, y, z] : [NECK + dx * c - y * s, dx * s + y * c, z];
     };
 
     // body and head: rings of points along the back
@@ -407,7 +468,7 @@ footer p:last-child { align-self: center; }
         }
 
     // a feather: a long leaf with a soft point, from its root to its tip
-    const feather = ({ root, tip, wide, lift = 0, c1, c2, place, side = 0 }) => {
+    const feather = ({ root, tip, wide, lift = 0, c1, c2, place, side = 0, span }) => {
       const dx = tip[0] - root[0],
         dz = tip[1] - root[1],
         l = Math.hypot(dx, dz),
@@ -416,7 +477,7 @@ footer p:last-child { align-self: center; }
       const at = (t, s, mix) => {
         const x = root[0] + dx * t + nx * s,
           z = root[1] + dz * t + nz * s;
-        return vertex({ ...place(x, z, lift), side, c1, c2, mix, line: s });
+        return vertex({ span, ...place(x, z, lift), side, c1, c2, mix, line: s });
       };
       const q = [at(0, -0.6, 0), at(0, 0.6, 0), at(0.55, -1, 0.55), at(0.55, 1, 0.55), at(0.88, -0.7, 0.9), at(0.88, 0.7, 0.9), at(1, 0, 1)];
       index.push(q[0], q[1], q[3], q[0], q[3], q[2], q[2], q[3], q[5], q[2], q[5], q[4], q[4], q[5], q[6]);
@@ -434,8 +495,22 @@ footer p:last-child { align-self: center; }
         c1: 4,
         c2: fan ? 3 : 2,
         place: tailPlace,
+        span: TAIL,
       }),
     );
+
+    // crest: three curved feathers on the head, or one blade on a small bird. The chip hides it on species without one
+    if (!fan)
+      for (const [lean, long] of feathers ? [[-0.07, 0.3], [0, 0.36], [0.07, 0.27]] : [[0, 0.34]]) {
+        const q = [
+          [0.5, 0.17, 0, 0],
+          [0.36, 0.17, 0, 0],
+          [0.44 - long * 0.42, 0.17 + long * 0.72, lean * 0.6, 0.4],
+          [0.31 - long * 0.42, 0.17 + long * 0.5, lean * 0.6, 0.4],
+          [0.36 - long * 1.05, 0.17 + long, lean, 1],
+        ].map(([x, y, z, mix]) => vertex({ a: [x, y, z], b: bow([x, y, z], true), n: [0.2, 0.6, 0.7], c1: 6, c2: 6, mix, span: CREST }));
+        index.push(q[0], q[2], q[1], q[1], q[2], q[3], q[3], q[2], q[4]);
+      }
 
     // wings: a covered arm in front, long feathers behind. x along the bird, l along the wing
     const wingPlace = (side) => (x, l, lift) => ({
@@ -546,7 +621,7 @@ footer p:last-child { align-self: center; }
   const flock = document.querySelector('#flock');
   const gl = flock.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'high-performance' });
   const SEAT = 12; // numbers for each bird on the chip: place, direction, roll, beat, how far, size, palette row, sitting
-  const seats = { far: new Float32Array(MAX * SEAT), near: new Float32Array(MAX * SEAT), hawk: new Float32Array(SEAT) };
+  const seats = { behind: new Float32Array(MAX * SEAT), far: new Float32Array(MAX * SEAT), near: new Float32Array(MAX * SEAT), hawk: new Float32Array(SEAT) };
 
   const BIRD_VS = `#version 300 es
     precision highp float;
@@ -556,8 +631,10 @@ footer p:last-child { align-self: center; }
     uniform vec3 view; uniform vec3 sun; uniform sampler2D colours;
     out vec3 tint; out vec4 lit; out vec2 line;
     void main() {
-      float fold = kind.y, amp = move.z * (1.0 - fold), beat = move.y;
-      vec3 p = a, n = na;
+      float fold = kind.y, amp = move.z * (1.0 - fold), beat = move.y; int row = int(kind.x + 0.5);
+      vec3 p = a, sits = b, n = na; vec2 own = texelFetch(colours, ivec2(8, row), 0).rg; float blend = paint.z;
+      if (wing.x < -1.5) { float big = own.g * 2.55; p.x = -0.36 + (p.x + 0.36) * big; sits.x = -0.36 + (sits.x + 0.36) * big; p.z *= big; sits.z *= big; if (big > 1.1) blend = 0.0; }
+      else if (wing.x < 0.0 && own.r < 0.5) { p = vec3(0.3, 0.0, 0.0); sits = p; }
       if (wing.y != 0.0) {                                    // the wing bends at the wrist, the hand follows a little later
         float l = a.z, j = 0.5, t1 = amp * sin(beat) + 0.16, t2 = t1 + amp * 0.8 * sin(beat - 1.1) - 0.1;
         float arm = min(l, j), hand = max(l - j, 0.0);
@@ -565,7 +642,7 @@ footer p:last-child { align-self: center; }
         p.x -= hand * 0.35 * amp * max(0.0, cos(beat));
         float t = l > j ? t2 : t1; n = vec3(0.12, cos(t), -sin(t)); p.z *= wing.y; n.z *= wing.y;
       }
-      p = mix(p, b, fold); n = normalize(mix(n, nb, fold));
+      p = mix(p, sits, fold); n = normalize(mix(n, nb, fold));
       vec3 f = normalize(ahead), over = normalize(mix(vec3(0.0, 0.8, 0.6), vec3(0.0, 1.0, 0.0), fold));
       vec3 r = normalize(cross(f, over)), u = cross(r, f);
       float cr = cos(move.x), sr = sin(move.x); vec3 r2 = r * cr + u * sr, u2 = u * cr - r * sr;
@@ -574,8 +651,8 @@ footer p:last-child { align-self: center; }
       float under = 0.0; if (wing.y != 0.0 && dot(normal, vec3(-at.xy, view.z - at.z)) < 0.0) { normal = -normal; under = 1.0; }
       vec3 h = normalize(sun + vec3(0.0, 0.0, 1.0));
       lit = vec4(dot(normal, sun), pow(max(dot(normal, h), 0.0), 18.0), under, clamp(-at.z / view.z * 0.36, 0.0, 0.62));
-      int row = int(kind.x + 0.5); vec3 c1 = texelFetch(colours, ivec2(int(paint.x + 0.5), row), 0).rgb, c2 = texelFetch(colours, ivec2(int(paint.y + 0.5), row), 0).rgb;
-      tint = mix(c1, c2, paint.z); line = vec2(paint.w, smoothstep(13.0, 42.0, move.w * view.z / (view.z - place.z)));
+      vec3 c1 = texelFetch(colours, ivec2(int(paint.x + 0.5), row), 0).rgb, c2 = texelFetch(colours, ivec2(int(paint.y + 0.5), row), 0).rgb;
+      tint = mix(c1, c2, blend); line = vec2(paint.w, smoothstep(13.0, 42.0, move.w * view.z / (view.z - place.z)));
       float w = view.z - at.z; gl_Position = vec4(at.x * view.z / view.x, at.y * view.z / view.y, w * 1.04 - view.z * 0.5, w);
       lit.w += kind.x < 0.5 ? 10.0 : 0.0;                     // gold shines
     }`;
@@ -650,12 +727,17 @@ footer p:last-child { align-self: center; }
     chip.far = mesh(FAR, MAX);
     chip.near = mesh(NEAR, MAX);
     chip.hawk = mesh(RAPTOR, 1);
-    // the palette as a small picture: one row for each species
+    // the palette as a small picture: one row for each species. The ninth place says if there is a crest and how large the tail is
     const rgb = (hex) => [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16));
-    const pixels = new Uint8Array(rows.flatMap((s) => [s.body, s.wing, s.flight, s.belly, s.tail, s.beak, s.face, '#160510'].flatMap((c) => [...rgb(c), 255])));
+    const pixels = new Uint8Array(
+      rows.flatMap((s) => [
+        ...[s.body, s.wing, s.flight, s.belly, s.tail, s.beak, s.face, '#160510'].flatMap((c) => [...rgb(c), 255]),
+        ...[s.head === 'crest' ? 255 : 0, Math.round((s.tailSize || 1) * 100), 0, 255],
+      ]),
+    );
     chip.colours = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, chip.colours);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 8, rows.length, 0, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 9, rows.length, 0, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
     // the tree is one painted sheet on a grid that can bend
@@ -979,21 +1061,23 @@ footer p:last-child { align-self: center; }
     x.globalCompositeOperation = 'source-over';
   }
   /* ================================ the tree they land on ================================ */
-  // A bough is a curve from the trunk (t = 0, right) to its tip (t = 1, left). All places are parts of the sheet the tree is painted on.
-  const BOUGHS = [
-    { from: 0.2, tip: 0.11, len: 0.76, sag: 0.035, thick: 0.026 },
-    { from: 0.36, tip: 0.3, len: 0.95, sag: 0.02, thick: 0.034 },
-    { from: 0.54, tip: 0.5, len: 0.82, sag: 0.03, thick: 0.03 },
-    { from: 0.71, tip: 0.68, len: 0.97, sag: 0.02, thick: 0.037 },
-    { from: 0.88, tip: 0.87, len: 0.8, sag: 0.02, thick: 0.034 },
-  ];
-  const tree = { x: 0, y: 0, w: 900, h: 500, top: 0, span: 1, out: 1, push: 0, speed: 0, sway: 0, low: 0.64, high: 0.8, sheet: G.el('canvas') }; // out: 1 = only the tips look in from the right, 0 = all of it
-  const boughY = (b, t) => b.from + (b.tip - b.from) * t + b.sag * Math.sin(t * Math.PI) + 0.009 * Math.sin(t * 13 + b.from * 40);
-  const treeY = (y) => tree.top + y * tree.span; // from the boughs to the sheet
-  const boughThick = (b, t) => b.thick * (1 - t) ** 0.7 + 0.007 + 0.02 * Math.max(0, 1 - t * 12);
+  // A bough is a curve from the trunk (t = 0, right) to its tip (t = 1, left). Its places are parts of the air it stands in.
+  function growBoughs(count) {
+    const LONG = [0.8, 0.96, 0.86, 0.99, 0.82, 0.94, 0.78, 0.97, 0.88, 0.93, 0.8, 0.9],
+      near = 4 / (count - 1); // many boughs are closer and thinner
+    return [...Array(count)].map((_, k) => {
+      const from = mix(0.14, 0.9, k / (count - 1));
+      return { from, tip: from - (0.085 - 0.075 * (k / (count - 1))) * Math.sqrt(near), len: LONG[k % LONG.length], sag: (k % 2 ? 0.018 : 0.032) * near, thick: (k % 2 ? 0.033 : 0.026) * near ** 0.75, near };
+    });
+  }
+  // out: 1 = only the tips look in from the right, 0 = all of it. shape = what is painted now, next = what has to be painted while nobody sees it
+  const tree = { x: 0, y: 0, w: 900, h: 500, shape: null, next: null, out: 1, push: 0, speed: 0, sway: 0, low: 0.64, high: 0.8, sheet: G.el('canvas') };
+  const boughY = (b, t) => b.from + (b.tip - b.from) * t + b.sag * Math.sin(t * Math.PI) + 0.009 * b.near * Math.sin(t * 13 + b.from * 40);
+  const treeY = (y, { top, span } = tree.shape) => top + y * span; // from the boughs to the sheet
+  const boughThick = (b, t) => b.thick * (1 - t) ** 0.7 + 0.007 * b.near + 0.02 * b.near * Math.max(0, 1 - t * 12);
   const bendAt = (x, y) => {
     const free = 1 - x,
-      soft = 0.12 * tree.span,
+      soft = 0.12 * tree.shape.span,
       up = clamp((y - treeY(tree.low) + soft) / soft, 0, 1),
       down = clamp((y - treeY(tree.high)) / soft, 0, 1),
       s = (v) => v * v * (3 - 2 * v);
@@ -1082,14 +1166,15 @@ footer p:last-child { align-self: center; }
   function paintTree(px) {
     const c = tree.sheet,
       { w } = tree,
-      h = tree.h * tree.span;
+      { boughs, top, span } = tree.shape,
+      h = tree.h * span;
     c.width = Math.round(w * px);
     c.height = Math.round(tree.h * px);
     const x = c.getContext('2d');
-    x.setTransform(px, 0, 0, px, 0, tree.top * tree.h * px);
+    x.setTransform(px, 0, 0, px, 0, top * tree.h * px);
     x.lineCap = 'round';
     const r = G.random('leaves'),
-      size = clamp(h * 0.062, 15, 38);
+      size = clamp(h * 0.062 * Math.sqrt(boughs[0].near), 10, 38);
     const hang = (b, t, n, big = 1) => {
       for (let i = 0; i < n; i++) {
         const q = clamp(t + (r() - 0.5) * 0.05, 0, 1),
@@ -1098,8 +1183,8 @@ footer p:last-child { align-self: center; }
         leaf(x, px0, py, Math.PI * (0.28 + r() * 0.5), size * big * (0.75 + r() * 0.6), LEAVES[Math.floor(r() * LEAVES.length)]);
       }
     };
-    for (const b of BOUGHS) for (let k = 0; k < 9; k++) hang(b, 0.09 + k * 0.1 + r() * 0.06, 2 + Math.floor(r() * 4));
-    const from = -tree.top * tree.h,
+    for (const b of boughs) for (let k = 0; k < 9; k++) hang(b, 0.09 + k * 0.1 + r() * 0.06, 2 + Math.floor(r() * 4));
+    const from = -top * tree.h,
       to = from + tree.h; // the trunk, wider at the foot
     x.save();
     x.translate(w, 0);
@@ -1113,7 +1198,7 @@ footer p:last-child { align-self: center; }
       'trunk',
     );
     x.restore();
-    BOUGHS.forEach((b, i) => {
+    boughs.forEach((b, i) => {
       bark(
         x,
         [...Array(60)].map((_, k) => {
@@ -1127,32 +1212,63 @@ footer p:last-child { align-self: center; }
           a = Math.PI * (0.72 + k * 0.13);
         leaf(x, w - t * b.len * w + 8, (boughY(b, t) + 0.01) * h, a, size * (1.25 - k * 0.08), LEAVES[(k + i) % 4]);
       }
-      hang(b, 0.22 + 0.13 * i, 2, 0.9);
-      hang(b, 0.72 - 0.06 * i, 2, 0.9);
+      hang(b, 0.22 + 0.13 * (i % 5), 2, 0.9);
+      hang(b, 0.72 - 0.06 * (i % 5), 2, 0.9);
     });
   }
 
-  // places for n birds in rows, the longest boughs first; the birds get smaller when many come
-  function seatsFor(n) {
-    const total = BOUGHS.reduce((a, b) => a + b.len * tree.w * 0.87, 0);
-    let gap = clamp(total / n, 5, Math.min(92, tree.h * tree.span * 0.17)),
-      out = [];
-    while (true) {
-      out = [];
-      for (const k of [2, 1, 3, 0, 4]) {
-        const b = BOUGHS[k],
-          room = b.len * tree.w * 0.87,
-          many = Math.floor(room / gap);
-        for (let i = 0; i < many; i++) {
-          const t = 0.075 + ((i + 0.5) / many) * 0.87;
-          out.push({ x: 1 - t * b.len, y: treeY(boughY(b, t) + 0.006), k, i });
+  const HOLD = 0.87; // the part of a bough where birds sit
+  // The tree for n birds: the number of boughs that lets them be as large as possible, and a place for each bird, from the middle outwards.
+  function planTree(n, least = 5, most = 12) {
+    let best = null;
+    for (let count = least; count <= most; count++) {
+      const boughs = growBoughs(count),
+        room = boughs.reduce((a, b) => a + b.len, 0) * tree.w * HOLD,
+        size = Math.min((room / Math.max(n, 1)) * 1.25, ((air.h * 0.76) / (count - 1)) * 0.84, clamp(air.w * 0.045, 30, 60) * (n < 9 ? 1.35 : 1));
+      if (!best || size > best.size * 1.03) best = { boughs, size };
+    }
+    const shape = { boughs: best.boughs, top: (air.y - tree.y) / tree.h, span: air.h / tree.h };
+    shape.key = [best.boughs.length, shape.top.toFixed(3), shape.span.toFixed(3), tree.w].join('|');
+    const middle = Math.floor((best.boughs.length - 1) / 2),
+      order = [...best.boughs.keys()].sort((a, b) => Math.abs(a - middle) - Math.abs(b - middle));
+    // few birds fill whole boughs, side by side, and leave the others free
+    let long = 0,
+      used = 0;
+    while (used < order.length && long < n * best.size * 0.86) long += best.boughs[order[used++]].len * tree.w * HOLD;
+    let places = [];
+    for (let gap = Math.min(best.size * 1.15, long / Math.max(n, 1)); places.length < n && gap > 2; gap *= 0.98) {
+      places = [];
+      for (const k of order) {
+        const b = best.boughs[k],
+          many = Math.floor((b.len * tree.w * HOLD) / gap),
+          take = Math.min(many, n - places.length); // the last ones sit in the middle of their bough
+        for (let i = 0; i < take; i++) {
+          const t = 0.075 + (((many - take) / 2 + i + 0.5) / many) * HOLD;
+          places.push({ x: 1 - t * b.len, y: treeY(boughY(b, t) + 0.006 * b.near, shape), i });
         }
       }
-      if (out.length >= n || gap < 3) break;
-      gap *= 0.97;
     }
-    return { gap, places: out.slice(0, n) };
+    return { shape, size: best.size, places };
   }
+  // put another tree on the sheet and on the chip
+  function plant(shape) {
+    tree.next = null;
+    if (tree.shape?.key === shape.key) return;
+    tree.shape = shape;
+    paintTree(Math.min(1.5, Math.max(1, devicePixelRatio || 1)));
+    gl.bindTexture(gl.TEXTURE_2D, chip.wood);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tree.sheet);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    for (const [k, v] of [
+      [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
+      [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
+      [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
+    ])
+      gl.texParameteri(gl.TEXTURE_2D, k, v);
+  }
+  const treeStands = () => act.name === 'skill' || act.name === 'giant';
+  const treeX = (out) => scene.w + 6 - tree.w * (1 - out * 0.84);
   /* ================================ the flock ================================ */
   const F32 = () => new Float32Array(MAX);
   const X = F32(),
@@ -1399,14 +1515,14 @@ footer p:last-child { align-self: center; }
         .sort((a, b) => b.m.length - a.m.length)
         .flatMap((g) => g.m);
       for (const i of inAir) role[i] = AWAY;
-      const { gap, places } = seatsFor(Math.max(own.length, 1));
+      const { shape, size, places } = planTree(own.length);
+      if (shape.key !== tree.shape.key) tree.next = shape;
       own.forEach((i, k) => {
         role[i] = PERCH;
-        const s = places[k % places.length];
-        PX[i] = s.x;
-        PY[i] = s.y;
-        PZ[i] = (s.i % 3) * 2;
-        WANT[i] = clamp(gap * 1.25, 5, 46);
+        PX[i] = places[k].x;
+        PY[i] = places[k].y;
+        PZ[i] = (places[k].i % 3) * 2;
+        WANT[i] = size;
       });
     }
     if (name === 'project') {
@@ -1419,11 +1535,14 @@ footer p:last-child { align-self: center; }
         WANT[i] = s;
       });
     }
-    if (name === 'giant')
+    if (name === 'giant') {
+      const { shape } = planTree(0, 5, 5);
+      if (shape.key !== tree.shape.key) tree.next = shape;
       for (const i of inAir) {
         role[i] = GIANT;
         WANT[i] *= 1.25;
       }
+    }
     if (name === 'mob') for (const i of inAir) role[i] = MOB;
     const lead = leaders();
     for (const { i } of lead) WANT[i] = Math.max(WANT[i], name === 'free' ? Math.max(unit * 2.3, 15) : 0);
@@ -1454,7 +1573,7 @@ footer p:last-child { align-self: center; }
     const cx = air.x + air.w * 0.5,
       cy = air.y + air.h * 0.5,
       few = clamp(total / 3000, 0, 1) ** 0.3,
-      lx = air.w * (0.33 + 0.14 * few),
+      lx = air.w * (0.33 + 0.14 * few) * (air.tight ? 0.8 : 0.95),
       ly = air.h * 0.44,
       wide = Math.min(air.h * 0.36, air.w * 0.25) * (0.5 + 0.5 * few);
     for (let i = 0; i <= BAND; i++) {
@@ -1480,6 +1599,25 @@ footer p:last-child { align-self: center; }
     gy = (scene.h / 2 - sy) * k;
     gz = z;
   };
+  // The free flock flows round the words. A goal that comes near them is held back softly, so that the birds do not pile up on a line.
+  function besideWords() {
+    const { keep, f, w, h } = scene,
+      k = f / (f - gz),
+      sx = w / 2 + gx * k,
+      sy = h / 2 - gy * k;
+    if (air.wide) {
+      const under = clamp((sy - keep.y - keep.h) / (h * 0.2), 0, 1), // below the words the way is free
+        edge = mix(keep.x + keep.w, -160, under * under * (3 - 2 * under)),
+        soft = air.w * 0.32,
+        near = edge + soft - sx;
+      if (near > 0) gx = (edge + soft * Math.exp(-near / soft) - w / 2) / k;
+    } else {
+      const edge = keep.y + keep.h,
+        soft = air.h * 0.25,
+        near = edge + soft - sy;
+      if (near > 0) gy = (h / 2 - edge - soft * Math.exp(-near / soft)) / k;
+    }
+  }
   function goal(i, t) {
     const kind = role[i];
     if (kind === FREE) {
@@ -1495,14 +1633,15 @@ footer p:last-child { align-self: center; }
       gx = x[k] + (x[k + 1] - x[k]) * q - across * s * 0.42 + d;
       gy = band.y[k] + (band.y[k + 1] - band.y[k]) * q + across * s * 0.95 + d * 0.8;
       gz = band.z[k] + (band.z[k + 1] - band.z[k]) * q + out * s + d;
+      besideWords();
     } else if (kind === POINT) {
       const wave = Math.sin(PX[i] * 0.012 - t * 1.5) * 26;
       deep(PX[i] + Math.sin(t * 1.3 + LANE[i] * 40) * 1.2, PY[i] + Math.sin(t * 1.7 + LANE[i] * 60) * 1.4, wave);
     } else if (kind === PERCH) {
-      deep(tree.x + PX[i] * tree.w, tree.y + (PY[i] + bendAt(PX[i], PY[i])) * tree.h - WANT[i] * 0.3, 8 + PZ[i]);
+      deep(treeX(0) + PX[i] * tree.w, tree.y + (PY[i] + bendAt(PX[i], PY[i])) * tree.h - WANT[i] * 0.3, 8 + PZ[i]);
     } else if (kind === AWAY) {
       const a = LANE[i] * TAU + t * (0.2 + SIDE[i] * 0.03),
-        r = scene.sunR * (2.1 + SIDE[i] * 0.55);
+        r = scene.sunR * scene.ring * (1 + SIDE[i] * 0.26);
       deep(
         scene.sunX + Math.cos(a) * r,
         scene.sunY - scene.sunR * 0.1 + Math.sin(a) * r * 0.42 - Math.cos(a) * r * 0.2 + DEEP[i] * 6,
@@ -1557,14 +1696,17 @@ footer p:last-child { align-self: center; }
       tree.speed += (-tree.push * 90 - tree.speed * 3.2) * h;
       tree.push += tree.speed * h;
     }
-    tree.out += ((act.name === 'skill' || act.name === 'giant' ? 0 : 1) - tree.out) * (1 - Math.exp(-4 * h));
-    tree.x = scene.w + 6 - tree.w * (1 - tree.out * 0.84);
+    // a tree with another number of boughs is painted while the old one is out of the picture
+    tree.out += ((tree.next ? 1.35 : treeStands() ? 0 : 1) - tree.out) * (1 - Math.exp(-(tree.next ? 7 : 4) * h));
+    if (tree.next && tree.out > 1.19) plant(tree.next);
+    tree.x = treeX(tree.out);
     if (act.name === 'giant') stunt(h);
     if (guest >= 0) {
       guest += h;
       if (guest > 3.6) {
         guest = -1;
         WANT[GUEST] = Math.max(unit * 2.3, 15);
+        waitForQuiet();
         LANE[GUEST] = nearestLane(X[GUEST], Y[GUEST]) - T * 0.042;
         waves.push({ x: SX[GUEST], y: SY[GUEST], age: 0, speed: 700, power: 0.4 });
         sound.chirps(8);
@@ -1618,11 +1760,11 @@ footer p:last-child { align-self: center; }
           KICK[i] += near * h * 16 * (i & 1 ? 1 : -1);
         }
       }
-      if (kind !== MOB && kind !== GIANT && kind !== AWAY && keep && sx > keep.x && sx < keep.x + keep.w && sy > keep.y && sy < keep.y + keep.h) {
+      if (kind !== MOB && kind !== GIANT && keep && sx > keep.x && sx < keep.x + keep.w && sy > keep.y && sy < keep.y + keep.h) {
         const right = keep.x + keep.w - sx,
           down = keep.y + keep.h - sy;
-        if (right < down * 1.6) ux += 260 + right * 5;
-        else uy -= 260 + down * 5;
+        if (right < down * 1.6) ux += (260 + right * 5) * (kind === AWAY ? 2 : 1);
+        else uy -= (260 + down * 5) * (kind === AWAY ? 2 : 1);
       }
       const grip = 1 - Math.exp(-(kind === FREE ? 4.2 : 6.5) * h);
       VX[i] += (ux - VX[i]) * grip;
@@ -1632,7 +1774,7 @@ footer p:last-child { align-self: center; }
       Y[i] += VY[i] * h;
       Z[i] = Math.min(Z[i] + VZ[i] * h, f * 0.72);
       // sit down when the bough is under the feet
-      const sit = kind === PERCH && dist < 16 && hawk.fear < 0.35 && !waves.length ? 1 : 0;
+      const sit = kind === PERCH && dist < 16 && tree.out < 0.03 && hawk.fear < 0.35 && !waves.length ? 1 : 0;
       FOLD[i] += (sit - FOLD[i]) * (1 - Math.exp(-(sit ? 6 : 12) * h));
       SIZE[i] += (WANT[i] * (i < N && now.hover !== null && birds[i].kind === now.hover ? 1.7 : 1) - SIZE[i]) * slow;
       look(i, blend);
@@ -1669,10 +1811,12 @@ footer p:last-child { align-self: center; }
   // put every bird on its goal at once: the first picture, and every picture for people who want no movement
   function snap() {
     const next = 0.05;
-    tree.out = act.name === 'skill' ? 0 : 1;
-    tree.x = scene.w + 6 - tree.w * (1 - tree.out * 0.84);
+    if (tree.next) plant(tree.next);
+    tree.out = treeStands() ? 0 : 1;
+    tree.x = treeX(tree.out);
     tree.push = tree.speed = 0;
     hawk.fear = 0;
+    if (!hawk.on) hawk.size = 0;
     waves = [];
     for (let i = 0; i < N; i++) here[i] = birds[i].year <= year ? 1 : 0;
     if (G.calm.matches) here[GUEST] = 0;
@@ -1783,9 +1927,10 @@ footer p:last-child { align-self: center; }
     const f = scene.f,
       w2 = scene.w / 2,
       h2 = scene.h / 2,
-      rich = lite ? 30 : 18;
+      rich = lite ? 34 : 18; // from this size on a bird is drawn with all its feathers
     let far = 0,
-      near = 0;
+      near = 0,
+      behind = 0;
     for (let i = 0; i < MAX; i++) {
       if (!here[i] || SIZE[i] < 0.4) continue;
       const k = f / (f - Z[i]);
@@ -1794,9 +1939,10 @@ footer p:last-child { align-self: center; }
       const s = SIZE[i],
         r = s * k * 1.5;
       if (SX[i] < -r || SX[i] > scene.w + r || SY[i] < -r || SY[i] > scene.h + r) continue;
-      const big = s * k > rich,
-        to = big ? seats.near : seats.far,
-        o = (big ? near++ : far++) * SEAT;
+      const back = role[i] === AWAY && s * k < 18,
+        big = s * k > (role[i] === PERCH && !lite ? 9 : rich),
+        to = back ? seats.behind : big ? seats.near : seats.far,
+        o = (back ? behind++ : big ? near++ : far++) * SEAT;
       const speed = Math.abs(VX[i]) + Math.abs(VY[i]),
         rest = Math.sin(T * 0.7 + LANE[i] * 50) > 0.72 && speed > 60 ? 0.12 : 1;
       to[o] = X[i];
@@ -1816,6 +1962,28 @@ footer p:last-child { align-self: center; }
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.activeTexture(gl.TEXTURE0);
+    const birdsNext = () => {
+      gl.useProgram(chip.bird);
+      gl.enable(gl.DEPTH_TEST);
+      gl.disable(gl.BLEND);
+      gl.bindTexture(gl.TEXTURE_2D, chip.colours);
+    };
+    const batch = (mesh, data, n) => {
+      if (!n) return;
+      gl.bindVertexArray(mesh.vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, mesh.buffer);
+      gl.bufferData(gl.ARRAY_BUFFER, data.byteLength, gl.DYNAMIC_DRAW);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, data, 0, n * SEAT);
+      gl.drawElementsInstanced(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0, n);
+    };
+    const lx = (scene.sunX - w2) / f,
+      ly = (h2 - scene.sunY) / f,
+      l = Math.hypot(lx - 0.35, ly + 0.55, 0.75);
+    birdsNext();
+    gl.uniform1i(chip.at.colours, 0);
+    gl.uniform3f(chip.at.view, w2, h2, f);
+    gl.uniform3f(chip.at.sun, (lx - 0.35) / l, (ly + 0.55) / l, 0.75 / l);
+    batch(chip.far, seats.behind, behind); // those that circle far away are behind the tree
     gl.useProgram(chip.tree);
     gl.disable(gl.DEPTH_TEST);
     gl.enable(gl.BLEND);
@@ -1825,26 +1993,10 @@ footer p:last-child { align-self: center; }
     gl.uniform4f(chip.treeAt.box, tree.x, tree.y, tree.w, tree.h);
     gl.uniform2f(chip.treeAt.screen, scene.w, scene.h);
     gl.uniform4f(chip.treeAt.bend, tree.push * tree.h, treeY(tree.low), treeY(tree.high), tree.sway * tree.h);
-    gl.uniform1f(chip.treeAt.soft, 0.12 * tree.span);
+    gl.uniform1f(chip.treeAt.soft, 0.12 * tree.shape.span);
     gl.bindVertexArray(chip.sheet);
     gl.drawArrays(gl.TRIANGLES, 0, chip.sheetCount);
-    gl.useProgram(chip.bird);
-    gl.enable(gl.DEPTH_TEST);
-    gl.disable(gl.BLEND);
-    gl.bindTexture(gl.TEXTURE_2D, chip.colours);
-    gl.uniform1i(chip.at.colours, 0);
-    gl.uniform3f(chip.at.view, w2, h2, f);
-    const lx = (scene.sunX - w2) / f,
-      ly = (h2 - scene.sunY) / f,
-      l = Math.hypot(lx - 0.35, ly + 0.55, 0.75);
-    gl.uniform3f(chip.at.sun, (lx - 0.35) / l, (ly + 0.55) / l, 0.75 / l);
-    const batch = (mesh, data, n) => {
-      if (!n) return;
-      gl.bindVertexArray(mesh.vao);
-      gl.bindBuffer(gl.ARRAY_BUFFER, mesh.buffer);
-      gl.bufferSubData(gl.ARRAY_BUFFER, 0, data, 0, n * SEAT);
-      gl.drawElementsInstanced(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0, n);
-    };
+    birdsNext();
     batch(chip.near, seats.near, near);
     batch(chip.far, seats.far, far);
     if (hawk.size > 1) {
@@ -1940,8 +2092,10 @@ footer p:last-child { align-self: center; }
     proof = $('#proof'),
     panelBox = $('#panel');
   const plural = (n) => G.many(n, 'bird');
-  const now = { skill: null, open: null, playing: false, hover: null, quiet: 0, busy: 0, until: 0, scares: [], show: 0 };
-  let stage = null;
+  const now = { skill: null, open: null, playing: false, hover: null, busy: 0, scares: [], shows: 0 };
+  let stage = null,
+    homeTimer = 0,
+    quietTimer = 0;
 
   /* ---- words ---- */
   function say(text) {
@@ -1979,9 +2133,11 @@ footer p:last-child { align-self: center; }
     stage?.wake();
   };
   function show(name, arg, seconds = 3.5) {
+    $('.head').classList.toggle('told', now.skill !== null || now.open !== null);
+    measure();
     perform(name, arg);
     makeFlags();
-    now.until = 0;
+    clearTimeout(homeTimer);
     if (G.calm.matches) {
       snap();
       stage?.redraw();
@@ -2013,17 +2169,22 @@ footer p:last-child { align-self: center; }
       FOLD[i] = 0;
     });
     for (const e of $('#eggs').children) e.setAttribute('aria-pressed', +e.dataset.year === y);
+    say();
     if (write && now.open === null && !now.skill) {
       show('sign', String(y));
-      now.until = T + 5;
+      goHome(5);
     } else home();
     if (y !== before) sound.flutter(0.5);
     makeProof();
-    say();
   }
   const touchAll = () => {
-    now.quiet = 0;
-    now.show = 0;
+    now.shows = 0;
+    waitForQuiet();
+  };
+  // a button was pressed: on a low screen the picture can be above the window
+  const toScene = () => {
+    const { top, height } = $('#scene').getBoundingClientRect();
+    if (top < -0.15 * height) scrollTo({ top: scrollY + top, behavior: G.calm.matches ? 'auto' : 'smooth' });
   };
 
   /* ---- years: eggs ---- */
@@ -2047,6 +2208,7 @@ footer p:last-child { align-self: center; }
     b.onclick = () => {
       stopPlay();
       touchAll();
+      toScene();
       setYear(y);
     };
     $('#eggs').append(b);
@@ -2077,8 +2239,9 @@ footer p:last-child { align-self: center; }
       k = Math.floor((performance.now() - playFrom) / share);
     if (k >= G.years.length) {
       stopPlay();
-      now.until = T + 3;
-      busy(4);
+      touchAll();
+      if (G.calm.matches) home();
+      else goHome(3);
       return;
     }
     if (G.years[k] !== year) setYear(G.years[k]);
@@ -2087,6 +2250,7 @@ footer p:last-child { align-self: center; }
   }
   $('#play').onclick = () => {
     touchAll();
+    toScene();
     if (now.playing) {
       stopPlay();
       setYear(G.now);
@@ -2116,6 +2280,7 @@ footer p:last-child { align-self: center; }
   function chooseSkill(lang) {
     stopPlay();
     touchAll();
+    toScene();
     closePanel(false);
     now.skill = lang;
     if (lang && !members.some((m, p) => G.projects[p].lang === lang && m.some((i) => birds[i].year <= year))) {
@@ -2124,9 +2289,9 @@ footer p:last-child { align-self: center; }
       now.skill = lang;
     }
     markSkill();
+    say();
     home();
     makeProof();
-    say();
     if (lang) sound.chirps(6);
   }
   function makeProof() {
@@ -2141,6 +2306,7 @@ footer p:last-child { align-self: center; }
           type: 'button',
           className: 'cloth',
         });
+      b.dataset.project = k;
       b.onclick = () => openProject(k, b);
       b.onpointerenter = b.onfocus = () => {
         now.hover = k;
@@ -2152,7 +2318,8 @@ footer p:last-child { align-self: center; }
       };
       proof.append(G.el('li', {}, b));
     }
-    if (!stacked()) {
+    proof.scrollLeft = 0;
+    if (layoutName() === 'wide') {
       // what does not fit beside the tree is in the list below
       let hidden = 0;
       const room = perch.offsetTop - proof.offsetTop - 16,
@@ -2176,12 +2343,17 @@ footer p:last-child { align-self: center; }
   /* ---- the panel ---- */
   const panel = G.panel(panelBox, {
     onclose: () => {
+      const was = now.open;
       now.open = null;
       if (location.hash) history.replaceState(null, '', location.pathname + location.search);
-      measure();
+      say();
       home();
       makeProof();
-      say();
+      // the button that opened a project was made again: the focus goes to the new one
+      queueMicrotask(() => {
+        const at = document.activeElement;
+        if (at === document.body || panelBox.contains(at)) proof.querySelector(`[data-project="${was}"]`)?.focus({ preventScroll: true });
+      });
     },
   });
   function closePanel(back = true) {
@@ -2194,13 +2366,14 @@ footer p:last-child { align-self: center; }
       { type: 'button', className: 'close', onclick: () => closePanel() },
     );
     x.setAttribute('aria-label', 'Close');
-    panelBox.replaceChildren(html('div', bird, { className: 'bird' }), x, G.el('div', { className: 'sheet' }, ...content));
+    panelBox.replaceChildren(html('div', bird, { className: 'bird' }), G.el('div', { className: 'cloths' }, x, G.el('div', { className: 'sheet' }, ...content)));
   }
   const pair = (k, v) => [G.el('dt', {}, k), G.el('dd', {}, v)];
   function openProject(k, from) {
     const p = G.projects[k];
     stopPlay();
     touchAll();
+    toScene();
     if (!members[k].some((i) => birds[i].year <= year)) setYear(G.now, false);
     now.open = k;
     now.hover = null;
@@ -2225,10 +2398,9 @@ footer p:last-child { align-self: center; }
     );
     panel.open(from);
     history.replaceState(null, '', '#' + encodeURIComponent(p.id));
-    measure();
-    home();
     proof.replaceChildren();
     say(`${plural(members[k].filter((i) => birds[i].year <= year).length)} of ${p.name} ${members[k].length === 1 ? 'flies' : 'fly'} in front now.`);
+    home();
     sound.chirps(4);
   }
   const PLASTER =
@@ -2236,6 +2408,7 @@ footer p:last-child { align-self: center; }
   function openPrivate(from) {
     stopPlay();
     touchAll();
+    toScene();
     now.open = 'private';
     if (year !== G.now) setYear(G.now, false);
     const row = (tagName, ...cells) => G.el('tr', {}, ...cells.map((c, i) => G.el(i ? tagName : 'th', i ? {} : { scope: tagName === 'th' ? 'col' : 'row' }, c)));
@@ -2251,10 +2424,9 @@ footer p:last-child { align-self: center; }
       ),
     );
     panel.open(from);
-    measure();
-    home();
     proof.replaceChildren();
     say(`These are all ${G.num(G.private)} gold birds. They write their own number.`);
+    home();
   }
   $('#private').onclick = (e) => {
     if (now.open === 'private') closePanel();
@@ -2381,6 +2553,7 @@ footer p:last-child { align-self: center; }
       hawk.on = false;
       tag.hidden = true;
       now.hover = null;
+      busy(1.5); // it flies out, also where the drawing had come to rest
     });
   flock.addEventListener('click', (e) => {
     const [x, y] = place(e),
@@ -2408,7 +2581,7 @@ footer p:last-child { align-self: center; }
     hawk.fear = 0;
     waves = [];
     show('mob', null, 7);
-    now.until = T + 5.5;
+    goHome(5.5);
     say('That was the seventh scare. Now the flock hunts the hawk.');
     sound.chirps(16); // small birds really do this
   }
@@ -2459,6 +2632,7 @@ footer p:last-child { align-self: center; }
     const p = G.projects[latest];
     stopPlay();
     touchAll();
+    toScene();
     closePanel(false);
     now.skill = null;
     markSkill();
@@ -2517,6 +2691,7 @@ footer p:last-child { align-self: center; }
   G.crazy(() => {
     stopPlay();
     touchAll();
+    toScene();
     closePanel(false);
     now.skill = null;
     markSkill();
@@ -2534,7 +2709,7 @@ footer p:last-child { align-self: center; }
   });
   function stunt(h) {
     const g = giant,
-      b = BOUGHS[3],
+      b = tree.shape.boughs[3],
       x = 0.4,
       t = (1 - x) / b.len;
     g.time += h;
@@ -2567,6 +2742,7 @@ footer p:last-child { align-self: center; }
     perform('free');
     makeFlags();
     say('Too heavy. Sorry about the tree.');
+    waitForQuiet();
     sound.boing();
     sound.flutter(1);
     busy(6); // the bough springs back
@@ -2591,32 +2767,32 @@ footer p:last-child { align-self: center; }
     eye.style.cssText = `width:${s}px;height:${s}px;transform:translate(${scene.w / 2 + gx * k - s / 2}px, ${scene.h / 2 - gy * k - s / 2}px) scaleX(${side})`;
   }
 
-  /* ---- a quiet flock starts to write by itself ---- */
+  /* ---- a quiet flock starts to write by itself. By the clock: on a slow computer the drawing rests between two signs ---- */
   const signs = G.langs
     .filter((l) => l.commits >= 60)
     .map((l) => ({ lang: l.name, text: { TypeScript: 'TS', JavaScript: 'JS', Python: 'Py', Dart: 'Dart' }[l.name] || l.name.slice(0, 4) }));
-  function direct(h) {
-    if (now.until && T > now.until && !now.playing) {
-      now.until = 0;
-      home();
+  function waitForQuiet() {
+    clearTimeout(quietTimer);
+    quietTimer = setTimeout(nextSign, 6000);
+  }
+  function goHome(seconds) {
+    if (G.calm.matches) return;
+    clearTimeout(homeTimer);
+    homeTimer = setTimeout(() => {
       say();
-    }
-    if (now.playing || now.open !== null || now.skill || act.name === 'giant' || act.name === 'mob' || guest >= 0) {
-      now.quiet = 0;
-      return;
-    }
-    now.quiet += h;
-    if (now.quiet < 6) return;
-    now.quiet = 0;
-    now.show++;
-    if (now.show > 14) return;
+      home();
+      waitForQuiet();
+    }, seconds * 1000);
+  }
+  function nextSign() {
+    waitForQuiet();
+    const taken = now.playing || now.open !== null || now.skill || act.name === 'giant' || act.name === 'mob' || guest >= 0;
+    if (G.calm.matches || document.hidden || taken || $('#scene').getBoundingClientRect().bottom < 120 || now.shows > 13) return;
+    now.shows++;
+    say();
     if (act.name !== 'free') home();
-    else if (now.show % 4 === 1 || !signs.length || year !== G.now) show('sign', String(year), 1);
-    else {
-      const s = signs[(now.show >> 2) % signs.length];
-      show('word', s, 1);
-    }
-    setTimeout(() => stage.wake());
+    else if (now.shows % 4 === 1 || !signs.length || year !== G.now) show('sign', String(year));
+    else show('word', signs[(now.shows >> 2) % signs.length]);
   }
 
   /* ================================ sound: small, made here, off until asked for ================================ */
@@ -2744,96 +2920,107 @@ footer p:last-child { align-self: center; }
   $('#sound').onclick = () => sound.toggle();
 
   /* ================================ places on the page, and the loop ================================ */
-  const stacked = () => getComputedStyle(sky).paddingTop === '0px';
+  const layoutName = () => getComputedStyle(sky).getPropertyValue('--layout').trim(); // wide, tall or lying
   const rect = (e) => {
     const a = $('#scene').getBoundingClientRect(),
       b = e.getBoundingClientRect();
     return { x: b.left - a.left, y: b.top - a.top, w: b.width, h: b.height };
   };
   function measure() {
-    const head = rect($('.head')),
+    const name = layoutName(),
+      head = rect($('.head')),
       edge = parseFloat(getComputedStyle(sky).getPropertyValue('--edge')),
-      low = stacked();
-    let text = 0;
-    for (const e of $('.head').children) {
-      const r = document.createRange();
-      r.selectNodeContents(e);
-      text = Math.max(text, r.getBoundingClientRect().width);
+      buttons = rect($('.extra')),
+      years = rect($('.years')),
+      wood = rect(perch);
+    // the words: no bird flies here, and at rest there is a dark cloud behind them
+    if (name === 'tall') {
+      let text = 0;
+      for (const e of $('.head').children) {
+        const r = document.createRange();
+        r.selectNodeContents(e);
+        text = Math.max(text, r.getBoundingClientRect().width);
+      }
+      head.w = Math.min(text, head.w);
     }
-    scene.head = { ...head, w: low ? Math.min(text, head.w) : head.w };
-    scene.zones = [scene.head];
-    scene.floor = scene.h - 8;
-    if (!low) {
-      const time = rect($('.time')),
-        wood = rect(perch),
-        x = head.x + head.w + 32;
-      scene.zones.push(time);
-      scene.floor = wood.y - 4;
-      Object.assign(air, { x, y: time.y + time.h + 20, w: scene.w - edge - x, h: wood.y - time.y - time.h - 52 });
-      panelBox.style.setProperty('--panel-bottom', sky.offsetHeight + 'px');
-      panelBox.style.bottom = `${Math.round(sky.offsetHeight - wood.y + 20)}px`;
-      if (panel.isOpen) air.w -= panelBox.offsetWidth + 24;
-    } else if (scene.w > scene.h * 1.3) Object.assign(air, { x: head.x + scene.head.w + 24, y: 20, w: scene.w - head.x - scene.head.w - 24 - edge, h: scene.h - 44 });
-    else Object.assign(air, { x: 12, y: head.y + head.h + 12, w: scene.w - 24, h: scene.h - head.y - head.h - 40 });
-    scene.keep = { x: -400, y: -400, w: scene.head.x + scene.head.w + 424, h: scene.head.y + scene.head.h + 424 };
+    if (name === 'lying') head.h = buttons.y + buttons.h - head.y;
+    scene.head = head;
+    scene.zones = [head, years, buttons];
+    scene.floor = name === 'tall' ? scene.h - 8 : wood.y - 4;
+    // the open air for the birds, and for the panel the height between the buttons and the perch
+    if (name === 'wide') {
+      const x = head.x + head.w + 32,
+        top = buttons.y + buttons.h;
+      Object.assign(air, { x, y: top + 20, w: scene.w - edge - x, h: wood.y - top - 52 });
+      if (panel.isOpen) {
+        air.w -= panelBox.offsetWidth + 24;
+        const room = wood.y - top - 24,
+          sheet = panelBox.querySelector('.sheet');
+        panelBox.style.cssText = `bottom:${Math.round(sky.offsetHeight - wood.y + 12)}px;--room:${Math.round(room)}px;--bird:0px`;
+        panelBox.style.setProperty('--bird', `${Math.round(clamp(room - sheet.scrollHeight, 64, 144))}px`);
+      }
+    } else if (name === 'lying') {
+      const x = head.x + head.w + 24;
+      Object.assign(air, { x, y: years.y + years.h + 12, w: scene.w - edge - x, h: wood.y - years.y - years.h - 24 });
+      panelBox.style.cssText = `--room:${Math.round(wood.y)}px`;
+    } else {
+      panelBox.style.cssText = '';
+      const top = head.y + head.h + 12,
+        low = panel.isOpen ? innerHeight - panelBox.offsetHeight - 8 : now.skill ? scene.h - 68 : scene.h - 28;
+      Object.assign(air, { x: 12, y: top, w: scene.w - 24, h: Math.min(low, scene.h - 28) - top });
+    }
+    air.tight = name === 'lying';
+    air.wide = name !== 'tall'; // the words are beside the air, not above it
+    scene.keep = { x: -400, y: -400, w: head.x + head.w + 420, h: head.y + head.h + (name === 'tall' ? 412 : 424) };
   }
   function layout(w, h) {
-    const low = stacked(),
-      px = Math.min(1.5, Math.max(1, devicePixelRatio || 1));
     Object.assign(scene, { w, h, f: Math.max(w, h * 1.3) });
+    const words = $('.head'),
+      told = words.classList.contains('told');
+    words.classList.remove('told');
+    words.classList.add('full');
     measure();
-    scene.ground = low ? h * 0.8 : h * 0.72;
-    scene.sunR = low ? Math.min(h * 0.14, w * 0.17) : h * 0.13;
-    scene.sunX = low && w < h ? w * 0.7 : scene.head.x + scene.head.w * 0.42;
+    const name = layoutName(),
+      { head } = scene;
+    scene.ground = h * { wide: 0.72, tall: 0.8, lying: 0.64 }[name];
+    scene.sunR = name === 'tall' ? Math.min(h * 0.14, w * 0.17) : h * 0.13;
+    scene.sunX = { wide: head.x + head.w * 0.42, tall: w * 0.7, lying: air.x + air.w * 0.3 }[name];
     scene.sunY = scene.ground - scene.sunR * 0.75;
+    scene.ring = { wide: 2.1, tall: 1.7, lying: 1.6 }[name]; // the far circle, in parts of the sun
     paintBack();
     paintPerch();
-    Object.assign(tree, { w: low ? w - air.x + 8 : Math.min(w * 0.66, 1300), y: -12, h: scene.ground + h * 0.16 });
-    tree.top = (air.y + air.h * 0.02 - tree.y) / tree.h;
-    tree.span = air.h / tree.h;
-    paintTree(px);
-    gl.bindTexture(gl.TEXTURE_2D, chip.wood);
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tree.sheet);
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-    for (const [k, v] of [
-      [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
-      [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
-      [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
-    ])
-      gl.texParameteri(gl.TEXTURE_2D, k, v);
+    words.classList.remove('full');
+    words.classList.toggle('told', told);
+    measure();
+    Object.assign(tree, { w: name === 'wide' ? Math.min(w * 0.66, 1300) : w - air.x + 8, y: -12, h: scene.ground + h * 0.16 });
+    plant(planTree(0, 5, 5).shape);
   }
-  // the wood under the language parrots, one bough for each row
+  // the wood under the language parrots
   function paintPerch() {
     const c = $('#wood'),
-      w = perch.offsetWidth,
-      h = perch.offsetHeight,
+      w = c.offsetWidth,
+      h = c.offsetHeight,
       px = Math.min(2, Math.max(1, devicePixelRatio || 1)),
       x = c.getContext('2d'),
-      all = perch.getBoundingClientRect();
+      r = G.random('perch'),
+      first = perch.querySelector('.parrot'),
+      names = parseFloat(getComputedStyle(first).gridTemplateRows.split(' ')[1]), // the names stand on the wood
+      mid = first.offsetTop + first.offsetHeight - names / 2,
+      thick = names * 0.44;
     c.width = Math.round(w * px);
     c.height = Math.round(h * px);
     x.setTransform(px, 0, 0, px, 0, 0);
     x.lineCap = 'round';
-    const few = getComputedStyle(perch).gridTemplateColumns.split(' ').length,
-      names = [...perch.querySelectorAll('.parrot')],
-      r = G.random('perch');
-    for (let k = 0; k < names.length; k += few) {
-      const b = names[k].getBoundingClientRect(),
-        mid = b.bottom - all.top - 24,
-        last = names[Math.min(names.length - 1, k + few - 1)].getBoundingClientRect().right - all.left,
-        end = last + 40 < w - 40 ? last + 30 : w + 20;
-      for (let i = 0; i < w / 70; i++) leaf(x, r() * end * 0.98, mid + 12, Math.PI * (0.2 + r() * 0.6), 20 + r() * 12, LEAVES[Math.floor(r() * 4)]);
-      bark(
-        x,
-        [...Array(70)].map((_, i) => {
-          const t = i / 69;
-          return [-20 + t * (end + 20), mid + Math.sin(t * 9 + k) * 1.5, (21 + Math.sin(t * 23 + k) * 1.4) * (end < w && t > 0.9 ? 1 - (t - 0.9) * 7 : 1)];
-        }),
-        'perch' + k,
-        0.35,
-      );
-    }
+    for (let i = 0; i < w / 70; i++) leaf(x, r() * w, mid + 12, Math.PI * (0.2 + r() * 0.6), 20 + r() * 12, LEAVES[Math.floor(r() * 4)]);
+    bark(
+      x,
+      [...Array(70)].map((_, i) => {
+        const t = i / 69;
+        return [-20 + t * (w + 40), mid + Math.sin(t * 9) * 1.5, thick + Math.sin(t * 23) * 1.4];
+      }),
+      'perch',
+      0.35,
+    );
   }
   let pace = 1; // a slow pointer on a project: the flock flies in slow motion, so that a click hits
   let looked = 0; // the pointer rests, but the birds under it change
@@ -2851,7 +3038,6 @@ footer p:last-child { align-self: center; }
       pace += ((calmly ? 0.12 : 1) - pace) * (1 - Math.exp(-7 * h));
       moveHawk(h);
       step(h * pace);
-      direct(h);
     }
     drawBirds(lite);
     moveFlags();
@@ -2861,7 +3047,8 @@ footer p:last-child { align-self: center; }
       point(hawk.px, hawk.py);
     }
     if (sound.on && Math.random() < dt * 1.1) sound.chirps(1);
-    return now.playing || performance.now() < now.busy || hawk.fear > 0.05 ? true : 'idle';
+    const goes = now.playing || performance.now() < now.busy || hawk.fear > 0.05 || guest >= 0 || act.name === 'giant';
+    return goes ? true : 'idle';
   }
 
   G.list($('#list'));
@@ -2882,11 +3069,9 @@ footer p:last-child { align-self: center; }
       },
     });
     stage.start();
+    waitForQuiet();
     fromAddress();
-    document.fonts.ready.then(() => {
-      measure();
-      home();
-    }); // the real letters may come later than the first picture
+    document.fonts.ready.then(() => home()); // the real letters may come later than the first picture
   } else {
     $('#status').textContent = 'This browser cannot draw the birds (WebGL is off). All projects are in the list below.';
     $('.time').hidden = perch.hidden = $('#hint').hidden = true;
