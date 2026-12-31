@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>One ink</title>
 <meta name="claude:search" content="All public projects of a software engineer in one programming language, each one a drop of the same ink on a wide bath of clear water. White page with twelve ink drops to switch language, name slips that float on the ink, and a list by year.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -39,7 +40,6 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 4px; 
 a:hover { text-decoration-thickness: 3px; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: var(--round); }
 [hidden] { display: none !important; }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .small { font-size: var(--t1); color: var(--soft); }
 .num { font-variant-numeric: tabular-nums; }
 .blob { display: block; overflow: visible; }
@@ -70,9 +70,6 @@ a:hover { text-decoration-thickness: 3px; }
 .needle[data-tool=stir] .n-stir, .needle[data-tool=comb] .n-comb, .needle[data-tool=drop] .n-drop { display: block; }
 .tag { position: absolute; left: 0; top: 0; max-width: 320px; padding: var(--s8) var(--s12); background: var(--paper); border-radius: var(--round); box-shadow: var(--shade); pointer-events: none; line-height: 1.35; }
 .tag b { display: block; }
-.hint { position: absolute; left: var(--s24); bottom: var(--s24); max-width: calc(100% - 2 * var(--s24)); padding: var(--s8) var(--s16); background: var(--paper); box-shadow: var(--shade); border-radius: var(--round); pointer-events: none; transition: opacity .4s, transform .4s; }
-.hint.gone { opacity: 0; transform: translateY(12px); }
-
 /* Tools lie on the rim. The one in use is lifted and has a thick line under its name. */
 .tools { display: grid; grid-template-columns: repeat(5, 72px); }
 .tool { display: grid; justify-items: center; align-content: end; gap: var(--s4); min-height: 76px; font-size: var(--t1); line-height: 1.35; }
@@ -84,6 +81,14 @@ a:hover { text-decoration-thickness: 3px; }
 .tool[aria-pressed=true] svg { transform: translateY(-8px) rotate(-6deg); }
 .tool[aria-pressed=true] span { border-color: var(--ink); }
 
+/* The end paper at the foot of every page. */
+.foot { position: relative; margin-top: var(--s96); padding: var(--s64) var(--edge); background: var(--peacock) center / cover; }
+.foot > div { background: var(--paper); border-radius: var(--round); padding: var(--s24) var(--s32); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s8) var(--s48); }
+.foot ul { display: flex; flex-wrap: wrap; column-gap: var(--s32); }
+@media (max-width: 560px) { .foot { margin-top: var(--s64); padding-block: var(--s48); } .foot > div { padding: var(--s16) var(--s24); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } html { scroll-behavior: auto; } }
+h1[tabindex]:focus { outline: none; }
+
 /* Skills: real drops of ink with name and number of commits. */
 .inkdrop { width: 100%; min-height: 44px; display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; column-gap: var(--s8); align-items: center; text-align: left; text-decoration: none; font-size: var(--t1); line-height: 1.3; }
 .inkdrop .cup { display: grid; place-items: center; transition: filter .25s, opacity .25s; }
@@ -93,15 +98,6 @@ a:hover { text-decoration-thickness: 3px; }
 .inkdrop:hover .blob { transform: scale(1.1); }
 .inkdrop:active .blob { transform: scale(.94); }
 .inkdrop[aria-pressed=true] .name, .inkdrop[aria-current] .name { font-weight: 700; border-bottom-color: var(--ink); }
-.shelf.picked .inkdrop[aria-pressed=false] .cup { filter: grayscale(1); opacity: .4; }
-
-/* The end paper at the foot of every page. */
-.foot { position: relative; margin-top: var(--s96); padding: var(--s64) var(--edge); background: var(--peacock) center / cover; }
-.foot > div { background: var(--paper); border-radius: var(--round); padding: var(--s24) var(--s32); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s8) var(--s48); }
-.foot ul { display: flex; flex-wrap: wrap; column-gap: var(--s32); }
-@media (max-width: 560px) { .foot { margin-top: var(--s64); padding-block: var(--s48); } .foot > div { padding: var(--s16) var(--s24); } }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } html { scroll-behavior: auto; } }
-h1[tabindex]:focus { outline: none; }
 
 /* ---- The strip of inks on the left, open water on the right ---- */
 .desk { display: grid; grid-template: "title bath" auto "inks bath" 1fr "hand how" auto / var(--left) minmax(0, 1fr); column-gap: var(--between); padding-left: var(--edge); }
@@ -118,7 +114,7 @@ h1[tabindex]:focus { outline: none; }
 
 .hand { grid-area: hand; padding: var(--s16) 0 0; }
 .hand .tools { grid-template-columns: repeat(3, 72px); margin-left: calc(-1 * var(--s12)); }
-#how { grid-area: how; align-self: center; padding: var(--s16) var(--edge) 0 0; max-width: 72ch; }
+#how { grid-area: how; align-self: center; padding: var(--s16) var(--edge) 0 0; max-width: 60ch; }
 
 .year { display: grid; grid-template-columns: var(--left) minmax(0, 1fr); column-gap: var(--between); padding: var(--s64) var(--edge) 0; }
 .year h2 + p { margin-top: var(--s4); }
@@ -149,6 +145,11 @@ h1[tabindex]:focus { outline: none; }
 </style>
 </head>
 <body>
+<script>
+// Tells the site around this page, once, that the first sharp picture is there. Also when something fails.
+function ready() { if (!ready.sent && parent !== self) parent.postMessage('gitlife:ready', '*'); ready.sent = true; }
+addEventListener('error', ready); setTimeout(ready, 6000);
+</script>
 <header class="head">
   <a class="go" href="marble.html">Sanjeev’s paint bath</a>
   <nav aria-label="Pages"><ul>
@@ -163,7 +164,7 @@ h1[tabindex]:focus { outline: none; }
     <div class="title"><h1 id="name" tabindex="-1"></h1><p class="say" id="say"></p></div>
     <nav class="inks" id="inks" aria-label="Languages"></nav>
     <div class="bath" id="bath">
-      <canvas id="water" tabindex="0" role="application" aria-label="Bath with one drop for each project. Arrow keys stir it, Enter opens the project under the stick. The projects are listed as text below."></canvas>
+      <canvas id="water" hidden tabindex="0" role="application" aria-label="Bath with one drop for each project. Arrow keys stir it, Enter opens the project under the stick. The projects are listed as text below."></canvas>
       <div id="floats"></div>
       <div class="needle" id="needle" hidden aria-hidden="true">
       <svg class="n-stir" viewBox="-128 -128 256 256"><circle r="15" fill="none" stroke="#101418" stroke-width="5"/><circle r="15" fill="none" stroke="#fff" stroke-width="2.5"/></svg>
@@ -804,6 +805,11 @@ const LANGS = Object.keys(INKS).map((lang) => {
   return { lang, list, n: list.reduce((a, p) => a + p.n, 0), first: list.map((p) => p.from).sort()[0] };
 }).filter((g) => g.list.length).sort((a, b) => b.n - a.n);
 
+/* After the first picture: wait a moment for the letters, let the browser show both, then say so. */
+function announce() {
+  Promise.race([document.fonts ? document.fonts.ready : 0, new Promise((r) => setTimeout(r, 700))]).then(() => requestAnimationFrame(() => requestAnimationFrame(ready)));
+}
+
 /* The last line of every page comes from the data. */
 $('#updated').textContent = 'Updated ' + longDate(D.updated);
 
@@ -833,15 +839,6 @@ function dropSvg(r, lang, seed) {
   const s = Math.ceil(r * 1.12) + 1;
   return `<svg class="blob" width="${s * 2}" height="${s * 2}" viewBox="${-s} ${-s} ${s * 2} ${s * 2}" aria-hidden="true">${body}</svg>`;
 }
-/* The pearl of private work, as a picture for buttons. The same four colours as in the bath. */
-function pearlStops(turn) { const c = LOOK.pearl.map(cssOf); return [0, 1, 2, 3, 2, 1].map((k, i) => `<stop offset="${i / 5}" stop-color="${c[(k + turn) % 4]}"/>`).join(''); }
-function pearlSvg(r) {
-  const s = Math.ceil(r * 1.04) + 1, ring = (k, f, n) => `<path d="${dropShape(r * k, 70 + n, 0.025)}" fill="${f}"/>`;
-  return `<svg class="blob" width="${s * 2}" height="${s * 2}" viewBox="${-s} ${-s} ${s * 2} ${s * 2}" aria-hidden="true"><defs>
-    ${[[0, 0, 0, 1, 1], [1, 1, 0, 0, 1], [2, 0, 1, 1, 0.2], [3, 0.2, 0, 1, 0.9]].map(([t, a, b, c, d]) => `<linearGradient id="pearl${t}" x1="${a}" y1="${b}" x2="${c}" y2="${d}">${pearlStops(t)}</linearGradient>`).join('')}
-    <linearGradient id="pearlrim" x1="0" y1="0" x2="1" y2="1">${[0, 1, 2, 1, 0].map((k, i) => `<stop offset="${i / 4}" stop-color="${cssOf(LOOK.pearl[k])}"/>`).join('')}</linearGradient></defs>
-    ${ring(1, 'url(#pearlrim)', 0)}${ring(0.9, 'url(#pearl2)', 1)}${ring(0.66, 'url(#pearl0)', 2)}${ring(0.44, 'url(#pearl3)', 3)}${ring(0.24, 'url(#pearl1)', 4)}</svg>`;
-}
 function datesOf(p) {                                 // 24 to 25 December 2026
   const [a, b] = [longDate(p.from), longDate(p.to)], [x, y] = [a.split(' '), b.split(' ')];
   if (a === b) return a;
@@ -851,45 +848,12 @@ function datesOf(p) {                                 // 24 to 25 December 2026
 /* Long repo names may break after _ and - */
 const softName = (p) => nameOf(p).split(/(?<=[_-])/).flatMap((t, i) => (i ? [document.createElement('wbr'), t] : [t]));
 
-/* White paper with a marbled field whose edge is a little uneven, like a real pull. */
-function onPaper(src, margin, seed) {
-  const out = document.createElement('canvas'), g = out.getContext('2d'), r = seeded(seed);
-  const m = Math.round(margin), W = out.width = src.width + m * 2, H = out.height = src.height + m * 2;
-  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
-  g.beginPath();
-  const side = (x0, y0, x1, y1) => { const n = Math.max(8, Math.round(Math.hypot(x1 - x0, y1 - y0) / 14)); for (let i = 0; i < n; i++) { const t = i / n, j = m * 0.16; g.lineTo(x0 + (x1 - x0) * t + (r() - 0.5) * j, y0 + (y1 - y0) * t + (r() - 0.5) * j); } };
-  const a = m, b = m, c = W - m, d = H - m;
-  side(a, b, c, b); side(c, b, c, d); side(c, d, a, d); side(a, d, a, b);
-  g.closePath(); g.save(); g.clip(); g.drawImage(src, m, m); g.restore();
-  return out;
-}
-
 /* The needle picture for the comb: one tooth for every tooth in the water. */
 function setTeeth(bath) {
   const n = bath.W < 700 ? 7 : 11, s = [];
   for (let i = 0; i < n; i++) { const y = (i - (n - 1) / 2) * bath.gap; s.push(`<circle cy="${y}" r="4" fill="#fff" stroke="#101418" stroke-width="2"/>`); }
   const h = (n - 1) / 2 * bath.gap + 8;
   document.getElementById('teeth').innerHTML = `<rect x="10" y="${-h}" width="9" height="${h * 2}" rx="4" fill="#00b4c6" stroke="#101418" stroke-width="2"/>` + s.join('');
-}
-/* A drop falls from above, then calls hit(). */
-function fall(place, x, y, colour, hit) {
-  if (calmMotion.matches) return hit();
-  const f = el('div', { class: 'falling' });
-  f.innerHTML = `<svg width="80" height="110" viewBox="-40 -80 80 110" style="position:absolute;left:-40px;top:-80px;overflow:visible"><path d="M0-62C16-30 28-14 28 0A28 28 0 0 1-28 0C-28-14-16-30 0-62Z" fill="${colour}"/><path d="M-14 4a14 13 0 0 0 12 13" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".85"/></svg>`;
-  place.append(f);
-  f.animate([{ transform: `translate(${x}px, ${y - 320}px) scale(1.5)`, opacity: 0 }, { opacity: 1, offset: 0.25 }, { transform: `translate(${x}px, ${y}px) scale(.45)`, opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.6,.02,.9,.5)' })
-    .finished.then(() => { f.remove(); hit(); });
-}
-
-/* Torn paper: an uneven outline cut out of a white sheet behind the words. */
-function tear(box, seed) {
-  const r = seeded(seed), j = () => (r() * 2.6).toFixed(1) + 'px', pts = [];
-  const n = 26, m = 22, at = (i, k) => (i / k * 100).toFixed(2) + '%';
-  for (let i = 0; i < n; i++) pts.push(`${at(i, n)} ${j()}`);
-  for (let i = 0; i < m; i++) pts.push(`calc(100% - ${j()}) ${at(i, m)}`);
-  for (let i = n; i > 0; i--) pts.push(`${at(i, n)} calc(100% - ${j()})`);
-  for (let i = m; i > 0; i--) pts.push(`${j()} ${at(i, m)}`);
-  const s = el('i', { class: 'torn', 'aria-hidden': 'true' }); s.style.clipPath = `polygon(${pts.join(',')})`; box.prepend(s);
 }
 
 /* ------------------------------------------------------------------
@@ -989,12 +953,19 @@ class Bath {
     Object.assign(this, { tool: 'stir', cover: 1.4, cap: 120000 }, o);
     this.printer = new Printer(this.canvas, LOOK);
     this.printer.onback = () => { this.inkDirty = true; this.wake(); };
+    this.born = performance.now();
     this.growing = []; this.strokes = []; this.ripples = []; this.path = [];
     this.want = () => 1; this.focus = {}; this.nextId = 1;
+    this.hand = { x: 0, y: 0 }; this.dir = [1, 0];      // where the stick is and where it was going
     this.lamp = [0.72, 0.26]; this.lampTo = [0.72, 0.26];
     this.slowBy = matchMedia('(pointer: coarse)').matches ? 1 : 0; this.late = 0;   // phones start lighter
-     this.rest = 1; this.time = 3; this.calm = 0; this.stay = 0; this.last = 0; this.dent = 0;
+     this.rest = 1; this.tired = 0; this.time = 3; this.calm = 0; this.stay = 0; this.last = 0; this.dent = 0;
     this.fit();
+    // The first picture is painted at full quality before the canvas is shown at all.
+    this.printer.ink(this.sheet, (o) => this.colour(o)); this.printer.light(this.lights()); this.inkDirty = false;
+    this.canvas.hidden = false;
+    this.touched = false;                // until then the quality is never lowered
+    for (const t of ['pointerdown', 'keydown']) addEventListener(t, () => { this.touched = true; }, { capture: true, once: true });
     this.listen();
     this.frame = this.frame.bind(this);
     new ResizeObserver(() => this.refit()).observe(this.canvas.parentElement);
@@ -1008,20 +979,21 @@ class Bath {
   fit() {
     const box = this.canvas.parentElement.getBoundingClientRect();
     this.W = Math.max(200, Math.round(box.width)); this.H = Math.max(160, Math.round(box.height));
-    this.level = -1; this.setLevel(this.moving ? this.slowBy : 0);
+    this.level = -1; this.setLevel(this.moving && this.touched ? this.slowBy : 0);
     this.saves = [];
     this.rebuild(this.day === undefined ? Infinity : this.day);
   }
-  /* Drawing quality. 0 is full. While ink moves on a slow computer the bath is drawn
-     with fewer pixels, and once more at full quality when it is still again. */
+  /* Drawing quality. 0 is full and is always used when nothing moves. While ink moves on
+     a slow computer: first without edge smoothing, then with fewer pixels. */
   setLevel(n) {
     if (n === this.level) return;
     this.level = n; this.inkDirty = true;
     const full = Math.min(1.5, devicePixelRatio || 1);
-    this.printer.size(this.W, this.H, full * [1, 0.72, 0.5, 0.34][n], n ? 0 : 4);
+    this.printer.size(this.W, this.H, [full, Math.min(full, 1), 0.8, this.W < 700 ? 0.8 : 0.6][n], n ? 0 : 4);
   }
   /* ms = true time since the last frame. Called only while something moves. */
   judge(ms) {
+    if (performance.now() - this.born < 1500) return;                  // shaders and fonts are still loading
     if (ms > 30) this.late += ms > 110 ? 3 : 1; else this.late = Math.max(0, this.late - 1);
     if (this.late >= 4 && this.slowBy < 3) { this.slowBy += ms > 220 && this.slowBy < 2 ? 2 : 1; this.late = 0; }
   }
@@ -1054,7 +1026,7 @@ class Bath {
     else sheet[op.type](op, 1);
   }
   rebuild(day) {                       // the clean, seeded sheet as it was on that day
-    this.growing = []; this.strokes = []; this.path = [];
+    this.growing = []; this.strokes = []; this.path = []; this.target = null;
     let from = 0, sheet = null;
     for (const s of this.saves) if (s.day <= day && s.at >= from) { from = s.at; sheet = s.sheet.clone(); }
     sheet = sheet || new Sheet(this.W, this.H, this.cap);
@@ -1070,16 +1042,26 @@ class Bath {
   goTo(day, grow) {                    // forward keeps what the visitor stirred, backward starts clean
     if (day < this.day) this.rebuild(day);
     else {
-      for (; this.at < this.story.length && this.story[this.at].day <= day; this.at++) this.step(this.sheet, this.story[this.at], grow);
-      this.setDay(day); this.inkDirty = true;
+      if (grow) this.pour(day, true, Infinity); else this.target = day;
+      this.setDay(day);
     }
     this.wake();
   }
-  play(pace, time) {                      // pace(0..1) -> day
+  finish() { if (this.target !== null) { this.pour(this.target, false, Infinity); this.target = null; } }
+  pour(day, grow, ms) {                // lay down waiting drops, but stop in time for the next frame
+    const t = performance.now();
+    while (this.at < this.story.length && this.story[this.at].day <= day) {
+      this.step(this.sheet, this.story[this.at++], grow); this.inkDirty = true;
+      if (performance.now() - t > ms) return false;
+    }
+    return true;
+  }
+  /* pace turns 0..1 into a day, time is in seconds, steps is for visitors who want no motion. */
+  play(pace, time, steps = 5) {
     if (this.playing) return this.stop();
     if (this.day >= pace(1)) this.rebuild(-1);
     let p = 0; while (p < 1 && pace(p) < this.day) p += 0.004;
-    this.playing = { p, pace, wait: 0, time }; this.onPlay?.(true); this.wake();
+    this.playing = { p, pace, wait: 0, time, steps }; this.onPlay?.(true); this.wake();
   }
   stop() { if (this.playing) { this.playing = null; this.onPlay?.(false); } }
   reset() { this.stop(); this.rebuild(this.day); this.ripple(this.W / 2, this.H / 2, 1); this.wake(); }
@@ -1115,7 +1097,7 @@ class Bath {
       if (e.button) return;
       const p = pos(e);
       this.down = { ...p, x0: p.x, y0: p.y, far: 0, id: e.pointerId, touch: e.pointerType !== 'mouse' };
-      this.hand = { ...p }; this.path = []; this.glide = null; this.dir = this.dir || [1, 0];
+      this.hand = { ...p }; this.path = []; this.glide = null;
       if (!this.down.touch) try { c.setPointerCapture(e.pointerId); } catch { /* a test pointer has no capture */ }
       this.wake();
     });
@@ -1157,7 +1139,7 @@ class Bath {
     c.addEventListener('blur', () => { this.keyed = null; this.hideNeedle(); this.point(null); });
   }
   find(x, y, wide) {                   // with a finger, look a little around the point too
-    const good = (o) => o && !o.priv && o.key !== 'you';
+    const good = (o) => o && o.key[1] === ':';
     const first = this.sheet.hit(x, y);
     if (!wide || good(first)) return first;
     for (const r of [5, 9]) for (let a = 0; a < 8; a++) {
@@ -1187,7 +1169,7 @@ class Bath {
   showNeedle(p, type) {
     if (!this.needle) return;
     this.needle.hidden = false; this.needle.dataset.tool = this.tool;
-    const a = this.dir ? Math.atan2(this.dir[1], this.dir[0]) : 0;
+    const a = Math.atan2(this.dir[1], this.dir[0]);
     this.needle.style.transform = `translate(${p.x}px, ${p.y}px) rotate(${this.tool === 'comb' ? a : 0}rad)`;
   }
   hideNeedle() { if (this.needle) this.needle.hidden = true; }
@@ -1242,16 +1224,20 @@ class Bath {
     const ms = this.last ? now - this.last : 16, dt = Math.min(0.5, ms / 1000);   // true time, also when frames are slow
     this.last = now;
     const t0 = performance.now(), still = calmMotion.matches;
-    this.moving = !!(this.playing || this.strokes.length || this.growing.length || this.path.length || this.glide || this.auto || this.fading || this.down?.moved);
-    if (this.moving) { if (this.rest === 0) this.judge(ms); this.rest = 0; this.setLevel(this.slowBy); }
-    else { this.rest += dt; if (this.rest > 0.2) this.setLevel(0); }
+    this.moving = !!(this.playing || this.strokes.length || this.growing.length || this.path.length || this.glide || this.auto || this.fading || this.target !== null || this.down?.moved);
+    if (this.moving) { if (this.touched) { if (this.rest === 0) this.judge(ms); this.setLevel(this.slowBy); } this.rest = 0; }
+    else {
+      this.rest += dt; if (this.rest > 0.4) this.setLevel(0);
+      if (this.rest > 1 && ms > 45 && ++this.tired > 8) this.stay = 0;   // the idle shimmer is too much here: rest on a sharp picture
+    }
 
     if (this.playing) {
       const p = this.playing;
-      if (still) { p.wait -= dt; if (p.wait <= 0) { p.p = Math.min(1, p.p + 0.2); p.wait = 1.1; this.goTo(Math.round(p.pace(p.p)), false); } }
+      if (still) { p.wait -= dt; if (p.wait <= 0) { p.p = Math.min(1, p.p + 1 / p.steps + 1e-9); p.wait = 1.1; this.goTo(Math.round(p.pace(p.p)), false); } }
       else { p.p = Math.min(1, p.p + dt / (p.time || 14)); this.goTo(Math.round(p.pace(p.p)), ms < 90); }   // very slow frames: drops land at once
       if (p.p >= 1) this.stop();
     }
+    if (this.target !== null && this.pour(this.target, false, 14)) this.target = null;
     for (const s of this.strokes) { const add = Math.min(1 - s.done, dt / 0.6); this.sheet[s.op.type](s.op, add); s.done += add; this.inkDirty = true; }
     this.strokes = this.strokes.filter((s) => s.done < 1);
     for (const g of this.growing) {
@@ -1274,7 +1260,7 @@ class Bath {
 
     if (this.inkDirty) { this.printer.ink(this.sheet, (o) => this.colour(o)); this.inkDirty = false; }
     this.stay -= dt;
-    if (this.slowBy > 1) this.stay = Math.min(this.stay, 0.4);        // no idle shimmer on a slow computer
+    if (this.slowBy > 1) this.stay = Math.min(this.stay, 0.6);        // no idle shimmer on a slow computer
     this.calm += ((this.stay > 1.5 && !still ? 1 : 0) - this.calm) * Math.min(1, dt * 1.6);
     this.time += dt * this.calm;
     this.dent *= Math.exp(-dt * 4);
@@ -1285,12 +1271,12 @@ class Bath {
     this.printer.light(this.lights());
     this.cost = performance.now() - t0;
     this.onFrame?.(dt);
-    const busy = this.playing || this.strokes.length || this.growing.length || this.path.length || this.glide || this.down || this.ripples.length || this.fading || this.auto;
-    if (busy || this.level || this.rest < 0.25 || (this.stay > 0 && !still)) this.raf = requestAnimationFrame(this.frame);
+    const busy = this.playing || this.strokes.length || this.growing.length || this.path.length || this.glide || this.down || this.ripples.length || this.fading || this.auto || this.target !== null;
+    if (busy || this.level || this.rest < 0.45 || (this.stay > 0 && !still)) this.raf = requestAnimationFrame(this.frame);
     else this.last = 0;
   }
   lights() {
-    const h = this.hand || { x: 0, y: 0 };
+    const h = this.hand;
     return { time: this.time, wet: 1, quiet: 1 - (this.focus.priv ?? 1), lamp: this.lamp, ripples: this.ripples, dent: [h.x, h.y, this.reach * 0.9, this.dent] };
   }
 
@@ -1417,7 +1403,7 @@ function pour(first) {
     } catch (err) { $('#bath').hidden = true; console.warn('The bath could not start:', err.message); return; }
   } else { bath.stop(); bath.day = undefined; bath.setStory(story); }
   tag.hidden = true; lit = null; bath.setFocus(null);
-  if (!calmMotion.matches && !first) { bath.rebuild(-1); bath.play((q) => (q >= 1 ? n - 1 : Math.floor(q * 8 * n) >= n ? n - 1 : Math.floor(q * 8 * n))); }
+  if (!calmMotion.matches && !first) { bath.rebuild(-1); bath.play((q) => Math.min(n - 1, Math.floor(q * n)), clamp(n * 0.12, 0.4, 2)); }
   makeSlips(); bath.wake();
 }
 $('#reset').addEventListener('click', () => bath?.reset());
@@ -1433,6 +1419,7 @@ function show(moved) {
   write(); pour(!moved); setTimeout(endPaper, moved ? 2400 : 120);
 }
 show(false);
+announce();
 addEventListener('hashchange', () => show(true));
 let sizeTimer; addEventListener('resize', () => { clearTimeout(sizeTimer); sizeTimer = setTimeout(() => { if (bath) { setTeeth(bath); makeSlips(); } }, 320); });
 </script>

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>The commit garden</title>
 <meta name="claude:search" content="A playable garden that shows years of a software engineer's public work: every project is a velvet flower and every petal is one commit. Bright flowers and heavy gold buds stand against a cobalt sky, with a sun that moves through the years and seed packets for each language.">
 <meta name="description" content="Sanjeev's public projects, grown as a garden where every petal is one commit.">
@@ -240,7 +241,7 @@ footer a { min-height: 44px; display: inline-flex; align-items: center; font-wei
 <a class="skip" href="#all">Skip to the list of all projects</a>
 <main>
 <section class="garden" id="garden" aria-label="The garden">
-  <canvas id="scene" tabindex="0" role="application" aria-label="The garden"></canvas>
+  <canvas id="scene" hidden tabindex="0" role="application" aria-label="The garden"></canvas>
   <div class="intro" id="intro">
     <h1>Every petal is one commit</h1>
     <p id="lead">Sanjeev, software engineer: every public project is a flower. The heavy gold buds are private work.</p>
@@ -870,12 +871,12 @@ function setSun(x, follow = true) {
   for (const h of heads) h.on = h.plant.on && h.day <= day;
   petals.forEach((q) => { if (!q.spare && !q.back) q.want = q.day <= day ? 1 : 0; });
   if (!view.wide && follow) view.panTo = clamp(sunX - view.vw * .72, 0, view.GW - view.vw);
-  updatePackets(); if (picked !== null) fillProof(); wake();
+  updatePackets(); if (picked !== null) fillProof();
 }
-const player = { on: false, intro: false, from: 0, start: 0, ms: 0 }, railEndX = () => beds.at(-1).x + beds.at(-1).w;
-function play(from, ms, intro = false) { player.on = true; player.intro = intro; player.from = from; player.ms = ms; player.start = performance.now(); playIcon(); wake(); }
+const player = { on: false, from: 0, start: 0, ms: 0 }, railEndX = () => beds.at(-1).x + beds.at(-1).w;
+function play(from, ms) { player.on = true; player.from = from; player.ms = ms; player.start = performance.now(); playIcon(); wake(); }
 function stop() { if (player.on) { player.on = false; playIcon(); $('sun').classList.remove('show'); } }
-function playIcon() { const on = player.on && !player.intro; $('play-icon').setAttribute('d', on ? 'M3 2h4v12H3zM9 2h4v12H9z' : 'M4 2l10 6-10 6z'); $('play').setAttribute('aria-label', on ? 'Pause' : 'Play the years'); }
+function playIcon() { $('play-icon').setAttribute('d', player.on ? 'M3 2h4v12H3zM9 2h4v12H9z' : 'M4 2l10 6-10 6z'); $('play').setAttribute('aria-label', player.on ? 'Pause' : 'Play the years'); }
 
 /* ---------- Drawing ---------- */
 let gl = null, prog, depthProg, skyProg, U = {}, UD = {}, US = {}, vao = {}, headTex, shadowTex, noiseTex, shadowFbo, small = null, growData, growDirty = true;
@@ -884,11 +885,12 @@ const lin = (hex) => [1, 3, 5].map((i) => Math.pow(parseInt(hex.slice(i, i + 2),
 const COLOR = { sky: lin('#1440e0'), soil: lin('#7d1046'), hill: lin('#c21d6a'), sunA: lin('#ffb27a'), sunB: lin('#ff4a1c') };
 const loose = [];    // petals in the air
 
+// All programs are handed over first and checked later, so the graphics driver can prepare them side by side.
 function program(vs, fs) {
-  const p = gl.createProgram();
-  for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const o = gl.createShader(t); gl.shaderSource(o, s.replaceAll('FAMILIES', looks.length)); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o) || 'shader'); gl.attachShader(p, o); }
-  gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'link'); return p;
+  const p = gl.createProgram(), parts = [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].map(([type, text]) => { const o = gl.createShader(type); gl.shaderSource(o, text.replaceAll('FAMILIES', looks.length)); gl.compileShader(o); gl.attachShader(p, o); return o; });
+  gl.linkProgram(p); return { p, parts };
 }
+function checked({ p, parts }) { if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(parts.map((o) => gl.getShaderInfoLog(o)).join(' ') || gl.getProgramInfoLog(p)); return p; }
 const uniforms = (p) => new Proxy({}, { get: (o, k) => (k in o ? o[k] : (o[k] = gl.getUniformLocation(p, k))) });
 function patch(nu, nv, tip) {   // a grid of nu by nv cells; tip = more points near the end
   const v = [], ix = [];
@@ -913,7 +915,7 @@ function noisePicture() {   // 64 random values each way, smoothly blended, four
 }
 function startGL() {
   gl = canvas.getContext('webgl2', { antialias: true, alpha: true, powerPreference: 'high-performance' }); if (!gl) return false;
-  prog = program(GLSL_VERTEX, GLSL_FRAGMENT); depthProg = program(GLSL_VERTEX, GLSL_DEPTH); skyProg = program(GLSL_SKY_V, GLSL_SKY_F);
+  [prog, depthProg, skyProg] = [program(GLSL_VERTEX, GLSL_FRAGMENT), program(GLSL_VERTEX, GLSL_DEPTH), program(GLSL_SKY_V, GLSL_SKY_F)].map(checked);
   U = uniforms(prog); UD = uniforms(depthProg); US = uniforms(skyProg);
   growData = new Float32Array(petals.length);
   const flat = (k) => new Float32Array(inst[k].flat());
@@ -990,27 +992,40 @@ function drawScene(sharp) {   // sharp = one still picture at full quality
 }
 const sunInSky = () => { const f = (sunX - beds[0].x) / (railEndX() - beds[0].x); return { x: mix(view.pan, view.pan + view.vw, clamp((sunX - view.pan) / view.vw, .04, .93)), y: mix(2.2, view.wide ? 7.7 : 7.2, Math.pow(f, .8)), r: view.wide ? 1.75 : 1.4 }; };
 
-// Draws one flower alone into its own small target and copies it to a canvas (packets, plates and the list use this).
-function portrait(h, target, withStem) {
-  if (!gl) return; const W = target.width, H = target.height, row = h.i * 24, keep = table.slice(row, row + 24);
-  if (!small || small.W !== W || small.H !== H) {
+// Draws single flowers side by side into one hidden picture, then copies each to its own canvas (packets, plate, list).
+// One round trip for all of them, so the seed packets are ready with the first frame. All canvases of one call have the same size.
+function portraits(list) {
+  if (!gl || !list.length) return; const W = list[0].target.width, H = list[0].target.height, cols = Math.min(list.length, Math.floor(2048 / W)), AW = cols * W, AH = Math.ceil(list.length / cols) * H;
+  if (!small || small.W !== AW || small.H !== AH) {
     if (small) { gl.deleteFramebuffer(small.a); gl.deleteFramebuffer(small.b); small.r.forEach((q) => gl.deleteRenderbuffer(q)); }
-    const rb = (n, f) => { const q = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, q); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, f, W, H); return q; }, r = [rb(4, gl.RGBA8), rb(4, gl.DEPTH_COMPONENT24), rb(0, gl.RGBA8)], a = gl.createFramebuffer(), b = gl.createFramebuffer();
+    const rb = (n, f) => { const q = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, q); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, f, AW, AH); return q; }, r = [rb(4, gl.RGBA8), rb(4, gl.DEPTH_COMPONENT24), rb(0, gl.RGBA8)], a = gl.createFramebuffer(), b = gl.createFramebuffer();
     gl.bindFramebuffer(gl.FRAMEBUFFER, a); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, r[0]); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, r[1]);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, b); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, r[2]); small = { W, H, a, b, r };
+    gl.bindFramebuffer(gl.FRAMEBUFFER, b); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, r[2]); small = { W: AW, H: AH, a, b, r };
   }
-  const bud = h.bud, R = bud ? 1.12 * h.size : h.R * (looks[h.fam].curl > 2 ? .92 : 1.02), half = R * (withStem ? 1.42 : 1.08), asp = W / H;
-  const face = bud ? norm([-.16, 1, .30]) : norm([-.16, .30, 1]), q = quat(face), top = [0, bud ? -.42 * h.size : 0, 0];
-  table.set([...top, bud ? h.size : 1, ...q, 1, 0, 0, 0, .5 * R, -3.1 * R, -.8, h.r0, .42 * R, -2.1 * R, -.7, h.r1, -face[0] * .8, -face[1] * .8 - .7, -face[2] * .9, 1], row); upload();
-  const part = (u) => { for (const k of ['petal', 'sepal', 'scale', 'dome', 'stamen', 'leaf', 'stem']) { const p = h.part[k]; if (!p) continue; if (k === 'petal') { gl.bindVertexArray(vao.petal.vao); gl.disableVertexAttribArray(4); drawMesh(k, u, ...p); gl.enableVertexAttribArray(4); } else drawMesh(k, u, ...p); } };
-  const dir = norm([-.5, .72, .72]), lvp = sunCamera(dir, [0, 0, 0], half * 2.2, half * 2.2, 12); lightVP = null;
-  gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFbo); gl.viewport(0, 0, ...SHADOW); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(depthProg); gl.uniformMatrix4fv(UD.uVP, false, lvp); gl.uniform1f(UD.uStill, 0); part(UD);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, small.a); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.useProgram(prog); gl.uniform1i(U.uLite, 0);
-  const eye = [0, 0, R * 11], cy = withStem ? (bud ? -.28 : -.36) * R : 0; gl.uniformMatrix4fv(U.uVP, false, windowCamera(-half * asp, half * asp, cy - half, cy + half, eye)); gl.uniformMatrix4fv(U.uLight, false, lvp); gl.uniform3fv(U.uEye, eye); gl.uniform3fv(U.uSun, dir); gl.uniform1f(U.uHaze, 0); gl.uniform1f(U.uStill, 0); part(U);
-  gl.bindFramebuffer(gl.READ_FRAMEBUFFER, small.a); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, small.b); gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.NEAREST);
-  const px = new Uint8Array(W * H * 4), out = new ImageData(W, H); gl.bindFramebuffer(gl.FRAMEBUFFER, small.b); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4, o = ((H - 1 - y) * W + x) * 4, a = px[i + 3], f = a ? 255 / a : 0; out.data[o] = px[i] * f; out.data[o + 1] = px[i + 1] * f; out.data[o + 2] = px[i + 2] * f; out.data[o + 3] = a; }
-  target.getContext('2d').putImageData(out, 0, 0); table.set(keep, row); gl.bindVertexArray(null);
+  const garden = table.slice(), shots = list.map(({ h, withStem }) => {
+    const bud = h.bud, R = bud ? 1.12 * h.size : h.R * (looks[h.fam].curl > 2 ? .92 : 1.02), face = bud ? norm([-.16, 1, .30]) : norm([-.16, .30, 1]);
+    table.set([0, bud ? -.42 * h.size : 0, 0, bud ? h.size : 1, ...quat(face), 1, 0, 0, 0, .5 * R, -3.1 * R, -.8, h.r0, .42 * R, -2.1 * R, -.7, h.r1, -face[0] * .8, -face[1] * .8 - .7, -face[2] * .9, 1], h.i * 24);
+    return { h, R, half: R * (withStem ? 1.42 : 1.08), mid: withStem ? (bud ? -.28 : -.36) * R : 0 };
+  });
+  upload(); lightVP = null; const dir = norm([-.5, .72, .72]), side = SHADOW[1], left = side / SHADOW[0];
+  const parts = (h, u) => { for (const k of ['petal', 'sepal', 'scale', 'dome', 'stamen', 'leaf', 'stem']) { const p = h.part[k]; if (!p) continue; if (k === 'petal') { gl.bindVertexArray(vao.petal.vao); gl.disableVertexAttribArray(4); drawMesh(k, u, ...p); gl.enableVertexAttribArray(4); } else drawMesh(k, u, ...p); } };
+  gl.bindFramebuffer(gl.FRAMEBUFFER, small.a); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  shots.forEach(({ h, R, half, mid }, i) => {
+    // its shadow uses only the left square of the shadow picture
+    const light = mul([left, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, left - 1, 0, 0, 1], sunCamera(dir, [0, 0, 0], half * 2.2, half * 2.2, 12)), eye = [0, 0, R * 11], asp = W / H;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFbo); gl.viewport(0, 0, ...SHADOW); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, side, side); gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.SCISSOR_TEST);
+    gl.useProgram(depthProg); gl.uniformMatrix4fv(UD.uVP, false, light); gl.uniform1f(UD.uStill, 0); parts(h, UD);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, small.a); gl.viewport((i % cols) * W, Math.floor(i / cols) * H, W, H); gl.useProgram(prog); gl.uniform1i(U.uLite, 0); gl.uniform1f(U.uHaze, 0); gl.uniform1f(U.uStill, 0);
+    gl.uniformMatrix4fv(U.uVP, false, windowCamera(-half * asp, half * asp, mid - half, mid + half, eye)); gl.uniformMatrix4fv(U.uLight, false, light); gl.uniform3fv(U.uEye, eye); gl.uniform3fv(U.uSun, dir); parts(h, U);
+  });
+  gl.bindFramebuffer(gl.READ_FRAMEBUFFER, small.a); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, small.b); gl.blitFramebuffer(0, 0, AW, AH, 0, 0, AW, AH, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+  const px = new Uint8Array(AW * AH * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, small.b); gl.readPixels(0, 0, AW, AH, gl.RGBA, gl.UNSIGNED_BYTE, px); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindVertexArray(null);
+  list.forEach(({ target }, n) => {
+    const out = new ImageData(W, H), x0 = (n % cols) * W, y0 = Math.floor(n / cols) * H;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = ((y0 + H - 1 - y) * AW + x0 + x) * 4, o = (y * W + x) * 4, a = px[i + 3], f = a ? 255 / a : 0; out.data[o] = px[i] * f; out.data[o + 1] = px[i + 1] * f; out.data[o + 2] = px[i + 2] * f; out.data[o + 3] = a; }
+    target.getContext('2d').putImageData(out, 0, 0);
+  });
+  table.set(garden);
 }
 const quat = (d) => { const q = [-d[1], d[0], 0, 1 + d[2]], l = Math.hypot(...q) || 1; return q.map((x) => x / l); };   // turns the z axis to d
 
@@ -1035,7 +1050,7 @@ function step(dt) {      // spring physics, in small fixed steps
   for (let i = loose.length - 1; i >= 0; i--) {
     const q = loose[i]; q.life += dt;
     if (q.goal) { const u = ease(q.life / q.time), e = q.goal; q.s = mix(1.7, 1, u); q.p = [mix(q.from[0], e.tx, u) + Math.sin(q.life * 4) * (1 - u) * 1.1, mix(q.from[1], e.ty, u), mix(q.from[2], e.tz + .5, u)]; if (q.life > q.time) { loose.splice(i, 1); q.done(); } }
-    else if (q.held) { const [x, y] = toWorld(ptr.x, ptr.y, 2); q.v = [(x - q.p[0]) * 14, (y - q.p[1]) * 14, (2 - q.p[2]) * 8]; q.p = q.p.map((a, j) => a + q.v[j] * dt); }
+    else if (q.held) { const [x, y] = toWorld(ptr.x + Math.cos(q.seed * 40) * 14, ptr.y - q.lift + Math.sin(q.seed * 40) * 14, 2); q.v = [(x - q.p[0]) * 14, (y - q.p[1]) * 14, (2 - q.p[2]) * 8]; q.p = q.p.map((a, j) => a + q.v[j] * dt); }
     else {
       const floor = groundAt(q.p[0], q.p[2]) + .04, fall = q.p[1] > floor;
       if (fall) { const drag = 1.5; q.v[0] += (1.6 * Math.sin(clock * 2.6 + q.seed * 30) - q.v[0] * drag) * dt; q.v[1] += (-3.1 - q.v[1] * drag * 1.15) * dt; q.v[2] += (-q.v[2] * drag) * dt; q.p = q.p.map((a, j) => a + q.v[j] * dt); }
@@ -1083,7 +1098,7 @@ function pluck(h, hold) {
   const [i, q] = mine[Math.floor(Math.random() * mine.length)], a = inst.petal[i], F = looks[h.fam];
   q.g = 0; q.want = 0; q.back = 1.6 + Math.random(); growDirty = true;
   if (calm()) { setTimeout(() => { q.back = 0; q.want = q.day <= day ? 1 : 0; wake(); }, 1500); wake(); return null; }
-  const t = Math.random() * 6.28, piece = { p: [h.tx + Math.cos(t) * h.R * .5, h.ty + Math.sin(t) * h.R * .5, h.tz + .4], v: [ptr.vx * .010, -ptr.vy * .010 + .8, .8], q: quat(norm([Math.random() - .5, .4, 1])), spin: [2 - Math.random() * 4, 2 - Math.random() * 4, 3 - Math.random() * 6], s: 1, fam: h.fam, len: a[3], wid: a[4], seed: a[6], life: 0, held: hold };
+  const t = Math.random() * 6.28, piece = { p: [h.tx + Math.cos(t) * h.R * .5, h.ty + Math.sin(t) * h.R * .5, h.tz + .4], v: [ptr.vx * .010, -ptr.vy * .010 + .8, .8], q: quat(norm([Math.random() - .5, .4, 1])), spin: [2 - Math.random() * 4, 2 - Math.random() * 4, 3 - Math.random() * 6], s: 1, fam: h.fam, len: a[3], wid: a[4], seed: a[6], life: 0, held: hold, lift: 0 };
   if (loose.length < 190) loose.push(piece); h.vx += (Math.random() - .5) * 2; h.vz -= 1.5; return piece;
 }
 
@@ -1092,25 +1107,27 @@ function pluck(h, hold) {
    first effects, then pixels. As soon as everything rests, one picture at full sharpness is drawn and the loop stops. */
 const quality = { level: 0, steps: [1, .85, .7, .4], rest: [20000, 8000, 4000, 0], sum: 0, n: 0, from: 0, good: false };   // rest: how long the garden keeps its own wind when nobody plays
 let ready = false, visible = true, raf = 0, last = 0, lastAct = 0, moving = true, sharpTimer = 0;
-const resting = () => performance.now() - lastAct > quality.rest[quality.level];
+let touched = false, fast = false;   // has the visitor played yet; can this computer move the garden at full sharpness
+const resting = () => !(touched || fast) || performance.now() - lastAct > quality.rest[quality.level];
 function resizeCanvas(full) {
   const sharp = Math.min(devicePixelRatio || 1, 1.5), most = Math.min(sharp, Math.sqrt(2.6e6 / (view.W * view.H))), least = Math.min(most, view.W > 1000 ? .6 : .8);
   const d = full ? sharp : Math.max(least, most * quality.steps[quality.level]), w = Math.round(view.W * d), h = Math.round(view.H * d);
   if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
 }
-function wake() {
-  lastAct = performance.now(); if (raf || !ready || !visible || document.hidden) return;
+function wake(byVisitor = true) {
+  if (byVisitor) { touched = true; lastAct = performance.now(); } if (raf || !ready || !visible || document.hidden) return;
   clearTimeout(sharpTimer); if (quality.good && quality.level) { quality.level--; quality.good = false; } last = 0; raf = requestAnimationFrame(frame);
 }
 function watchSpeed(ms) {
   if (performance.now() < quality.from) return; quality.sum += ms; quality.n++; if (quality.n < 3 || (quality.sum < 400 && quality.n < 30)) return;
   const mean = quality.sum / quality.n; quality.sum = quality.n = 0; quality.good = mean < 15;
-  if (mean > 30 && quality.level < 3) { quality.level = Math.min(3, quality.level + (mean > 80 ? 2 : 1)); }
+  if (mean > 30 && !touched) fast = false;      // the opening wind stops, the picture stays sharp
+  else if (mean > 30 && quality.level < 3) { quality.level = Math.min(3, quality.level + (mean > 80 ? 2 : 1)); }
 }
 // Is the graphics card still busy with the last picture? Then wait: pictures must never pile up, or the page would freeze.
 let fence = null;
 function busy() { if (!fence || !gl) return false; if (gl.getSyncParameter(fence, gl.SYNC_STATUS) !== gl.SIGNALED) return true; gl.deleteSync(fence); fence = null; return false; }
-function paint(full) { resizeCanvas(full); drawScene(full); fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); }
+function paint(full) { resizeCanvas(full); drawScene(full); if (fence) gl.deleteSync(fence); fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); }
 function frame(now) {
   raf = 0; if (!visible || document.hidden) return; if (busy()) { raf = requestAnimationFrame(frame); return; }
   const dt = last ? Math.min((now - last) / 1000, .4) : .016; if (last && !calm()) watchSpeed(now - last); last = now; frameNo++;
@@ -1120,9 +1137,9 @@ function frame(now) {
   if ((gl && moving) || player.on) raf = requestAnimationFrame(frame);
   else if (gl && !calm()) sharpTimer = setTimeout(() => { if (!raf && visible) paint(true); }, 400);
 }
-new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) wake(); }).observe(garden);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
-still.addEventListener('change', wake);
+new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && (touched || fast)) wake(false); }).observe(garden);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && (touched || fast)) wake(false); });
+still.addEventListener('change', () => wake());
 
 /* ---------- Pointer: wind, pulling petals, opening ---------- */
 const ptr = { x: -999, y: -999, vx: 0, vy: 0, t: 0, eye: 0, down: null };
@@ -1133,6 +1150,8 @@ function hit(x, y, slack = 0) {
   if (!best && picked !== null) for (const h of heads) { if (h.scale < .3) continue; const d = Math.hypot(h.px - x, h.py - y) / h.pr; if (d < .8) return h; }
   return best;
 }
+// A finger covers more than it hits: take the closest flower around it.
+function nearFlower(x, y) { let best = null, least = 70; for (const h of heads) { const d = Math.hypot(h.px - x, h.py - y); if (!h.bud && h.scale > .3 && matches(h) && d < least) { best = h; least = d; } } return best; }
 const onSun = (x, y) => { const s = sunInSky(); return Math.hypot((s.x - view.pan) * view.S - x, view.H - (s.y - view.yb) * view.S - y) < s.r * view.S; };
 function blow(x, y, mx, my, sp) {     // the pointer pushes every stem that it passes: further and faster = more wind
   const reach = view.wide ? 120 : 84, force = .013 * clamp(sp / 900, .3, 2);
@@ -1147,19 +1166,24 @@ const at = (e) => { const b = canvas.getBoundingClientRect(); return [e.clientX 
 canvas.addEventListener('pointerdown', (e) => {
   if (e.button) return; const [x, y] = at(e), h = hit(x, y, e.pointerType === 'mouse' ? 0 : 6);
   ptr.x = x; ptr.y = y; ptr.t = e.timeStamp; ptr.vx = ptr.vy = 0; stopReader();
-  ptr.down = { x, y, h, sun: !h && onSun(x, y), pan: view.panTo, moved: 0, held: null, touch: e.pointerType !== 'mouse' };
+  ptr.down = { x, y, h, sun: !h && onSun(x, y), pan: view.panTo, moved: 0, way: 0, next: 8, held: [], touch: e.pointerType !== 'mouse' };
   if (ptr.down.sun) { stop(); $('sun').classList.add('show'); }
   canvas.setPointerCapture(e.pointerId);
 });
 canvas.addEventListener('pointermove', (e) => {
   const [x, y] = at(e), dt = Math.max(e.timeStamp - ptr.t, 4) / 1000, d = ptr.down;
+  if (d) d.way += Math.hypot(x - ptr.x, y - ptr.y);
   if (ptr.x > -900) { ptr.vx = (x - ptr.x) / dt; ptr.vy = (y - ptr.y) / dt; if (!calm() && !d?.sun) blow(x, y, x - ptr.x, y - ptr.y, Math.hypot(ptr.vx, ptr.vy)); }
   ptr.x = x; ptr.y = y; ptr.t = e.timeStamp; ptr.eye = calm() || !view.wide ? 0 : x / view.W - .5;
   if (d) {
     d.moved = Math.max(d.moved, Math.hypot(x - d.x, y - d.y));
-    if (d.sun) setSun(toWorld(x, y, 0)[0], false);
+    if (d.sun) { setSun(toWorld(x, y, 0)[0], false); wake(); }
     else if (d.moved > 8) {
-      if (d.h && !d.held && !d.pulled) { d.pulled = true; d.held = pluck(d.h, !d.touch); canvas.classList.add('pulling'); setHover(null); }
+      if (d.way >= d.next) {      // the flower that was pressed comes first, then those on the way
+        const h = d.held.length ? hit(x, y) : d.h, near = h && !h.bud ? h : d.touch ? nearFlower(x, y) : null, piece = near && pluck(near, true);
+        if (piece) { piece.lift = d.touch ? 44 : 0; d.held.push(piece); canvas.classList.add('pulling'); setHover(null); }
+        d.next = d.way + 80;
+      }
       if (!view.wide) { view.panTo = clamp(d.pan - (x - d.x) / view.S, 0, view.GW - view.vw); wake(); }
     }
   } else { const h = hit(x, y); setHover(h); canvas.classList.toggle('on-flower', !!h); canvas.classList.toggle('on-sun', !h && onSun(x, y)); }
@@ -1167,7 +1191,7 @@ canvas.addEventListener('pointermove', (e) => {
 });
 let tapped = null;
 function release(e) {
-  const d = ptr.down; ptr.down = null; if (!d) return; canvas.classList.remove('pulling'); if (d.held) d.held.held = false;
+  const d = ptr.down; ptr.down = null; if (!d) return; canvas.classList.remove('pulling'); d.held.forEach((q) => { q.held = false; });
   if (d.sun) $('sun').classList.remove('show');
   tapped = e.type === 'pointerup' && d.moved <= 8 && !d.sun ? d : null;
   if (d.touch) { ptr.x = ptr.y = -999; setHover(null); }
@@ -1221,7 +1245,7 @@ function openPlate(plant, from) {
     $('plate-links').replaceChildren(link(codeOf(p), 'Code on GitHub', true), ...(liveOf(p) ? [link(liveOf(p), 'Open it')] : []));
   }
   $('plate-what').hidden = !$('plate-what').textContent; $('plate-links').hidden = plant.bud;
-  portrait(best, $('plate-pic'), true); plate.hidden = false; plate.scrollTop = 0;
+  portraits([{ h: best, target: $('plate-pic'), withStem: true }]); plate.hidden = false; plate.scrollTop = 0;
   if (!view.wide) view.panTo = clamp(best.hx - view.vw / 2, 0, view.GW - view.vw);
   // beside the flower, and clear of the title or the open packet
   const block = (picked === null ? $('intro') : $('proof')), wide = view.W > 640;
@@ -1288,22 +1312,22 @@ $('proof-close').addEventListener('click', () => pick(null, true));
 /* ---------- Years ---------- */
 const yearButtons = YEARS.map((y) => {
   const b = document.createElement('button'); b.type = 'button'; b.className = 'year'; b.innerHTML = '<b></b><span></span>'; b.firstChild.textContent = y; b.lastChild.textContent = fmt(D.years[y]); b.lastChild.append(Object.assign(document.createElement('em'), { textContent: ' contributions' })); b.setAttribute('aria-label', `${y === YEARS.at(-1) ? 'Today' : 'End of ' + y}. ${plural(D.years[y], 'contribution')} in ${y}`);
-  b.addEventListener('click', () => { stop(); const q = beds.find((k) => k.y === y); setSun(q.x + q.w); }); $('years').insertBefore(b, $('sun')); return b;
+  b.addEventListener('click', () => { stop(); const q = beds.find((k) => k.y === y); setSun(q.x + q.w); wake(); }); $('years').insertBefore(b, $('sun')); return b;
 });
 $('play').addEventListener('click', () => {
-  if (player.on && !player.intro) return stop(); if (calm()) return setSun(railEndX());
-  const from = player.intro || day === LAST ? beds[0].x : sunX, part = (railEndX() - from) / (railEndX() - beds[0].x);   // goes on where it was paused
+  if (player.on) return stop(); if (calm()) { setSun(railEndX()); return wake(); }
+  const from = day === LAST ? beds[0].x : sunX, part = (railEndX() - from) / (railEndX() - beds[0].x);   // goes on where it was paused
   setSun(from); play(from, 11000 * part);
 });
 {
   const sun = $('sun'); let grab = null;
   sun.addEventListener('pointerdown', (e) => { if (e.button) return; stop(); grab = e.clientX - railOf(sunX); sun.setPointerCapture(e.pointerId); sun.classList.add('show'); });
-  sun.addEventListener('pointermove', (e) => { if (grab !== null) setSun(worldOf(e.clientX - grab)); });
+  sun.addEventListener('pointermove', (e) => { if (grab !== null) { setSun(worldOf(e.clientX - grab)); wake(); } });
   const end = () => { grab = null; sun.classList.remove('show'); }; sun.addEventListener('pointerup', end); sun.addEventListener('pointercancel', end);
   sun.addEventListener('focus', () => { if (sun.matches(':focus-visible')) sun.classList.add('show'); }); sun.addEventListener('blur', () => sun.classList.remove('show'));
   sun.addEventListener('keydown', (e) => {
     const i = beds.findIndex((b) => day <= b.to), to = { ArrowRight: day + 30, ArrowUp: day + 30, ArrowLeft: day - 30, ArrowDown: day - 30, Home: 0, End: LAST, PageUp: beds[Math.min(i + (beds[i].to === day ? 1 : 0), 4)].to, PageDown: beds[Math.max(i - 1, 0)].to }[e.key];
-    if (to === undefined) return; e.preventDefault(); stop(); setSun(xOfDay(clamp(to, 0, LAST))); sun.classList.add('show');
+    if (to === undefined) return; e.preventDefault(); stop(); setSun(xOfDay(clamp(to, 0, LAST))); wake(); sun.classList.add('show');
   });
 }
 
@@ -1339,39 +1363,40 @@ const familyBlock = (g) => {
 const fewOnes = Object.assign(document.createElement('div'), { className: 'few' }); fewOnes.append(...byLang.filter((g) => g.list.length < 4).map(familyBlock));
 $('families').replaceChildren(...byLang.filter((g) => g.list.length >= 4).map(familyBlock), fewOnes);
 
-/* ---------- Start ---------- */
-if (matchMedia('(pointer: coarse)').matches) $('hint').textContent = 'Swipe to walk along. Tap a flower.';
-let ok = false; try { ok = startGL(); } catch (e) { gl = null; console.info('The garden is not drawn:', e.message); }
-$('nogl').hidden = ok; layout();
-const START = flowers[Math.floor(flowers.length * .55)].day;   // the garden opens half grown, then the sun runs on to today
-const allGrown = () => { for (const h of heads) h.g = h.on ? 1 : 0; petals.forEach((q) => { q.g = q.want; }); growDirty = true; };
-if (ok && !calm()) setSun(xOfDay(START));
-allGrown();
-if (ok) {
-  const bestOf = (id) => heads.filter((h) => h.fam === id).sort((a, b) => b.n - a.n)[0];
-  // Small pictures are drawn one at a time, with a pause in between, so that the page always answers.
+/* ---------- Start: the first thing on screen is the finished garden, sharp, with its seed packets ---------- */
+let told = false;
+function tellReady() { if (told) return; told = true; if (parent !== self) parent.postMessage('gitlife:ready', '*'); }   // the site takes its cover away
+addEventListener('error', tellReady); setTimeout(tellReady, 15000);
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+const drawn = async () => { while (busy()) await wait(3); };
+const bestOf = (id) => heads.filter((h) => h.fam === id).sort((a, b) => b.n - a.n)[0];
+const refresh = () => { settle(.016); follow(); if (gl) paint(true); };
+async function start() {
+  const coarse = matchMedia('(pointer: coarse)').matches; if (coarse) $('hint').textContent = 'Swipe to pull petals. Tap a flower.';
+  const fonts = Promise.race([Promise.all(['400 48px Gloock', '400 17px Figtree', '600 17px Figtree'].map((f) => document.fonts.load(f))), wait(800)]).catch(() => {});
+  try { startGL(); } catch (e) { gl = null; console.info('The garden is not drawn:', e.message); }
+  $('nogl').hidden = !!gl; layout();
+  portraits(packets.map(({ id, b }) => ({ h: bestOf(id), target: b.querySelector('canvas') })));
+  await fonts; layout(); for (const h of heads) h.g = h.on ? 1 : 0; petals.forEach((q) => { q.g = q.want; }); growDirty = true;
+  if (!gl) { ready = true; return tellReady(); }
+  let from = performance.now(); refresh(); canvas.hidden = false; await drawn(); tellReady();
+  // Time two more frames. Only a fast computer gets the opening gust of wind; a slow one waits for the visitor.
+  let ms = performance.now() - from; if (ms < 200 && !calm()) for (let i = 0; i < 2; i++) { from = performance.now(); paint(true); await drawn(); ms = Math.min(ms, performance.now() - from); }
+  quality.level = calm() || ms < 20 ? 0 : ms < 32 ? 1 : ms < 64 ? 2 : 3; if (coarse && !quality.level) quality.level = 1;
+  fast = ms < 20 && !calm(); quality.from = performance.now() + 1000; ready = true;
+  if (fast) { lastAct = performance.now(); wind.next = .3; } if (fast || touched) wake(false);
+  // Pictures further down are drawn one at a time, shortly before they come into view.
   const jobs = []; let working = false;
-  const work = () => { if (!busy()) jobs.shift()?.(); working = jobs.length > 0; if (working) setTimeout(work, 12); };
-  const later = (job) => { jobs.push(job); if (!working) { working = true; setTimeout(work, 12); } };
-  const begin = (ms) => {
-    quality.level = calm() || ms < 16 ? 0 : ms < 32 ? 1 : ms < 64 ? 2 : 3; if (!quality.level && !calm() && matchMedia('(pointer: coarse)').matches) quality.level = 1;
-    quality.from = performance.now() + 1000; ready = true; const slow = quality.level === 3;
-    if (slow && day === START) { setSun(railEndX()); allGrown(); }      // a slow computer shows the finished garden at once
-    wake(); packets.forEach(({ id, b }) => later(() => portrait(bestOf(id), b.querySelector('canvas'))));
-    if (!slow && !calm()) later(() => { if (day === START && picked === null && !focus) play(sunX, 2600, true); });
-    const near = new IntersectionObserver((list) => list.forEach(({ isIntersecting, target: c }) => { if (!isIntersecting) return; near.unobserve(c); later(() => portrait(bestOf(+(c.dataset.family ?? GOLD)), c, c.id === 'gold-pic')); }), { rootMargin: '500px' });
-    document.querySelectorAll('.family canvas, #gold-pic').forEach((c) => near.observe(c));
-  };
-  // The first pictures are light. Two more are timed, and the better time decides how fine the drawing starts.
-  let from = 0, best = Infinity, left = 2; settle(.016); if (!calm()) quality.level = 3; paint(calm());
-  const probe = () => { if (!busy()) { if (from) best = Math.min(best, performance.now() - from); if (!left--) return begin(best); from = performance.now(); paint(); } setTimeout(probe, 3); };
-  if (calm()) begin(0); else setTimeout(probe, 3);
-} else ready = true;
+  const work = () => { if (!busy()) portraits(jobs.splice(0, 1)); working = jobs.length > 0; if (working) setTimeout(work, 12); };
+  const near = new IntersectionObserver((list) => { for (const { isIntersecting, target } of list) if (isIntersecting) { near.unobserve(target); jobs.push({ h: bestOf(+(target.dataset.family ?? GOLD)), target, withStem: target.id === 'gold-pic' }); } if (jobs.length && !working) { working = true; setTimeout(work, 12); } }, { rootMargin: '700px' });
+  document.querySelectorAll('.family canvas, #gold-pic').forEach((c) => near.observe(c));
+}
 // garden.html#airtone opens the garden with that project
-const fromLink = () => { const p = flowers.find((q) => q.p.id === decodeURIComponent(location.hash.slice(1))); if (p) { stop(); setSun(xOfDay(LAST)); openPlate(p, canvas); } };
-addEventListener('hashchange', fromLink); if (location.hash) setTimeout(fromLink, 300);
-let sizeTimer = 0; new ResizeObserver(() => { clearTimeout(sizeTimer); sizeTimer = setTimeout(() => { if (garden.clientWidth === view.W && garden.clientHeight === view.H) return; closePlate(); laid = ''; layout(); wake(); }, 120); }).observe(garden);
-document.fonts?.ready.then(() => { if (layout()) wake(); });
+const fromLink = () => { const p = flowers.find((q) => q.p.id === decodeURIComponent(location.hash.slice(1))); if (p) { stop(); setSun(railEndX()); openPlate(p, canvas); } };
+addEventListener('hashchange', fromLink);
+let sizeTimer = 0;
+new ResizeObserver(() => { clearTimeout(sizeTimer); sizeTimer = setTimeout(() => { if (!ready || (garden.clientWidth === view.W && garden.clientHeight === view.H)) return; closePlate(); laid = ''; layout(); if (!raf) refresh(); }, 120); }).observe(garden);
+start().then(() => { if (location.hash) fromLink(); }, tellReady);
 </script>
 </body>
 </html>

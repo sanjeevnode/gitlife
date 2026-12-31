@@ -3,7 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Pop-up code book</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Pop-up code book</title>
     <meta name="description" content="Sanjeev's code, one spread for each year, folded into a paper pop-up book you can turn, pull and press." />
     <meta
       name="claude:search"
@@ -15,6 +16,7 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap"
     />
+    <link rel="modulepreload" crossorigin href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" />
     <style>
       /* Hallmark · custom · theme: custom · idea: "four years of work that stand up when you open the page" · vibe: "loud printed paper, exact folds, calm words" · paper: violet table, printed pages · faces: Alfa Slab One, Atkinson Hyperlegible Next */
       :root {
@@ -169,6 +171,9 @@
         touch-action: pan-y;
         cursor: grab;
         z-index: 0;
+      }
+      .stage:not([data-ready]) canvas {
+        visibility: hidden;
       }
       .stage canvas.holding {
         cursor: grabbing;
@@ -396,6 +401,9 @@
       }
       .strip li p {
         line-height: 1.35;
+      }
+      .strip h2 + p {
+        margin-top: var(--s4);
       }
       .strip .more {
         position: absolute;
@@ -977,6 +985,7 @@
       <section class="stage" id="stage" aria-label="The pop-up book">
         <canvas
           id="scene"
+          hidden
           role="img"
           aria-label="A paper pop-up book. The buttons after it turn the pages, pick a skill and open each piece."
         ></canvas>
@@ -1622,6 +1631,9 @@
       }
       markYear(year, true);
       layoutStage();
+      canvas.width = stage.clientWidth;
+      canvas.height = stage.clientHeight;
+      canvas.hidden = false; // never a stretched default canvas
       // ===================================================================
       // PAPER WORKSHOP: every piece is cut, printed and folded here.
       // Units: 1 unit is about a tenth of a page width. u = right, v = up, w = towards the reader.
@@ -1930,7 +1942,7 @@
           return s;
         },
         hole(shape, inner) {
-          shape.holes.push(new THREE.Path(inner.getPoints(20).reverse()));
+          shape.holes.push(new THREE.Path(inner.getPoints(12).reverse()));
           return shape;
         },
         round(w, h, r, x = -w / 2, y = 0) {
@@ -2050,8 +2062,9 @@
 
       // ---------- one folded piece ----------
       class Piece {
-        constructor(sheet) {
+        constructor(sheet, fine = 12) {
           this.sheet = sheet;
+          this.fine = fine;
           this.pos = [];
           this.nor = [];
           this.uv = [];
@@ -2072,7 +2085,7 @@
             bevelSize: 0.012,
             bevelOffset: -0.012,
             bevelSegments: 1,
-            curveSegments: 14,
+            curveSegments: this.fine,
           });
           const p = geo.attributes.position,
             n = geo.attributes.normal,
@@ -3041,6 +3054,7 @@
         V_FOLD = (65 * Math.PI) / 180; // where the gold fan is glued, and how sharp its V is
       function createBook(canvas, hooks) {
         const small = Math.min(screen.width, innerWidth) < 760;
+        const detail = Math.min(128, Math.max(76, (innerWidth / (innerWidth < 1000 ? 10.9 : 25)) * Math.min(1.5, devicePixelRatio || 1) * 1.3)); // printed dots per paper unit, as many as this screen can show
         const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
         renderer.toneMapping = THREE.NeutralToneMapping;
         renderer.toneMappingExposure = 1.02;
@@ -3102,8 +3116,15 @@
           t.generateMipmaps = mip;
           return t;
         };
+        const blank = makeCanvas(2, 2);
+        {
+          const x = blank.getContext('2d');
+          x.fillStyle = '#fff';
+          x.fillRect(0, 0, 2, 2);
+        }
+        const white = asTexture(blank); // stands in where nothing is printed, so all paper shares one shader
         const paper = (map, more = {}) =>
-          new THREE.MeshStandardMaterial({ map, bumpMap: tooth, bumpScale: 1.1, roughness: 0.93, metalness: 0, ...more });
+          new THREE.MeshStandardMaterial({ map: map || white, bumpMap: tooth, bumpScale: 1.1, roughness: 0.93, metalness: 0, ...more });
         const place = (geo, mat, cast = true) => {
           const m = new THREE.Mesh(geo, mat);
           m.castShadow = cast;
@@ -3132,11 +3153,8 @@
             [12.6, 4.2],
             [13.7, 2.5],
             [12.8, 0.5],
-            [14.6, 3.9],
             [13.6, -1.6],
             [-12.9, -1.2],
-            [15.4, 0.9],
-            [-15.3, 3.7],
           ];
           const flat = [];
           spots.forEach(([x, z], i) => {
@@ -3175,7 +3193,7 @@
         const maxDay = Math.max(...D.days.map((d) => d[1]));
         function printPage(year, side) {
           // side -1 left, 1 right
-          const w = 1280,
+          const w = Math.round(detail * 11),
             h = Math.round((w * PAGE_D) / PAGE_W),
             s = w / PAGE_W,
             c = makeCanvas(w, h),
@@ -3326,8 +3344,9 @@
           });
           geo.setIndex(index);
           const edge = paper(null, { color: j === 0 || j === BOARDS - 1 ? '#ff5a43' : pageInk(Math.min(j, LAST)).edge });
-          const front = j === 0 ? edge : paper(asTexture(printPage(j - 1, 1))),
-            back = j === BOARDS - 1 ? edge : paper(asTexture(printPage(j, -1)));
+          const plain = (i) => paper(null, { color: pageInk(i).base }),
+            front = j === 0 ? edge : plain(j - 1),
+            back = j === BOARDS - 1 ? edge : plain(j); // printed later, together with the pieces
           const mesh = place(geo, [front, back, edge]);
           scene.add(mesh);
           let tabs = null;
@@ -3426,11 +3445,9 @@
         }
 
         // ---------- gold envelopes for private work ----------
-        renderer.localClippingEnabled = true;
-        const slot = { clippingPlanes: [new THREE.Plane(new THREE.Vector3(0, 1, 0), -((BOARDS / 2) * BOARD))], clipShadows: true }; // nothing gold shows below the page
         const foil = (() => {
-          const w = 256,
-            h = 448,
+          const w = 192,
+            h = 336,
             c = makeCanvas(w, h),
             b = makeCanvas(w, h);
           for (const [x, base, line, dot] of [
@@ -3440,87 +3457,96 @@
             x.fillStyle = base;
             x.fillRect(0, 0, w, h);
             x.strokeStyle = line;
-            x.lineWidth = 3;
+            x.lineWidth = 2.25;
             for (let j = 0; j < 16; j++)
               for (let i = -1; i < 9; i++) {
-                const X = i * 32 + (j % 2) * 16,
-                  Y = j * 28 + 10;
+                const X = i * 24 + (j % 2) * 12,
+                  Y = j * 21 + 8;
                 x.beginPath();
-                x.arc(X, Y, 15, 0, Math.PI);
+                x.arc(X, Y, 11, 0, Math.PI);
                 x.stroke();
                 x.beginPath();
-                x.arc(X, Y, 8, 0, Math.PI);
+                x.arc(X, Y, 6, 0, Math.PI);
                 x.stroke();
                 x.fillStyle = dot;
                 x.beginPath();
-                x.arc(X, Y + 1, 2.6, 0, TAU);
+                x.arc(X, Y + 1, 2, 0, TAU);
                 x.fill();
               }
-            x.lineWidth = 5;
-            x.strokeRect(9, 9, w - 18, h - 18);
+            x.lineWidth = 4;
+            x.strokeRect(7, 7, w - 14, h - 14);
           }
           const r = makeRandom(5),
-            seeds = Array.from({ length: 64 }, () => [r() * w, r() * h, (r() - 0.5) * 0.34, (r() - 0.5) * 0.34]),
-            bx = b.getContext('2d'),
-            high = bx.getImageData(0, 0, w, h).data;
-          const normals = (emboss) => {
-            const k = makeCanvas(w, h),
-              kx = k.getContext('2d'),
-              out = kx.createImageData(w, h),
-              at = (x, y) => high[(Math.min(h - 1, Math.max(0, y)) * w + Math.min(w - 1, Math.max(0, x))) * 4];
-            for (let y = 0; y < h; y++)
-              for (let x = 0; x < w; x++) {
-                let d0 = 1e9,
-                  d1 = 1e9,
-                  s = null,
-                  s1 = null;
-                for (const q of seeds) {
-                  const d = (q[0] - x) ** 2 + (q[1] - y) ** 2;
-                  if (d < d0) {
-                    d1 = d0;
-                    s1 = s;
-                    d0 = d;
-                    s = q;
-                  } else if (d < d1) {
-                    d1 = d;
-                    s1 = q;
-                  }
+            seeds = Array.from({ length: 56 }, () => [r() * w, r() * h, (r() - 0.5) * 0.34, (r() - 0.5) * 0.34]),
+            high = b.getContext('2d').getImageData(0, 0, w, h).data;
+          const at = (x, y) => high[(Math.min(h - 1, Math.max(0, y)) * w + Math.min(w - 1, Math.max(0, x))) * 4] / 230;
+          const maps = [1, 0].map((emboss) => {
+            const canvas = makeCanvas(w, h),
+              ctx = canvas.getContext('2d');
+            return { emboss, canvas, ctx, out: ctx.createImageData(w, h) };
+          });
+          for (let y = 0; y < h; y++)
+            for (let x = 0; x < w; x++) {
+              // the nearest two crumples decide which way the foil leans here
+              let d0 = 1e9,
+                d1 = 1e9,
+                s = seeds[0],
+                s1 = s;
+              for (const q of seeds) {
+                const dx = q[0] - x,
+                  dy = q[1] - y,
+                  d = dx * dx + dy * dy;
+                if (d < d0) {
+                  d1 = d0;
+                  s1 = s;
+                  d0 = d;
+                  s = q;
+                } else if (d < d1) {
+                  d1 = d;
+                  s1 = q;
                 }
-                const m = Math.min(1, (Math.sqrt(d1) - Math.sqrt(d0)) / 14) * 0.5 + 0.5,
-                  i = (y * w + x) * 4;
-                const nx = s[2] * m + s1[2] * (1 - m) + ((at(x - 1, y) - at(x + 1, y)) / 255) * emboss,
-                  ny = s[3] * m + s1[3] * (1 - m) + ((at(x, y + 1) - at(x, y - 1)) / 255) * emboss,
+              }
+              const m = Math.min(1, (Math.sqrt(d1) - Math.sqrt(d0)) / 10) * 0.5 + 0.5,
+                i = (y * w + x) * 4,
+                px = s[2] * m + s1[2] * (1 - m),
+                py = s[3] * m + s1[3] * (1 - m),
+                ex = at(x - 1, y) - at(x + 1, y),
+                ey = at(x, y + 1) - at(x, y - 1);
+              for (const { emboss, out } of maps) {
+                const nx = px + ex * emboss,
+                  ny = py + ey * emboss,
                   l = Math.hypot(nx, ny, 1);
                 out.data[i] = ((nx / l) * 0.5 + 0.5) * 255;
                 out.data[i + 1] = ((ny / l) * 0.5 + 0.5) * 255;
                 out.data[i + 2] = ((1 / l) * 0.5 + 0.5) * 255;
                 out.data[i + 3] = 255;
               }
-            kx.putImageData(out, 0, 0);
-            const t = new THREE.CanvasTexture(k);
+            }
+          const [embossed, smooth] = maps.map(({ canvas, ctx, out }) => {
+            ctx.putImageData(out, 0, 0);
+            const t = new THREE.CanvasTexture(canvas);
             t.anisotropy = 4;
             t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping;
             return t;
-          };
+          });
           const face = new THREE.MeshStandardMaterial({
             map: asTexture(c),
-            normalMap: normals(1.1),
+            normalMap: embossed,
             metalness: 1,
             roughness: 0.3,
             envMap: foilEnv,
             envMapIntensity: 1.1,
-            ...slot,
           });
           const lid = new THREE.MeshStandardMaterial({
+            map: white,
             color: '#ffd04a',
             metalness: 1,
             roughness: 0.2,
-            normalMap: normals(0),
+            normalMap: smooth,
             envMap: foilEnv,
             envMapIntensity: 1.15,
-            ...slot,
           });
-          return { face, lid, edge: paper(null, { color: '#d9900f', roughness: 0.6, ...slot }) };
+          return { face, lid, edge: paper(null, { color: '#d9900f', roughness: 0.6 }) };
         })();
         const ENV_W = 2.5,
           ENV_L = ENV_W * 1.72;
@@ -3580,7 +3606,7 @@
                   .text(String(n), 0, 0, n > 99 ? 0.35 : 0.4, PAPER),
             });
             const c = s.print();
-            seals.set(n, { geo: p.geometry(), mat: paper(asTexture(c), slot) });
+            seals.set(n, { geo: p.geometry(), mat: paper(asTexture(c)) });
           }
           const { geo, mat } = seals.get(n);
           return place(geo, mat);
@@ -3711,19 +3737,21 @@
           }
         }
         function buildSpread(i) {
+          boards[i].mesh.material[1] = paper(asTexture(printPage(i, -1)));
+          boards[i + 1].mesh.material[0] = paper(asTexture(printPage(i, 1)));
           const year = YEARS[i],
             group = new THREE.Group();
           group.matrixAutoUpdate = false;
           scene.add(group);
-          const sheet = new PrintSheet(small ? 84 : 116, pageInk(i).back),
+          const sheet = new PrintSheet(detail, pageInk(i).back),
             labels = new PrintSheet(150);
           const items = D.projects
             .map((p) => ({ p, n: Object.entries(p.by).reduce((a, [d, c]) => a + (d.startsWith(year) ? c : 0), 0) }))
             .filter((it) => it.n)
             .sort((a, b) => b.n - a.n);
           for (const it of items) {
-            const piece = new Piece(sheet),
-              H = heightFor(it.n);
+            const H = heightFor(it.n),
+              piece = new Piece(sheet, H > 1.7 ? 12 : H > 1.1 ? 8 : 5);
             it.H = H;
             it.W = (FOLDS[it.p.lang] || FOLDS.spare)(piece, H, makeRandom(hash(it.p.id)), it.p.id, it.p.lang);
             it.piece = piece;
@@ -3993,9 +4021,9 @@
                     n = sig.clone().cross(rho),
                     o = o0
                       .clone()
-                      .addScaledVector(rho, g.r0 - sink * 7.6)
+                      .addScaledVector(rho, g.r0 * (1 - sink))
                       .addScaledVector(n, g.depth);
-                  for (const m of g.parts) setBasis(m, sig, rho, n, o, g.size);
+                  for (const m of g.parts) setBasis(m, sig, rho, n, o, g.size * (1 - sink * 0.98));
                 }
             }
           }
@@ -4206,7 +4234,7 @@
           { dpr: 0.7, map: 512, taps: 2, skip: 3 },
           { dpr: 0.6, map: 512, taps: 1, skip: 8 },
         ];
-        const REST = { ...LEVELS[0] };
+        const REST = { ...LEVELS[0], map: 1024, taps: 7 }; // grows to full shadows as soon as the computer has shown that it is quick
         let level = 0,
           restCost = 0,
           mean = 16,
@@ -4240,8 +4268,9 @@
             const look = () => (gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED ? setTimeout(look, 4) : (gl.deleteSync(fence), done()));
             setTimeout(look, 0);
           });
-        async function warmUp() {
-          // first a sharp still picture, then a second one with a stopwatch to learn how fast this computer is
+        let opening = false; // the little greeting movement; it never lowers the picture
+        async function warmUp(shown) {
+          // the first picture is the finished page at full resolution; then a stopwatch tells how fast this computer is
           use(REST);
           if (renderer.extensions.has('KHR_parallel_shader_compile')) await renderer.compileAsync(scene, camera);
           const timed = async () => {
@@ -4252,17 +4281,27 @@
             return performance.now() - t;
           };
           restCost = await timed();
-          hooks.rest?.();
-          if (restCost < 1500) restCost = await timed();
+          shown();
+          if (restCost < 1500) restCost = Math.min(await timed(), await timed());
+          if (restCost < 60) Object.assign(REST, LEVELS[0]);
           const cost = (q) => restCost * (0.25 + 0.75 * (dprOf(q) / dprOf(REST)) ** 2);
           level = LEVELS.findIndex((q) => cost(q) < 15);
           if (level < 0) level = LEVELS.length - 1;
           if (matchMedia('(pointer: coarse)').matches) level = Math.max(level, 1);
-          if (restCost > 500) Object.assign(REST, { map: 1024, taps: 8 }); // fewer shadow samples, never fewer pixels
           ready = performance.now();
         }
         function judge(real) {
           // true time between two frames
+          if (opening) {
+            if (real > 40 && ++judged > 2) {
+              opening = false;
+              for (const b of boards) {
+                b.t = b.goal;
+                b.speed = 0;
+              }
+            }
+            return;
+          } // too slow for a greeting: straight to the still page
           if (real > 900 || performance.now() - ready < 1000) return;
           mean += (real - mean) * 0.3;
           judged++;
@@ -4281,6 +4320,10 @@
           lastTime = now; // motion follows the clock, not the frames
           let busy = false;
           for (let i = 0; i < parts; i++) busy = step(span / parts) || busy;
+          if (!busy && !count) {
+            use(REST);
+            dirtyShadow = true;
+          } // nothing moves: no need for a coarse picture first
           if (busy) {
             if (count++ > 0 && !calm) judge(real);
             if (count % LEVELS[level].skip === 0) dirtyShadow = true;
@@ -4293,13 +4336,13 @@
           hooks.moved?.();
           if (busy && onScreen && !document.hidden) requestAnimationFrame(loop);
           else {
-            running = false;
+            running = opening = false;
             hooks.rest?.();
             if (onScreen) sharpen = setTimeout(sharp, hooks.playing?.() && restCost > 300 ? 60000 : 350);
           }
         }
         function sharp() {
-          if (running || calm) return;
+          if (running || calm || !level) return;
           use(REST);
           dirtyShadow = true;
           draw();
@@ -4314,7 +4357,7 @@
           judged = 0;
           mean = 16;
           if (level > 0 && performance.now() - lastTime > 1500 && failed[level - 1] < 1 && level < 3) level--; // a rested machine may try one step better
-          use(calm ? REST : LEVELS[level]);
+          use(calm || opening ? REST : LEVELS[level]);
           lastTime = performance.now() - 16;
           requestAnimationFrame(loop);
         };
@@ -4623,6 +4666,7 @@
           find: (id, k = current()) => spreads[k]?.folds.find((f) => f.project.id === id),
           warmUp,
           start(k) {
+            markZ = tabZ(k);
             boards.forEach((b, j) => {
               b.goal = j > 0 && j <= k ? Math.PI : 0;
               if (j === 0) b.goal = Math.PI;
@@ -4632,17 +4676,22 @@
             placeBoards();
             placeSpread(spreads[k]);
           },
-          intro(k) {
-            if (calm || level === LEVELS.length - 1) {
-              prepare(k);
-              wake();
-              return;
-            } // a slow computer shows the finished page at once
-            buildSpread(k - 1);
-            boards[k].t = 0.25;
-            if (single) (view = 1), (viewGoal = -1);
+          greet() {
+            // on a fast computer the open page lifts a little and falls, so everything on it bows and shakes
+            const k = current();
             prepare(k);
-            wake();
+            if (calm || restCost > 20 || k < 1) return;
+            const begin = () => {
+              if (running || drag || filter || flapSide) return;
+              if (!spreads[k - 1]) {
+                setTimeout(begin, 120);
+                return;
+              }
+              opening = true;
+              boards[k].speed = -3.4;
+              wake();
+            };
+            setTimeout(begin, 250);
           },
           setFilter(lang) {
             filter = lang;
@@ -4671,14 +4720,14 @@
           },
           hover(f) {
             if (f === hot) return;
-            if (f && !calm) {
-              f.spin -= 2.1;
-            }
             hot = f;
-            if (f) wake();
+            if (f && !calm && level < 3) {
+              f.spin -= 2.1;
+              wake();
+            }
           },
           breeze(x, y, dx) {
-            if (calm) return;
+            if (calm || level > 2) return; // a slow computer keeps the sharp still picture
             const s = spreads[current()];
             if (!s) return;
             for (const f of s.all) {
@@ -4807,7 +4856,7 @@
             return !!drag;
           },
           get lifted() {
-            return boards.some((b, j) => j && j <= LAST && b.t > (single ? 0.5 : 1.75) && b.t < (single ? 2.6 : 2.98));
+            return boards.some((b, j) => j && j <= LAST && b.t > (single ? 0.5 : 1.75) && b.t < (single ? 2.5 : 2.72));
           },
           addDemo(f, k, done) {
             // a folded slip falls, opens, stands up beside its project, and the project grows
@@ -4915,6 +4964,12 @@
         };
         return api;
       }
+      // The canvas stays hidden until its first picture is complete; the site around this page waits for the same moment.
+      function tellReady(kind) {
+        if (stage.dataset.ready) return;
+        stage.dataset.ready = kind;
+        if (parent !== self) parent.postMessage('gitlife:ready', '*');
+      }
       async function startBook() {
         const wait = (ms) => new Promise((r) => setTimeout(r, ms));
         await Promise.race([
@@ -4923,7 +4978,7 @@
             document.fonts.load('700 40px "Atkinson Hyperlegible Next"'),
             document.fonts.load('40px "Atkinson Hyperlegible Next"'),
           ]),
-          wait(1400),
+          wait(900),
         ]).catch(() => {});
         softenShadows();
         book = createBook(canvas, {
@@ -5027,9 +5082,8 @@
           });
         });
         new ResizeObserver(() => layoutStage()).observe(stage);
-        await book.warmUp();
-        stage.dataset.ready = 'true';
-        book.intro(year);
+        await book.warmUp(() => tellReady('3d'));
+        book.greet();
         drawShapes();
         matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (e) => {
           book.calm = e.matches;
@@ -5047,10 +5101,10 @@
   float paperShadow( sampler2D map, vec3 p, float taps ) {
     float turn = 6.2831853 * fract( 52.9829189 * fract( dot( floor( gl_FragCoord.xy ), vec2( .06711056, .00583715 ) ) ) );
     float sum = 0., hit = 0., n = 0.;
-    for ( int i = 0; i < 8; i ++ ) { if ( float( i ) > taps ) break; float f = float( i ) + .5, a = f * 2.3999632 + turn, r = sqrt( f / min( 8., taps + 1. ) ) * .011; float d = unpackRGBAToDepth( texture2D( map, p.xy + vec2( cos( a ), sin( a ) ) * r ) ); if ( d < p.z ) { sum += d; hit += 1.; } }
+    for ( int i = 0; i < 8; i ++ ) { if ( float( i ) > taps ) break; float f = float( i ) + .5, a = f * 2.3999632 + turn, r = sqrt( f / min( 8., taps + 1. ) ) * .011; float d = unpackRGBAToDepth( textureLod( map, p.xy + vec2( cos( a ), sin( a ) ) * r, 0. ) ); if ( d < p.z ) { sum += d; hit += 1.; } }
     if ( hit < .5 ) return 1.;
     float wide = clamp( ( p.z - sum / hit ) * .16, .0007, .011 ), light = 0.;
-    for ( int i = 0; i < 14; i ++ ) { if ( float( i ) >= taps ) break; n += 1.; float f = float( i ) + .5, a = f * 2.3999632 + turn, r = sqrt( f / taps ) * wide; light += step( p.z - r * .12, unpackRGBAToDepth( texture2D( map, p.xy + vec2( cos( a ), sin( a ) ) * r ) ) ); }
+    for ( int i = 0; i < 14; i ++ ) { if ( float( i ) >= taps ) break; n += 1.; float f = float( i ) + .5, a = f * 2.3999632 + turn, r = sqrt( f / taps ) * wide; light += step( p.z - r * .12, unpackRGBAToDepth( textureLod( map, p.xy + vec2( cos( a ), sin( a ) ) * r, 0. ) ) ); }
     return light / n;
   }
   ${mark}`,
@@ -5066,7 +5120,7 @@
           ([e]) => {
             if (!e.isIntersecting) return;
             near.disconnect();
-            book.portraits(320, (i, c) => shapeButtons[i].querySelector('canvas').replaceWith(c));
+            book.portraits(336, (i, c) => shapeButtons[i].querySelector('canvas').replaceWith(c));
           },
           { rootMargin: '300px' },
         );
@@ -5082,7 +5136,7 @@
           book = null;
           stage.classList.add('single', 'no3d');
           $('hint').textContent = 'The 3D book could not open here. Pick a skill below, or read the full list of projects further down.';
-          stage.dataset.ready = 'flat';
+          tellReady('flat');
         }
       })();
     </script>

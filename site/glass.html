@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>Work in glass</title>
 <meta name="claude:search" content="A large kaleidoscope of coloured glass on a lemon yellow ground, where every piece is one of Sanjeev's public projects and gold leaf is private work. Visitors turn the glass, pick a language, turn the outer ring through the years and hold one piece up to the light.">
 <meta name="description" content="Sanjeev’s public projects and private work as one kaleidoscope of coloured glass that you can turn, open and play with.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;700&family=Unbounded:wght@700&display=swap">
+<link id="fonts" rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;700&family=Unbounded:wght@700&display=swap">
 <style>
 /* Hallmark · v2.0.0 · theme: custom · idea: "four years of work is one kaleidoscope that the visitor turns" · vibe: "daylight, thick glass, gold leaf, play"
    paper: lemon yellow, by brief · ink: deep violet · accent: eleven glass colours, one for each language · posture: colour carries the page
@@ -73,6 +74,9 @@ button { font: inherit; color: inherit; }
 /* ---------------- first screen */
 #hero { position: relative; display: flex; flex-direction: column; padding: var(--s24) var(--edge) var(--s32); overflow: clip; isolation: isolate; }
 #gl, #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* Until the first sharp picture is painted, only the title stands on the yellow ground. */
+#hero:not(.ready) #gl { opacity: 0; }
+#hero:not(.ready) :is(.readout, .acts, .chips, .proof, #years, #dial) { visibility: hidden; }
 #stage { touch-action: pan-y; cursor: grab; outline-offset: -6px; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 #stage.turning { cursor: grabbing; }
 #stage.over { cursor: pointer; }
@@ -207,7 +211,7 @@ footer a { font-weight: 700; display: inline-flex; align-items: center; min-heig
 <a class="skip" href="#all">Go to the project list</a>
 <main>
 <section id="hero" aria-label="Kaleidoscope of projects">
-  <canvas id="gl" aria-hidden="true"></canvas>
+  <canvas id="gl" aria-hidden="true" hidden></canvas>
   <div id="stage" tabindex="0" role="application" aria-label="The glass window. Left and right arrows turn it. Up and down arrows pick a piece. Enter opens the piece."></div>
 
   <div class="intro">
@@ -938,6 +942,7 @@ const S = {
   turn: 0.12, spin: 0, drift: 0.05, last: performance.now(), touched: performance.now(),
   year: NOW, yearTo: NOW, playing: false, lang: null, open: false, opening: 0, fan: 0, opened: 0,
   over: null, pointer: null, seen: [0, 0], held: null, drop: null, dirty: true, visible: true, acted: 0,
+  started: false, begun: false,      // started: the first picture is there. begun: the visitor has touched something
 };
 const chips = [];
 
@@ -1295,24 +1300,34 @@ const LEVELS = [
 ];
 const Q = { level: 0, sum: 0, n: 0, sharp: false, tired: false };
 const slow = () => Q.level >= 2;
+const level = () => S.begun ? Q.level : 0;                  // nothing gets coarser before the visitor plays
 function choose(full) { Q.level = LEVELS.findIndex((l) => l.cost * full < 26); if (Q.level < 0) Q.level = LEVELS.length - 1; if (finger.matches) Q.level = Math.max(Q.level, 1); }
 function measure(ms) {
   if (performance.now() < 1000) return;                    // the first second belongs to loading
   Q.sum += Math.min(ms, 1500); Q.n++;
   if (Q.sum < 260 && Q.n < 12) return;
   const mean = Q.sum / Q.n; Q.sum = Q.n = 0;
+  if (!S.begun) { if (mean > 24) { Q.level = 3; Q.tired = true; } return; }   // no motion of its own on a slow computer
   if (mean > 30 && Q.level < LEVELS.length - 1) { Q.level = Math.min(LEVELS.length - 1, Q.level + (mean > 90 ? 3 : mean > 55 ? 2 : 1)); if (slow()) Q.tired = true; }
 }
-// The one sharp picture at rest. A fence tells when the graphics card is done, so the page never waits for it.
-function sharpen() {
-  sharpAt = 0; if (raf || !S.visible || !painter) return;
-  const gl = painter.gl, t = performance.now(); paint(0); Q.sharp = true;
+// Resolves when the graphics card has done everything asked so far. The page keeps answering meanwhile.
+function finished(gl) {
   const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush();
-  const ask = () => { const r = gl.clientWaitSync(fence, 0, 0); if (r === gl.TIMEOUT_EXPIRED) return void setTimeout(ask, 8); gl.deleteSync(fence); choose(performance.now() - t); if (!still.matches && !Q.tired && !slow()) wake(false); };
-  setTimeout(ask, 4);
+  return new Promise((done) => {
+    const ask = () => { if (!gl.isContextLost() && gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED) return void setTimeout(ask, 4); gl.deleteSync(fence); done(); };
+    setTimeout(ask, 0);
+  });
+}
+async function sharpPicture() {                            // paints one, and tells how many milliseconds it took
+  const t = performance.now(); paint(0); Q.sharp = true; await finished(painter.gl); return performance.now() - t;
+}
+async function sharpen() {                                 // at rest
+  sharpAt = 0; if (raf || !S.visible || !painter) return;
+  choose(await sharpPicture()); if (!still.matches && !Q.tired && !slow()) wake(false);
 }
 let raf = 0, sharpAt = 0, rested = true;
 function wake(repaint = true) {
+  if (!S.started) return;
   if (repaint) { S.dirty = true; S.acted = performance.now(); }
   if (!raf && S.visible && !document.hidden) { if (rested) S.last = performance.now(); raf = requestAnimationFrame(frame); }
 }
@@ -1321,7 +1336,7 @@ function frame(now) {
   let busy = tick(clamp(ms / 1000, 0.001, 0.5), now);
   // a slow computer does not follow the last small movements: it comes to rest, so the sharp picture can be drawn
   if (busy && slow() && !S.playing && !S.opening && !S.drop && !grip && performance.now() - S.acted > 3000) { busy = false; S.spin = 0; }
-  if (busy || S.dirty) { S.dirty = false; clearTimeout(sharpAt); sharpAt = 0; paint(Q.level); Q.sharp = false; names(); }
+  if (busy || S.dirty) { S.dirty = false; clearTimeout(sharpAt); sharpAt = 0; const l = level(); paint(l); Q.sharp = l === 0; names(); }
   tip();
   if (busy || grip) { if (!raf && S.visible && !document.hidden) raf = requestAnimationFrame(frame); return; }
   rested = true; Q.sum = Q.n = 0;
@@ -1411,17 +1426,23 @@ for (const [i, y] of YEARS.entries()) {
   b.addEventListener('click', () => { goYear(i); hero.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' }); $('dial').focus({ preventScroll: true }); });
   $('minis').append(make('li', {}, b));
 }
-const copyOut = (target, w, h, cv) => { // from the graphics card to a small picture on the page
-  const gl = painter.gl, px = new Uint8ClampedArray(w * h * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, target.list[0].fbo); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px); return px;
-};
+// From the graphics card to small pictures on the page. The copy is fetched when it is ready, so nothing has to wait.
+async function copyOut(target, w, h) {
+  const gl = painter.gl, buf = gl.createBuffer(), px = new Uint8ClampedArray(w * h * 4);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, target.list[0].fbo); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buf); gl.bufferData(gl.PIXEL_PACK_BUFFER, px.length, gl.STREAM_READ);
+  gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, 0); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+  await finished(gl);
+  gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buf); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, px); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); gl.deleteBuffer(buf);
+  return px;
+}
 async function drawMini(i) {         // the pieces settle in short turns, so the page keeps answering
-  const cv = $('minis').querySelectorAll('canvas')[i], size = Math.round(Math.max(110, cv.clientWidth) * Math.min(devicePixelRatio || 1, 1.5) * (slow() ? 0.6 : 1)), ch = new Chamber();
+  const cv = $('minis').querySelectorAll('canvas')[i], size = Math.round(Math.max(110, cv.clientWidth) * Math.min(devicePixelRatio || 1, 1.5) ), ch = new Chamber();
   ch.setTime(i, true); for (let k = 0; k < 10; k++) { ch.settle(12); await new Promise((r) => setTimeout(r, 0)); }
   if (!painter) return;
   painter.unitCss = size / 2;
   const glass = painter.chamber('mini', ch, Math.round(size * 0.75), false, SUN, [0, 0]), t = painter.target('miniOut', size, size, 1);
   painter.view(t.list[0].fbo, size, size, glass, { uC: [size / 2, size / 2], uRg: size / 2, uRo: size / 2, uTurn: 0.12 + i, uFan: 0, uOpen: 0, uYear: 0, uStep: 1, uSign: 1, uMark: 0, uWash: 0, uAlone: 1, uLodScale: 0.45, uSun: SUN, uDpr: 1, uZoom: CROP });
-  const px = copyOut(t, size, size), row = size * 4, out = new Uint8ClampedArray(px.length);
+  const px = await copyOut(t, size, size), row = size * 4, out = new Uint8ClampedArray(px.length);
   for (let y = 0; y < size; y++) out.set(px.subarray(y * row, y * row + row), (size - 1 - y) * row);
   cv.width = cv.height = size; cv.getContext('2d').putImageData(new ImageData(out, size, size), 0, 0);
 }
@@ -1444,24 +1465,36 @@ for (const { lang, list } of rowsOf) {
   const sec = make('section', { id: 'in-' + slug(lang) }, make('header', {}, make('h3', { textContent: lang === 'Other' ? 'No main language' : lang }), make('span', { textContent: plural(list.length, 'project') })), ul);
   $('list').append(sec);
 }
-function drawIcons() {
+async function drawIcons() {
   const cell = Math.round(56 * Math.min(devicePixelRatio || 1, 2)), cols = 9, w = cell * cols, h = cell * Math.ceil(icons.length / cols), t = painter.target('icons', w, h, 1), gl = painter.gl;
   gl.bindFramebuffer(gl.FRAMEBUFFER, t.list[0].fbo); gl.clearColor(1, 254 / 255, 248 / 255, 0); gl.clear(gl.COLOR_BUFFER_BIT);
   const list = icons.map(([p], i) => { const q = pieceOf(p), size = cell * clamp(0.32 + 0.045 * Math.sqrt(p.n), 0.34, 0.66); return { x: (i % cols + 0.47) * cell, y: (Math.floor(i / cols) + 0.45) * cell, a: q.seed * TAU, size: Math.min(size, cell * 0.42 / q.reach), reach: q.reach, bevel: q.face === 4 ? size * 0.2 : q.face === 5 ? size * 0.5 : size * 0.13, seed: q.seed, tint: q.tint, lit: 1, round: q.round * size, face: q.face, glow: 0, tilt: q.tilt, off: [cell * 0.03, cell * 0.075], planes: q.planes }; });
-  painter.icons(t, list, SUN, cell); const px = copyOut(t, w, h);
+  painter.icons(t, list, SUN, cell); const px = await copyOut(t, w, h);
   icons.forEach(([, cv], i) => { const x0 = i % cols * cell, y0 = Math.floor(i / cols) * cell, out = new ImageData(cell, cell); for (let y = 0; y < cell; y++) { const o = ((y0 + y) * w + x0) * 4; out.data.set(px.subarray(o, o + cell * 4), y * cell * 4); } for (let k = 3; k < out.data.length; k += 4) out.data[k] = 255; cv.width = cv.height = cell; cv.getContext('2d').putImageData(out, 0, 0); });
 }
 
 // ---------------------------------------------------------------- start
-layout();
-if (painter) {                       // two small pictures: the first makes the graphics card ready, the second shows how fast it is
-  const gl = painter.gl, last = LEVELS.length - 1, done = () => { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); };
-  paint(last); done(); const t = performance.now(); paint(last); done(); choose((performance.now() - t) / LEVELS[last].cost);
+// First the finished picture, sharp, then everything else. The site around the page waits for this message.
+const ready = () => { if (S.started) return; S.started = true; hero.classList.add('ready'); if (parent !== self) parent.postMessage('gitlife:ready', '*'); };
+const faces = () => Promise.all(['700 14px Figtree', '400 17px Figtree', '700 22px Unbounded'].map((f) => document.fonts.load(f)));
+const fontsIn = new Promise((done) => {                     // not longer than 0.9 s: then the page starts with the fonts of the computer
+  setTimeout(done, 900); const link = $('fonts'); if (link.sheet && link.media === 'all') faces().then(done, done); else link.addEventListener('load', () => faces().then(done, done));
+});
+for (const kind of ['pointerdown', 'click', 'keydown']) hero.addEventListener(kind, () => { S.begun = true; }, true);
+async function start() {
+  await fontsIn; for (const c of chips) c.fixed = 0; layout();
+  if (!painter) return ready();
+  canvas.width = Math.round(S.w * screenPx()); canvas.height = Math.round(S.h * screenPx()); canvas.hidden = false;
+  let ms = await sharpPicture(); ready();
+  if (ms < 250) ms = (await sharpPicture() + await sharpPicture()) / 2;   // the very first one also prepares the graphics card
+  choose(ms); if (ms > 20) Q.tired = true;
+  if (still.matches) S.drift = 0; else if (!Q.tired && !S.begun) S.spin = 1.1;
+  if (!Q.tired) wake();
 }
-if (still.matches) S.drift = 0; else if (!slow()) S.spin = 1.1;
+start().catch(ready); addEventListener('error', ready);
 new ResizeObserver(() => layout()).observe(hero);
 const refit = () => { for (const c of chips) c.fixed = 0; layout(); };
-document.fonts?.ready.then(refit); document.fonts?.addEventListener?.('loadingdone', refit);
+document.fonts.addEventListener('loadingdone', refit);   // fonts that come late
 document.addEventListener('visibilitychange', () => { rested = true; Q.sum = Q.n = 0; if (!document.hidden) { cancelAnimationFrame(raf); raf = 0; wake(); } });
 new IntersectionObserver(([e]) => { S.visible = e.isIntersecting; if (S.visible) { rested = true; wake(); } }).observe(canvas);
 still.addEventListener?.('change', () => { S.drift = still.matches ? 0 : 0.05; wake(); });

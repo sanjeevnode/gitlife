@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- A paper windmill: four of the materials of the site, turning -->
+  <rect width="64" height="64" rx="15" fill="#4a10ad"/>
+  <g stroke-linejoin="round">
+    <path d="M32 32V8c11 0 19 7 19 15 0 5-3 9-8 9Z" fill="#ffd21a"/>
+    <path d="M32 32h24c0 11-7 19-15 19-5 0-9-3-9-8Z" fill="#ff4f8b"/>
+    <path d="M32 32v24c-11 0-19-7-19-15 0-5 3-9 8-9Z" fill="#19c9b8"/>
+    <path d="M32 32H8c0-11 7-19 15-19 5 0 9 3 9 8Z" fill="#ff7a1f"/>
+  </g>
+  <circle cx="32" cy="32" r="5.5" fill="#fff"/>
+</svg>

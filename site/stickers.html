@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>Sanjeev in stickers</title>
 <meta name="claude:search" content="A playable page that shows Sanjeev's GitHub work as thick, shiny stickers on a tomato red enamel trunk. Visitors peel, throw and turn over the stickers, pick a language from a sticker roll and turn a date stamp to travel through the years.">
 <meta name="description" content="Sanjeev’s GitHub work as stickers on a red enamel trunk: peel them, throw them and read the project on the back.">
@@ -208,8 +209,8 @@ a {
 .stage.still #still {
   display: block;
 }
-.stage.nogl #gl {
-  opacity: 0;
+.stage:not(.ready) #gl {
+  display: none;
 }
 .stage.can-grab #gl {
   cursor: grab;
@@ -1268,6 +1269,8 @@ const TAU = Math.PI * 2;
 const nameOf = (id) => ABOUT[id]?.[0] || id.replace(/-$/, '');
 const wordsOf = (name) => name.split(/(?<=[_-])|(?<=[a-z])(?=[A-Z])/);
 
+// all drawing canvases stay in normal memory: they are read back at once, and copying from the graphics chip would be slow
+const pen = (canvas) => canvas.getContext('2d', { willReadFrequently: true });
 const makeCanvas = (w, h) => Object.assign(document.createElement('canvas'), { width: Math.max(1, Math.ceil(w)), height: Math.max(1, Math.ceil(h)) });
 
 function drawingKit(c, fx, k, L) {
@@ -1479,7 +1482,7 @@ function drawingKit(c, fx, k, L) {
       lw = (o.lw ?? 4) * k,
       [ex, ey] = o.ext || [0, 0];
     const flat = makeCanvas(W, H),
-      f = flat.getContext('2d');
+      f = pen(flat);
     f.font = `100px ${o.font || FAT}`;
     f.textBaseline = 'alphabetic';
     const m = f.measureText(t);
@@ -1503,7 +1506,7 @@ function drawingKit(c, fx, k, L) {
       BW = W + pad * 2,
       BH = H + Math.abs(amp) * 2 + pad * 2;
     const bent = makeCanvas(BW, BH),
-      q = bent.getContext('2d');
+      q = pen(bent);
     const kind = o.warp || 'none';
     for (let i = 0; i < W; i++) {
       const u = i / W,
@@ -1536,7 +1539,7 @@ function drawingKit(c, fx, k, L) {
     }
     const tint = (src, col) => {
       const n = makeCanvas(BW, BH),
-        z = n.getContext('2d');
+        z = pen(n);
       z.drawImage(src, 0, 0);
       z.globalCompositeOperation = 'source-in';
       z.fillStyle = col;
@@ -1547,7 +1550,7 @@ function drawingKit(c, fx, k, L) {
     if (o.line !== null) {
       const ink = tint(bent, o.line || INK),
         fat = makeCanvas(BW, BH),
-        z = fat.getContext('2d');
+        z = pen(fat);
       for (let i = 0; i < 20; i++) z.drawImage(ink, Math.cos((i / 20) * TAU) * lw, Math.sin((i / 20) * TAU) * lw);
       const n = Math.ceil(Math.max(Math.abs(ex), Math.abs(ey)) / 1.2);
       for (let i = n; i >= 0; i--) put(fat, (ex * i) / (n || 1), (ey * i) / (n || 1));
@@ -3148,52 +3151,57 @@ const PAD = 36,
 const M = 176; // size of the shape map
 const U = SPAN / M; // drawing units for one cell of the shape map
 
-// exact distance (in cells) to the nearest cell where inside(i) is true
-function distanceTo(inside) {
-  const INF = 1e9,
-    f = new Float64Array(M * M),
-    line = new Float64Array(M),
-    v = new Int32Array(M),
-    z = new Float64Array(M + 1),
-    out = new Float64Array(M);
-  for (let i = 0; i < M * M; i++) f[i] = inside(i) ? 0 : INF;
-  const pass = () => {
+// exact distance (in cells) from every cell to the nearest cell that is marked with `value`
+const edtLine = new Float32Array(M),
+  edtAt = new Int32Array(M),
+  edtCut = new Float32Array(M + 1),
+  FAR = 1e7;
+function distanceTo(marks, value, out = new Float32Array(M * M)) {
+  for (let x = 0; x < M; x++) {
+    // down and up each column: plain counting
+    let d = FAR;
+    for (let i = x; i < M * M; i += M) {
+      d = marks[i] === value ? 0 : d + 1;
+      out[i] = d;
+    }
+    d = FAR;
+    for (let i = M * (M - 1) + x; i >= 0; i -= M) {
+      d = marks[i] === value ? 0 : d + 1;
+      if (d < out[i]) out[i] = d;
+    }
+  }
+  for (let r = 0; r < M * M; r += M) {
+    // along each row: the lowest of all parabolas
+    for (let q = 0; q < M; q++) edtLine[q] = Math.min(FAR, out[r + q] * out[r + q]);
     let k = 0;
-    v[0] = 0;
-    z[0] = -INF;
-    z[1] = INF;
+    edtAt[0] = 0;
+    edtCut[0] = -FAR;
+    edtCut[1] = FAR;
     for (let q = 1; q < M; q++) {
-      let s = (line[q] + q * q - (line[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
-      while (s <= z[k]) {
-        k--;
-        s = (line[q] + q * q - (line[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
+      const own = edtLine[q] + q * q;
+      let v = edtAt[k],
+        s = (own - edtLine[v] - v * v) / (2 * (q - v));
+      while (k > 0 && s <= edtCut[k]) {
+        v = edtAt[--k];
+        s = (own - edtLine[v] - v * v) / (2 * (q - v));
       }
       k++;
-      v[k] = q;
-      z[k] = s;
-      z[k + 1] = INF;
+      edtAt[k] = q;
+      edtCut[k] = s;
+      edtCut[k + 1] = FAR;
     }
     k = 0;
     for (let q = 0; q < M; q++) {
-      while (z[k + 1] < q) k++;
-      out[q] = (q - v[k]) * (q - v[k]) + line[v[k]];
+      while (edtCut[k + 1] < q) k++;
+      const v = edtAt[k];
+      out[r + q] = Math.sqrt((q - v) * (q - v) + edtLine[v]);
     }
-  };
-  for (let x = 0; x < M; x++) {
-    for (let y = 0; y < M; y++) line[y] = f[y * M + x];
-    pass();
-    for (let y = 0; y < M; y++) f[y * M + x] = out[y];
   }
-  for (let y = 0; y < M; y++) {
-    for (let x = 0; x < M; x++) line[x] = f[y * M + x];
-    pass();
-    for (let x = 0; x < M; x++) f[y * M + x] = Math.sqrt(out[x]);
-  }
-  return f;
+  return out;
 }
 
 const work = makeCanvas(M, M),
-  workCtx = work.getContext('2d', { willReadFrequently: true });
+  workCtx = pen(work);
 function cutSticker(art, edge) {
   // edge = width of the white border in drawing units
   workCtx.clearRect(0, 0, M, M);
@@ -3201,7 +3209,9 @@ function cutSticker(art, edge) {
   const px = workCtx.getImageData(0, 0, M, M).data,
     b = edge / U,
     close = 11 / U;
-  const d1 = distanceTo((i) => px[i * 4 + 3] > 110);
+  const inkCells = new Uint8Array(M * M);
+  for (let i = 0; i < M * M; i++) inkCells[i] = px[i * 4 + 3] > 110 ? 1 : 0;
+  const d1 = distanceTo(inkCells, 1);
   // grow, fill the holes, then shrink again: this rounds the inner corners like a real cutting blade
   const grown = new Uint8Array(M * M);
   for (let i = 0; i < M * M; i++) grown[i] = d1[i] <= b + close ? 1 : 0;
@@ -3221,8 +3231,9 @@ function cutSticker(art, edge) {
         stack.push(n);
       }
   }
-  const toOut = distanceTo((i) => grown[i] === 2),
-    toIn = distanceTo((i) => grown[i] !== 2),
+  for (let i = 0; i < M * M; i++) if (!grown[i]) grown[i] = 1;
+  const toOut = distanceTo(grown, 2),
+    toIn = distanceTo(grown, 1),
     raw = new Float32Array(M * M);
   for (let i = 0; i < M * M; i++) raw[i] = (grown[i] === 2 ? -toIn[i] - close : toOut[i] - close) * U; // smooth between the cells, so the line stays clean when the sticker is shown very large
   const sd = new Float32Array(raw); // smooth the steps of the grid
@@ -3277,8 +3288,8 @@ function drawArt(item, texSize) {
   const k = texSize / SPAN,
     art = makeCanvas(texSize, texSize),
     mask = makeCanvas(texSize / 2, texSize / 2),
-    c = art.getContext('2d'),
-    f = mask.getContext('2d');
+    c = pen(art),
+    f = pen(mask);
   c.setTransform(k, 0, 0, k, PAD * k, PAD * k);
   f.setTransform(k / 2, 0, 0, k / 2, (PAD * k) / 2, (PAD * k) / 2);
   const g = drawingKit(c, f, k, hueOf(item.lang || 'Other'));
@@ -3291,7 +3302,7 @@ function drawArt(item, texSize) {
 // a flat picture of the finished sticker, for the list and for browsers without WebGL
 function flatPicture(art, cut, size) {
   const t = makeCanvas(M, M),
-    q = t.getContext('2d'),
+    q = pen(t),
     im = q.createImageData(M, M);
   for (let i = 0; i < M * M; i++) {
     im.data[i * 4 + 3] = Math.max(0, Math.min(1, cut.sd[i] / U + 0.5)) * 255;
@@ -3299,7 +3310,7 @@ function flatPicture(art, cut, size) {
   q.putImageData(im, 0, 0);
   const box = Math.max(cut.w, cut.h) + 6,
     out = makeCanvas(size, size),
-    o = out.getContext('2d'),
+    o = pen(out),
     s = size / box;
   o.imageSmoothingQuality = 'high';
   const place = (img) => o.drawImage(img, (-PAD - cut.cx + box / 2) * s, (-PAD - cut.cy + box / 2) * s, SPAN * s, SPAN * s);
@@ -4186,6 +4197,14 @@ function stepItem(s, dt) {
     busy = true;
     s.hov += (s.hovT - s.hov) * Math.min(1, dt * 13);
   } else s.hov = s.hovT;
+  if (s.lift > 0) {
+    busy = true;
+    s.lift -= dt;
+    if (s.lift <= 0) {
+      s.hd = [0.8, 0.6];
+      s.flut = 0.9;
+    }
+  }
   if (s.flut > 0) {
     busy = true;
     s.flut = Math.max(0, s.flut - dt * 2.4);
@@ -4348,10 +4367,20 @@ let GL = null,
   restTimer = 0;
 const REST = 400,
   startedAt = performance.now();
+let touched = false; // before the first touch the picture always stays sharp
+for (const type of ['pointerdown', 'keydown', 'click'])
+  addEventListener(
+    type,
+    () => {
+      touched = true;
+      S.show = null;
+    },
+    { capture: true },
+  );
 const fullRes = () => Math.min(1.5, (devicePixelRatio || 1) * (S.over ? 1.5 : 1)); // canvas pixels for one CSS pixel at rest
-const movingRes = () => Math.max(Math.min(fullRes(), S.narrow ? 0.8 : 0.6), fullRes() * [1, 1, 0.75, 0.5][level]);
+const movingRes = () => (!touched ? fullRes() : Math.max(Math.min(fullRes(), S.narrow ? 0.8 : 0.6), fullRes() * [1, 1, 0.75, 0.5][level]));
 const wake = () => {
-  if (!raf && !document.hidden && (seen || S.over)) {
+  if (!raf && S.ready && !document.hidden && (seen || S.over)) {
     last = 0;
     raf = requestAnimationFrame(frame);
   }
@@ -4365,6 +4394,14 @@ function frame(t) {
   let busy = false;
   if (S.over) busy = stepOver(dt);
   else {
+    if (S.show) {
+      const v = S.show;
+      v.t = Math.min(1, v.t + dt / 1.5);
+      const a = Math.sin(Math.PI * v.t);
+      S.lampTo = [v.at[0] - S.w * 0.42 * a, v.at[1] + S.scene * 0.45 * a];
+      busy = true;
+      if (v.t === 1) S.show = null;
+    }
     if (!level) {
       const lx = S.lampTo[0] - S.lamp[0],
         ly = S.lampTo[1] - S.lamp[1],
@@ -4873,6 +4910,7 @@ canvas.addEventListener('pointermove', (e) => {
     return;
   }
   if (e.pointerType === 'touch') return;
+  S.show = null;
   S.lampTo = [x, y];
   hover(y < S.scene ? hit(x, y) : null, x, y);
 });
@@ -5507,7 +5545,6 @@ async function start() {
   } catch (err) {
     GL = null;
   }
-  if (!GL) stage.classList.add('nogl');
   canvas.addEventListener(
     'webglcontextlost',
     (e) => {
@@ -5523,57 +5560,80 @@ async function start() {
   layout();
   S.lamp = [S.w * 0.62, S.scene * 0.3];
   S.lampTo = [...S.lamp];
-  if (GL) {
-    fit(fullRes());
-    render();
-  }
-  // the opening show is short: on a slow computer the rest of the stickers simply appears after 2 seconds
-  const began = performance.now(),
-    slow = () => performance.now() - began > 2000;
+  // draw every sticker first, out of sight, in short pieces so that the page keeps answering
   const dpr = Math.min(1.5, devicePixelRatio || 1);
   let t0 = performance.now();
   for (const s of S.items) {
     s.size = sizeAt(s);
     prepare(s, clamp(Math.ceil((s.size * 1.45 * dpr * 1.12) / 32) * 32, 160, 640));
-    if (isOn(s)) {
-      Object.assign(s, { x: s.home.x, y: s.home.y, rot: s.home.rot, wait: 0 });
-      aim(s);
-      s.kT = 0;
-      if (calmMotion.matches || !GL || slow()) s.k = 0;
-    }
-    wake();
-    if (performance.now() - t0 > (slow() ? 90 : 12)) {
+    if (performance.now() - t0 > 40) {
       await new Promise((r) => setTimeout(r, 0));
       t0 = performance.now();
     }
   }
+  for (const s of S.items)
+    if (isOn(s)) {
+      Object.assign(s, { x: s.home.x, y: s.home.y, rot: s.home.rot, k: 0, kT: 0 });
+      aim(s);
+    }
+  // then show the finished picture, sharp from the first frame
+  S.ready = true;
+  if (GL) {
+    fit(fullRes());
+    render();
+  } else withoutGL();
   if (S.year !== LAST || S.skill) arrange();
-  if (!GL) {
-    arrange = (() => {
-      const base = arrange;
-      return (...a) => {
-        for (const s of S.items) {
-          const on = isOn(s);
-          s.k = s.kT = on ? 0 : 1;
-        }
-        base(...a);
-        for (const s of S.items)
-          if (s.move) {
-            [s.x, s.y, s.rot, s.size] = s.move.b;
-            s.move = null;
-          }
-        drawStill();
-      };
-    })();
-    arrange();
-  }
   stage.classList.add('ready');
+  if (GL && !calmMotion.matches) opening();
 }
+function withoutGL() {
+  // a flat picture that is painted again after every change
+  const place = arrange;
+  arrange = (...a) => {
+    for (const s of S.items) s.k = s.kT = isOn(s) ? 0 : 1;
+    place(...a);
+    for (const s of S.items)
+      if (s.move) {
+        [s.x, s.y, s.rot, s.size] = s.move.b;
+        s.move = null;
+      }
+    drawStill();
+  };
+  drawStill();
+}
+async function opening() {
+  // a sweep of light and a ripple of corners, only when this computer paints whole pictures fast enough
+  const next = () => new Promise(requestAnimationFrame);
+  await next();
+  const from = await next();
+  let to = from;
+  for (let i = 0; i < 3; i++) {
+    stillKey = '';
+    render();
+    to = await next();
+  }
+  if ((to - from) / 3 > 20) {
+    level = Math.max(level, 1);
+    return;
+  }
+  level = 0;
+  if (touched || S.over) return;
+  S.show = { t: 0, at: [...S.lamp] };
+  for (const s of S.items) if (s.k === 0) s.lift = 0.05 + (0.8 * s.x) / S.w;
+  wake();
+}
+// the frame around this page keeps its cover until the first picture is there, also if something went wrong
+const announce = () =>
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      if (parent !== self) parent.postMessage('gitlife:ready', '*');
+    }),
+  );
 let sizeTimer = 0;
 new ResizeObserver(() => {
   clearTimeout(sizeTimer);
   sizeTimer = setTimeout(() => {
-    if (S.over || !S.items[0].ready || (stage.clientWidth === S.w && $('#space').offsetHeight === S.scene)) return;
+    if (S.over || !S.ready || (stage.clientWidth === S.w && $('#space').offsetHeight === S.scene)) return;
     measure();
     measureTape();
     layout();
@@ -5596,7 +5656,9 @@ addEventListener(
   },
   { passive: true },
 );
-start();
+start()
+  .catch((err) => console.error(err))
+  .finally(announce);
 </script>
 </body>
 </html>

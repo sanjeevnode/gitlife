@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>Sanjeev's toy box</title>
 <meta name="claude:search" content="The work history of the developer Sanjeev, shown as a big box of glossy, colourful toys that you can grab, throw and shake on a bright green page. Every toy is a public project, and heavy steel balls show how much private work there is.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -37,7 +38,7 @@
     --t1: 14px; --t2: 17px; --t3: 22px; --t4: 36px; --t5: 64px;
     /* space */
     --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px; --s9: 96px; --s10: 128px;
-    --margin: 48px; --left: clamp(320px, 26vw, 480px); --gap: 48px;
+    --margin: 48px; --left: clamp(344px, 26vw, 480px); --gap: 48px;
     --r: 16px;
   }
   * { box-sizing: border-box; }
@@ -75,6 +76,7 @@
   .button.quiet:active { transform: translateY(2px); }
   .button:disabled { opacity: .5; cursor: default; transform: none; }
 
+  .stage { display: none; }         /* until the first picture is finished */
   .tip { position: absolute; left: 0; top: 0; z-index: 6; pointer-events: none; display: grid; max-width: 280px; padding: var(--s2) var(--s4); border-radius: var(--s3); background: var(--ink); color: var(--white); font-size: var(--t1); line-height: 1.4; }
   .tip strong { font-size: var(--t2); font-weight: 700; }
 
@@ -99,6 +101,7 @@
   .foot a { display: inline-flex; align-items: center; min-height: 44px; }
   .foot p { margin-left: auto; }
 
+  @media (max-width: 1439px) { .menu { gap: 0 var(--s4); } }
   @media (max-width: 1099px) {
     :root { --margin: 24px; --gap: 24px; --left: 100%; }
     .shelf { margin-inline: calc(var(--margin) * -1); }
@@ -509,17 +512,22 @@ function shapeOf(name) {
   return shape;
 }
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-function blur(src, N, r) {
+function blur(src, N, r) {                  // a running average, two times each way
   let a = src, b = new Float32Array(N * N);
-  for (let pass = 0; pass < 4; pass++) {           // two passes each way
-    const across = pass % 2 === 0, step = across ? 1 : N, line = across ? N : 1;
+  const last = N - 1, k = 1 / (2 * r + 1);
+  for (let pass = 0; pass < 4; pass++) {
+    const step = pass % 2 ? N : 1, line = pass % 2 ? 1 : N;
     for (let l = 0; l < N; l++) {
-      let sum = 0;
-      const at = (i) => a[l * line + clamp(i, 0, N - 1) * step];
-      for (let i = -r; i <= r; i++) sum += at(i);
-      for (let i = 0; i < N; i++) { b[l * line + i * step] = sum / (2 * r + 1); sum += at(i + r + 1) - at(i - r); }
+      const o = l * line, first = a[o], end = a[o + last * step];
+      let sum = first * (r + 1);
+      for (let i = 1; i <= r; i++) sum += a[o + i * step];
+      for (let i = 0; i < N; i++) {
+        b[o + i * step] = sum * k;
+        sum += (i + r + 1 > last ? end : a[o + (i + r + 1) * step]) - (i < r ? first : a[o + (i - r) * step]);
+      }
     }
-    [a, b] = [b, a === src ? new Float32Array(N * N) : a];
+    const next = a === src ? new Float32Array(N * N) : a;
+    a = b; b = next;
   }
   return a;
 }
@@ -736,7 +744,7 @@ class Painter {
     gl.getExtension('OES_texture_float_linear');
     this.blank = this.texture((t) => gl.texImage2D(t, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)));
     this.sceneTex = null;
-    this.maps = new Map(); this.prints = new Map();
+    this.maps = new Map(); this.prints = new Map(); this.fence = null;
   }
   texture(fill, mip) {
     const gl = this.gl, t = gl.createTexture();
@@ -780,6 +788,14 @@ class Painter {
     gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, frame ? this.blank : this.sceneTex || this.blank);
   }
   begin() { this.target(this.w, this.h, this.scale); }
+  // Has the graphics card finished the last picture? Without this question a slow card gets a long queue and the page hangs.
+  mark() { this.fence = this.gl.fenceSync(this.gl.SYNC_GPU_COMMANDS_COMPLETE, 0); this.gl.flush(); }
+  busy() {
+    const gl = this.gl;
+    if (!this.fence || gl.isContextLost()) return false;
+    if (gl.getSyncParameter(this.fence, gl.SYNC_STATUS) !== gl.SIGNALED) return true;
+    gl.deleteSync(this.fence); this.fence = null; return false;
+  }
   // A small copy of the scene, for the reflections in the steel.
   mirror(draw) {
     const gl = this.gl, k = 0.25;
@@ -867,7 +883,7 @@ const M = window.Matter;               // undefined when the library could not l
 class Stage {
   // hooks: { draw(painter, stage), tap(toy), tip(toy) -> text, tick(stage) }
   constructor(canvas, hooks) {
-    Object.assign(this, { canvas, hooks, toys: [], walls: [], drag: null, over: null, focus: null, w: 1, h: 1, light: [0, 0], wantLight: [0, 0], queue: [], time: 0, visible: true, lag: 0, slow: 0, fast: 0, quiet: 0, stirred: 0, lean: false, quality: 0.85, still: REDUCED || !M });
+    Object.assign(this, { canvas, hooks, toys: [], walls: [], drag: null, over: null, focus: null, w: 1, h: 1, light: [0, 0], wantLight: [0, 0], queue: [], time: 0, visible: true, lag: 0, slow: 0, fast: 0, quiet: 0, nudges: 0, stirred: 0, lean: false, quality: 1, opening: true, still: REDUCED || !M });
     this.painter = new Painter(canvas);
     if (M) {
       this.engine = M.Engine.create({ enableSleeping: true, positionIterations: 10, velocityIterations: 8 });
@@ -876,7 +892,8 @@ class Stage {
     this.tip = el('div', { class: 'tip', role: 'status', hidden: true });
     canvas.after(this.tip);
     this.hands();
-    new IntersectionObserver(([e]) => { this.visible = e.isIntersecting; this.wake(); }).observe(canvas);
+    for (const e of ['pointerdown', 'touchstart', 'keydown', 'click']) addEventListener(e, () => { this.touched = true; }, { capture: true, passive: true });
+    new IntersectionObserver(([e]) => { this.visible = e.isIntersecting; this.wake(); }).observe(canvas.parentElement);
     document.addEventListener('visibilitychange', () => this.wake());
     canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
     canvas.addEventListener('webglcontextrestored', () => { this.painter.setup(); this.painter.sceneTex = null; this.wake(); });
@@ -927,7 +944,7 @@ class Stage {
     const parts = shape.parts.map((v) => { const pts = M.Vertices.clockwiseSort(v.map(([x, y]) => ({ x: x * r, y: y * r }))); return M.Body.create({ position: M.Vertices.centre(pts), vertices: pts }); });
     const body = parts.length > 1 ? M.Body.create({ parts }) : parts[0];
     const steel = t.kind === 'steel';
-    Object.assign(body, { friction: steel ? 0.5 : 0.38, frictionStatic: 0.7, frictionAir: t.drag ?? 0.006, restitution: steel ? 0.05 : t.bounce ?? 0.32, slop: 0.4, sleepThreshold: 40 });
+    Object.assign(body, { friction: steel ? 0.5 : 0.38, frictionStatic: 0.7, frictionAir: t.drag ?? 0.006, restitution: steel ? 0.05 : t.bounce ?? 0.32, slop: 0.4, sleepThreshold: 90 });
     M.Body.setMass(body, (Math.PI / 4) * t.size * t.size * (steel ? 0.0045 : 0.001) * (t.weight || 1));
     t.off = { x: body.position.x, y: body.position.y };
     t.body = body; body.toy = t;
@@ -951,7 +968,7 @@ class Stage {
   }
   clear() { for (const t of [...this.toys]) this.remove(t); this.queue = []; }
   push(t, x, y, spin = 0) { if (!t.body) return; M.Sleeping.set(t.body, false); M.Body.setVelocity(t.body, { x: t.body.velocity.x + x, y: t.body.velocity.y + y }); M.Body.setAngularVelocity(t.body, t.body.angularVelocity + spin); this.stir(); }
-  rouse() { for (const t of this.toys) if (t.body && !t.asleep) M.Sleeping.set(t.body, false); this.stir(); }
+  rouse() { this.nudges = 0; for (const t of this.toys) if (t.body && !t.asleep) M.Sleeping.set(t.body, false); this.stir(); }
   shake() {
     this.rouse();
     for (const t of this.toys) if (t.body && !t.leaving) { const k = (t.kind === 'steel' ? 0.35 : 1); this.push(t, (Math.random() - 0.5) * 22 * k, -(8 + Math.random() * 15) * k, (Math.random() - 0.5) * 0.3 * k); }
@@ -998,23 +1015,24 @@ class Stage {
       // On a slow computer the limit rises after three seconds, so that the sharp picture comes soon.
       const late = this.lean ? Math.max(0, performance.now() - this.stirred - 3000) / 600 : 0;
       this.quiet = fastest < 0.35 + late && !this.drag && !this.queue.length ? this.quiet + ms : 0;
-      if (this.quiet > 350) for (const t of this.toys) if (!t.move) M.Sleeping.set(t.body, true);
+      if (this.quiet > 350 && !(this.nudges++ < 5 && this.hooks.tidy?.(this))) for (const t of this.toys) if (!t.move) M.Sleeping.set(t.body, true);
     }
   }
   awake() { return this.queue.length > 0 || !!this.drag || this.toys.some((t) => t.move || (t.body && !t.body.isSleeping)); }
   // Run ahead without drawing, for the still picture.
-  settle(seconds = 9) { for (let i = 0; i < seconds * 60 && (i < 5 || this.awake()); i++) this.step(1000 / 60); this.wake(); }
+  settle(seconds = 9) { for (let i = 0; i < seconds * 60 && (i < 5 || this.awake()); i++) this.step(1000 / 60); if (M) for (const t of this.toys) M.Sleeping.set(t.body, true); this.wake(); }
   stir() { this.stirred = performance.now(); this.wake(); }
-  wake() { if (!this.raf && this.visible && !document.hidden) { this.last = 0; this.raf = requestAnimationFrame((t) => this.frame(t)); } }
+  wake() { if (!this.raf && !this.opening && this.visible && !document.hidden) { this.last = 0; this.raf = requestAnimationFrame((t) => this.frame(t)); } }
   frame(now) {
     this.raf = 0;
     if (!this.visible || document.hidden) return;
+    if (this.painter.ok && this.painter.busy()) { this.raf = requestAnimationFrame((t) => this.frame(t)); return; }
     const start = performance.now(), tick = 1000 / 60, real = this.last ? now - this.last : 0;
-    this.last = now; this.born ??= now;
+    this.last = now;
     // A slow computer: first leave out the small shadows, then draw with fewer pixels, but only while things move.
-    // When all toys rest, one last picture is drawn with every pixel and the loop stops.
-    if (now - this.born > 1000) this.slow = real > 30 ? this.slow + real : Math.max(0, this.slow - real * 2);
-    if (this.slow > 130) { if (this.lean) this.quality = Math.max(this.lowest, this.quality * 0.75); this.lean = true; this.slow = 0; this.fast = -1; }
+    // Before the visitor touches anything it stays sharp. When all toys rest, one last picture is drawn with every pixel and the loop stops.
+    this.slow = real > 30 ? this.slow + real : Math.max(0, this.slow - real * 2);
+    if (this.slow > 130) { if (this.lean && this.touched) this.quality = Math.max(this.lowest, this.quality * 0.75); this.lean = true; this.slow = 0; this.fast = -1; }
     else if (real && this.fast >= 0) this.fast++;
     // Real time passes for the toys, also when pictures come slowly: small steps until they have caught up.
     this.lag = Math.min(this.lag + (real || tick), 450);
@@ -1034,13 +1052,32 @@ class Stage {
       if (t.pulse) { t.pulse *= 1 - ease(0.07); if (t.pulse < 0.02) t.pulse = 0; moving = true; }
     }
     if (this.painter.ok) {
-      this.painter.size(this.w, this.h, this.dpr * (act || (moving && this.lean) ? this.quality : 1)); this.painter.light = this.light;
+      this.painter.size(this.w, this.h, this.dpr * (this.touched && (act || (moving && this.lean)) ? this.quality : 1)); this.painter.light = this.light;
       if (this.hooks.draw(this.painter, this)) moving = true;
+      this.painter.mark();
     }
     this.placeTip();
     if (moving) { this.raf = requestAnimationFrame((t) => this.frame(t)); return; }
     if (this.fast > 40) { this.quality = 1; this.lean = false; }          // all of it was fast: full quality next time
     this.fast = 0;
+  }
+  // The first picture is the finished one, with every pixel. A fast computer may then say hello with a small movement.
+  async open(hello) {
+    const done = () => { this.opening = false; this.wake(); };
+    if (!this.painter.ok) { ready(); return done(); }
+    await Promise.race([document.fonts.load('20px "Bagel Fat One"', 'Sanjeev 0123'), new Promise((r) => setTimeout(r, 1200))]);
+    Painter.fontsReady = document.fonts.check('20px "Bagel Fat One"');
+    const picture = async () => {
+      const start = performance.now();
+      this.painter.size(this.w, this.h, this.dpr); this.hooks.draw(this.painter, this); this.painter.mark();
+      this.canvas.style.display = 'block';
+      do await new Promise((r) => { const id = setTimeout(r, 200); requestAnimationFrame(() => { clearTimeout(id); r(); }); }); while (this.painter.busy() && performance.now() - start < 2500);
+      return performance.now() - start;
+    };
+    await picture(); ready();
+    const pace = Math.min(await picture(), await picture());
+    if (pace > 30) { this.lean = true; this.quality = this.lowest; } else if (!this.still && !this.touched) hello();
+    done();
   }
   /* Drawing order: wall shadows, the bars, then every toy with its own near shadow. */
   paint(P, back, front) {
@@ -1186,11 +1223,13 @@ class Stage {
 }
 
 /* ---------- 8. Parts every page shares ---------- */
+// The site keeps a cover over the page until the first finished picture is there, or until it is clear that none comes.
+let told = false;
+function ready() { if (!told && parent !== self) parent.postMessage('gitlife:ready', '*'); told = true; }
+addEventListener('error', ready); setTimeout(ready, 5000);
 $('#updated').textContent = `Updated ${longDate(D.updated)}`;
-// Fonts arrive later than the first picture: print the names again when they are here.
-function whenFontsReady(run) {
-  Promise.race([document.fonts.load('20px "Bagel Fat One"', 'Sanjeev 0123'), new Promise((r) => setTimeout(r, 4000))]).then(() => { Painter.fontsReady = document.fonts.check('20px "Bagel Fat One"'); run(); });
-}
+// A slow font may arrive after the first picture: then the names are printed again.
+document.fonts.ready.then(() => { if (!Painter.fontsReady) Painter.fontsReady = document.fonts.check('20px "Bagel Fat One"'); });
 const linkOut = (href, text, cls = 'button') => el('a', { class: cls, href, target: '_blank', rel: 'noopener' }, text);
 // The shelf: small toys in a row. Each is a link (href) or a button (press).
 function buildShelf(root, items) {
@@ -1277,6 +1316,8 @@ let geo = null;                                        // where the box stands, 
 const stage = new Stage($('#stage'), {
   draw: (P, s) => { s.paint(P, drawBox, drawFront); return geo.shown !== geo.x0; },
   tap: (t) => openToy(t.kind === 'project' ? projectToy(t.project) : t),
+  // A toy that came to rest half behind the shelf or the words is pushed off its place.
+  tidy: (s) => { const high = s.toys.filter((t) => t.kind !== 'steel' && t.y - t.size * 0.5 < s.roofAt(t.x) + 8); s.quiet = 0; high.forEach((t) => s.push(t, t.x > s.w * 0.6 ? -9 : 9, 0, 0.1)); return high.length > 0; },
   tip: (t) => (t.kind === 'steel' ? [t.name, `${num(t.n)} contributions`] : [t.name, `${plural(t.n, 'commit')}, ${langName(t.project.lang)}`]),
 });
 if (!stage.painter.ok) { play.classList.add('nogl'); $('#how').textContent = 'This browser cannot draw the toys. All projects are listed below.'; }
@@ -1294,7 +1335,8 @@ function measure() {
   const x0 = front.x, x1 = front.x + front.w;
   // One rule for every object: volume follows the commits. The size is chosen so that the last year overfills the box.
   const inside = (x1 - x0 - 2 * wallW) * room - (wide ? (split - x0) * (words - top) : 0), units = YEARS.reduce((s, y) => s + D.priv[y] ** (2 / 3), 0) + D.projects.reduce((s, p) => s + p.n ** (2 / 3), 0);
-  const k = Math.min(Math.sqrt((inside * (phone && w < 600 ? 0.34 : wide ? 0.66 : 0.5)) / (0.785 * units)), (room * 0.8) / Math.cbrt(Math.max(...Object.values(D.priv))));
+  const heavy = Object.values(D.priv).sort((a, b) => b - a);        // the second steel ball stands under the words
+  const k = Math.min(wide ? ((front.y - words) * 0.88) / Math.cbrt(heavy[1] || 1) : Infinity, Math.sqrt((inside * (phone && w < 600 ? 0.34 : wide ? 0.66 : 0.5)) / (0.785 * units)), (room * 0.8) / Math.cbrt(heavy[0]));
   const acts = $('.acts'), key = (b, x, y) => ({ x: x + b.offsetLeft, y: y + b.offsetTop, w: b.offsetWidth, h: b.offsetHeight, b });
   geo = { front, wide, phone, top, split, words, wallW, wallH, left: x0, x0, x1, room, k, floor: front.y + 3, shown: x0, keys: [...$$('button', yearsRoot).filter((b) => b.offsetWidth).map((b) => key(b, front.x, front.y)), ...(wide ? $$('button', acts).filter((b) => !b.hidden).map((b) => key(b, acts.offsetLeft, acts.offsetTop)) : [])] };
   setBox();
@@ -1349,10 +1391,11 @@ function wanted() {
   list.forEach((t, i) => { t.size = base[i] * grow; t.named = t.kind === 'steel' ? t.size > 100 : canCarryName(t, t.size); });
   return list;
 }
-function fill({ empty = false } = {}) {
+// finished: run ahead to the settled pile, without showing how it falls.
+function fill({ empty = false, finished = stage.still } = {}) {
   setBox();
   const { x0, x1, wallW } = geo, want = new Map(wanted().map((t) => [t.key, t]));
-  stage.queue = [];
+  stage.queue = []; stage.nudges = 0;
   const kept = [];
   for (const t of [...stage.toys]) {
     const next = want.get(t.key);
@@ -1390,7 +1433,7 @@ function fill({ empty = false } = {}) {
     };
     if (!M) run(); else stage.queue.push({ at: start + (t.kind === 'steel' ? i * 60 : 260 + i * gap), run });
   });
-  if (stage.still) { if (M) { stage.settle(12); } else stage.stack(); }
+  if (finished) { if (M) stage.settle(12); else stage.stack(); for (const t of stage.toys) t.look = t.size; }
   stage.wake();
 }
 
@@ -1473,9 +1516,8 @@ $('#private-title').textContent = `${num(TOTAL_PRIVATE)} of my ${num(TOTAL)} con
 filterList(null);
 buildYears();
 buildShelf($('#shelf'), LANGS.map((l) => ({ ...langItem(l), press: () => choose(l.lang) })));
-measure(); buildScales();
-fill();
-whenFontsReady(() => { stage.wake(); buildScales(); });
+measure(); fill({ finished: true });
+stage.open(() => { for (const t of stage.toys) stage.push(t, 0, -(3 + Math.random() * 6) * (t.kind === 'steel' ? 0.4 : 1), (Math.random() - 0.5) * 0.06); }).then(buildScales);
 $('#shake').addEventListener('click', () => stage.shake());
 $('#commit').addEventListener('click', newCommit);
 let resizing = 0, was = `${innerWidth}`;
@@ -1483,7 +1525,7 @@ addEventListener('resize', () => {
   clearTimeout(resizing);
   resizing = setTimeout(() => {
     const now = `${innerWidth}`; if (now === was && TOUCH) return;       // the address bar of a phone moves: keep the pile
-    was = now; stage.clear(); measure(); fill(); buildScales(); if (state.lang) showProof();
+    was = now; stage.clear(); measure(); fill({ finished: true }); buildScales(); if (state.lang) showProof();
   }, 160);
 });
 </script>
