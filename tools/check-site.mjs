@@ -27,6 +27,7 @@ for (const file of files) {
     try { new Script(code, { filename: file }); } catch (error) { problems.push(`${file}: ${error.message}`); }
   }
   for (const [, link] of text.matchAll(/(?:href|src)="([\w-]+\.(?:html|js|css|webp|png|svg))(?:#[^"]*)?"/g)) if (!existsSync(new URL(link, SITE))) problems.push(`${file}: ${link} is missing`);
+  if (!text.includes('links.js')) problems.push(`${file}: links.js is missing, links to other sites would open in the same tab`);
   // Only these hosts may be loaded from, always with an exact version.
   for (const [, url] of text.matchAll(/(?:src|import)\s*(?:=|\()\s*["'](https:[^"']+)/g)) if (!/^https:\/\/cdn\.jsdelivr\.net\/npm\/(@[^/]+\/)?[^@/]+@\d+\.\d+\.\d+\//.test(url)) problems.push(`${file}: loads ${url}`);
 }
