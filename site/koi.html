@@ -76,6 +76,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 #water { position: absolute; inset: 0; width: 100%; height: 100%; }
 #rim { position: absolute; inset: 0; pointer-events: none; }
 #rim canvas { position: absolute; width: var(--d); height: var(--d); }
+#sky { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; }
 .side { grid-area: side; display: flex; flex-direction: column; gap: var(--s5); }
 .side, .time, .open, .skills { position: relative; pointer-events: none; }
 .sign, .pad, #proof button, #panel { pointer-events: auto; }
@@ -118,7 +119,7 @@ h1 { font-size: var(--t-title); text-wrap: balance; }
 
 /* ---- open water: the called shoal takes these places ---- */
 .open { grid-area: open; display: grid; }
-#proof { display: grid; grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr)); gap: var(--s2); }
+#proof { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--cols, 1), minmax(0, 300px)); grid-auto-rows: minmax(44px, 184px); place-content: center; gap: var(--s2); }
 #proof li { display: flex; align-items: flex-end; justify-content: center; min-width: 0; }
 #proof button { min-height: 44px; max-width: 100%; padding: var(--s1) var(--s4); border-radius: var(--slip); background: var(--leaf); color: var(--ink); font-size: var(--t-small); font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
 #proof button:hover { background: var(--leaf-light); }
@@ -182,6 +183,9 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
   .time .pad b { font: 700 var(--t-body) / 1.2 var(--font-body); }
   .time .pad small { display: none; }
   #play b { position: absolute; opacity: 0; }
+  #proof { position: static; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); grid-auto-rows: auto; gap: var(--s1) var(--s2); place-content: start normal; }
+  #proof li { align-items: center; justify-content: flex-start; padding-left: 68px; min-height: 44px; }
+  #proof button { padding-inline: var(--s2); text-align: left; }
 }
 @media (max-width: 639px) {
   .pond { grid: "sign" auto "open" minmax(504px, auto) "time" auto "skills" auto "extra" auto / minmax(0, 1fr); gap: var(--s4); padding-block: var(--s4) var(--s6); min-height: 0; }
@@ -193,9 +197,6 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
   .time { justify-content: space-between; }
   .skills { grid-template-columns: repeat(4, minmax(0, 88px)); gap: var(--s1); }
   .skills .koi { margin-top: calc(-1 * var(--s4)); }
-  #proof { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s1) var(--s2); align-content: start; }
-  #proof li { align-items: center; justify-content: flex-start; padding-left: 68px; min-height: 44px; }
-  #proof button { padding-inline: var(--s2); text-align: left; }
   #panel { position: fixed; inset: auto var(--s2) var(--s2); translate: none; width: auto; max-height: 86svh; overflow: auto; grid-template-columns: minmax(0, 1fr); gap: var(--s3); padding: var(--s6); }
   #panel .dish { height: 128px; min-height: 0; width: calc(100% - 48px); }
   .g-group li { grid-template-columns: 96px minmax(0, 1fr); }
@@ -233,6 +234,7 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
     </div>
     <div class="skills" id="skills" role="group" aria-label="Skills"></div>
     <p id="tag" hidden></p>
+    <canvas id="sky" aria-hidden="true" hidden></canvas>
   </section>
   <canvas id="bank" aria-hidden="true"></canvas>
   <section class="all" aria-labelledby="all-title">
@@ -740,6 +742,16 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
     }),
   );
 
+  function paintEyes(c) {
+    for (const side of [-1, 1]) {
+      c.fillStyle = '#fff4cf';
+      circle(c, 0.076, side * 0.07, 0.0135);
+      c.fillStyle = '#0d0a10';
+      circle(c, 0.075, side * 0.072, 0.0102);
+      c.fillStyle = '#ffffff';
+      circle(c, 0.071, side * 0.07, 0.0034);
+    }
+  }
   /* Body and tail, nose at (0, 0), length 1 */
   function paintBody(c, breed) {
     const rnd = G.random(breed.seed),
@@ -900,13 +912,8 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
       c.moveTo(0.022, side * 0.036);
       c.quadraticCurveTo(0.0, side * 0.06, 0.018, side * 0.082);
       c.stroke();
-      c.fillStyle = '#fff4cf';
-      circle(c, 0.076, side * 0.07, 0.0135);
-      c.fillStyle = '#0d0a10';
-      circle(c, 0.075, side * 0.072, 0.0102);
-      c.fillStyle = '#ffffff';
-      circle(c, 0.071, side * 0.07, 0.0034);
     }
+    paintEyes(c);
     // the fin on the back
     if (breed.seed !== 'vanishcam') {
       const back = new Path2D(),
@@ -1312,7 +1319,7 @@ float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32)
 float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f *= f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y); }
 float cloud(vec2 p) { return noise(p) * .55 + noise(p * 2.1 + 7.) * .3 + noise(p * 4.3 + 3.) * .15; }
 `;
-  /* One tile that repeats: the net of sunlight (r) and the slopes of small waves (g, b) */
+  /* One tile that repeats: the net of sunlight (r), the slopes of small waves (g, b) and clouds for the light of the sky (alpha) */
   const TILE =
     HEAD +
     `
@@ -1325,9 +1332,11 @@ float net(vec2 uv) {                        // bright lines between warped cells
   return .72 * exp(-e * e * 190.) + .28 * exp(-e * 5.5);
 }
 float wave(vec2 uv) { uv *= T; return sin(uv.x * 2. + sin(uv.y * 3.)) + sin(uv.y * 3. + 1.7 * sin(uv.x * 2.)) * .8 + sin(uv.x * 5. + uv.y * 4.) * .35 + sin(uv.y * 7. - uv.x * 3.) * .25; }
+float loop(vec2 p, float n) { vec2 i = floor(p), f = fract(p); f *= f * (3. - 2. * f); return mix(mix(hash(mod(i, n)), hash(mod(i + vec2(1, 0), n)), f.x), mix(hash(mod(i + vec2(0, 1), n)), hash(mod(i + 1., n)), f.x), f.y); }
 void main() {
   vec2 uv = gl_FragCoord.xy / 512.; float e = .004, h = wave(uv);
-  o = vec4(clamp(net(uv), 0., 1.), .5 + .012 * vec2(wave(uv + vec2(e, 0)) - h, wave(uv + vec2(0, e)) - h) / e / 6., 1);
+  float sky = loop(uv * 4., 4.) * .55 + loop(uv * 9. + 7., 9.) * .3 + loop(uv * 18. + 3., 18.) * .15;
+  o = vec4(clamp(net(uv), 0., 1.), .5 + .012 * vec2(wave(uv + vec2(e, 0)) - h, wave(uv + vec2(0, e)) - h) / e / 6., sky);
 }`;
   /* The bed: rounded stones at the rim, green depth in the middle. The alpha channel says how much sun falls there. */
   const BED =
@@ -1406,12 +1415,12 @@ out vec4 o;
 void main() {
   float z = max(vLook.x, 0.);
   if (uShade > 0.) { float a = texture(uSheet, vUv, 2.2 - z * 1.4).a * uShade * vLook.y; o = vec4(vec3(.0, .10, .085) * a, a); return; }
-  vec4 t = texture(uSheet, vUv, -.7 + z * z * 2.2);
+  vec4 t = texture(uSheet, vUv, -.7 + z * z * 2.2 + z * 1.5 * vLook.z);
   float across = clamp(vAcross.x / vAcross.y, -1., 1.), lit = dot(vSide, vec2(-.6, -.8)) * across;
   t.rgb *= 1.1 + lit * (.34 + .2 * vLook.z) - .1 * across * across;
   float wet = pow(max(0., 1. - abs(lit - .46) * 3.4), 3.);
   t.rgb += t.a * wet * mix(vec3(.30), vec3(.55, .42, .12) * dot(t.rgb, vec3(.6)), vLook.z);
-  float murk = .86 * pow(z, 1.25) * (1. - .42 * vLook.z);
+  float murk = .86 * pow(z, 1.25) * (1. + .12 * vLook.z);           // the deep is green, also for the gold carp
   murk = mix(murk, .84, vLook.w * .9);
   t.rgb = mix(t.rgb * mix(vec3(1), vec3(1.0, .80, .52), z * vLook.z), vec3(.02, .40, .33) * t.a, murk);
   o = t * vLook.y;
@@ -1434,16 +1443,16 @@ void main() { vec4 t = texture(uSheet, vUv); o = t * vec4(vTint.rgb * vTint.a, v
   const TOP =
     HEAD +
     `
-uniform sampler2D uScene, uTile, uRings, uBed; uniform vec2 uSize, uDrawn; uniform float uTime;
+uniform sampler2D uScene, uTile, uRings, uBed; uniform vec2 uSize, uDrawn; uniform float uTime, uFine;
 void main() {
   vec2 uv = gl_FragCoord.xy / uDrawn, p = vec2(uv.x, 1. - uv.y) * uSize;
-  vec2 ring = texture(uRings, vec2(uv.x, 1. - uv.y)).xy;
+  vec2 ring = texture(uRings, vec2(uv.x, 1. - uv.y)).xy; ring *= 5. / (1. + 7. * length(ring)); // small rings show, large ones do not tear the picture
   vec3 a = texture(uTile, p / 560. + uTime * vec2(.010, .006)).rgb, b = texture(uTile, p.yx / 430. + vec2(.37, .11) - uTime * vec2(.007, .011)).rgb;
-  vec2 small = a.gb + b.bg - 1., bend = ring * 34. + small * 7.;
+  vec2 small = a.gb + b.bg - 1., bend = ring * 24. + small * 7.;
   vec2 at = clamp((p + bend) / uSize, 0., 1.);
   vec2 e = 1. / uDrawn; at.y = 1. - at.y;
   vec3 c = texture(uScene, at).rgb;
-  c += (c * 4. - texture(uScene, at + vec2(e.x, 0)).rgb - texture(uScene, at - vec2(e.x, 0)).rgb - texture(uScene, at + vec2(0, e.y)).rgb - texture(uScene, at - vec2(0, e.y)).rgb) * .16; // bending blurs a little, this brings the edge back
+  if (uFine > 0.) c += (c * 4. - texture(uScene, at + vec2(e.x, 0)).rgb - texture(uScene, at - vec2(e.x, 0)).rgb - texture(uScene, at + vec2(0, e.y)).rgb - texture(uScene, at - vec2(0, e.y)).rgb) * .16; // bending blurs a little, this brings the edge back
   float sun = texture(uBed, at).a;
   vec2 q = p + bend * 2.5;
   float one = texture(uTile, q / 520. + uTime * vec2(-.010, .007)).r, two = texture(uTile, q.yx / 690. + uTime * vec2(.008, .006) + .4).r;
@@ -1452,10 +1461,10 @@ void main() {
   c += vec3(.30, .52, .36) * net * net * sun * .16;
   vec2 slope = ring * 1.7 + small * .35;
   float face = dot(slope, vec2(-.6, -.8));
-  c *= 1. + clamp(face * 1.15, -.42, .6);
-  float glint = smoothstep(.34, .8, face ) * .75 + pow(max(0., face * 1.5 + one * .1), 6.) * .5;
+  c *= 1. + clamp(face * 1.15, -.42, .38);
+  float glint = smoothstep(.34, .6, face) * (1. - .85 * smoothstep(.55, .8, face)) * .5 + pow(max(0., min(face, .6) * 1.5 + one * .1), 6.) * .5; // a bright line along each ring
   c += vec3(.93, 1., .95) * min(glint, .8);
-  float sky = cloud(p / vec2(420., 300.) + uTime * .015 + small * .8);
+  float sky = texture(uTile, p / vec2(1680., 1200.) + uTime * .004 + small * .2).a;
   c += vec3(.62, .95, .86) * smoothstep(.56, .82, sky) * .13 * (1.15 - uv.x * .5) * uv.y;
   o = vec4(c, 1);
 }`;
@@ -1641,8 +1650,8 @@ void main() {
         use('bit', { uSize, uSheet: 0 });
         gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, list.length);
       };
-      /* one picture. koi and gold are { data, count }, below and above are lists of bits */
-      function paint({ w, h, time, koi, gold, below, above, slopes }) {
+      /* one picture. koi and gold are { data, count }, below and above are lists of bits, fine is off on a slow computer */
+      function paint({ w, h, time, koi, gold, below, above, slopes, fine }) {
         if (gl.isContextLost()) return;
         const W = water.width,
           H = water.height,
@@ -1685,7 +1694,7 @@ void main() {
         bind(1, tex.tile.tex);
         bind(2, tex.rings);
         bind(3, tex.bed.tex);
-        use('top', { uScene: 0, uTile: 1, uRings: 2, uBed: 3, uSize, uDrawn: [W, H], uTime: time });
+        use('top', { uScene: 0, uTile: 1, uRings: 2, uBed: 3, uSize, uDrawn: [W, H], uTime: time, uFine: fine ? 1 : 0 });
         full();
         gl.enable(gl.BLEND);
         bind(0, tex.sheet);
@@ -1723,6 +1732,8 @@ void main() {
     rest: 0,
     chew: 0,
     sunk: 0,
+    toss: null,
+    fear: 0,
     bonus: 0,
     odd: rnd() * 100,
     ...more,
@@ -1737,8 +1748,24 @@ void main() {
     f.level = 0.56 + rnd() * 0.16;
     return f;
   });
-  const state = { year: G.now, lang: null, open: null, playing: 0 };
-  const world = { w: 0, h: 0, k: 1, box: { x: 0, y: 0, w: 1, h: 1 }, time: 20, awake: 0, idle: 0, food: [], drops: [], petals: [], pads: [] };
+  const state = { year: G.now, lang: null, open: null, risen: false, playing: 0 };
+  // clock counts true seconds, time counts the seconds the fish have lived: on a slow computer that is less
+  const world = {
+    w: 0,
+    h: 0,
+    k: 1,
+    box: { x: 0, y: 0, w: 1, h: 1 },
+    shore: 0,
+    danger: { x: 0, y: 0 },
+    clock: 0,
+    time: 20,
+    awake: 0,
+    idle: 0,
+    food: [],
+    drops: [],
+    petals: [],
+    pads: [],
+  };
 
   /* ---- the picture sheet: every koi painted once, at the size it needs ---- */
   const BITS = {}; // places of the small pictures in the sheet
@@ -1793,9 +1820,7 @@ void main() {
       c.restore();
       f.cut = [...uv(body), ...uv(fin)];
     }
-    gold.forEach((f) => {
-      f.cut = all[0].cut;
-    });
+    for (const f of [...gold, leap.carp]) f.cut = all[0].cut;
     for (const [name, r] of small) {
       c.save();
       c.translate(r.x, r.y);
@@ -1870,24 +1895,29 @@ void main() {
     rings.data = new Float32Array(rings.w * rings.h * 2);
   }
   function push(x, y, power, wide = 14) {
-    const { w, h, cell, now } = rings,
+    const { w, h, cell, now, old } = rings,
       r = Math.max(1.3, wide / cell),
       cx = x / cell,
       cy = y / cell;
     for (let j = Math.max(1, Math.floor(cy - r * 2)); j < Math.min(h - 1, cy + r * 2); j++)
-      for (let i = Math.max(1, Math.floor(cx - r * 2)); i < Math.min(w - 1, cx + r * 2); i++)
-        now[j * w + i] -= power * Math.exp(-((i - cx) ** 2 + (j - cy) ** 2) / (r * r));
+      for (let i = Math.max(1, Math.floor(cx - r * 2)); i < Math.min(w - 1, cx + r * 2); i++) {
+        const dent = power * Math.exp(-((i - cx) ** 2 + (j - cy) ** 2) / (r * r));
+        now[j * w + i] -= dent;
+        old[j * w + i] -= dent;
+      }
     rings.loud = Math.max(rings.loud, Math.abs(power));
   }
   function stepRings() {
     if (rings.loud < 0.004) return;
-    const { w, h, now, old } = rings;
+    const { w, h, now, old } = rings,
+      hold = stage?.slow && !world.food.length && !leap.on ? 0.93 : 0.982; // a slow computer needs calm water for the picture that stays
     let most = 0;
     for (let j = 1; j < h - 1; j++)
       for (let i = j * w + 1, end = j * w + w - 1; i < end; i++) {
-        const v = (now[i] * 2 - old[i] + (now[i - 1] + now[i + 1] + now[i - w] + now[i + w] - now[i] * 4) * 0.38) * 0.982;
+        const v = (now[i] * 2 - old[i] + (now[i - 1] + now[i + 1] + now[i - w] + now[i + w] - now[i] * 4) * 0.38) * hold;
         old[i] = v;
         if (v > most) most = v;
+        else if (-v > most) most = -v;
       }
     rings.now = old;
     rings.old = now;
@@ -1943,6 +1973,22 @@ void main() {
       }
       return;
     }
+    if (f.toss) {
+      // thrown out of the water by the giant carp
+      f.toss.up -= 6.5 * dt;
+      f.z -= f.toss.up * dt;
+      f.x = clamp(f.x + f.toss.x * dt, 30, world.w - 30);
+      f.y = clamp(f.y + f.toss.y * dt, 30, world.h - 30);
+      f.a += f.toss.spin * dt;
+      f.beat += dt * 16;
+      f.swing = 1.7;
+      if (f.z >= 0) {
+        f.toss = null;
+        f.z = 0.02;
+        splash(f.x, f.y, 0.4 + f.len / 300);
+      }
+      return;
+    }
     f.z += (f.depth - f.z) * Math.min(1, dt * (f.home ? 2.4 : 1.1));
     f.sunk += ((state.lang && !f.home ? 1 : 0) - f.sunk) * Math.min(1, dt * 1.6);
 
@@ -1955,8 +2001,17 @@ void main() {
       most,
       quick = 3.2; // where to, how fast, how sharp a turn
     const nose = [f.x + Math.cos(f.a) * L * 0.36, f.y + Math.sin(f.a) * L * 0.36];
-    const food = f.gold || f.z > 0.6 ? null : bestFood(f, nose);
-    if (food) {
+    const food = f.gold || f.z > 0.6 || f.fear > 0 ? null : bestFood(f, nose);
+    if (f.fear > 0) {
+      // away from here, each in a direction of its own
+      f.fear -= dt;
+      const way = Math.atan2(f.y - world.danger.y, f.x - world.danger.x) + ((f.odd % 1) - 0.5) * 1.4;
+      tx = Math.cos(way);
+      ty = Math.sin(way);
+      speed = 420;
+      most = 7;
+      quick = 5;
+    } else if (food) {
       const dx = food.x - nose[0],
         dy = food.y - nose[1],
         d = Math.hypot(dx, dy);
@@ -2018,6 +2073,7 @@ void main() {
       most = (f.gold ? 0.3 : 0.95) * (120 / L0) ** 0.3;
       quick = f.gold ? 0.7 : 1.1;
       if (f.rest > 0) speed *= 1.6;
+      if (f.gold) giveWay(f, Math.min(1, dt * 0.9));
       let mx = 0,
         my = 0,
         ax = 0,
@@ -2046,14 +2102,13 @@ void main() {
         tx += (mx / n / 210) * 0.45 + (ax / n) * 0.8;
         ty += (my / n / 210) * 0.45 + (ay / n) * 0.8;
       }
-      const b = world.box,
-        inX = f.x < b.x ? 1 : f.x > b.x + b.w ? -1 : 0,
-        inY = f.y < b.y ? 1 : f.y > b.y + b.h ? -1 : 0,
-        pull = f.gold ? 0.12 : 0.4;
-      tx += inX * pull;
-      ty += inY * pull;
+      if (!f.gold) {
+        const b = world.box;
+        tx += (f.x < b.x ? 1 : f.x > b.x + b.w ? -1 : 0) * 0.4;
+        ty += (f.y < b.y ? 1 : f.y > b.y + b.h ? -1 : 0) * 0.4;
+      }
     }
-    const m = 34 + L * 0.42; // keep away from the edge
+    const m = f.gold ? L * 0.3 : 34 + L * 0.42; // keep away from the edge, the gold carp may swim under it
     if (!f.home) {
       if (f.x < m) tx += (1 - f.x / m) * 3;
       if (f.x > world.w - m) tx -= (1 - (world.w - f.x) / m) * 3;
@@ -2064,7 +2119,7 @@ void main() {
     const want = clamp(wrap(Math.atan2(ty, tx) - f.a) * quick, -most, most) * (f.home && speed === 0 ? 0 : 1);
     f.turn += (want - f.turn) * Math.min(1, dt * (food ? 9 : 4));
     f.a = wrap(f.a + f.turn * dt);
-    f.v += (speed - f.v) * Math.min(1, dt * (food || f.home ? 4 : 1.2));
+    f.v += (speed - f.v) * Math.min(1, dt * (food || f.home || f.fear > 0 ? 4 : 1.2));
     f.x += Math.cos(f.a) * f.v * dt;
     f.y += Math.sin(f.a) * f.v * dt;
     f.bend += (clamp((f.turn * L * 0.75) / Math.max(f.v, 34), -1.15, 1.15) - f.bend) * Math.min(1, dt * 5);
@@ -2072,7 +2127,36 @@ void main() {
     f.swing += (0.5 + clamp(f.v / L0, 0, 1.6) * 0.8 - f.swing) * Math.min(1, dt * 4);
     f.fin += (clamp(1.02 - (f.v / L0) * 0.7, 0.34, 0.95) - f.fin) * Math.min(1, dt * 4);
     f.rest = Math.max(0, f.rest - dt);
-    if (!f.gold && f.z < 0.2 && f.v > 130 && rnd() < dt * 9) push(nose[0], nose[1], 0.05 + f.v / 6000, 9);
+    if (!f.gold && f.z < 0.2 && f.v > 130 && rnd() < dt * 9) push(nose[0], nose[1], 0.02 + f.v / 14000, 9);
+  }
+  /* The gold carp are long and many. Three points along each body push the others aside, so that they never lie in a heap. */
+  const RIBS = [0.27, -0.05, -0.38];
+  function giveWay(f, k) {
+    let px = 0,
+      py = 0,
+      turn = 0;
+    const cos = Math.cos(f.a),
+      sin = Math.sin(f.a);
+    for (const g of gold) {
+      if (g === f || !g.here || Math.hypot(g.x - f.x, g.y - f.y) > f.long + g.long) continue;
+      const near = (f.long + g.long) * 0.18;
+      for (const i of RIBS)
+        for (const j of RIBS) {
+          const dx = f.x + cos * f.long * i - g.x - Math.cos(g.a) * g.long * j,
+            dy = f.y + sin * f.long * i - g.y - Math.sin(g.a) * g.long * j,
+            d = Math.hypot(dx, dy) + 0.01;
+          if (d > near) continue;
+          const by = (near - d) / d;
+          px += dx * by;
+          py += dy * by;
+          turn += (cos * dy * by - sin * dx * by) * i;
+        }
+    }
+    const m = f.long * 0.2;
+    if (f.y < world.shore + m) py += world.shore + m - f.y; // nobody sees them under the title
+    f.x = clamp(f.x + px * k * 0.5, m, world.w - m);
+    f.y = clamp(f.y + py * k * 0.5, m, world.h - m);
+    f.a += clamp((turn / Math.max(60, f.long)) * k, -0.1, 0.1);
   }
   function bestFood(f, nose) {
     if (f.rest > 0) return null;
@@ -2092,7 +2176,7 @@ void main() {
     f.chew = 0.3;
     food.left--;
     f.bites++;
-    push(nose[0], nose[1], 0.22, 10);
+    push(nose[0], nose[1], 0.1, 10);
     for (let i = 0; i < 2; i++) spray(nose[0], nose[1], 60);
     if (food.only) {
       f.bonus++;
@@ -2117,7 +2201,7 @@ void main() {
     // open water, as far from the others as a few tries can find
     let best = [0, 0],
       most = -1e9;
-    const b = world.box;
+    const b = f.gold ? { x: 0, y: world.shore, w: world.w, h: world.h - world.shore } : world.box;
     for (let i = 0; i < 16; i++) {
       const x = b.x + b.w * (0.06 + rnd() * 0.88),
         y = b.y + b.h * (0.08 + rnd() * 0.84);
@@ -2130,6 +2214,8 @@ void main() {
     }
     return best;
   }
+  // Seconds until a pellet sinks. A slow computer has to rest soon to be sharp again, so there the meal is short.
+  const stays = (c) => Math.min(14 - c.age, (stage?.slow && !c.only ? 2.4 : 14) - (world.clock - c.born));
   function step(dt) {
     world.time += dt;
     stepRings();
@@ -2151,7 +2237,15 @@ void main() {
       c.x += c.vx * dt;
       c.y += c.vy * dt;
     }
-    world.food = world.food.filter((c) => c.left > 0 && c.age < 16);
+    const fed = world.food.length;
+    world.food = world.food.filter((c) => c.left > 0 && stays(c) > 0);
+    if (fed && !world.food.length) {
+      // the meal is over: they swim apart before the pond rests, on a slow computer in a hurry
+      world.awake = Math.max(world.awake, stage?.slow ? 0.9 : 3.5);
+      Object.assign(world.danger, { x: meal.x, y: meal.y });
+      if (stage?.slow && !state.lang) for (const f of koi) if (Math.hypot(f.x - meal.x, f.y - meal.y) < 320) f.fear = 0.5 + (f.odd % 0.6);
+    }
+    if (leap.on) fly(dt);
     for (const d of world.drops) {
       d.age += dt;
       d.x += d.vx * dt;
@@ -2213,7 +2307,7 @@ void main() {
         f.due = (spread * f.i) / gold.length;
       }
       f.here = n > 0;
-      f.depth = f.level + (state.lang ? 0.25 : 0);
+      f.depth = state.risen ? 0.2 : f.level + (state.lang ? 0.25 : 0); // asked about, they come up
     }
     world.food = world.food.filter((c) => !c.only || c.only.here);
     if (G.calm.matches) {
@@ -2226,11 +2320,11 @@ void main() {
     const li = proof.querySelector(`[data-koi="${CSS.escape(f.p.id)}"]`),
       p = pond.getBoundingClientRect(),
       b = li.getBoundingClientRect(),
-      small = world.w < 640;
+      beside = world.w < 900; // on small screens the name stands beside the koi
     const longest = Math.max(...koi.filter((g) => g.here && g.p.lang === state.lang).map((g) => sizeOf(g.n + g.bonus * 6)));
-    const fit = small ? 64 / longest : Math.min(world.k * 1.35, (b.width * 0.94) / longest, (b.height - 40) / (longest * 0.46));
+    const fit = beside ? 64 / longest : Math.min(world.k * 1.7, (b.width * 0.94) / longest, (b.height - 40) / (longest * 0.46));
     f.long = (0.5 * longest + 0.5 * sizeOf(f.n + f.bonus * 6)) * fit; // closer in size than in the pond: here the patterns count
-    return small
+    return beside
       ? { x: b.left - p.left + 25, y: b.top - p.top + b.height / 2, a: Math.PI }
       : { x: b.left - p.left + b.width / 2 - f.long * 0.14, y: b.top - p.top + (b.height - 40) / 2, a: Math.PI };
   };
@@ -2341,7 +2435,7 @@ void main() {
       [0.42, 0.62, 0.8],
       [0.72, 0.5, 0.86],
     ])
-      for (let x = -20; x < w + 40; ) {
+      for (let x = -20; x < w + 40;) {
         const rx = h * size * (0.42 + r() * 0.5),
           ry = h * size * (0.3 + r() * 0.12),
           cy = h * (y + (r() - 0.5) * 0.1),
@@ -2394,6 +2488,7 @@ void main() {
     const p = pond.getBoundingClientRect(),
       o = openBox.getBoundingClientRect();
     world.box = { x: o.left - p.left, y: o.top - p.top, w: o.width, h: o.height };
+    world.shore = world.w < 640 ? world.box.y : 0; // on a phone the title covers the whole top of the pond
     world.pads = [...document.querySelectorAll('.pad, #rim canvas, .sign > canvas')].map((el) => {
       const b = el.getBoundingClientRect();
       return { el, x: b.left - p.left + b.width / 2, y: b.top - p.top + b.height / 2, w: b.width, h: b.height };
@@ -2431,6 +2526,7 @@ void main() {
           f.len = f.long;
           f.z = f.depth;
         }
+      for (let i = 0; i < 160; i++) for (const f of gold) if (f.here) giveWay(f, 0.4);
       world.petals = Array.from({ length: w < 640 ? 9 : 20 }, () => ({
         x: rnd() * w,
         y: rnd() * h,
@@ -2447,7 +2543,7 @@ void main() {
     jump(1.5);
   }
 
-  const pack = { koi: new Float32Array(koi.length * (render?.FLOATS || 0)), gold: new Float32Array(gold.length * (render?.FLOATS || 0)) };
+  const pack = { koi: new Float32Array(koi.length * (render?.FLOATS || 0)), gold: new Float32Array((gold.length + 1) * (render?.FLOATS || 0)) };
   function packed(name, shoal) {
     const data = pack[name],
       seen = shoal.filter((f) => f.see > 0.01 && f.due <= 0).sort((a, b) => b.z - a.z);
@@ -2464,7 +2560,7 @@ void main() {
   const bit = (name, x, y, w, h, tint, turn = 0) => [x, y, w, h, ...BITS[name], ...tint, turn];
   const DARK = [0.0, 0.1, 0.08],
     PLAIN = [1, 1, 1];
-  function picture(w, h) {
+  function picture(w, h, fine = true) {
     const below = [],
       above = [];
     for (const p of world.pads) below.push(bit('disc', p.x + 20, p.y + 34, p.w * 1.12, p.h * 1.12, [...DARK, 0.55]));
@@ -2476,25 +2572,37 @@ void main() {
       const size = (c.only ? 17 : 11) * (1 + c.air * 3),
         y = c.y - c.air * 260;
       below.push(bit('disc', c.x + 8, c.y + 13, 15, 15, [...DARK, 0.4]));
-      above.push(bit('pellet', c.x, y, size, size, [...PLAIN, clamp((16 - c.age) / 2, 0, 1)]));
+      above.push(bit('pellet', c.x, y, size, size, [...PLAIN, clamp(stays(c) / 0.8, 0, 1)]));
     }
     for (const d of world.drops) {
       const t = d.age / d.life;
       above.push(bit('drop', d.x, d.y - Math.sin(t * Math.PI) * 22, d.size, d.size, [...PLAIN, 1 - t * t]));
     }
-    render.paint({ w, h, time: world.time, koi: packed('koi', koi), gold: packed('gold', gold), below, above, slopes: slopes() });
+    render.paint({
+      w,
+      h,
+      time: world.time,
+      koi: packed('koi', koi),
+      gold: packed('gold', leap.on ? [...gold, leap.carp] : gold),
+      below,
+      above,
+      slopes: slopes(),
+      fine,
+    });
+    if (leap.on) paintLeap();
+    const rock = leap.on ? 3 : 1;
     for (const { el, x, y } of world.pads) {
       // the leaves ride on the rings
       const [up, sx] = rings.loud ? heightAt(x, y) : [0, 0],
         move =
           Math.abs(up) + Math.abs(sx) > 0.02 && !G.calm.matches
-            ? `translate(0, ${clamp(up * 7, -5, 5).toFixed(1)}px) rotate(${clamp(sx * 4, -2, 2).toFixed(2)}deg)`
+            ? `translate(0, ${clamp(up * 7, -5 * rock, 5 * rock).toFixed(1)}px) rotate(${clamp(sx * 4, -2 * rock, 2 * rock).toFixed(2)}deg)`
             : '';
       if (el.style.transform !== move) el.style.transform = move;
     }
     placeTag();
   }
-  const busy = () => world.awake > 0 || world.food.length > 0 || rings.loud > 0.02 || state.playing > 0;
+  const busy = (lite) => world.awake > 0 || world.food.length > 0 || leap.on || state.playing > 0 || (!lite && rings.loud > 0.02); // a slow computer does not wait for the last ring
   const stage =
     gl &&
     G.stage(water, {
@@ -2508,7 +2616,8 @@ void main() {
           picture(w, h);
           return false;
         }
-        const active = lite ? world.awake > 0 || state.playing > 0 : busy(); // a slow computer rests sooner
+        world.clock += dt;
+        const active = busy(lite);
         if (active) world.idle = 0;
         else world.idle += dt;
         const pace = active ? 1 : clamp((11 - world.idle) / 2, 0, 1); // nobody plays: the koi come to rest
@@ -2517,7 +2626,9 @@ void main() {
         const steps = clamp(Math.ceil(dt * 60 - 0.2), 1, 5),
           one = Math.min(1 / 30, dt / steps) * pace;
         for (let i = 0; i < steps; i++) step(one);
-        picture(w, h);
+        const lost = dt - steps * one; // on a very slow computer the pond falls behind, the jump still keeps true time
+        if (lost > 0.03) for (let i = 0; i < 4 && leap.on; i++) fly(lost / 4);
+        picture(w, h, !lite);
         return active || 'idle';
       },
     });
@@ -2534,6 +2645,9 @@ void main() {
     return [e.clientX - b.left, e.clientY - b.top];
   };
   function feed(x, y, count = 9) {
+    if (!label.until) unlabel();
+    Object.assign(meal, { x, y, until: performance.now() + 2500 });
+    if (count > 3) feast(x, y);
     const room = Math.max(0, 54 - world.food.length);
     for (let i = 0; i < Math.min(count, room); i++) {
       const a = rnd() * 6.28,
@@ -2545,11 +2659,12 @@ void main() {
         vy: Math.sin(a) * 14,
         left: 7,
         age: 0,
+        born: world.clock,
         air: 0.1 + rnd() * 0.3,
         odd: rnd(),
       });
     }
-    if (G.calm.matches) jump(1.4);
+    if (G.calm.matches) jump(state.lang ? 15 : 1.4); // a called shoal eats up and is back at its names
     wake(3.2);
   }
   function koiAt(x, y) {
@@ -2567,17 +2682,33 @@ void main() {
     return found;
   }
   const goldAt = (x, y) =>
-    gold.some((f) => {
+    gold.find((f) => {
       const dx = x - f.x,
         dy = y - f.y,
         s = 0.36 - (dx * Math.cos(f.a) + dy * Math.sin(f.a)) / f.len;
       return f.see > 0.5 && s > 0 && s < 0.9 && Math.abs(dy * Math.cos(f.a) - dx * Math.sin(f.a)) < half(s) * f.len;
     });
-  const label = { of: null, text: '', at: null, until: 0 };
-  const about = (f) => `${f.p.name}, ${G.many(f.n, 'commit')}`;
+  const about = (f) => (f.gold ? 'Gold carp: private work' : `${f.p.name}, ${G.many(f.n, 'commit')}`);
+  /* The label belongs to one fish and swims with it: until a moment, or as long as the mouse is over that fish */
+  const label = { of: null, text: '', until: 0 };
+  const unlabel = () => {
+    Object.assign(label, { of: null, until: 0 });
+    pond.style.cursor = '';
+  };
+  // In the middle of a fresh meal every click is more food, everywhere else it is for the fish under it
+  const meal = { x: 0, y: 0, until: 0 };
+  const fishAt = (x, y) => (performance.now() < meal.until && Math.hypot(x - meal.x, y - meal.y) < 190 ? null : koiAt(x, y));
+  function hover() {
+    // the fish move, so this is asked again for every picture
+    if (label.until || !over) return;
+    const f = hand || leap.on ? null : fishAt(...over) || (state.lang ? null : goldAt(...over)) || null;
+    label.of = f;
+    if (f) label.text = about(f);
+    pond.style.cursor = f && !f.gold ? 'pointer' : '';
+  }
   /* While nobody points at the pond, the longest koi are introduced one after the other */
   const introduced = () => {
-    if (state.lang || state.open || state.playing || world.food.length) return null;
+    if (state.lang || state.open || state.playing || leap.on || world.food.length) return null;
     const b = world.box,
       seen = koi
         .filter((f) => f.see === 1 && f.x > b.x + 60 && f.x < b.x + b.w - 60 && f.y > b.y + 50 && f.y < b.y + b.h - 10)
@@ -2590,25 +2721,28 @@ void main() {
       : null;
   };
   function placeTag() {
-    if (label.until && performance.now() > label.until) Object.assign(label, { of: null, at: null, until: 0 });
-    const guide = label.of || label.at || last ? null : introduced(),
+    if (label.until && performance.now() > label.until) unlabel();
+    hover();
+    const guide = label.of || last ? null : introduced(),
       of = label.of || guide,
       text = guide ? about(guide) : label.text;
-    const at = of ? [of.x, of.y - of.len * 0.1 - 58] : label.at;
-    tag.hidden = !at;
-    if (!at) return;
+    tag.hidden = !of;
+    if (!of) return;
     if (tag.textContent !== text) tag.textContent = text;
-    tag.style.transform = `translate(${clamp(at[0] - tag.offsetWidth / 2, 8, world.w - tag.offsetWidth - 8).toFixed(1)}px, ${clamp(at[1], 8, world.h - 60).toFixed(1)}px)`;
+    tag.style.transform = `translate(${clamp(of.x - tag.offsetWidth / 2, 8, world.w - tag.offsetWidth - 8).toFixed(1)}px, ${clamp(of.y - of.len * 0.1 - 58, 8, world.h - 60).toFixed(1)}px)`;
   }
   const free = (e) => !e.target.closest('button, a, .sign, #panel'); // not on a control
-  let hand = null,
-    last = null;
+  let hand = null, // the finger or mouse button that is down
+    last = null, // where the pointer was
+    over = null; // where the mouse points at open water, forgotten after a click until it moves again
   pond.addEventListener('pointerdown', (e) => {
     if (!free(e) || e.button > 0) return;
     const [x, y] = point(e),
-      f = world.food.length ? null : koiAt(x, y);
+      f = fishAt(x, y);
+    over = null;
+    unlabel();
     hand = { x, y, id: e.pointerId, koi: f, gone: 0, mouse: e.pointerType === 'mouse' };
-    push(x, y, 0.5, 14);
+    push(x, y, 0.9, 20);
     wake();
     if (hand.mouse && !f) {
       feed(x, y);
@@ -2622,7 +2756,7 @@ void main() {
     const far = Math.hypot(x - before[0], y - before[1]);
     if (far > 2)
       for (let i = 1, n = Math.min(4, Math.ceil(far / 24)); i <= n; i++)
-        push(before[0] + ((x - before[0]) * i) / n, before[1] + ((y - before[1]) * i) / n, clamp(far / 260, 0.03, 0.16), 11);
+        push(before[0] + ((x - before[0]) * i) / n, before[1] + ((y - before[1]) * i) / n, clamp(far / 120, 0.08, 0.36), 15);
     if (hand && e.pointerId === hand.id) {
       hand.gone += far;
       hand.since = (hand.since || 0) + far;
@@ -2634,11 +2768,8 @@ void main() {
       } // moving on: a line of food
     }
     if (e.pointerType === 'mouse') {
-      const f = free(e) && !world.food.length && !hand ? koiAt(x, y) : null,
-        deep = !f && free(e) && !world.food.length && !hand && !state.lang && goldAt(x, y);
-      if (f) Object.assign(label, { of: f, at: null, until: 0, text: about(f) });
-      else if (!label.until) Object.assign(label, { of: null, at: deep ? [x, y - 60] : null, text: 'Gold carp: private work' });
-      pond.style.cursor = f ? 'pointer' : '';
+      over = free(e) ? [x, y] : null;
+      if (!over && !label.until) unlabel();
       if (G.calm.matches) placeTag();
     }
     if (far && !G.calm.matches) wake();
@@ -2653,8 +2784,8 @@ void main() {
     hand = null;
   });
   pond.addEventListener('pointerleave', () => {
-    last = null;
-    if (!label.until) Object.assign(label, { of: null, at: null });
+    last = over = null;
+    if (!label.until) unlabel();
   });
   addEventListener(
     'scroll',
@@ -2668,6 +2799,477 @@ void main() {
     feed(b.x + b.w * (0.3 + rnd() * 0.4), b.y + b.h * (0.35 + rnd() * 0.3), 12);
   });
 
+  /* ================= the stunt: a giant gold carp jumps out of the pond, over leaves and buttons, and back in ================= */
+
+  const sky = $('#sky'),
+    air = sky.getContext('2d');
+  const AIRTIME = 1.75, // seconds from the first splash to the second
+    COME = 1.3, // seconds it swims up before that
+    SLICES = 64;
+  const leap = {
+    on: false,
+    t: 0,
+    from: { x: 0, y: 0 }, // where it leaves the water
+    to: { x: 0, y: 0 }, // where it falls back
+    eye: { x: 0, y: 0, z: 1 }, // the visitor looks down from here
+    high: 0,
+    long: 0,
+    wet: [], // drops in the air: x, y, z and their speed
+    foam: [], // white water that spreads from both splashes
+    glass: [], // drops that hit the visitor
+    crowns: 0,
+    rested: 0,
+    carp: swimmer({ breed: GOLD, gold: true, see: 0, swing: 1.1 }),
+    art: null,
+  };
+  // the way of its nose: u = 0 out of the water, u = 1 back in. Under water the same curve goes on.
+  const arc = (u) => ({
+    x: leap.from.x + (leap.to.x - leap.from.x) * u,
+    y: leap.from.y + (leap.to.y - leap.from.y) * u,
+    z: 4 * leap.high * u * (1 - u),
+  });
+  const seen = ({ x, y, z }) => {
+    const k = leap.eye.z / Math.max(leap.eye.z * 0.3, leap.eye.z - z);
+    return { x: leap.eye.x + (x - leap.eye.x) * k, y: leap.eye.y + (y - leap.eye.y) * k, z, k };
+  };
+
+  /* The pictures of the giant, painted when it is needed for the first time */
+  function leapArt() {
+    const S = 1300;
+    const sheet = (w, h, paint) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      paint(canvas.getContext('2d'));
+      return canvas;
+    };
+    const body = sheet(S, S * 0.4, (c) => {
+      c.translate(0, S * 0.2);
+      c.scale(S, S);
+      paintBody(c, GOLD);
+      c.globalCompositeOperation = 'source-atop';
+      // round and wet: bright on the side of the light, warm shade on the other
+      const g = c.createLinearGradient(0, -0.125, 0, 0.125);
+      g.addColorStop(0, '#fff3b000');
+      g.addColorStop(0.2, '#fff6c8a8');
+      g.addColorStop(0.42, '#ffe98a30');
+      g.addColorStop(0.62, '#a8480000');
+      g.addColorStop(1, '#7c2c00b8');
+      c.fillStyle = g;
+      c.fillRect(0, -0.2, 1, 0.4);
+      c.lineCap = c.lineJoin = 'round';
+      c.strokeStyle = '#ffffff';
+      for (const [width, alpha] of [
+        [0.02, 0.16],
+        [0.011, 0.3],
+        [0.005, 0.75],
+      ]) {
+        c.globalAlpha = alpha;
+        c.lineWidth = width;
+        c.beginPath();
+        for (let s = 0.05; s < 0.76; s += 0.03) c.lineTo(s, -half(s) * (0.56 + 0.05 * Math.sin(s * 40)));
+        c.stroke();
+      }
+      c.globalAlpha = 1;
+      paintEyes(c);
+    });
+    const flash = sheet(S, S * 0.4, (c) => {
+      c.drawImage(body, 0, 0);
+      c.globalCompositeOperation = 'source-atop';
+      c.fillStyle = '#fffbe0c0';
+      c.fillRect(0, 0, S, S * 0.4);
+    });
+    const shade = sheet(130, 60, (c) => {
+      // very small, so that it gets soft when it is drawn large
+      c.translate(0, 30);
+      c.scale(130, 130);
+      paintKoi(c, GOLD, { x: 0.5, y: 0, length: 0.96, spread: 0.9 });
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      c.globalCompositeOperation = 'source-in';
+      c.fillStyle = '#02251c';
+      c.fillRect(0, 0, 130, 60);
+    });
+    const fin = sheet(S * FIN.w, S * FIN.h, (c) => {
+      c.scale(S, S);
+      c.translate(-FIN.x, -FIN.y);
+      paintFin(c, GOLD);
+      c.globalCompositeOperation = 'source-atop';
+      const g = c.createLinearGradient(0, 0, 0.22, 0);
+      g.addColorStop(0, '#b5620ae0');
+      g.addColorStop(0.5, '#e8a02a70');
+      g.addColorStop(1, '#fff0b430');
+      c.fillStyle = g;
+      c.fillRect(FIN.x, FIN.y, FIN.w, FIN.h);
+    });
+    const spray = sheet(64, 64, (c) => {
+      c.scale(64, 64);
+      const g = c.createRadialGradient(0.42, 0.4, 0.05, 0.5, 0.5, 0.48);
+      g.addColorStop(0, '#ffffff');
+      g.addColorStop(0.6, '#f2fffbe8');
+      g.addColorStop(0.85, '#a9e8d8b0');
+      g.addColorStop(1, '#a9e8d800');
+      c.fillStyle = g;
+      circle(c, 0.5, 0.5, 0.48);
+    });
+    const foam = sheet(160, 160, (c) => {
+      c.scale(160, 160);
+      const r = G.random('foam');
+      for (let i = 0; i < 150; i++) {
+        const a = r() * 6.28,
+          d = Math.sqrt(r()) * 0.42,
+          size = (0.012 + r() ** 2 * 0.07) * (1.15 - d * 2);
+        c.fillStyle = r() < 0.75 ? '#ffffff' : '#c9f3e6';
+        c.globalAlpha = 0.35 + r() * 0.6;
+        circle(c, 0.5 + Math.cos(a) * d, 0.5 + Math.sin(a) * d, size);
+      }
+    });
+    const drop = sheet(128, 128, (c) => {
+      // clear water, a little uneven: dark where the light comes in, bright where it leaves
+      c.scale(128, 128);
+      const edge = new Path2D(),
+        n = 9,
+        r = G.random('drop'),
+        wob = Array.from({ length: n }, () => 0.4 + r() * 0.08),
+        at = (i) => [0.5 + Math.cos((i / n) * 6.2832) * wob[i % n], 0.5 + Math.sin((i / n) * 6.2832) * wob[i % n]],
+        mid = (i) => [(at(i)[0] + at(i + 1)[0]) / 2, (at(i)[1] + at(i + 1)[1]) / 2];
+      edge.moveTo(...mid(0));
+      for (let i = 1; i <= n; i++) edge.quadraticCurveTo(...at(i), ...mid(i));
+      const g = c.createLinearGradient(0.25, 0.15, 0.75, 0.88);
+      g.addColorStop(0, '#04382c9c');
+      g.addColorStop(0.35, '#0a5c4840');
+      g.addColorStop(0.65, '#c9fff018');
+      g.addColorStop(1, '#f2fffac8');
+      c.fillStyle = g;
+      c.fill(edge);
+      c.fillStyle = '#ffffff';
+      c.beginPath();
+      c.ellipse(0.36, 0.3, 0.075, 0.04, -0.7, 0, 7);
+      c.fill();
+    });
+    return { S, body, flash, shade, fin, spray, foam, drop };
+  }
+
+  function burst(at, count, power) {
+    // a crown of water
+    const room = (stage.slow ? 70 : 260) - leap.wet.length;
+    for (let i = 0; i < Math.min(count, room); i++) {
+      const a = rnd() * 6.28,
+        out = (0.2 + rnd()) * power,
+        up = (0.35 + rnd() * 0.95) * power,
+        clear = rnd() < 0.1;
+      leap.wet.push({
+        x: at.x + Math.cos(a) * 40,
+        y: at.y + Math.sin(a) * 40,
+        z: 2,
+        vx: Math.cos(a) * out,
+        vy: Math.sin(a) * out,
+        vz: up * 1.5,
+        size: clear ? 10 + rnd() ** 2 * 26 : 4 + rnd() ** 3 * 20,
+        clear,
+      });
+    }
+    for (let i = 0; i < count / 4; i++) {
+      const a = rnd() * 6.28,
+        v = (0.1 + rnd() * 0.55) * power;
+      leap.foam.push({
+        x: at.x,
+        y: at.y,
+        vx: Math.cos(a) * v,
+        vy: Math.sin(a) * v,
+        turn: a,
+        size: power * (0.1 + rnd() * 0.22),
+        age: 0,
+        life: 0.7 + rnd() * 0.8,
+      });
+    }
+  }
+  /* It lands at (x, y), or in the middle of what the visitor sees. */
+  function jumpOut(x, y) {
+    if (leap.on || G.calm.matches || !stage || !world.w) return;
+    if (state.playing) play(false);
+    panel.close(false);
+    unlabel();
+    let top = -pond.getBoundingClientRect().top;
+    if (Math.min(world.h - top, innerHeight) < Math.min(innerHeight * 0.7, 420)) {
+      scrollTo({ top: 0, behavior: 'smooth' });
+      top = 0;
+    }
+    top = Math.max(0, top);
+    const tall = Math.min(innerHeight, world.h - top),
+      wide = world.w > tall * 1.1,
+      mid = { x: world.w / 2, y: top + tall / 2 };
+    const way = wide ? { x: -0.44 * world.w, y: -0.1 * tall } : { x: -0.2 * world.w, y: -0.5 * tall },
+      span = Math.hypot(way.x, way.y);
+    const to =
+      x === undefined
+        ? { x: mid.x + way.x * 0.36, y: mid.y + way.y * 0.36 }
+        : { x: clamp(x, world.w * 0.2, world.w * 0.55), y: clamp(y, top + tall * 0.25, top + tall * 0.7) };
+    leap.art ||= leapArt();
+    Object.assign(leap, {
+      on: true,
+      t: 0,
+      to,
+      from: { x: to.x - way.x, y: to.y - way.y },
+      eye: { ...mid, z: span * 1.45 },
+      high: span * 0.54,
+      long: span * 0.95,
+      wet: [],
+      foam: [],
+      glass: [],
+      crowns: 0,
+    });
+    Object.assign(leap.carp, { a: Math.atan2(way.y, way.x), len: leap.long, z: 1, see: 0, bend: 0, fin: 0.7 });
+    const k = stage.slow ? 0.5 : Math.min(1.5, Math.max(1, devicePixelRatio || 1));
+    sky.width = Math.round(world.w * k);
+    sky.height = Math.round(world.h * k);
+    sky.hidden = false;
+    sayFirst(`Whoa! A giant gold carp. Each one in the deep stands for ${G.num(EACH)} private contributions.`);
+    wake(1);
+  }
+  const noseAt = () => (leap.t - COME) / AIRTIME;
+  /* One small step of the jump: water, drops and frightened koi */
+  function fly(dt) {
+    leap.t += dt;
+    const u = noseAt(),
+      span = Math.hypot(leap.to.x - leap.from.x, leap.to.y - leap.from.y),
+      body = leap.long / span, // its length in steps of u, on the flat way
+      f = leap.carp;
+    // under water it is one more gold carp in the pond
+    // its picture waits behind the first splash while the body rises, and comes back beyond the second
+    const middle = u - body * 0.36,
+      under = arc(u < 1 ? Math.min(middle, 0.06 - body * 0.36) : Math.max(middle, 1.15));
+    f.x = under.x;
+    f.y = under.y;
+    f.z = clamp(-arc(middle).z / (leap.high * 4.2), 0.04, 1);
+    f.beat += dt * 9;
+    f.see = u < 1 ? clamp((u + 0.72) * 6, 0, 1) * clamp(1.1 - u * 1.9, 0, 1) : clamp((u - 1.1) * 3, 0, 1) * clamp((1.95 - u) * 4, 0, 1);
+    const nose = arc(u);
+    if (u < 0 && u > -0.3) push(nose.x, nose.y, 0.16, 30); // the water swells over it
+    if (leap.crowns < 1 && u >= 0) {
+      leap.crowns = 1;
+      burst(leap.from, 90, span * 0.4);
+      push(leap.from.x, leap.from.y, 2.6, leap.long * 0.11);
+      for (const g of koi) if (Math.hypot(g.x - leap.from.x, g.y - leap.from.y) < leap.long * 0.75) g.fear = 0.9 + rnd() * 0.6;
+      Object.assign(world.danger, leap.from);
+    }
+    if (leap.crowns < 2 && u >= 1) {
+      leap.crowns = 2;
+      burst(leap.to, 170, span * 0.6);
+      push(leap.to.x, leap.to.y, 4.2, leap.long * 0.15);
+      const near = (g) => Math.hypot(g.x - leap.to.x, g.y - leap.to.y);
+      world.food = world.food.filter((c) => near(c) > leap.long * 0.4); // it eats everything on the table
+      for (const q of world.petals) {
+        const d = near(q) + 40;
+        q.vx += (((q.x - leap.to.x) / d) * 30000) / d;
+        q.vy += (((q.y - leap.to.y) / d) * 30000) / d;
+      }
+      // the nearest koi are thrown into the air
+      [...koi]
+        .filter((g) => g.see > 0.5 && !g.falls && !g.home)
+        .sort((a, b) => near(a) - near(b))
+        .slice(0, 16)
+        .forEach((g, i) => {
+          const a = Math.atan2(g.y - leap.to.y, g.x - leap.to.x),
+            v = span * (0.14 + rnd() * 0.16);
+          g.toss = { up: 3 + rnd() * 1.8 - i * 0.05, x: Math.cos(a) * v, y: Math.sin(a) * v, spin: (rnd() < 0.5 ? -1 : 1) * (3 + rnd() * 5) };
+        });
+      // and some water hits the visitor
+      const small = world.w < 640;
+      for (let i = 0; i < (small ? 7 : 13); i++)
+        leap.glass.push({
+          x: leap.eye.x + (rnd() - 0.5) * world.w * 0.8,
+          y: leap.eye.y + (rnd() - 0.55) * innerHeight * 0.7,
+          size: (small ? 22 : 34) + rnd() ** 2 * (small ? 50 : 96),
+          age: -0.12 - rnd() * 0.3,
+          life: 1.3 + rnd() * 0.9,
+        });
+    }
+    // while the body goes through the surface, water keeps flying
+    if (((u > 0 && u < body) || (u > 1 && u < 1 + body)) && rnd() < dt * 40) {
+      const at = u < 1 ? leap.from : leap.to;
+      burst(at, 4, span * 0.34);
+      push(at.x + (rnd() - 0.5) * 60, at.y + (rnd() - 0.5) * 60, 0.5, 30);
+    }
+    // it drips
+    if (u > 0.2 && u < 1 && rnd() < dt * 60) {
+      const p = arc(u - rnd() * body);
+      if (p.z > 0)
+        leap.wet.push({
+          ...p,
+          x: p.x + (rnd() - 0.5) * leap.long * 0.2,
+          y: p.y + (rnd() - 0.5) * leap.long * 0.2,
+          vx: (leap.to.x - leap.from.x) * 0.3,
+          vy: (leap.to.y - leap.from.y) * 0.3,
+          vz: 0,
+          size: 5 + rnd() * 9,
+        });
+    }
+    for (const q of leap.foam) {
+      q.age += dt;
+      q.vx *= 1 - dt * 1.6;
+      q.vy *= 1 - dt * 1.6;
+      q.x += q.vx * dt;
+      q.y += q.vy * dt;
+    }
+    leap.foam = leap.foam.filter((q) => q.age < q.life);
+    const pull = (8 * leap.high) / AIRTIME ** 2;
+    for (const d of leap.wet) {
+      d.vz -= pull * dt;
+      d.x += d.vx * dt;
+      d.y += d.vy * dt;
+      d.z += d.vz * dt;
+      if (d.z < 0 && d.size > 12) push(d.x, d.y, 0.12, 9);
+    }
+    leap.wet = leap.wet.filter((d) => d.z >= 0);
+    for (const d of leap.glass) d.age += dt;
+    leap.glass = leap.glass.filter((d) => d.age < d.life);
+    if (u > 1.95 && !leap.wet.length && !leap.glass.length) {
+      Object.assign(leap, { on: false, rested: performance.now() });
+      f.see = 0;
+      sky.hidden = true;
+      sky.width = sky.height = 1;
+      world.awake = Math.max(world.awake, 3);
+    }
+  }
+  /* Everything that is above the water, seen from the visitor's eye: shadow, drops, the carp, wet glass */
+  function paintLeap() {
+    const { S, body, flash, shade, fin, spray, foam, drop } = leap.art,
+      c = air,
+      k = sky.width / world.w,
+      u = noseAt(),
+      L = leap.long;
+    const at = (a, b, x, y, turn = 0, flip = 1) => {
+      // a frame of its own at (x, y)
+      const cos = Math.cos(turn),
+        sin = Math.sin(turn);
+      c.setTransform(k * cos * a, k * sin * a, -k * sin * b * flip, k * cos * b * flip, k * x, k * y);
+    };
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.globalAlpha = 1;
+    c.clearRect(0, 0, sky.width, sky.height);
+
+    for (const q of leap.foam) {
+      const t = q.age / q.life,
+        size = q.size * (0.45 + 0.9 * Math.sqrt(t));
+      c.globalAlpha = 0.85 * (1 - t) ** 1.3;
+      at(size, size, q.x, q.y, q.turn);
+      c.drawImage(foam, -0.5, -0.5, 1, 1);
+    }
+
+    // the spine: from the nose back along the way it came, a body length in space
+    const spine = [];
+    let v = u;
+    const way = { x: leap.to.x - leap.from.x, y: leap.to.y - leap.from.y },
+      span = Math.hypot(way.x, way.y);
+    for (let i = 0; i <= SLICES; i++) {
+      const s = i / SLICES,
+        p = arc(v),
+        swing = Math.sin(leap.t * 11 - 5 * s) * (0.012 + 0.07 * s * s) * L;
+      p.x += (-way.y / span) * swing;
+      p.y += (way.x / span) * swing;
+      spine.push(p);
+      v -= L / SLICES / Math.hypot(span, 4 * leap.high * (1 - 2 * v));
+    }
+    const out = spine.some((p) => p.z > 0);
+    if (out) {
+      const lit = way.y * -0.6 + way.x * 0.8 > 0 ? -1 : 1; // the bright side of the picture looks to the upper left
+      // the shadow lies on water and leaves, further away the higher it jumps
+      const N = 16;
+      c.globalAlpha = 0.5;
+      for (let i = 0; i < N; i++) {
+        const p = spine[(i * SLICES) / N],
+          q = spine[((i + 1) * SLICES) / N];
+        if (p.z < 0 || q.z < 0) continue;
+        const px = p.x + 14 + p.z * 0.3,
+          py = p.y + 22 + p.z * 0.52,
+          dx = q.x + 14 + q.z * 0.3 - px,
+          dy = q.y + 22 + q.z * 0.52 - py,
+          len = Math.hypot(dx, dy);
+        at(1, 1, px, py, Math.atan2(dy, dx));
+        c.drawImage(shade, (i / N) * 130, 0, 130 / N, 60, 0, -L * 0.23, len + 0.6, L * 0.46);
+      }
+      c.globalAlpha = 1;
+      const view = spine.map(seen);
+      // the piece of the body from slice i to j on the screen
+      const part = (i, j = i + 1) => {
+        const p = view[i],
+          q = view[j],
+          size = (L * (p.k + q.k)) / 2 / S,
+          turn = Math.atan2(q.y - p.y, q.x - p.x),
+          len = Math.max(Math.hypot(q.x - p.x, q.y - p.y), 0.4 * (((j - i) * S) / SLICES) * size); // seen from the end it still has a body
+        return { p, len, turn, size };
+      };
+      // side fins beat like wings
+      const shoulder = Math.round(0.225 * SLICES);
+      if (view[shoulder].z > 0) {
+        const { p, turn, size } = part(shoulder);
+        for (const side of [-1, 1]) {
+          const beat = 0.62 + 0.55 * Math.sin(leap.t * 17 + side * 0.5),
+            x = p.x - Math.sin(turn) * side * 0.08 * L * p.k,
+            y = p.y + Math.cos(turn) * side * 0.08 * L * p.k;
+          at(size, size, x, y, turn + side * beat, side);
+          c.drawImage(fin, FIN.x * S, FIN.y * S);
+        }
+      }
+      // the body in slices, the lowest first. The tail stays in one piece.
+      const wide = S / SLICES,
+        more = 7,
+        tail = Math.round(0.82 * SLICES),
+        above = Array.from({ length: SLICES + 1 }, (_, i) => i).filter((i) => view[i].z >= 0),
+        pieces = above.filter((i) => i < tail).map((i) => [i, i + 1]),
+        fan = above.filter((i) => i >= tail);
+      if (fan.length > 2) pieces.push([fan[0], fan.at(-1)]);
+      pieces.sort((a, b) => view[a[0]].z - view[b[0]].z);
+      const shine = (u - 0.35) * 1.5;
+      for (const [i, j] of pieces) {
+        const { p, len, turn, size } = part(i, j),
+          w = Math.min((j - i) * wide + more, S - i * wide),
+          long = (len * w) / ((j - i) * wide),
+          across = S * 0.4 * size;
+        at(1, 1, p.x, p.y, turn, lit);
+        c.drawImage(body, i * wide, 0, w, S * 0.4, 0, -across / 2, long, across);
+        const glow = 1 - Math.abs(i / SLICES - shine) * 6;
+        if (glow > 0) {
+          c.globalAlpha = glow * 0.75;
+          c.drawImage(flash, i * wide, 0, w, S * 0.4, 0, -across / 2, long, across);
+          c.globalAlpha = 1;
+        }
+      }
+    }
+    for (const d of leap.wet) {
+      const p = seen(d),
+        q = seen({ x: d.x + d.vx * 0.02, y: d.y + d.vy * 0.02, z: d.z + d.vz * 0.02 }),
+        dx = q.x - p.x,
+        dy = q.y - p.y,
+        size = d.size * p.k,
+        stretch = Math.min(d.clear ? 1.5 : 5, 1 + Math.hypot(dx, dy) / size);
+      c.globalAlpha = clamp(3.4 - p.k, 0, 1);
+      at(size * stretch, size / Math.sqrt(stretch), p.x, p.y, Math.atan2(dy, dx));
+      c.drawImage(d.clear ? drop : spray, -0.5, -0.5, 1, 1);
+    }
+    for (const d of leap.glass) {
+      if (d.age < 0) continue;
+      const t = d.age / d.life,
+        size = d.size * Math.min(1, 0.4 + d.age * 9);
+      c.globalAlpha = clamp((1 - t) * 3, 0, 1);
+      at(size * (1 - t * 0.12), size * (1 + t * 0.3), d.x, d.y + t * t * d.size * 1.6);
+      c.drawImage(drop, -0.5, -0.5, 1, 1);
+    }
+  }
+  G.crazy(() => jumpOut());
+
+  /* A surprise for those who feed a lot: many handfuls in one place bring the giant to the table */
+  const feasts = [];
+  function feast(x, y) {
+    const now = performance.now();
+    feasts.push(now);
+    if (feasts.length > 6) feasts.shift();
+    if (feasts.length === 6 && now - feasts[0] < 9000 && now - leap.rested > 20000) {
+      feasts.length = 0;
+      jumpOut(x, y);
+    }
+  }
+
   /* ================= years, skills, projects ================= */
 
   const SAY = {
@@ -2675,7 +3277,7 @@ void main() {
       `${G.many(koi.length, 'koi').replace('kois', 'koi')}, one for each public project. ${G.touch.matches ? 'Tap' : 'Click'} the water to feed them. ${G.touch.matches ? 'Tap' : 'Click'} a koi to read about it.`,
     year: () => {
       const t = G.at(state.year);
-      return `End of ${state.year}: ${G.many(t.total, 'contribution')} so far, ${G.num(t.private)} of them private. ${t.projects.length} koi in the pond.`;
+      return `${state.year === G.now ? 'Up to today' : `By the end of ${state.year}`}: ${G.many(t.total, 'contribution')}, ${G.num(t.private)} of them private. ${t.projects.length} koi in the pond.`;
     },
     lang: () => {
       const own = koi.filter((f) => f.p.lang === state.lang && f.here);
@@ -2685,9 +3287,17 @@ void main() {
       )} came up. Choose a name to read more.`;
     },
   };
+  let later = 0;
   const say = (text) => {
+    clearTimeout(later);
     status.textContent = text ?? (state.lang ? SAY.lang() : state.year === G.now ? SAY.now() : SAY.year());
   };
+  // something to read for a few seconds, then the hint comes back
+  const sayFirst = (text) => {
+    say(text);
+    later = setTimeout(say, 8000);
+  };
+  const sayYear = () => (state.lang ? say() : sayFirst(SAY.year()));
   const soft = (name) => name.replace(/([_-])(?=\w)/g, '$1\u200b'); // long names may break after _ and -
   const pressed = (selector, on) => document.querySelectorAll(selector).forEach((b) => b.setAttribute('aria-pressed', on(b)));
 
@@ -2701,6 +3311,7 @@ void main() {
   }
   function setLang(lang) {
     state.lang = lang;
+    world.food = []; // the called koi go to their names, not to the table
     pressed('[data-lang]', (b) => b.dataset.lang === lang);
     if (lang && !G.at(state.year).projects.some((p) => p.lang === lang)) {
       state.year = G.now;
@@ -2709,7 +3320,7 @@ void main() {
     showShoal();
     aim();
     say();
-    Object.assign(label, { of: null, at: null });
+    unlabel();
     wake(5);
     if (lang) {
       const top = pond.getBoundingClientRect().top + world.box.y;
@@ -2727,8 +3338,9 @@ void main() {
     let cols = 1,
       best = 0;
     for (let c = 1; c <= own.length; c++) {
-      const fit = Math.min(w / c, (h / Math.ceil(own.length / c) - 48) * 2.1);
-      if (fit > best) {
+      const rows = Math.ceil(own.length / c),
+        fit = Math.min(w / c, (Math.min(184, h / rows) - 48) * 2.1) - 2 * (rows * c - own.length); // full rows look better
+      if (fit >= best) {
         best = fit;
         cols = c;
       }
@@ -2743,12 +3355,13 @@ void main() {
     );
   }
 
-  const PLAY = { from: 0, timer: 0 };
+  const PLAY = { from: 0, timer: 0, start: 'M6 3.5v17L21 12z', stop: 'M5 5h14v14H5z' };
   function play(on) {
     clearInterval(PLAY.timer);
     state.playing = on ? 1 : 0;
     $('#play').setAttribute('aria-pressed', on);
     $('#play b').textContent = on ? 'Stop' : 'Play the years';
+    $('#play path').setAttribute('d', on ? PLAY.stop : PLAY.start);
     if (!on) {
       wake(3);
       return;
@@ -2763,12 +3376,13 @@ void main() {
       const i = Math.floor((performance.now() - PLAY.from) / 1000 / slot);
       if (i >= G.years.length) {
         play(false);
-        say();
+        sayYear();
         return;
       }
       if (i !== shown) {
         shown = i;
         setYear(G.years[i], slot * 0.75);
+        sayYear();
       }
     };
     tick();
@@ -2780,6 +3394,7 @@ void main() {
   const panel = G.panel(box, {
     onclose() {
       state.open = null;
+      state.risen = false;
       if (location.hash) history.replaceState(null, '', location.pathname + location.search);
       if (world.w) {
         aim();
@@ -2893,6 +3508,11 @@ void main() {
   $('#private').append(G.el('b', {}, G.num(G.private)), G.el('span', {}, 'private'));
   $('#private').setAttribute('aria-label', `${G.num(G.private)} private contributions, read more`);
   $('#private').addEventListener('click', () => {
+    state.risen = true;
+    if (world.w) {
+      aim();
+      wake(4);
+    }
     const row = (...cells) => cells.map((text, i) => G.el(i ? 'td' : 'th', i ? {} : { scope: 'row' }, text));
     openPanel(GOLD, [
       G.el('h2', { id: 'panel-name' }, 'The gold carp'),
@@ -2928,11 +3548,12 @@ void main() {
       vy: 0,
       left: 1,
       age: 0,
+      born: world.clock,
       air: 0.5,
       odd: 0,
       only: f,
     });
-    Object.assign(label, { of: f, at: null, until: performance.now() + 6000, text: `${f.p.name}: one new commit (demo)` });
+    Object.assign(label, { of: f, until: performance.now() + 6000, text: `${f.p.name}: one new commit` });
     say(`One new commit drops in. ${f.p.name} eats it and gets a little longer.`);
     if (G.calm.matches) jump(3);
     wake(6);
@@ -2951,6 +3572,7 @@ void main() {
           onclick: () => {
             if (state.playing) play(false);
             setYear(y, 0.8);
+            sayYear();
           },
         },
         G.el('b', {}, String(y)),

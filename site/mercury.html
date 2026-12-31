@@ -83,9 +83,9 @@ h1 { font-size: var(--t4); margin-bottom: var(--s2); }
 #proof h2 { font-size: var(--t3); }
 #proof ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); column-gap: var(--s3); }
 #proof li { display: grid; }
-#proof li button { pointer-events: auto; width: 100%; min-height: 44px; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: var(--s2); border-bottom: 1px solid var(--line); font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+#proof li button { pointer-events: auto; width: 100%; min-height: 44px; padding-inline: 0; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: var(--s2); border-bottom: 1px solid var(--line); font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
 #proof li small { white-space: nowrap; font-size: var(--t1); font-weight: 400; font-variant-numeric: tabular-nums; }
-@media (hover: hover) { #proof li button:hover { background: var(--well); } }
+@media (hover: hover) { #proof li button:hover { border-color: var(--ink); box-shadow: 0 1px 0 var(--ink); } }
 
 /* one panel for a project or the private work */
 #panel { position: absolute; z-index: 3; top: 50%; right: var(--edge); transform: translateY(-50%); width: 400px; max-height: calc(100% - var(--s4)); overflow: auto; background: var(--pale); border-radius: var(--s6); padding: var(--s5); }
@@ -115,7 +115,7 @@ h1 { font-size: var(--t4); margin-bottom: var(--s2); }
 .g-group li a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; margin-block: calc(-1 * var(--s2)); font-weight: 700; overflow-wrap: anywhere; }
 .g-group li a.g-live { font-weight: 400; margin-block: calc(-1 * var(--s1)); }
 .g-facts { font-size: var(--t1); font-variant-numeric: tabular-nums; }
-footer { padding: var(--s6) var(--edge) var(--s7); display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s3); }
+footer { padding: var(--s6) var(--edge) var(--s7); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); }
 footer a { display: inline-flex; align-items: center; min-height: 44px; margin-right: var(--s5); font-weight: 700; }
 
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none; animation: none; } }
@@ -125,7 +125,8 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; margin-r
   :root { --edge: var(--s4); --t4: 19px; --t3: 19px; }
   .hero { grid-template-rows: auto minmax(430px, 58svh) auto; padding-block: var(--s4) var(--s6); min-height: 0; }
   .top { display: block; }
-  #count { text-align: left; margin-top: var(--s3); }
+  #count { text-align: left; margin-top: var(--s2); }
+  #count b { display: inline; font: 700 var(--t2)/1.5 var(--body); }
   .main-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
   #years { display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr)); }
   #play { grid-column: 1 / -1; }
@@ -284,7 +285,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; margin-r
     'mango-chat-client': ['M12 18H88V68H50L32 88V68H12Z', dot(34, 43, 6) + dot(50, 43, 6) + dot(66, 43, 6)],
     terminal_error_sound: ['M10 22L38 46L10 70M48 74H90', ''],
   };
-  const CELL = 96,
+  const CELL = 128,
     COLUMNS = 9,
     ROWS = Math.ceil(G.projects.length / COLUMNS);
   // The relief of all signs as slopes (red, green) and the inlaid part (blue). A project without a sign gets rings and
@@ -351,6 +352,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; margin-r
 
   /* ---- shaders ---- */
   const REACH = 2; // a bead's soft circle ends at 2 times its radius
+  const WIDE = 2.6; // and this much wider for the bulge of a whole pool
   const EDGE = (1 - 1 / REACH ** 2) ** 3; // the sum of all circles at the edge of the metal
   const QUAD = `#version 300 es
 void main() { gl_Position = vec4(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1., 0, 1); }`;
@@ -368,22 +370,24 @@ void main() {
   vec3 r = vec3(2. * z * n, 2. * z * z - 1.); float s = 4. / uSide;
   vec3 wall = vec3(1.7, 1.3, 1.), t = vec3(wall.xy / max(abs(r.xy), 1e-4), r.z > 0. ? 1. / r.z : -.3 / min(r.z, -1e-4));
   float hit = min(min(t.x, t.y), t.z); vec3 p = r * hit, c;
-  if (hit == t.z && r.z > 0.) {                       // ceiling: peach to violet, two soft boxes, lamps and dark beams
-    c = mix(vec3(1.05, .62, .5), vec3(.6, .36, .5), smoothstep(-1.1, 1., p.x + p.y * .5));
-    c = mix(c, vec3(.03, .012, .05), box(p.xy, vec2(-1.3, -1.02), vec2(-.05, .3), s));
-    c = mix(c, mix(vec3(1.9, 1.85, 1.8), vec3(1.05, 1., 1.1), smoothstep(-.9, .3, p.y)), box(p.xy, vec2(-1.24, -.95), vec2(-.7, .23), s) + box(p.xy, vec2(-.64, -.95), vec2(-.12, .23), s));
-    c = mix(c, vec3(.05, .015, .09), box(p.xy, vec2(.2, -1.3), vec2(.44, 1.3), s));
-    c = mix(c, vec3(3.4), box(p.xy, vec2(.29, -1.3), vec2(.35, 1.3), s));
-    c = mix(c, vec3(.05, .015, .09), box(p.xy, vec2(-.9, .56), vec2(1.7, .66), s));
-    c = mix(c, mix(vec3(1.7, 1.6, 1.9), vec3(.8, .75, 1.1), smoothstep(-.8, .3, p.y)), box(p.xy, vec2(.72, -.85), vec2(1.35, .32), s));
+  if (hit == t.z && r.z > 0.) {                       // ceiling: a warm sky that falls off to violet, a window of six panes, a soft box, lamps
+    c = mix(vec3(1.6, .88, .7), vec3(.3, .11, .28), smoothstep(-1.5, 1.35, p.x * .75 + p.y * .8));
+    c += vec3(.5, .4, .36) * exp(-4. * abs(p.x - .16)) + vec3(.55, .4, .4) * exp(-3.4 * length(p.xy - vec2(-.42, .78)));
+    vec2 w = (p.xy - vec2(.42, -.95)) / vec2(1.1, 1.15), bar = abs(fract(w * vec2(3, 2)) - .5);
+    c = mix(c, vec3(.05, .015, .07), box(w, vec2(-.02), vec2(1.02), s));
+    c = mix(c, mix(vec3(3.4, 3.2, 2.9), vec3(.8, .66, .9), smoothstep(.1, 1.6, w.x * .7 + w.y)), box(w, vec2(0), vec2(1), s) * step(bar.x, .465) * step(bar.y, .46));
+    c = mix(c, vec3(3.4), box(p.xy, vec2(.13, -1.3), vec2(.19, 1.3), s));
+    c = mix(c, vec3(3.6, 3.4, 3.), 1. - smoothstep(.15, .15 + s * 2., length(p.xy - vec2(-.42, .78))));
+    vec2 k = (p.xy - vec2(-.5, -.32)) / vec2(.42, .56); float e = pow(pow(abs(k.x), 5.) + pow(abs(k.y), 5.), .2);
+    c = mix(c, mix(vec3(3.2, 3., 3.), vec3(.62, .4, .5), smoothstep(-.1, 1.6, length(k + vec2(.35, .4)))), smoothstep(1.01, .98, e));
   } else if (hit == t.x) {                            // left: tall windows; right: a dark curtain with a coral screen
     vec2 q = vec2(p.y, p.z); float pane = step(.1, fract(q.x * 1.6)) * step(.08, fract(q.y * 2.2));
     c = r.x < 0. ? mix(vec3(.5, .42, .6), vec3(2.4, 2.6, 2.9) * mix(.03, 1., pane), box(q, vec2(-1.1, .08), vec2(.9, .93), s))
-                 : mix(vec3(.05, .02, .08), vec3(1.6, .45, .3), box(q, vec2(-.8, .15), vec2(.1, .8), s));
+                 : mix(mix(vec3(.5, .2, .24), vec3(.13, .045, .08), .5 + .5 * sin(q.x * 11.)) * (1.25 - q.y), vec3(1.6, .45, .3), box(q, vec2(-.8, .15), vec2(.1, .8), s));
   } else {                                            // back: pink paper; front: deep violet with a long lamp
     vec2 q = vec2(p.x, p.z);
     c = r.y < 0. ? mix(vec3(1.1, .35, .8), vec3(3.), box(q, vec2(-.5, .5), vec2(.9, .72), s))
-                 : mix(vec3(.09, .025, .2), vec3(2.4), box(q, vec2(-1.2, .3), vec2(.3, .5), s));
+                 : mix(mix(vec3(.14, .045, .2), vec3(.62, .27, .4), smoothstep(-1.6, 1.5, q.x)), vec3(2.4), box(q, vec2(-1.2, .3), vec2(.3, .5), s));
   }
   if (r.z <= 0. && hit == t.z) c = vec3(.8, .42, 1.1) * mix(1.1, .12, smoothstep(.1, 1., -r.z));
   o = vec4(sqrt(clamp(c / 4., 0., 1.)), 1);
@@ -425,9 +429,9 @@ void main() {
   const BEADS =
     HEAD +
     `
-layout(location = 0) in vec3 aBead; layout(location = 1) in vec4 aTint; uniform vec2 uSize; out vec2 q; flat out vec4 tint; flat out float r;
+layout(location = 0) in vec3 aBead; layout(location = 1) in vec4 aTint; uniform vec2 uSize; uniform float uWide; out vec2 q; flat out vec4 tint; flat out float r;
 void main() {
-  q = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.; tint = aTint; r = aBead.z;
+  q = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.; tint = aTint; r = aBead.z * uWide;
   vec2 p = (aBead.xy + q * r * ${REACH.toFixed(1)}) / uSize; gl_Position = vec4(p.x * 2. - 1., 1. - p.y * 2., 0, 1);
 }`;
   const SUM =
@@ -460,39 +464,61 @@ void main() {
   const METAL =
     HEAD +
     `
-uniform sampler2D uField, uTint, uRelief, uGround, uRoom; uniform vec2 uSize; uniform float uPx, uTime, uUnit;
-uniform vec3 uGold; uniform vec4 uMagnet, uRing[4]; out vec4 o;
+uniform sampler2D uField, uTint, uRelief, uGround, uRoom, uBody; uniform vec2 uSize; uniform float uPx, uTime, uUnit, uBristle;
+uniform vec3 uGold; uniform vec4 uMagnet, uRing[4], uBall, uEyes; out vec4 o;
 const float T = ${EDGE.toFixed(5)}, E = ${(REACH ** 2).toFixed(5)};
-vec3 spikes(vec2 p) {                                 // slope and height of the crown that the magnet pulls up
-  vec2 q = p - uMagnet.xy; float w = uMagnet.w * (1. - smoothstep(.3, 1.05, length(q) / uMagnet.z)); if (w <= 0.) return vec3(0);
-  float s = uMagnet.z * .27; q *= 1. + .3 * length(q) / uMagnet.z;
+vec3 crown(vec2 q, float s, float w) {                // slope and height of pointed cones side by side, s apart
   vec2 c = vec2(1., 1.7320508) * s, a = mod(q + .5 * c, c) - .5 * c, b = mod(q, c) - .5 * c, g = dot(a, a) < dot(b, b) ? a : b;
-  float e = length(g) / (.56 * s), k = max(0., 1. - e - .75 * (1. - w)); return vec3(-g / max(length(g), .01) * (.55 + 1.5 * k) * smoothstep(0., .3, k) * smoothstep(0., .24, e), k);
+  float e = length(g) / (.56 * s), k = max(0., 1. - e - .75 * (1. - w)); return vec3(-g / max(length(g), .01) * (.5 + .8 * k) * smoothstep(0., .3, k) * smoothstep(0., .24, e), k);
+}
+vec4 spikes(vec2 p, float still) {                    // what the magnet pulls up, or the whole pool when it bristles; w: shade between the cones
+  vec2 q = p - uMagnet.xy; float l = length(q) / uMagnet.z, w = uMagnet.w * (1. - smoothstep(.3, 1.05, l)), s = uMagnet.z * .27; vec4 all = vec4(0);
+  if (w > 0.) { vec3 h = crown(q * (1. + .3 * l), s, w); all = vec4(h, .5 * uMagnet.w * (1. - smoothstep(0., .35, h.z)) * (1. - smoothstep(.3, .75, l))); }
+  if (uBristle * still > 0.) { vec3 h = crown(p, s * 1.3, uBristle * still); if (h.z >= all.z) all = vec4(h, .5 * uBristle * still * (1. - smoothstep(0., .35, h.z))); }
+  return all;
 }
 vec2 waves(vec2 p) {                                  // slow swell on the open metal
   p /= uUnit;
   float a = p.x * .0125 + p.y * .008 + uTime * .55 + 1.9 * sin(p.y * .011 - uTime * .31), b = p.y * .0165 - p.x * .0055 - uTime * .43 + 1.6 * sin(p.x * .0085 + uTime * .27);
-  vec2 w = .13 * vec2(cos(a), .7 * cos(a)) + .11 * vec2(-.4 * sin(b), sin(b));
+  float d = p.x * .027 - p.y * .019 + uTime * .7 + 1.3 * sin(p.y * .017 + uTime * .4);
+  vec2 w = .17 * vec2(cos(a), .7 * cos(a)) + .15 * vec2(-.4 * sin(b), sin(b)) + .06 * vec2(cos(d), -.7 * cos(d));
   if (uRing[0].z > 0.) for (int i = 0; i < 4; i++) {                       // rings where something landed
-    vec2 q = p - uRing[i].xy / uUnit; float d = length(q), t = d - uRing[i].z * 330.;
-    w += q / max(d, 1.) * uRing[i].w * exp(-t * t / 2600.) * sin(t * .085);
+    vec2 q = p - uRing[i].xy / uUnit; float l = length(q), t = l - uRing[i].z * 330.;
+    w += q / max(l, 1.) * uRing[i].w * exp(-t * t / 2600.) * sin(t * .085);
   }
   return w;
 }
+vec3 eyes(vec3 c, vec2 q, float px, vec3 room) {      // two round eyes that look around; uEyes: where to, how open, how cross
+  px /= .27;
+  for (float side = -1.; side < 2.; side += 2.) {
+    vec2 u = (q - vec2(side * .37, -.12)) / .27; float d = length(u); if (d > 1.3) continue;
+    float lid = u.y - 1. + 2. * uEyes.z + side * u.x * uEyes.w, pupil = length(u - uEyes.xy * .4), shine = length(u - uEyes.xy * .4 + vec2(.16, .2));
+    vec3 e = mix(vec3(.92, .9, 1.) * (1.1 - .75 * pow(min(d, 1.), 5.)) * mix(.62, 1., smoothstep(0., .5, lid)), room, .06);
+    e = mix(e, vec3(.012, .003, .03), 1. - smoothstep(-px, px, pupil - .5)); e = mix(e, vec3(1.), 1. - smoothstep(-px, px, shine - .13));
+    c *= mix(.35, 1., smoothstep(.98, 1.28, d)); c = mix(c, e, (1. - smoothstep(-px, px, d - 1.)) * smoothstep(-px, px, lid));
+  }
+  return c;
+}
 void main() {
   vec2 uv = gl_FragCoord.xy / (uSize * uPx), p = vec2(gl_FragCoord.x, uSize.y * uPx - gl_FragCoord.y) / uPx;
-  vec4 a = texture(uField, uv), art = texture(uRelief, uv); vec3 sp = spikes(p) * (1. - .85 * clamp(art.z + art.w, 0., 1.));
+  vec4 a = texture(uField, uv), art = texture(uRelief, uv); vec4 sp = spikes(p, 1. - clamp(-art.z, 0., 1.)) * (1. - .85 * clamp(art.z + art.w, 0., 1.));
   float f = a.x + sp.z * .3 * smoothstep(.02, T, a.x), rad = a.w / max(a.x, 1e-4); vec2 df = a.yz + sp.xy * .006 * smoothstep(.02, T, a.x);
   float cover = clamp((f - T) / max(length(df), 1e-5) * uPx + .5, 0., 1.);
 
   float root = pow(clamp(f, .02, 1.), 1. / 3.), t = clamp((1. - root) * E, 0., .955); vec2 dt = f < 1. ? -E * df / (3. * root * root) : vec2(0);
-  vec2 swell = waves(p); float calm = max(-art.z, 0.) * (1. + 2.6 * swell.x - 2. * swell.y), silver = max(art.z, 0.);         // calm: a still place around the number
+  vec2 swell = waves(p); float calm = max(-art.z, 0.) * (1. + 1.3 * swell.x - swell.y), silver = max(art.z, 0.);         // calm: a still place around the number
   vec2 slope = -rad * t * dt * 1.15 / sqrt(1. - t * t);          // round shoulder, flat top: heavy metal
   vec4 b = texture(uTint, uv); float line = b.a * 5. - a.x, across = line / max(fwidth(line), 1e-5), drop = clamp(across + .5, 0., 1.);  // gold or a coloured drop, with a clean border
   vec3 own = mix(uGold, b.rgb / max(b.a, 1e-6), drop);
+  vec4 body = texture(uBody, uv); slope -= .08 * body.w / max(body.x, 1e-4) * body.yz * (1. - drop) * (1. - .85 * calm);  // the pool as a whole is higher in the middle
   slope += (swell * (1. - .5 * drop) - mix(.035, .2, drop) * rad * df) * (1. - t) * (1. - .7 * max(calm, silver)) + sp.xy * (1. - t) * .9 + art.xy * .9;
+  vec2 q = (p - uBall.xy) / uBall.z; float l = length(q), ball = uBall.w * (1. - smoothstep(.95, 1.03, l)) * (1. - drop);
+  if (ball > 0.) {                                    // the stunt: all gold in one round, spiky ball
+    vec3 h = crown(q * asin(min(l, .999)) / max(l, 1e-3) * uBall.z + vec2(.5, .2) * uTime * uBall.z, uBall.z * .3, uBall.w);
+    vec2 round = -.9 * q / sqrt(max(1. - l * l, .04)) + h.xy * 1.35; slope = mix(slope, round / (1. + .6 * length(round)), ball); sp.w = max(sp.w, ball * (.55 * (1. - smoothstep(0., .3, h.z)) + .3 * smoothstep(.6, 1., l)));
+  }
   vec3 n = normalize(vec3(-slope, 1.)), v = normalize(vec3((.5 * uSize - p) * (1. - t), 1.15 * max(uSize.x, uSize.y)));
-  vec3 r = reflect(-v, n); vec2 at = mix(.5 + .5 * r.xy / sqrt(2. * (1.001 + r.z)), vec2(.413, .418), smoothstep(.05, .8, calm)), gx = dFdx(at), gy = dFdy(at);
+  vec3 r = reflect(-v, n); vec2 at = mix(.5 + .5 * r.xy / sqrt(2. * (1.001 + r.z)), vec2(.3885, .4287), smoothstep(.05, .8, calm)), gx = dFdx(at), gy = dFdy(at);
 
   vec3 c = texture(uGround, uv).rgb; c *= c;
   if (cover < 1.) {                                   // what the metal does to the dish: shadow, contact, coloured light
@@ -504,10 +530,12 @@ void main() {
   if (cover > 0.) {
     vec3 tint = mix(own, dot(own, vec3(.21, .72, .07)) > .58 ? vec3(.03, .01, .07) : vec3(.93, .94, 1.), silver * .88);  // silver signs, dark ones on pale metal
     vec3 room = textureGrad(uRoom, at, gx, gy).rgb; room = mix(room * room * 4., vec3(1.45, 1.35, 1.3), silver * .45);
-    vec3 m = room * mix(tint, vec3(1), pow(1. - max(dot(n, v), 0.), 5.)) + max(room - .9, 0.) * .2;
+    vec3 m = room * mix(tint, vec3(1), pow(1. - max(dot(n, v), 0.), 5.)) + mix(max(room.g - 1.7, 0.) * vec3(.3), max(room - .9, 0.) * .2, drop);
+    m = mix(1. - exp(-1.45 * m), m, drop);            // on the gold, bright light rolls off softly and never ends in one flat yellow
     m = mix(m, vec3(.012, .003, .03) + room * .012, art.w);
     m *= 1. - .75 * exp(-across * across / (3. * uPx * uPx)) * step(.02, a.x - b.a) * step(.02, b.a);
-    m *= 1. - .55 * smoothstep(.8, 1.02, (1. - root) * E); m *= 1. - .5 * uMagnet.w * (1. - smoothstep(.0, .35, sp.z)) * (1. - smoothstep(.3, .75, length(p - uMagnet.xy) / uMagnet.z));
+    m *= 1. - .55 * smoothstep(.8, 1.02, (1. - root) * E); m *= 1. - sp.w;
+    if (ball > 0. && uEyes.z > 0.) m = eyes(m, q, 1.5 / (uPx * uBall.z), room);
     c = mix(c, m, cover);
   }
   o = vec4(pow(min(c, 1.), vec3(1. / 2.2)), 1);
@@ -595,6 +623,7 @@ void main() {
       signs: texture(gl.LINEAR, gl.LINEAR_MIPMAP_LINEAR),
       text: texture(gl.LINEAR, gl.LINEAR_MIPMAP_LINEAR),
       field: texture(),
+      body: texture(),
       tint: texture(),
       relief: texture(),
       ground: texture(),
@@ -634,9 +663,13 @@ void main() {
       };
       fit(u.field, fw, fh, gl.RGBA16F, gl.HALF_FLOAT);
       fit(u.tint, fw, fh, gl.RGBA16F, gl.HALF_FLOAT);
+      u.bw = Math.ceil(w / 8);
+      u.bh = Math.ceil(h / 8);
+      fit(u.body, u.bw, u.bh, gl.RGBA16F, gl.HALF_FLOAT);
       fit(u.relief, W, H, gl.RGBA16F, gl.HALF_FLOAT);
       fit(u.ground, W, H, gl.RGBA8, gl.UNSIGNED_BYTE);
       u.sumTo ??= target(u.field, u.tint);
+      u.bodyTo ??= target(u.body);
       u.reliefTo ??= target(u.relief);
       u.groundTo ??= target(u.ground);
       u.fw = fw;
@@ -864,6 +897,9 @@ void main() {
     vy = F(),
     hx = F(),
     hy = F(),
+    gx = F(), // goals during the stunt: place and size
+    gy = F(),
+    gr = F(),
     r = F(),
     tr = F(),
     loose = F(),
@@ -899,8 +935,9 @@ void main() {
       area = 3.72 * dish.a * dish.b * share(),
       goldArea = (area * G.private) / G.total;
     const size = Math.sqrt((area - goldArea) / Math.PI / G.projects.reduce((s, p) => s + p.n ** (2 / 3), 0)); // volume by commits: radius = cube root
-    const out = { size, goldArea, drops: {}, gold: [], free: null };
-    const gap = Math.sqrt(goldArea / GOLD_BEADS / 0.866);
+    const small = lang ? 0.85 : 1; // with a skill in the middle all other metal makes itself small
+    const out = { size, goldArea: goldArea * small ** 2, drops: {}, gold: [], free: null, numbers: {}, scale: () => 1 };
+    const gap = small * Math.sqrt(goldArea / GOLD_BEADS / 0.866);
     out.bead = gap / 1.42;
     if (!lang) {
       // the gold river
@@ -946,17 +983,16 @@ void main() {
         .sort((a, b) => Math.hypot(a[0] - out.text[0], a[1] - out.text[1]) - Math.hypot(b[0] - out.text[0], b[1] - out.text[1]));
       placeDrops(out);
     } else {
-      // the gold flows to the rim in two rows, other drops sit in it like stones
-      const lines = [gap * 0.62, gap * 1.42].map((inset) => rimPath(inset)),
-        long = lines[0].length + lines[1].length;
-      let left = GOLD_BEADS;
-      lines.forEach((path, k) => {
-        const n = k ? left : Math.round((GOLD_BEADS * path.length) / long);
-        left -= n;
-        for (let i = 0; i < n; i++) out.gold.push(path.at((i + k / 2) / n));
-      });
+      // the gold flows to the rim as one even band, other drops sit in it like stones
+      const thick = out.goldArea / rimPath(gap / 2).length,
+        path = rimPath(thick / 2 + 3),
+        step = path.length / GOLD_BEADS;
+      for (let i = 0; i < GOLD_BEADS; i++) out.gold.push(path.at(i / GOLD_BEADS));
+      out.bead = thick / 2;
+      const band = (r) =>
+        [-4, -3, -2, -1, 0, 1, 2, 3, 4].reduce((f, k) => f + Math.max(0, 1 - ((k * step) ** 2 + (thick / 2) ** 2) / (r * REACH) ** 2) ** 3, 0);
+      while (band(out.bead) < EDGE) out.bead *= 1.02;
       const rest = G.projects.filter((p) => p.lang !== lang),
-        path = rimPath(gap * 1.05),
         sum = rest.reduce((s, p) => s + p.n ** (1 / 3) + 0.6, 0);
       let run = 0;
       const order = [...rest].sort((a, b) => G.hash(a.id) - G.hash(b.id));
@@ -965,7 +1001,7 @@ void main() {
         out.drops[p.id] = path.at((run + step / 2) / sum);
         run += step;
       }
-      const inset = gap * 2.15 + dish.rim,
+      const inset = thick + 28 * dish.unit + dish.rim,
         own = G.langs.find((l) => l.name === lang).projects,
         m = { w: 2 * dish.a - 2 * inset - dish.b * 0.1, h: 2 * dish.b - 2 * inset };
       const cluster = packGroup(own, size),
@@ -974,13 +1010,22 @@ void main() {
         rows = tall > 2 && Math.ceil(own.length / (tall - 1)) <= most ? tall - 1 : tall,
         columns = Math.min(Math.ceil(own.length / rows), most),
         need = Math.max(340, columns * 196 - 12);
-      ((out.beside = dish.w >= 1000 && m.h > 160 && columns > 0 && need + cluster.w + 40 <= m.w),
-        (out.fits = columns * rows),
-        (out.titled = !out.beside && m.h > cluster.h + 56));
+      out.beside = dish.w >= 1000 && m.h > 160 && columns > 0 && need + cluster.w + 40 <= m.w;
+      out.fits = columns * rows;
+      out.titled = !out.beside && m.h > cluster.h + 56;
+      // the chosen metal is the loudest thing: it grows until it fills most of the height of the hole
+      const grow = clamp(
+        Math.min((0.62 * m.h) / cluster.h, (out.beside ? m.w - need - 40 : 0.8 * m.w) / cluster.w, out.titled ? (m.h - 72) / cluster.h : 9),
+        1,
+        4.5,
+      );
+      cluster.w *= grow;
+      cluster.h *= grow;
+      out.scale = (p) => (p.lang === lang ? grow : 0.68);
       const full = cluster.w + (out.beside ? 40 + need : 0),
         cx = out.beside ? dish.x - full / 2 + cluster.w / 2 : dish.x,
         cy = dish.y - (out.titled ? 26 : 0);
-      for (const [id, a, b] of cluster.at) out.drops[id] = [cx + a, cy + b];
+      for (const [id, a, b] of cluster.at) out.drops[id] = [cx + a * grow, cy + b * grow];
       out.free = { x: cx + cluster.w / 2 + 40, y: dish.y - m.h / 2, w: need, h: m.h, under: cy + cluster.h / 2 + 8 };
     }
     const spot = wide
@@ -1091,13 +1136,16 @@ void main() {
   }
 
   /* ---- moving to another year or skill ---- */
+  const NOTHING = { size: 0 };
   let demo = null,
-    textShown = 0,
-    textWanted = 0;
+    stunt = null,
+    number = NOTHING, // the number that is cut into the gold now, and the one that should be there
+    wanted = NOTHING,
+    textShown = 0;
   const spout = () => [dish.lip, dish.y - dish.b - dish.rim * 0.6];
   function setState(next, { pour = 1.1, snap = G.calm.matches } = {}) {
     Object.assign(state, next);
-    demo = null;
+    demo = stunt = null;
     tr[SPARE] = 0;
     if (!gpu) {
       showControls();
@@ -1120,7 +1168,7 @@ void main() {
       if (!b.gold) {
         b.had = had[b.p.id] || 0;
         const at = p.drops[b.p.id],
-          R = p.size * b.had ** (1 / 3);
+          R = p.size * p.scale(b.p) * b.had ** (1 / 3);
         b.R = R;
         b.shape.points.forEach(([u, v, thick = 1], j) => {
           const c = Math.cos(b.turn),
@@ -1142,7 +1190,7 @@ void main() {
             ))
           : 0;
     p.gold.forEach(([px, py], j) => home(goldBody.first + j, px, py, j < count ? size : 0));
-    textWanted = !state.lang && count > 90 ? 1 : 0;
+    wanted = state.lang || !count ? NOTHING : (p.numbers[state.year] ??= fitNumber(p, count, size, then.private));
 
     springs = [];
     for (const b of bodies)
@@ -1159,12 +1207,15 @@ void main() {
         r[i] = tr[i];
         vx[i] = vy[i] = loose[i] = delay[i] = 0;
       }
-      textShown = textWanted;
+      for (const b of bodies) b.light = lightOf(b);
+      number = wanted;
+      drawNumber();
+      textShown = number.size ? 1 : 0;
     } else {
       const rnd = G.random(`pour${state.year}`),
         [sx, sy] = spout();
       fresh
-        .map((i) => [i, owner[i] === bodies.length - 1 ? rnd() : rnd() * 0.9])
+        .map((i) => [i, i >= goldBody.first && i < SPARE ? (0.8 * (i - goldBody.first)) / count + 0.2 * rnd() : rnd() * 0.9]) // gold from the middle outwards
         .sort((a, b) => a[1] - b[1])
         .forEach(([i], k) => {
           delay[i] = 0.02 + (k / fresh.length) * pour;
@@ -1181,6 +1232,9 @@ void main() {
     if (!snap) stage.wake();
   }
 
+  // In a chosen skill's picture the other metal goes darker.
+  const lightOf = (b) => (!state.lang || b.p?.lang === state.lang ? 1 : b.gold ? 0.5 : 0.36);
+
   /* ---- movement ---- */
   const pointer = { x: 0, y: 0, over: false, mode: null, vx: 0, vy: 0, body: -1, time: 0, far: 0 };
   const magnet = { x: 0, y: 0, w: 0 },
@@ -1193,7 +1247,8 @@ void main() {
     let fast = 0;
     const pull = pointer.mode === 'pull',
       unit = dish.unit;
-    for (let k = 0; k < springs.length; k += 3) {
+    if (stunt) gather();
+    for (let k = 0; k < springs.length && !stunt; k += 3) {
       // metal holds together, up to the point where the neck breaks
       const i = springs[k],
         j = springs[k + 1],
@@ -1219,8 +1274,9 @@ void main() {
         continue;
       }
       if (!r[i] && !tr[i]) continue;
-      r[i] += (tr[i] - r[i]) * (1 - Math.exp(-9 * h));
-      if (Math.abs(tr[i] - r[i]) > 0.3) fast = Math.max(fast, 20);
+      const size = stunt ? gr[i] : tr[i];
+      r[i] += (size - r[i]) * (1 - Math.exp(-9 * h));
+      if (Math.abs(size - r[i]) > 0.3) fast = Math.max(fast, 20);
       if (!tr[i] && r[i] < 0.6) {
         r[i] = 0;
         continue;
@@ -1229,6 +1285,9 @@ void main() {
       if (held[i]) {
         vx[i] += ((pointer.x + ox[i] - x[i]) * 420 - vx[i] * 34) * h;
         vy[i] += ((pointer.y + oy[i] - y[i]) * 420 - vy[i] * 34) * h;
+      } else if (stunt) {
+        vx[i] += ((gx[i] - x[i]) * 70 - vx[i] * 13) * h;
+        vy[i] += ((gy[i] - y[i]) * 70 - vy[i] * 13) * h;
       } else {
         // a part that nobody holds stays at home, so a drop comes apart
         const g = (1 - loose[i]) ** 2,
@@ -1288,6 +1347,16 @@ void main() {
       h = Math.min(1 / 40, dt / n);
     let fast = 0;
     for (let i = 0; i < n; i++) fast = step(h);
+    if (stunt && (stunt.t += dt) > stunt.end) burst();
+    ball.w = clamp(ball.w + (stunt ? (stunt.t > 0.55 ? 2 : 0) : -9) * dt);
+    if (bristle.time > 0) bristle.time -= dt;
+    bristle.w = clamp(bristle.w + (bristle.time > 0 ? 5 : -2.5) * dt);
+    let glow = 0;
+    for (const b of bodies) {
+      const d = lightOf(b) - b.light;
+      b.light += d * (1 - Math.exp(-6 * dt));
+      glow = Math.max(glow, Math.abs(d));
+    }
     for (const g of rings) g.t += dt;
     while (rings.length && rings.at(-1).t > 1.6) rings.pop();
     if (demo && !demo.landed && delay[SPARE] <= 0 && Math.hypot(x[SPARE] - hx[SPARE], y[SPARE] - hy[SPARE]) < demo.near) land();
@@ -1295,7 +1364,7 @@ void main() {
       onMetal = pointer.over && pointer.mode !== 'cut',
       goal = onMetal ? pointer : { x: p.magnet[0], y: p.magnet[1] },
       near = Math.hypot(goal.x - magnet.x, goal.y - magnet.y);
-    const want = onMetal ? (pointer.body >= 0 && !bodies[pointer.body].gold ? 0.3 : 1) : pointer.over || state.lang ? 0 : 1;
+    const want = stunt || bristle.w ? 0 : onMetal ? (pointer.body >= 0 && !bodies[pointer.body].gold ? 0.3 : 1) : pointer.over || state.lang ? 0 : 1;
     if (near > 60 * dish.unit && !onMetal) {
       magnet.w = Math.max(0, magnet.w - dt * 5);
       if (!magnet.w) {
@@ -1308,22 +1377,118 @@ void main() {
       magnet.y += (goal.y - magnet.y) * k;
       magnet.w += (want - magnet.w) * (1 - Math.exp(-7 * dt));
     }
-    textShown += clamp(textWanted - textShown, -dt * 5, dt * 2.5);
+    if (number !== wanted && !textShown) {
+      number = wanted;
+      drawNumber();
+    }
+    const text = number === wanted && number.size ? 1 : 0;
+    textShown += clamp(text - textShown, -dt * 6, dt * 2.5);
     if (pointer.mode === 'free' && fast < 30) pointer.mode = null;
-    return (
+    return !!(
       fast > 5 ||
+      stunt ||
+      ball.w > 0 ||
+      bristle.w > 0 ||
+      glow > 0.01 ||
+      number !== wanted ||
       rings.length > 0 ||
       pointer.mode === 'pull' ||
       pointer.mode === 'cut' ||
       Math.abs(want - magnet.w) > 0.02 ||
       near > 1 ||
-      Math.abs(textWanted - textShown) > 0.01
+      Math.abs(text - textShown) > 0.01
     );
   }
 
+  /* ---- "Go crazy": the gold rises as one spiky ball, watches the other drops race round it, gets dizzy and bursts ---- */
+  const ball = { x: 0, y: 0, R: 1, w: 0, look: [0, 0], open: 0, cross: 0 };
+  const bristle = { w: 0, time: 0, cuts: [] };
+  const LAPS = [...bodies].filter((b) => !b.gold).sort((a, b) => G.hash(a.p.id) - G.hash(b.p.id));
+  function crazy() {
+    if (!gpu || stunt) return;
+    play(false);
+    panel.close(false);
+    hideTag();
+    if (state.year !== G.now || state.lang) setState({ year: G.now, lang: null }, { pour: 0.5 });
+    release();
+    const R = Math.min(0.68 * Math.min(dish.a, dish.b), 0.9 * Math.sqrt(plan(null).goldArea / Math.PI));
+    stunt = { t: 0, end: 4.3, R, track: rimPath(plan(null).size * 3.2) };
+    Object.assign(ball, { x: dish.x, y: dish.y, R, w: 0, look: [0, 0], open: 0, cross: 0 });
+    if ($('scene').getBoundingClientRect().top < -80) scrollTo({ top: 0, behavior: 'smooth' });
+    stage.wake();
+  }
+  function gather() {
+    // where every bead wants to be at this moment of the stunt
+    const { t, R, track } = stunt,
+      bead = plan(null).bead,
+      rage = smooth(3.1, 4.2, t),
+      shake = rage * R * 0.05,
+      cx = dish.x + Math.sin(t * 61) * shake,
+      cy = dish.y + Math.cos(t * 47) * shake,
+      out = smooth(0.6, 1.4, t),
+      swell = 1 + 0.12 * rage,
+      core = GOLD_BEADS >> 1;
+    for (let j = 0; j < GOLD_BEADS; j++) {
+      const i = goldBody.first + j;
+      let a = j * 2.39996 + t,
+        q = Math.sqrt((j + 0.5) / core) * (R * swell - bead * 0.75),
+        size = bead;
+      if (j >= core) {
+        // three beads in a row make one long spike on the outline
+        const spike = Math.floor((j - core) / 3),
+          part = (j - core) % 3,
+          long = out * (0.75 + 0.3 * Math.sin(t * 8 + spike * 2.4) + 0.5 * rage);
+        a = (spike / (core / 3)) * 6.28318 + t * 0.6;
+        q = R * swell + bead * (part * 0.62 * long - 0.25);
+        size = bead * (0.62 - part * 0.19);
+      }
+      gx[i] = cx + Math.cos(a) * q;
+      gy[i] = cy + Math.sin(a) * q;
+      gr[i] = size;
+    }
+    const lap = 0.055 * t * t; // the other drops race along the rim, faster and faster
+    LAPS.forEach((b, k) => {
+      const [px, py] = track.at(1 + k / LAPS.length + lap),
+        turn = b.turn + t * 5;
+      b.shape.points.forEach(([u, v, thick = 1], j) => {
+        const i = b.first + j,
+          c = Math.cos(turn) * b.R,
+          s = Math.sin(turn) * b.R;
+        gx[i] = px + u * c - v * s;
+        gy[i] = py + u * s + v * c;
+        gr[i] = tr[i];
+      });
+    });
+    const [ex, ey] = track.at(1 + lap * 1.6),
+      d = Math.hypot(ex - cx, ey - cy);
+    Object.assign(ball, { x: cx, y: cy, R: R * swell, look: [(ex - cx) / d, (ey - cy) / d] });
+    ball.open = smooth(1.2, 1.45, t) * (1 - smooth(2.5, 2.58, t) * smooth(2.76, 2.66, t)) * (1 - 0.3 * rage);
+    ball.cross = 0.5 * rage;
+  }
+  function burst() {
+    const rnd = G.random(`burst${stunt.t}`),
+      { x: cx, y: cy } = ball;
+    stunt = null;
+    ball.open = 0;
+    for (let i = 0; i < SPARE; i++) {
+      const a = Math.atan2(y[i] - cy, x[i] - cx) + (rnd() - 0.5) * 0.5,
+        speed = (500 + 1500 * rnd()) * dish.unit;
+      vx[i] = Math.cos(a) * speed * (dish.a > dish.b ? 1.5 : 1);
+      vy[i] = Math.sin(a) * speed;
+      loose[i] = 1;
+    }
+    ringAt(cx, cy, 0.9);
+    ringAt(cx, cy - 1, 0.5);
+    canvas.animate(
+      [0, 9, -7, 5, -3, 0].map((d) => ({ transform: `translate(${d}px, ${-d * 0.7}px)` })),
+      380,
+    );
+    stage.wake();
+  }
+  G.crazy(crazy);
+
   /* ---- one picture ---- */
-  let time = 4,
-    textSize = [1, 1];
+  let time = 4;
   function paint(px) {
     const { w, h } = dish,
       beads = gpu.beads.data,
@@ -1338,9 +1503,9 @@ void main() {
         beads[a] = x[i];
         beads[a + 1] = y[i];
         beads[a + 2] = r[i];
-        beads[a + 3] = b.tint[0];
-        beads[a + 4] = b.tint[1];
-        beads[a + 5] = b.tint[2];
+        beads[a + 3] = b.tint[0] * b.light;
+        beads[a + 4] = b.tint[1] * b.light;
+        beads[a + 5] = b.tint[2] * b.light;
         beads[a + 6] = b.gold ? 0 : 1;
       }
     bodies.forEach((b, cell) => {
@@ -1364,7 +1529,7 @@ void main() {
         plates[a + 1] = b.y;
         plates[a + 2] = b.R * 0.74;
         plates[a + 3] = cell;
-        plates[a + 4] = b.whole * (SIGNS[b.p.id] ? 1 : smooth(20, 44, b.R));
+        plates[a + 4] = b.whole * b.light * (SIGNS[b.p.id] ? 1 : smooth(20, 44, b.R));
       }
     });
     gl.enable(gl.BLEND);
@@ -1375,6 +1540,12 @@ void main() {
     gl.clear(gl.COLOR_BUFFER_BIT);
     gpu.sum.use();
     gl.uniform2f(gpu.sum.at('uSize'), w, h);
+    gl.uniform1f(gpu.sum.at('uWide'), 1);
+    gpu.beads.draw(n);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, gpu.bodyTo); // once more, wide and coarse: the big bulge of the whole pool
+    gl.viewport(0, 0, gpu.bw, gpu.bh);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform1f(gpu.sum.at('uWide'), WIDE);
     gpu.beads.draw(n);
     gl.bindFramebuffer(gl.FRAMEBUFFER, gpu.reliefTo);
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -1389,11 +1560,10 @@ void main() {
     gpu.plates.draw(k);
     const power = textShown * calmGold();
     if (power > 0.01) {
-      const at = plan(state.lang).text || [0, 0];
-      plates.set([at[0], at[1], textSize[0] / 2, 0, power]);
+      plates.set([...number.at, number.w / 2, 0, power]);
       gl.bindTexture(gl.TEXTURE_2D, gpu.text);
       gl.uniform1i(gpu.sign.at('uText'), 1);
-      gl.uniform2f(gpu.sign.at('uShape'), 1, textSize[1] / textSize[0]);
+      gl.uniform2f(gpu.sign.at('uShape'), 1, number.h / number.w);
       gpu.plates.draw(1);
     }
     gl.disable(gl.BLEND);
@@ -1406,6 +1576,7 @@ void main() {
       ['uRelief', gpu.relief],
       ['uGround', gpu.ground],
       ['uRoom', gpu.roomMap],
+      ['uBody', gpu.body],
     ].forEach(([name, t], i) => {
       gl.activeTexture(gl.TEXTURE0 + i);
       gl.bindTexture(gl.TEXTURE_2D, t);
@@ -1415,7 +1586,10 @@ void main() {
     gl.uniform1f(gpu.metal.at('uPx'), px);
     gl.uniform1f(gpu.metal.at('uTime'), time);
     gl.uniform1f(gpu.metal.at('uUnit'), dish.unit);
-    gl.uniform3f(gpu.metal.at('uGold'), ...goldBody.tint);
+    gl.uniform1f(gpu.metal.at('uBristle'), bristle.w);
+    gl.uniform4f(gpu.metal.at('uBall'), ball.x, ball.y, ball.R, ball.w);
+    gl.uniform4f(gpu.metal.at('uEyes'), ...ball.look, ball.open, ball.cross);
+    gl.uniform3f(gpu.metal.at('uGold'), ...goldBody.tint.map((v) => v * goldBody.light));
     gl.uniform4f(gpu.metal.at('uMagnet'), magnet.x, magnet.y, 105 * dish.unit, magnet.w);
     const q = new Float32Array(16);
     rings.forEach((g, i) => q.set([g.x, g.y, g.t, g.s * Math.exp(-g.t * 2.2)], i * 4));
@@ -1426,36 +1600,69 @@ void main() {
   }
   function calmGold() {
     // the number melts away while the gold under it is pulled about
-    const p = plan(state.lang);
-    if (!p.text) return 0;
-    let away = 0,
-      n = 0;
-    for (let j = 0; j < 9; j++) {
-      const i = goldBody.first + j;
+    if (stunt || !number.at) return 0;
+    let away = 0;
+    for (let i = goldBody.first; i < goldBody.first + number.under; i++)
       away += Math.hypot(x[i] - hx[i], y[i] - hy[i]) + (delay[i] > 0 || r[i] < tr[i] * 0.8 ? 99 : 0);
-      n++;
+    return 1 - smooth(0.25, 0.8, away / number.under / plan(state.lang).bead);
+  }
+  const setText = (g, size, k) => {
+    // two lines: the number, and "private work" in letters thick enough to read at their size
+    const small = Math.max(16, size * 0.32);
+    return {
+      small,
+      big: `${size * k}px Michroma, sans-serif`,
+      plain: small > 18 ? `${small * k}px Michroma, sans-serif` : `700 ${small * k}px Onest, "Segoe UI", sans-serif`,
+    };
+  };
+  const PRIVATE = 'private work';
+  function fitNumber(p, count, bead, amount) {
+    // the largest number that lies inside this pool; without room (size 0) it stands under the gold as a name
+    const pool = p.gold.slice(0, count),
+      mid = (k) => pool.reduce((sum, b) => sum + b[k], 0) / count,
+      at = count === GOLD_BEADS ? p.text : [mid(0), mid(1)],
+      text = num(amount),
+      g = document.createElement('canvas').getContext('2d'),
+      inside = (px, py) =>
+        pool.reduce((f, b) => f + Math.max(0, 1 - ((b[0] - px) ** 2 + (b[1] - py) ** 2) / (bead * REACH) ** 2) ** 3, 0) > EDGE * 1.35,
+      under = [at[0], Math.max(...pool.map((b) => b[1])) + bead * 1.02 + 6],
+      most = dish.a > dish.b * 1.3 ? Math.max(30, 78 * dish.unit) : clamp(dish.a * 0.155, 24, 60);
+    for (let size = most; size >= 22; size *= 0.94) {
+      const { small, big, plain } = setText(g, size, 1);
+      g.font = big;
+      let w = g.measureText(text).width;
+      g.font = plain;
+      w = Math.max(w, g.measureText(PRIVATE).width);
+      const a = w / 2 + 4,
+        b = size * 0.375 + small + 2;
+      if ([-1, -0.5, 0, 0.5, 1].every((u) => inside(at[0] + u * a, at[1] - b) && inside(at[0] + u * a, at[1] + b)))
+        return {
+          size,
+          text,
+          at,
+          under: Math.min(count, 9 + Math.round((w * size * 2) / (bead * bead * 2.4))),
+          w: w + size * 2.4,
+          h: size * 2.2 + small * 1.9,
+          box: [a, b],
+        };
     }
-    return 1 - smooth(0.25, 0.8, away / n / p.bead);
+    return { size: 0, text: `${text} private`, at: under, under: count };
   }
   function drawNumber() {
     // the amount of private work, cut into the gold
-    const wide = dish.a > dish.b * 1.3,
-      size = wide ? Math.max(30, 78 * dish.unit) : clamp(dish.a * 0.155, 22, 60),
-      small = Math.max(14, size * 0.32),
-      k = 2;
-    const c = document.createElement('canvas'),
+    if (!number.size) return;
+    const k = 2,
+      { size, text, w, h } = number,
+      c = Object.assign(document.createElement('canvas'), { width: w * k, height: h * k }),
       g = c.getContext('2d'),
-      text = num(G.at(state.year).private);
-    g.font = `${size * k}px Michroma, sans-serif`;
-    textSize = [g.measureText(text).width / k + size * 2.4, size * 2.2 + small * 1.9];
-    c.width = textSize[0] * k;
-    c.height = textSize[1] * k;
-    g.font = `${size * k}px Michroma, sans-serif`;
+      { small, big, plain } = setText(g, size, k);
     g.textAlign = 'center';
-    g.textBaseline = 'alphabetic';
+    g.font = big;
+    g.lineWidth = size < 48 ? 1.2 : 0.01; // thin strokes of small figures get a little more ink
     g.fillText(text, c.width / 2, size * 1.5 * k);
-    g.font = `${small * k}px Michroma, sans-serif`;
-    g.fillText('private work', c.width / 2, (size * 1.5 + small * 1.75) * k);
+    g.strokeText(text, c.width / 2, size * 1.5 * k);
+    g.font = plain;
+    g.fillText(PRIVATE, c.width / 2, (size * 1.5 + small * 1.75) * k);
     gl.bindTexture(gl.TEXTURE_2D, gpu.text);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, c);
     gl.generateMipmap(gl.TEXTURE_2D);
@@ -1463,6 +1670,8 @@ void main() {
 
   /* ---- names on the enamel ---- */
   const nameOf = new Map(G.projects.map((p) => [p.id, el('span', { textContent: p.name, className: 'off' })]));
+  const goldName = el('span', { className: 'off' });
+  $('names').append(goldName);
   function placeNames() {
     const p = plan(state.lang);
     for (const b of bodies)
@@ -1476,6 +1685,10 @@ void main() {
         }
         if (on) e.style.transform = `translate(${b.x.toFixed(1)}px, ${(b.y + b.R * 1.04 + 3).toFixed(1)}px) translateX(-50%)`;
       }
+    const small = number.at && !number.size && number === wanted && calmGold() > 0.6;
+    goldName.classList.toggle('off', !small);
+    if (small && goldName.textContent !== number.text) goldName.textContent = number.text;
+    if (small) goldName.style.transform = `translate(${number.at[0].toFixed(1)}px, ${number.at[1].toFixed(1)}px) translateX(-50%)`;
   }
 
   /* ---- the picture's size ---- */
@@ -1504,7 +1717,6 @@ void main() {
       const fresh = layout({ w, h });
       gpu.resize(w, h, px);
       if (fresh) {
-        drawNumber();
         setState({}, { snap: true });
         const m = plan(state.lang).magnet;
         magnet.x = m[0];
@@ -1578,13 +1790,23 @@ void main() {
         vx[i] += (ax / d) * 150 * dish.unit;
         vy[i] += (ay / d) * 150 * dish.unit;
         loose[i] = 1;
+        if (owner[i] === bodies.length - 1) pointer.gold = true;
       }
     }
+  }
+  function tease() {
+    // the small surprise: gold that was cut three times in a row puts all its spikes up
+    const now = performance.now();
+    bristle.cuts = [...bristle.cuts.filter((t) => now - t < 15000), now];
+    if (bristle.cuts.length < 3) return;
+    bristle.cuts = [];
+    bristle.time = 2.6;
   }
   function release() {
     const fast = Math.hypot(pointer.vx, pointer.vy),
       k = Math.min(1, 2200 / (fast || 1));
     let any = false;
+    if (pointer.mode === 'cut' && pointer.gold) tease();
     for (let i = 0; i < total; i++)
       if (held[i]) {
         held[i] = 0;
@@ -1606,6 +1828,7 @@ void main() {
       vx: 0,
       vy: 0,
       far: 0,
+      gold: false,
       time: e.timeStamp,
       startX: pointer.x,
       startY: pointer.y,
@@ -1613,6 +1836,7 @@ void main() {
     });
     hideTag();
     if (G.calm.matches) return;
+    if (stunt) burst(); // a touch pops the ball
     if (pointer.body >= 0) {
       pointer.mode = 'pull';
       grab(pointer.body, pointer.x, pointer.y);
@@ -1639,10 +1863,10 @@ void main() {
       if (body !== pointer.body) {
         pointer.body = body;
         canvas.classList.toggle('on-metal', body >= 0);
-        if (body >= 0) tagFor(bodies[body]);
+        if (body >= 0 && !stunt) tagFor(bodies[body]);
         else hideTag();
       }
-      if (body >= 0 && bodies[body].gold) moveTag(px, py - 18);
+      if (body >= 0 && bodies[body].gold) moveGoldTag(px, py);
     }
     if (!G.calm.matches) stage.wake();
   });
@@ -1670,12 +1894,60 @@ void main() {
   });
 
   const tag = $('tag');
-  const moveTag = (px, py) => {
+  const tagAt = (px, py) => {
+    tag.style.transform = `translate(${Math.round(clamp(px, 8, dish.w - tag.offsetWidth - 8))}px, ${Math.round(clamp(py, 4, dish.h - tag.offsetHeight - 4))}px)`;
+  };
+  // The gold needs a tag only where its number does not stand on it, and well away from the spikes under the pointer.
+  const moveGoldTag = (px, py) => {
+    tag.hidden = !!number.size && number === wanted;
+    if (tag.hidden) return;
+    const far = 110 * dish.unit,
+      above = py - far - tag.offsetHeight;
+    tagAt(px - tag.offsetWidth / 2, above > 4 ? above : py + far);
+  };
+  function moveTag(b) {
+    // beside its drop, where it covers no name, no number and no other named drop
     const w = tag.offsetWidth,
       h = tag.offsetHeight,
-      above = py - h;
-    tag.style.transform = `translate(${Math.round(clamp(px - w / 2, 8, dish.w - w - 8))}px, ${Math.round(above > 0 ? above : py + 48)}px)`;
-  };
+      zero = $('scene').getBoundingClientRect(),
+      off = b.R + 8,
+      busy = [...document.querySelectorAll('#names span:not(.off), #proof.beside > *')].map((e) => {
+        const q = e.getBoundingClientRect();
+        return [q.left - zero.left, q.top - zero.top, q.right - zero.left, q.bottom - zero.top, 12];
+      });
+    if (number.size && number === wanted)
+      busy.push([number.at[0] - number.box[0], number.at[1] - number.box[1], number.at[0] + number.box[0], number.at[1] + number.box[1], 12]);
+    for (const c of bodies) if (!c.gold && c.had && c.R) busy.push([c.x - c.R, c.y - c.R, c.x + c.R, c.y + c.R, c === b ? 12 : c.named ? 2 : 0.5]);
+    const above = b.y - off - h,
+      below = b.y + off + (b.named ? 18 : 0);
+    const best = [
+      [b.x - w / 2, above],
+      [b.x - w * 0.12, above],
+      [b.x - w * 0.88, above],
+      [b.x - w / 2, below],
+      [b.x - w * 0.12, below],
+      [b.x - w * 0.88, below],
+      [b.x + off, b.y - h / 2],
+      [b.x - off - w, b.y - h / 2],
+      [b.x - w / 2, 4],
+      [b.x - w / 2, dish.h],
+      [8, 4],
+      [dish.w, 4],
+      [8, dish.h],
+      [dish.w, dish.h],
+    ]
+      .map(([px, py], i) => {
+        const u = clamp(px, 8, dish.w - w - 8),
+          v = clamp(py, 4, dish.h - h - 4);
+        const hit = busy.reduce(
+          (sum, q) => sum + q[4] * Math.max(0, Math.min(u + w, q[2]) - Math.max(u, q[0])) * Math.max(0, Math.min(v + h, q[3]) - Math.max(v, q[1])),
+          0,
+        );
+        return [hit + (i < 8 ? i * 30 : i * 400), u, v]; // near the drop if that is possible at all
+      })
+      .sort((p, q) => p[0] - q[0])[0];
+    tagAt(best[1], best[2]);
+  }
   const hideTag = () => {
     tag.hidden = true;
   };
@@ -1683,7 +1955,7 @@ void main() {
     if (b.gold) tag.replaceChildren(el('b', {}, 'Private work'), `${num(G.at(state.year).private)} of ${num(G.at(state.year).total)} contributions`);
     else tag.replaceChildren(el('b', {}, title || b.p.name), text || `${b.p.lang === 'Other' ? 'Other files' : b.p.lang}, ${many(b.had, 'commit')}`);
     tag.hidden = false;
-    if (!b.gold) moveTag(b.x, b.y - b.R - 8);
+    if (!b.gold) moveTag(b);
   }
 
   /* ---- a new commit lands (demo) ---- */
@@ -1699,7 +1971,7 @@ void main() {
     demo = { body: b, near: b.R * 0.8 + 4, landed: false };
     hx[i] = hx[b.first];
     hy[i] = hy[b.first];
-    tr[i] = Math.max(8, plan(state.lang).size * 0.85);
+    tr[i] = Math.max(8, plan(state.lang).size * plan(state.lang).scale(newest) * 0.85);
     r[i] = tr[i];
     [x[i], y[i]] = spout();
     vx[i] = 0;
@@ -1764,7 +2036,7 @@ void main() {
       }
       if (i !== shown) {
         shown = i;
-        setState({ year: G.years[i], lang: null }, { pour: (slot / 1000) * 0.62 });
+        setState({ year: G.years[i], lang: null }, { pour: (slot / 1000) * 0.5 });
       }
     };
     playing = setInterval(tick, 100);
@@ -1899,7 +2171,6 @@ void main() {
   $('years').style.setProperty('--count', G.years.length);
   const groupName = el('span', { className: 'group-name off' });
   $('names').append(groupName);
-  let numberOf = 0;
   function showControls() {
     for (const b of document.querySelectorAll('[data-year], [data-lang]')) {
       const on = b.dataset.year ? +b.dataset.year === state.year : b.dataset.lang === state.lang;
@@ -1916,16 +2187,12 @@ void main() {
       month = new Date(D.days[0][0]).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
     $('count').replaceChildren(
       el('b', {}, many(then.total, 'contribution')),
-      `${all ? `since ${month}` : `by the end of ${state.year}`}, ${num(then.private)} of them private`,
+      ` ${all ? `since ${month}` : `by the end of ${state.year}`}, ${num(then.private)} of them private`,
     );
     canvas.setAttribute(
       'aria-label',
       `A lilac dish with ${many(then.projects.length, 'drop')} of coloured liquid metal, one for each public project, and a pool of gold for ${num(then.private)} private contributions. All projects are listed below.`,
     );
-    if (gpu && numberOf !== state.year) {
-      numberOf = state.year;
-      drawNumber();
-    }
     const proof = $('proof'),
       l = state.lang && G.langs.find((o) => o.name === state.lang);
     proof.hidden = !l;
@@ -1933,25 +2200,15 @@ void main() {
     if (!l) return;
     const own = then.projects.filter((p) => p.lang === l.name).sort((a, b) => b.had - a.had),
       free = gpu ? plan(state.lang) : {},
-      name = l.name === 'Other' ? 'Other files' : l.name;
+      name = l.name === 'Other' ? 'Other files' : l.name,
+      commits = own.reduce((s, p) => s + p.had, 0),
+      facts = own.length
+        ? `${many(own.length, 'project')}, ${many(commits, 'commit')}${all ? '' : ` by the end of ${state.year}`}`
+        : `Nothing yet by the end of ${state.year}`;
     const shown = free.beside && own.length > free.fits ? own.slice(0, free.fits - 1) : own,
       group = document.querySelectorAll('.g-group')[G.langs.indexOf(l)];
     proof.replaceChildren(
-      el(
-        'div',
-        { className: 'title' },
-        el('h2', {}, name),
-        el(
-          'p',
-          {},
-          own.length
-            ? `${many(own.length, 'project')}, ${many(
-                own.reduce((s, p) => s + p.had, 0),
-                'commit',
-              )}${all ? '' : ` by the end of ${state.year}`}`
-            : `Nothing yet by the end of ${state.year}`,
-        ),
-      ),
+      el('div', { className: 'title' }, el('h2', {}, name), el('p', {}, facts)),
       el(
         'ul',
         {},
@@ -1984,13 +2241,7 @@ void main() {
     else document.querySelector('.hero').after(proof);
     proof.style.cssText = free.beside ? `left:${free.free.x}px;top:${free.free.y}px;width:${free.free.w}px;height:${free.free.h}px` : '';
     if (gpu && free.titled) {
-      groupName.replaceChildren(
-        el('b', {}, name),
-        `${many(own.length, 'project')}, ${many(
-          own.reduce((s, p) => s + p.had, 0),
-          'commit',
-        )}`,
-      );
+      groupName.replaceChildren(el('b', {}, name), facts);
       groupName.classList.remove('off');
       groupName.style.transform = `translate(${dish.x}px, ${free.free.under}px) translateX(-50%)`;
     }
@@ -2024,9 +2275,10 @@ void main() {
     }
     canvas.addEventListener('webglcontextrestored', () => location.reload());
     stage.start();
-    document.fonts.load('40px Michroma').then(() => {
-      drawNumber();
-      stage.redraw();
+    Promise.all([document.fonts.load('40px Michroma'), document.fonts.load('700 16px Onest')]).then(() => {
+      // measure the number again with its real letters
+      for (const p of plans.values()) p.numbers = {};
+      setState({});
     });
   } else {
     canvas.hidden = true;

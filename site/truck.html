@@ -51,7 +51,7 @@ h1 { font-size: 32px; }
 .board { display: inline-flex; align-items: center; justify-content: center; gap: var(--s8); min-height: 52px; padding: var(--s8) var(--s16); border: 2px solid var(--ink); border-radius: 8px; background: var(--cream); box-shadow: inset 0 0 0 3px var(--cream), inset 0 0 0 5px var(--red), 0 4px 0 var(--ink); font-weight: 700; line-height: 1.2; text-align: center; }
 .board:hover { background: var(--cream-lit); }
 .board:active, .board[aria-pressed="true"] { transform: translateY(3px); box-shadow: inset 0 0 0 3px var(--cream), inset 0 0 0 5px var(--red), 0 1px 0 var(--ink); }
-#play { grid-column: 1 / -1; background: var(--red); color: var(--cream); box-shadow: inset 0 0 0 3px var(--red), inset 0 0 0 5px var(--yellow), 0 4px 0 var(--ink); }
+#play { background: var(--red); color: var(--cream); box-shadow: inset 0 0 0 3px var(--red), inset 0 0 0 5px var(--yellow), 0 4px 0 var(--ink); }
 #play:hover { background: var(--red-deep); }
 #play svg { width: 26px; height: 26px; flex: none; }
 #play[aria-pressed="true"] svg { animation: turn .9s linear infinite; }
@@ -64,6 +64,7 @@ h1 { font-size: 32px; }
 #mute { flex: none; min-width: 164px; min-height: 64px; }
 #mute svg { width: 28px; height: 28px; }
 #mute.off .waves, #mute:not(.off) .cross { display: none; }
+#mute i { font-style: normal; }
 .time { display: grid; gap: var(--s12); color: var(--cream); }
 #years { display: grid; grid-template-columns: repeat(auto-fit, minmax(48px, 1fr)); gap: var(--s8); }
 #years button { display: grid; align-content: end; justify-items: center; gap: var(--s4); min-height: 76px; padding: var(--s16) 0 var(--s8); border: 2px solid var(--ink); border-radius: 40px 40px 5px 5px; background: linear-gradient(var(--yellow) 0 58%, var(--ink) 58% calc(58% + 2px), var(--cream) calc(58% + 2px)); color: var(--ink); line-height: 1.1; box-shadow: inset 5px 0 0 var(--shine), inset -6px 0 0 var(--shade), 0 5px 0 var(--shadow); }
@@ -79,13 +80,12 @@ h1 { font-size: 32px; }
 #skills button:hover { transform: translateY(-2px); }
 #skills button[aria-pressed="true"] { transform: translateY(3px); outline: 4px solid var(--yellow); outline-offset: 0; box-shadow: inset 0 3px 0 var(--shadow); text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
 
-/* ---- the paintings of one language ---- */
-#proof { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: var(--s8); padding: var(--s8) var(--edge) var(--s24); background: var(--earth); }
-#proof button { display: grid; justify-items: center; width: 100%; height: 100%; align-content: start; padding: var(--s4) var(--s4) var(--s8); border: 2px solid var(--ink); border-radius: 6px; background: var(--cream); box-shadow: 0 4px 0 var(--ink); line-height: 1.35; }
-#proof canvas { width: 100%; }
-#proof b { margin-top: var(--s4); font-size: 14px; overflow-wrap: anywhere; }
-#proof small { font-size: 14px; }
-#proof button:hover { background: var(--cream-lit); transform: translateY(-3px); }
+/* ---- the paintings of one language: small boards on one grid ---- */
+#proof { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: var(--s8); }
+#proof button { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: var(--s8); width: 100%; height: 100%; min-height: 48px; padding: 2px var(--s4) 2px 2px; border: 2px solid var(--ink); border-radius: 6px; background: var(--cream); box-shadow: 0 3px 0 var(--ink); font-size: 14px; line-height: 1.25; text-align: left; }
+#proof canvas { width: 40px; }
+#proof b, #proof small { display: block; font-size: inherit; }
+#proof button:hover { background: var(--cream-lit); transform: translateY(-2px); }
 
 /* ---- the painted board of one project ---- */
 .panel { position: fixed; z-index: 5; left: var(--s8); right: var(--s8); bottom: var(--s8); max-height: 82svh; overflow: auto; display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: var(--s16); padding: var(--s24) var(--s16); border: 3px solid var(--ink); border-radius: 12px; background: var(--cream); box-shadow: inset 0 0 0 6px var(--paint), inset 0 0 0 8px var(--ink), 0 10px 0 var(--shadow); transform-origin: left center; }
@@ -113,10 +113,12 @@ h1 { font-size: 32px; }
 .all { padding: var(--s48) var(--edge) var(--s64); border-top: 14px solid var(--ink); border-image: repeating-linear-gradient(135deg, var(--yellow) 0 14px, var(--ink) 14px 28px) 14; background: var(--marigold); }
 .all h2 { font-size: 32px; margin-bottom: var(--s24); }
 #list { columns: 300px; column-gap: var(--s48); }
-.g-group { margin-bottom: var(--s32); }
-.g-group h3 { display: flex; justify-content: space-between; align-items: center; min-height: 44px; margin-bottom: var(--s8); padding: var(--s4) var(--s12); border: 2px solid var(--ink); border-radius: 6px; background: var(--paint); color: var(--on); font-size: 16px; break-after: avoid; }
+.g-group { margin-bottom: var(--s32); break-inside: avoid; }
+.g-more.flow { margin-top: calc(-1 * var(--s32)); }
+.g-more.flow h3 { display: none; }
+.g-group h3 { display: flex; justify-content: space-between; align-items: center; min-height: 44px; margin-bottom: var(--s8); padding: var(--s4) var(--s12); border: 2px solid var(--ink); border-radius: 6px; background: var(--paint); color: var(--on); font-size: 16px; }
 .g-group small { font-size: 14px; }
-.g-group li { break-inside: avoid; padding-bottom: var(--s12); }
+.g-group li { padding-bottom: var(--s12); }
 .g-name, .g-live { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; font-weight: 700; text-underline-offset: 4px; }
 .g-name { overflow-wrap: anywhere; }
 .g-group p { margin-top: calc(-1 * var(--s4)); line-height: 1.4; }
@@ -130,19 +132,24 @@ footer :focus-visible { outline-color: var(--yellow); box-shadow: none; }
 
 @media (min-width: 640px) {
   :root { --edge: var(--s24); }
-  .drive { grid-template-columns: 2fr 1fr 1fr; }
-  #play { grid-column: auto; }
+  .time { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--s24); }
+  #years { grid-column: 1 / -1; }
+  .drive { grid-template-columns: 1fr 1fr auto; }
+  .sound { grid-column: auto; }
+  #horn, #mute { min-height: 52px; }
+  #horn svg { width: 56px; height: 36px; }
   .panel { left: auto; width: 520px; right: var(--edge); bottom: var(--s24); grid-template-columns: 160px minmax(0, 1fr); padding: var(--s32) var(--s24); }
   .panel.gold { width: 440px; }
   #horn { flex: none; }
-  #years { grid-template-columns: repeat(auto-fit, minmax(48px, 96px)); }
+  #years { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(48px, 80px); }
 }
-@media (min-width: 640px) and (max-height: 520px) { .sign { padding-top: var(--s8); } h1 { font-size: 24px; } .sign p { margin-top: 0; max-width: none; } #road { height: 74svh; } }
+/* A phone on its side: the picture takes what the title and the row of years leave. */
+@media (min-width: 640px) and (max-height: 520px) { .sign { padding-top: var(--s8); } h1 { font-size: 24px; } .sign p { margin-top: 0; max-width: none; } #road { height: max(168px, calc(100svh - 168px)); } .verge { padding-top: var(--s12); } #years { grid-column: 1; } #years button { min-height: 64px; padding: var(--s8) 0 var(--s4); } #play { grid-area: 1 / 2; } }
 
 /* A wide screen: the scene fills it, and the signs stand in it. */
 @media (min-width: 1200px) and (min-height: 640px) {
   :root { --edge: var(--s48); }
-  .scene { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto auto; align-content: end; align-items: center; column-gap: var(--s24); height: 100svh; max-height: 1200px; overflow: clip; }
+  .scene { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto auto auto; align-content: end; align-items: center; column-gap: var(--s24); height: 100svh; max-height: 1200px; overflow: clip; }
   #road { position: absolute; inset: 0; height: 100%; }
   .sign, .sound, #play, #years, .now, #private, #demo, #skills { z-index: 1; }
   .sign { position: absolute; left: var(--edge); top: var(--s32); width: 500px; padding: 0; pointer-events: none; }
@@ -153,34 +160,52 @@ footer :focus-visible { outline-color: var(--yellow); box-shadow: none; }
   #years { grid-column: 2; display: flex; }
   #years button { width: 72px; }
   .now { grid-column: 3; color: var(--cream); }
-  #private { grid-column: 4; }
-  #demo { grid-column: 5; margin-right: var(--edge); }
-  #play, #years, .now, #private, #demo { grid-row: 1; }
-  .sound { position: absolute; left: var(--edge); top: 276px; }
-  .sound :focus-visible, #proof :focus-visible { outline-color: var(--ink); }
+  .sound { grid-column: 4; }
+  #private { grid-column: 5; }
+  #demo { grid-column: 6; margin-right: var(--edge); }
+  #play, #years, .now, .sound, #private, #demo { grid-row: 1; }
+  #horn, #mute { min-width: 0; }
+  #proof :focus-visible { outline-color: var(--ink); }
   #skills { grid-column: 1 / -1; grid-row: 2; margin-top: var(--s16); padding: var(--s12) var(--edge) var(--s16); background: var(--maroon); border-top: 10px solid; border-image: repeating-linear-gradient(135deg, var(--yellow) 0 12px, var(--ink) 12px 24px) 10; }
-  #proof { position: absolute; z-index: 2; left: 580px; right: var(--edge); top: var(--s24); display: flex; flex-wrap: wrap; justify-content: center; padding: 0; background: none; }
-  #proof li { width: 120px; }
-  #proof.few li { width: 152px; }
-  .panel { position: absolute; left: var(--edge); right: auto; bottom: auto; top: var(--s24); }
+  #proof { position: absolute; z-index: 2; left: 572px; right: var(--edge); top: var(--s24); }
+  .panel { position: absolute; width: 500px; left: var(--edge); right: auto; bottom: auto; top: var(--s24); }
 }
-/* A laptop has less height: a smaller title, so that the trees stay below the text. */
-@media (min-width: 1200px) and (min-height: 640px) and (max-height: 839px) {
-  .sign { top: var(--s24); width: 540px; }
-  h1 { font-size: 36px; white-space: nowrap; }
-  .sign p { margin-top: var(--s4); }
-  .sound { top: 184px; }
-  #horn, #mute { min-height: 52px; }
-  #horn svg { height: 36px; width: 56px; }
-}
-@media (min-width: 1200px) and (max-width: 1400px) {
+/* Less width: shorter labels in the strip by the road, and the boards of a skill move closer to the title. */
+@media (min-width: 1200px) and (max-width: 1700px) and (min-height: 640px) {
   .scene { column-gap: var(--s16); }
+  .sign { width: 440px; }
+  .board { padding: var(--s8) var(--s12); }
+  #play { min-width: 0; }
   #years button { width: 64px; }
+  .now { line-height: 1.4; text-wrap: balance; }
+  .sound { gap: var(--s8); }
+  #horn svg { width: 44px; height: 28px; }
+  #mute svg { width: 24px; height: 24px; }
+  #mute i { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #mute b { min-width: 24px; text-transform: capitalize; }
+  #proof { left: 508px; }
+  #proof button { grid-template-columns: 32px minmax(0, 1fr); min-height: 44px; line-height: 1.2; }
+  #proof canvas { width: 32px; }
+  .panel { width: 440px; grid-template-columns: 128px minmax(0, 1fr); }
+}
+/* A laptop has less height: a smaller title, so that the trees stay below the text, and boards with the name only. */
+@media (min-width: 1200px) and (min-height: 640px) and (max-height: 839px) {
+  .sign { top: var(--s24); }
+  h1 { font-size: 32px; }
+  .sign p { margin-top: var(--s4); }
+  #proof button { min-height: 40px; line-height: 1.1; }
+  #proof small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (min-width: 1200px) and (max-width: 1400px) and (min-height: 640px) {
+  #play { width: 148px; }
+  #private { width: 92px; }
+  #demo { width: 116px; }
+  .scene { column-gap: var(--s12); }
+  #years { gap: var(--s4); }
+  #years button { width: 56px; }
   #skills { gap: var(--s4); }
   #skills button { padding: var(--s8); }
 }
-@media (min-width: 1200px) and (max-width: 1700px) { #proof:not(.few) li { width: 104px; } }
-@media (min-width: 1200px) and (max-width: 1400px), (min-width: 1200px) and (min-height: 640px) and (max-height: 760px) { #proof { left: 600px; right: var(--s24); max-height: calc(100% - 330px); overflow-y: auto; padding-bottom: var(--s4); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -198,19 +223,19 @@ footer :focus-visible { outline-color: var(--yellow); box-shadow: none; }
       <div class="time">
         <div id="years" role="group" aria-label="Drive to the end of a year"></div>
         <p class="now"><b id="when"></b><span id="sofar"></span></p>
-      </div>
-      <div class="drive">
         <button type="button" class="board" id="play" aria-pressed="false"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="#2e0a1f"/><circle cx="13" cy="13" r="7.6" fill="#ffd21f"/><path d="M13 5.4v15.2M5.4 13h15.2M7.6 7.6l10.8 10.8M18.4 7.6L7.6 18.4" stroke="#c4122e" stroke-width="2.2"/><circle cx="13" cy="13" r="2.6" fill="#fff3d6"/></svg><span></span></button>
+      </div>
+      <div id="skills" role="group" aria-label="Pick a skill"></div>
+      <ul id="proof" hidden></ul>
+      <div class="drive">
         <button type="button" class="board" id="private"><span></span></button>
         <button type="button" class="board" id="demo">Play single commit</button>
         <div class="sound">
           <button type="button" class="board" id="horn"><svg viewBox="0 0 72 46" aria-hidden="true"><g stroke="#2e0a1f" stroke-width="2.4" stroke-linejoin="round"><path d="M22 18C38 20 50 12 60 3c5 6 7 13 7 20s-2 14-7 20C50 34 38 26 22 28Z" fill="#ffc93c"/><path d="M60 3c5 6 7 13 7 20s-2 14-7 20c-4-6-5-13-5-20s1-14 5-20Z" fill="#8a4a05"/><circle cx="13" cy="23" r="11.5" fill="#c4122e"/><path d="M21 16h6v14h-6Z" fill="#cfdbe3"/></g><path d="M30 20.5c10 0 18-4 25-10" fill="none" stroke="#fff3d6" stroke-width="2.4" stroke-linecap="round"/><path d="M7 18c2-3 5-4 8-3" fill="none" stroke="#ff9aa6" stroke-width="2.4" stroke-linecap="round"/></svg>Horn</button>
-          <button type="button" class="board" id="mute"><svg viewBox="0 0 28 28" fill="none" stroke="#2e0a1f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h5l6-5v16l-6-5H4Z" fill="#ffd21f"/><path class="waves" d="M19 10c2 2.5 2 5.5 0 8M22.5 7c4 4 4 10 0 14"/><path class="cross" d="M19 11l6 6M25 11l-6 6"/></svg><span>Sound is on</span></button>
+          <button type="button" class="board" id="mute"><svg viewBox="0 0 28 28" fill="none" stroke="#2e0a1f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h5l6-5v16l-6-5H4Z" fill="#ffd21f"/><path class="waves" d="M19 10c2 2.5 2 5.5 0 8M22.5 7c4 4 4 10 0 14"/><path class="cross" d="M19 11l6 6M25 11l-6 6"/></svg><span><i>Sound is </i><b>on</b></span></button>
         </div>
       </div>
-      <div id="skills" role="group" aria-label="Pick a skill"></div>
     </div>
-    <ul id="proof" hidden></ul>
     <div class="panel" id="panel" role="dialog" aria-labelledby="panel-title" hidden></div>
     <p class="quiet" id="say" aria-live="polite"></p>
   </section>
@@ -386,7 +411,8 @@ footer :focus-visible { outline-color: var(--yellow); box-shadow: none; }
     : puffy(x, y, r * 1.04, 12);
 
   // One project = one enamelled panel: the language is the ground, the border and the field are its own.
-  const paintPanel = (x, p, w, h) => {
+  const paintPanel = (x, p, w, h, plain) => {
+    if (plain) return paintSign(x, p, w, h);
     const base = colourOf(p.lang), r = G.random(p.id), small = Math.min(w, h), trims = TRIM.filter((c) => contrast(c, base) > 1.5), trim = trims[r() * trims.length | 0], other = trims[r() * trims.length | 0], kind = FIELD[r() * FIELD.length | 0];
     const cx = w / 2, cy = h / 2, b = brush(x, INK, 1.4);
     x.save(); x.beginPath(); x.roundRect(0, 0, w, h, 3); x.clip();
@@ -404,6 +430,18 @@ footer :focus-visible { outline-color: var(--yellow); box-shadow: none; }
     x.fillStyle = 'rgba(255,255,255,.15)'; x.beginPath(); x.moveTo(w * 0.08, h); x.lineTo(w * 0.5, 0); x.lineTo(w * 0.72, 0); x.lineTo(w * 0.3, h); x.fill();   // the sun on the enamel
     x.fillStyle = vertical(x, 0, 6, [0, 'rgba(46,10,31,.5)'], [1, 'rgba(46,10,31,0)']); x.fillRect(0, 0, w, 6); x.fillStyle = across(x, 0, 5, [0, 'rgba(46,10,31,.4)'], [1, 'rgba(46,10,31,0)']); x.fillRect(0, 0, 5, h);   // the frame stands proud of it
     x.restore(); x.strokeStyle = INK; x.lineWidth = 1.6; x.beginPath(); x.roundRect(0.4, 0.4, w - 0.8, h - 0.8, 3); x.stroke();
+  };
+
+  // The first year has no money for ornaments: one coat of paint on a tin sign, a thin line, the picture, four screws.
+  const paintSign = (x, p, w, h) => {
+    const base = colourOf(p.lang), b = brush(x, INK, 1.4), size = Math.min(w, h), line = contrast(CREAM, base) > 1.5 ? CREAM : INK;
+    x.save(); x.beginPath(); x.roundRect(0, 0, w, h, 2); x.clip();
+    x.fillStyle = across(x, 0, w, [0, light(base, 0.2)], [0.5, base], [1, dark(base, 0.16)]); x.fillRect(0, 0, w, h);
+    b.f(luminance(base) > 0.5 ? light(TEAL, 0.62) : CREAM, O(w / 2, h / 2, size * 0.4), 1.4, 0.5); emblem(x, p, w / 2, h / 2, size * 0.68);
+    x.strokeStyle = line; x.lineWidth = 1.2; x.strokeRect(2.8, 2.8, w - 5.6, h - 5.6);
+    x.fillStyle = 'rgba(255,255,255,.16)'; x.beginPath(); x.moveTo(w * 0.05, h); x.lineTo(w * 0.5, 0); x.lineTo(w * 0.7, 0); x.lineTo(w * 0.25, h); x.fill();
+    x.restore(); x.strokeStyle = INK; x.lineWidth = 1.6; x.beginPath(); x.roundRect(0.4, 0.4, w - 0.8, h - 0.8, 2); x.stroke();
+    for (const [px, py] of [[4.4, 4.4], [w - 4.4, 4.4], [4.4, h - 4.4], [w - 4.4, h - 4.4]]) { x.fillStyle = INK; x.beginPath(); x.arc(px, py, 1.5, 0, TAU); x.fill(); x.fillStyle = STEEL; x.beginPath(); x.arc(px - 0.3, py - 0.3, 0.9, 0, TAU); x.fill(); }
   };
 
   // Private work: a sealed crate covered in gold sheet. Five ways to close it, never a word on it.
@@ -426,10 +464,12 @@ footer :focus-visible { outline-color: var(--yellow); box-shadow: none; }
   };
 
   // The turning part of a wheel, and the light and mud on it that do not turn.
-  const paintWheel = (x, r, colours) => {
+  const paintWheel = (x, r, colours) => { // without colours: a plain steel rim with holes
     x.translate(r + 1, r + 1); const b = brush(x, INK, 1.6);
     b.d('#2b1c26', O(0, 0, r)); b.l('#120a10', 3, Array.from({ length: 22 }, (_, i) => { const a = i * TAU / 22; return `M${Math.cos(a) * r * 0.86} ${Math.sin(a) * r * 0.86}L${Math.cos(a + 0.06) * r} ${Math.sin(a + 0.06) * r}`; }).join(''), 0);
-    b.l('#54404c', 1.6, O(0, 0, r * 0.8), 0); b.f(colours[0], O(0, 0, r * 0.62), 2, 0.7); b.f(colours[1], S(0, 0, r * 0.58, r * 0.34, 10), 1.4, 0.5); b.f(colours[2], O(0, 0, r * 0.34), 1.6, 0.6); b.f(colours[3], S(0, 0, r * 0.3, r * 0.16, 8), 1.2, 0.4);
+    b.l('#54404c', 1.6, O(0, 0, r * 0.8), 0);
+    if (!colours) { b.f('#aebbc4', O(0, 0, r * 0.62), 2, 0.8); b.d('#4a3a45', Array.from({ length: 6 }, (_, i) => O(Math.cos(i * TAU / 6) * r * 0.42, Math.sin(i * TAU / 6) * r * 0.42, r * 0.09)).join('')); b.f(STEEL, O(0, 0, r * 0.24), 1.6, 0.5); b.d('#7c8b95', Array.from({ length: 5 }, (_, i) => O(Math.cos(i * TAU / 5) * r * 0.14, Math.sin(i * TAU / 5) * r * 0.14, r * 0.035)).join('')); return; }
+    b.f(colours[0], O(0, 0, r * 0.62), 2, 0.7); b.f(colours[1], S(0, 0, r * 0.58, r * 0.34, 10), 1.4, 0.5); b.f(colours[2], O(0, 0, r * 0.34), 1.6, 0.6); b.f(colours[3], S(0, 0, r * 0.3, r * 0.16, 8), 1.2, 0.4);
     b.f(STEEL, O(0, 0, r * 0.13), 1.4, 0.5); for (let i = 0; i < 8; i++) b.f(STEEL, O(Math.cos(i * TAU / 8 + 0.4) * r * 0.48, Math.sin(i * TAU / 8 + 0.4) * r * 0.48, r * 0.05), 0.8, 0.2);
   };
   const paintWheelLight = (x, r) => { x.translate(r + 1, r + 1); const g = x.createLinearGradient(-r * 0.7, -r * 0.8, r * 0.7, r * 0.8); g.addColorStop(0, 'rgba(255,236,190,.42)'); g.addColorStop(0.45, 'rgba(255,236,190,0)'); g.addColorStop(0.6, 'rgba(30,4,20,0)'); g.addColorStop(1, 'rgba(30,4,20,.62)'); x.fillStyle = g; x.beginPath(); x.arc(0, 0, r, 0, TAU); x.fill(); };
@@ -445,7 +485,31 @@ footer :focus-visible { outline-color: var(--yellow); box-shadow: none; }
   /* The side of a body. W = length, H = height of the panel field, floor = height of the floor above the road. */
   const BODY = [['#0a8f97', RED, 'petal', 'tri'], [GREEN, ORANGE, 'tri', 'zig'], ['#d9205a', TEAL, 'zig', 'petal'], ['#1b45c4', RED, 'petal', 'bulb'], ['#c4122e', '#0a8f97', 'petal', 'bulb'], ['#e2570b', BLUE, 'tri', 'petal'], ['#6a2bbf', ORANGE, 'zig', 'tri']];
   const RAIL = 14, EDGE = 12;
+  // Where a painting will hang one day: the carpenter's chalk on the bare board.
+  const chalk = (x, v, board, line) => { for (const { x: px, y: py, w, h } of v.cells) {
+    const cx = px + w / 2, cy = py + h / 2, r = Math.min(w, h) * 0.32, q = 5;
+    x.fillStyle = board; x.beginPath(); x.roundRect(px + 1.5, py + 1.5, w - 3, h - 3, 3); x.fill();
+    x.strokeStyle = 'rgba(46,10,31,.38)'; x.lineWidth = 1.4; x.stroke();
+    x.strokeStyle = line; x.lineCap = 'round'; x.lineWidth = 1.3; x.setLineDash([7, 2.4, 3, 2]);
+    x.beginPath(); x.rect(px + q, py + q, w - q * 2, h - q * 2); x.moveTo(cx + r, cy); x.arc(cx, cy, r, 0, TAU); x.stroke();
+    x.setLineDash([3, 3.4]); x.lineWidth = 0.9; x.beginPath(); x.moveTo(px + q, py + q); x.lineTo(px + w - q, py + h - q); x.moveTo(px + w - q, py + q); x.lineTo(px + q, py + h - q); x.stroke(); x.setLineDash([]);
+  } };
+  const paintPlainBody = (x, v) => { // the pickup: bare planks between steel posts, and the signs screwed on them
+    const { W, H, floor } = v, b = brush(x, INK, 1.6), top = -floor - RAIL - H - RAIL, r = G.random('planks'), rows = Math.max(3, Math.round((H + RAIL * 2) / 17)), high = (H + RAIL * 2) / rows;
+    b.f('#4b2a3e', R(0, -floor, W, 9), 1.6, 0.5);
+    for (const w of v.wheels) if (w < W) b.f('#3b2032', `M${w - v.r - 7} ${-floor + 10}Q${w - v.r - 5} ${-floor - 1} ${w - v.r + 4} ${-floor - 1}H${w + v.r - 4}Q${w + v.r + 5} ${-floor - 1} ${w + v.r + 7} ${-floor + 10}Z`, 1.6, 0.5);
+    for (let i = 0; i < rows; i++) {
+      const y = top + i * high, wood = ['#c88a48', '#b9793a', '#cf9553', '#bd7f40'][i % 4];
+      b.f(wood, R(0, y, W, high), 1.2, 0.45); x.strokeStyle = 'rgba(94,44,16,.42)'; x.lineWidth = 0.9;
+      for (let k = 0; k < 5; k++) { const px = r() * W * 0.7, py = y + 3 + r() * (high - 6), l = W * (0.12 + r() * 0.3); x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(px + l / 2, py + (r() - 0.5) * 4, Math.min(W - 4, px + l), py); x.stroke(); }
+      if (i % 2) { const px = W * (0.2 + r() * 0.6); x.beginPath(); x.ellipse(px, y + high / 2, 4, 2, 0, 0, TAU); x.stroke(); }
+    }
+    chalk(x, v, 'rgba(104,52,20,.30)', 'rgba(255,243,214,.78)');
+    for (const px of [0, W - EDGE]) { b.f('#9fb0bc', R(px, top - 5, EDGE, H + RAIL * 2 + 5, 2), 1.6, 0.6); b.d('#4c5b66', Array.from({ length: rows }, (_, i) => O(px + EDGE / 2, top + (i + 0.5) * high, 1.5)).join('')); }
+    b.l('#7d8d98', 3, `M${EDGE + 6} ${-floor + 16}H${W - 8}`, 1.2);
+  };
   const paintBody = (x, v) => {
+    if (v.pickup) return paintPlainBody(x, v);
     const { W, H, floor } = v, [main, second, p1, p2] = BODY[v.k % BODY.length], b = brush(x, INK, 1.6), top = -floor - RAIL - H - RAIL;
     // chassis and what hangs under it
     b.f('#4b2a3e', R(0, -floor, W, 10), 1.6, 0.5);
@@ -459,6 +523,7 @@ footer :focus-visible { outline-color: var(--yellow); box-shadow: none; }
     for (const w of v.wheels) b.f(second, `M${w - v.r - 9} ${-floor + 12}Q${w - v.r - 8} ${-floor - 2} ${w - v.r + 4} ${-floor - 2}H${w + v.r - 4}Q${w + v.r + 8} ${-floor - 2} ${w + v.r + 9} ${-floor + 12}L${w + v.r + 3} ${-floor + 13}Q${w} ${-floor + 1} ${w - v.r - 3} ${-floor + 13}Z`, 1.6, 0.5);
     // the wooden wall behind the panels, its beams and posts
     x.fillStyle = dark(main, 0.45); x.fillRect(0, top, W, H + RAIL * 2);
+    chalk(x, v, mix(dark(main, 0.45), CREAM, 0.16), 'rgba(255,243,214,.72)');
     beam(x, 0, -floor - RAIL, W, RAIL, main, p1); beam(x, 0, top, W, RAIL, second, p2);
     x.strokeStyle = light(main, 0.5); x.lineWidth = 1;
     for (const px of [0, W - EDGE]) { beam(x, px, top - 6, EDGE, H + RAIL * 2 + 6, second, ''); for (let y = top + RAIL + 6; y < -floor - RAIL; y += 13) { b.f(YELLOW, `M${px + EDGE / 2} ${y - 5}l4 5l-4 5l-4 -5Z`, 1, 0.2); } b.f(YELLOW, O(px + EDGE / 2, top - 7, 6), 1.4, 0.5); }
@@ -466,7 +531,7 @@ footer :focus-visible { outline-color: var(--yellow); box-shadow: none; }
     garland(x, Array.from({ length: Math.max(1, Math.round(W / 74)) }, (_, i, n = Math.max(1, Math.round(W / 74))) => swag(i * W / n, top + 2, (i + 1) * W / n, top + 2, 6, 9)).flat(), 3.4);
   };
 
-  /* The small pickup of the first year: a plain cab, a few painted boards and nothing else. */
+  /* The small pickup of the first year: a plain cab, a few painted signs and nothing else. */
   const paintPickupCab = (x) => {
     const b = brush(x, INK, 2), body = '#f7efe0', stripe = RED;
     b.f('#3b2032', 'M-6 -34H112V-22H-6Z');
@@ -475,7 +540,7 @@ footer :focus-visible { outline-color: var(--yellow); box-shadow: none; }
     b.f('#3d6d86', 'M9 -80V-108Q9 -113 14 -113H36V-80Z', 1.8, 0.7); b.f('#3d6d86', 'M42 -80V-113H54Q61 -113 64 -107L76 -80Z', 1.8, 0.7);
     b.d('rgba(255,255,255,.5)', 'M13 -82L25 -110H31L19 -82ZM46 -82L56 -110H59L50 -82Z');
     b.l(INK, 1.6, 'M39 -116V-36M14 -72h10', 0); b.f(STEEL, R(108, -42, 14, 12, 3), 1.6, 0.6); b.f('#fff6bf', O(111, -62, 6), 1.6, 0.6);
-    b.f(TEAL, S(20, -48, 9, 4, 8), 1.2, 0.4); b.f(YELLOW, O(20, -48, 3), 1, 0.3); b.l(INK, 2, 'M80 -84l10 -8', 0); b.f(STEEL, R(87, -103, 6, 14, 2), 1.4, 0.4);
+    b.l(INK, 2, 'M80 -84l10 -8', 0); b.f(STEEL, R(87, -103, 6, 14, 2), 1.4, 0.4);
   };
 
   /* The big cab with its painted crown. level: 0 = plain, 1 = everything on it. */
@@ -658,19 +723,21 @@ footer :focus-visible { outline-color: var(--yellow); box-shadow: none; }
   };
 
   const GAP = 46;
-  const arrange = (slim) => {
+  const arrange = (stack) => { // stack = about how many rows of crates a load gets
+    const slim = stack > 16;
     let X = 0;
     return G.years.map((year, k) => {
       const mine = paintings.filter((m) => m.k === k), load = crates.filter((c) => c.k === k), pickup = k === 0;
       const area = mine.reduce((a, m) => a + 1500 + 135 * m.p.n, 0) * (slim ? 0.8 : 1);
-      const W = Math.round(Math.max(area / (pickup ? 88 : 156), Math.sqrt(area * 1.5), load.length * 40 / (slim ? 16.5 : 13), pickup ? 150 : 128)), H = Math.round(clamp(area / W, pickup ? 60 : 78, 200));
+      const W = Math.round(Math.max(area / (pickup ? 88 : 156), Math.sqrt(area * 1.5), load.length * 40 / stack, pickup ? 150 : 128)), H = Math.round(clamp(area / W, pickup ? 60 : 78, 200));
       const floor = pickup ? 50 : 82, r = pickup ? 25 : 33;
       const wheels = pickup ? [W * 0.26, W + 82] : W < 180 ? [W / 2] : W < 400 ? [W * 0.2, W * 0.78] : [58, 58 + r * 2 + 6, W - 74];
       const edges = [-r - 14, ...wheels.filter((w) => w < W).sort((a, b) => a - b), W + r + 14], gaps = edges.slice(1).map((e, i) => [Math.max(6, edges[i] + r + 14), Math.min(W - 6, e - r - 14)]);
-      const cells = mine.length ? pack(mine.map((m) => ({ m, size: 1500 + 135 * m.p.n })), EDGE + 1, -floor - RAIL - H, W - EDGE * 2 - 2, H) : [];
+      const room = pickup ? 2.5 : 0;                                // between the signs of the pickup you see the wood
+      const cells = mine.length ? pack(mine.map((m) => ({ m, size: 1500 + 135 * m.p.n })), EDGE + 1, -floor - RAIL - H, W - EDGE * 2 - 2, H).map((c) => ({ ...c, x: c.x + room, y: c.y + room, w: c.w - room * 2, h: c.h - room * 2 })) : [];
       const v = { k, year, X, W, H, floor, r, wheels, gaps, cells, pickup, load, len: W + (pickup ? 120 : 0), pile: pile(load.length, W, pickup ? 0 : 46, k === N - 1 && !pickup ? 16 : 0), born: k ? k + 0.07 : -1, vis: 0, y: 0, vy: 0, lean: 0, turn: 0, leans: new Float32Array(64), ys: new Float32Array(64) };
       v.wall = floor + RAIL * 2 + H; v.rows = v.pile.length ? v.pile.at(-1).r + 1 : 0; v.top = v.wall + Math.max(14, v.rows * CH + 2);
-      v.tassels = [...gaps.flatMap(([a, b]) => { const n = b - a > 130 ? 0 : Math.floor((b - a) / 26); return Array.from({ length: Math.max(0, n) }, (_, i) => ({ x: a + (i + 0.5) * (b - a) / n, y: -floor + 6, s: 0.8, i })); }), { x: 2, y: -v.wall + 8, s: 1.1, i: 3 }, { x: W - 2, y: -v.wall + 8, s: 1.1, i: 1 }];
+      v.tassels = pickup ? [{ x: 2, y: -v.wall + 8, s: 0.9, i: 3 }] : [...gaps.flatMap(([a, b]) => { const n = b - a > 130 ? 0 : Math.floor((b - a) / 26); return Array.from({ length: Math.max(0, n) }, (_, i) => ({ x: a + (i + 0.5) * (b - a) / n, y: -floor + 6, s: 0.8, i })); }), { x: 2, y: -v.wall + 8, s: 1.1, i: 3 }, { x: W - 2, y: -v.wall + 8, s: 1.1, i: 1 }];
       v.tassels.forEach((q) => { q.n = (q.i * 5 + k) % PENDULUMS; });
       X += v.len + GAP; return v;
     });
@@ -679,28 +746,45 @@ footer :focus-visible { outline-color: var(--yellow); box-shadow: none; }
   let bigCab = 1.2; // on a tall screen the body needs the width more than the cab
   const cabSize = (k) => N < 3 ? bigCab : lerp(0.86, bigCab, clamp((k - 1) / (N - 2)));
 
-  /* ==== Where the camera stands at the end of each year ==== */
+  /* ==== Where the camera stands ==== */
   const canvas = $('#road'), ctx = canvas.getContext('2d');
-  let train = [], views = [], land = null, small = false, ground = 0;
+  // views = one for the end of each year; solo = one for each vehicle alone, for narrow screens; zoom = how sharp the vehicles have to be painted
+  let train = [], views = [], solo = [], zoom = [], land = null, place = null, small = false, ground = 0;
   const cab = { y: 0, vy: 0, wheel: 138 };
 
+  // A part of the train = [left, right, height]. The title and the cards of a chosen skill are walls that it stays clear of.
+  const body = (v) => [v.X - 14, v.X + v.len, v.top], head = (v) => [v.X + v.W, v.X + v.W + CAB * cabSize(v.k) + 6, CROWN * cabSize(v.k)];
+  const walls = (cards) => {
+    if (!place.overlay) return [];
+    const box = canvas.getBoundingClientRect(), wall = (b, low = b.bottom) => ({ x0: b.left - box.left - 20, x1: b.right - box.left + 20, y1: Math.min(b.bottom, low) - box.top + 14 }), end = $('#proof').getBoundingClientRect().bottom;
+    return [wall($('.sign').getBoundingClientRect()), ...(cards ? [...$('#proof').children].map((li) => li.getBoundingClientRect()).filter((b) => b.top < end).map((b) => wall(b, end)) : [])];
+  };
+  // The closest look, up to the zoom "most", in which all parts are in the picture and clear of the walls. "beside" may be cut at the sides but not at the top.
+  const frame = (parts, most, clear, beside = []) => {
+    const { w, pad } = place, x0 = Math.min(...parts.map((q) => q[0])), x1 = Math.max(...parts.map((q) => q[1]));
+    const free = (x, z, [a, b, top]) => { const y = ground - top * z; return y > 14 && clear.every((q) => x + b * z < q.x0 || x + a * z > q.x1 || y > q.y1); };
+    for (let z = most; z > 0.2; z -= 0.02) {
+      const last = w - pad - x1 * z, rest = last + x0 * z - pad; if (rest < 0) continue;
+      for (let t = clear.length ? 0.42 : 0.5; t >= 0; t -= 0.06) { const x = last - rest * t; if (parts.every((q) => free(x, z, q)) && beside.every((q) => x + q[1] * z < 0 || x + q[0] * z > w || free(x, z, q))) return { z, x }; }
+    }
+    return { z: 0.2, x: pad };
+  };
+  const reframe = (cards = true) => {
+    const clear = walls(cards), most = small ? 1.7 : 2.1;
+    // At the end of a year you see everything; on a narrow screen the vehicle of the year, and the one before it when that is much bigger.
+    const year = (i, limit) => { let from = 0; if (place.slim) { from = i; while (from && train[from].W < 0.5 * train[from - 1].W) from--; } return frame([...train.slice(from, i + 1).map(body), ...(i ? [head(train[i])] : [])], limit, clear); };
+    // The early years are not shown much bigger than today, so that the small pickup stays small and the growth is felt.
+    const today = year(N - 1, most); views = train.map((v, i) => i === N - 1 ? today : year(i, Math.min(most, today.z * 1.4)));
+    solo = place.slim ? train.map((v) => { const own = v.k === N - 1 && v.k ? [body(v), head(v)] : [body(v)]; return frame(own, most, clear, [...train.filter((o) => o !== v).map(body), ...(own.length > 1 || N < 2 ? [] : [head(train[N - 1])])]); }) : [];
+  };
+
   const compose = (w, h) => {
-    const overlay = matchMedia('(min-width: 1200px) and (min-height: 640px)').matches, box = canvas.getBoundingClientRect(), slim = w / h < 1.45; bigCab = slim ? 1.05 : 1.2;
-    train = arrange(slim); small = w < 700;
-    const s = clamp(h / 900, 0.6, 1), front = overlay ? box.bottom - $('#years').getBoundingClientRect().top + 8 : 0, roadTop = h - front - 32 * s - ROADH * s;
-    ground = roadTop + FOOT * s;
-    const walls = overlay ? ['.sign', '.sound'].map((q) => $(q).getBoundingClientRect()).map((b) => ({ x0: b.left - box.left - 24, x1: b.right - box.left + 20, y1: b.bottom - box.top + 18 })) : [];
-    const pad = small ? 10 : overlay ? 48 : 24;
-    views = train.map((v, i) => {
-      // What has to be in the picture: everything on a wide screen; on a phone the vehicle of the year, and the one before it when that is much bigger.
-      let from = 0; if (slim) { from = i; while (from && train[from].W < 0.5 * train[from - 1].W) from--; }
-      const size = cabSize(i), parts = train.slice(from, i + 1).map((t) => [t.X - 14, t.X + t.len + (t.k === i ? 26 : 0), t.top]);
-      if (i) parts.push([v.X + v.W, v.X + v.W + CAB * size + 6, CROWN * size]);
-      const x0 = parts[0][0], x1 = Math.max(...parts.map((q) => q[1]));
-      const fits = (x, z) => x + x0 * z >= pad - 1 && x + x1 * z <= w - pad + 1 && parts.every(([a, b, top]) => { const y = ground - top * z; return y > 14 && walls.every((q) => x + b * z < q.x0 || x + a * z > q.x1 || y > q.y1); });
-      for (let z = small ? 1.7 : 2.1; z > 0.2; z -= 0.02) { const last = w - pad - x1 * z, free = last + x0 * z - pad; if (free < 0) continue; for (let t = slim || !walls.length ? 0.5 : 0.42; t >= 0; t -= 0.06) if (fits(last - free * t, z)) return { z, x: last - free * t }; }
-      return { z: 0.2, x: pad };
-    });
+    const overlay = matchMedia('(min-width: 1200px) and (min-height: 640px)').matches, slim = w / h < 1.45; bigCab = slim ? 1.05 : 1.2; small = w < 700;
+    train = arrange(slim ? 16.5 : h < 300 ? 8 : 13);
+    const s = clamp(h / 900, h < 300 ? 0.5 : 0.6, 1), front = overlay ? canvas.getBoundingClientRect().bottom - $('#years').getBoundingClientRect().top + 8 : 0, roadTop = h - front - 32 * s - ROADH * s;
+    ground = roadTop + FOOT * s; place = { w, overlay, slim, pad: small ? 10 : overlay ? 48 : 24 };
+    reframe(false); zoom = train.map((v, k) => ({ all: Math.max(...views.slice(k).map((o) => o.z), solo[k]?.z ?? 0), cab: views[k].z }));
+    reframe();
     return { s, roadTop, overlay };
   };
 
@@ -722,12 +806,12 @@ footer :focus-visible { outline-color: var(--yellow); box-shadow: none; }
       stones: G.years.map((year) => sprite(74, 104, px, (x) => { const b = brush(x, INK, 2.4); b.f(CREAM, 'M7 100V38Q7 6 37 4Q67 6 67 38V100Z', 2.4, 1.4); b.f('#ffcf1f', 'M7 58V38Q7 6 37 4Q67 6 67 38V58Z', 2.4, 1.2); x.font = '700 21px Hind, sans-serif'; x.textAlign = 'center'; x.fillStyle = INK; x.fillText(year, 37, 44); b.l(INK, 2, 'M20 72h34M26 82h22', 0); })),
     };
     art = train.map((v, k) => {
-      const z = Math.max(...views.slice(k).map((o) => o.z)), sc = z * px, top = v.wall + 16;
+      const sc = zoom[k].all * px, top = v.wall + 16;
       return { sc, top,
         body: sprite(v.W + 60, top + 6, sc, (x, bw, bh) => { x.save(); x.translate(20, top); paintBody(x, v); x.restore(); paintGrain(x, bw, bh); }),
         nose: v.pickup && sprite(140, 134, sc, (x, bw, bh) => { x.translate(8, 128); paintPickupCab(x); x.setTransform(sc, 0, 0, sc, 0, 0); paintGrain(x, bw, bh); }),
-        wheel: sprite(v.r * 2 + 2, v.r * 2 + 2, sc, (x) => paintWheel(x, v.r, v.pickup ? [STEEL, CREAM, RED, YELLOW] : [[YELLOW, RED, TEAL, CREAM], [PINK, CREAM, BLUE, YELLOW]][k % 2])), light: sprite(v.r * 2 + 2, v.r * 2 + 2, sc, (x) => paintWheelLight(x, v.r)),
-        panels: new Map(v.cells.map((c) => [c.m, sprite(c.w - 3, c.h - 3, sc, (x) => paintPanel(x, c.m.p, c.w - 3, c.h - 3))])),
+        wheel: sprite(v.r * 2 + 2, v.r * 2 + 2, sc, (x) => paintWheel(x, v.r, v.pickup ? null : [[YELLOW, RED, TEAL, CREAM], [PINK, CREAM, BLUE, YELLOW]][k % 2])), light: sprite(v.r * 2 + 2, v.r * 2 + 2, sc, (x) => paintWheelLight(x, v.r)),
+        panels: new Map(v.cells.map((c) => [c.m, sprite(c.w - 3, c.h - 3, sc, (x) => paintPanel(x, c.m.p, c.w - 3, c.h - 3, v.pickup))])),
         near: new Map(),
         crates: v.load.length ? Array.from({ length: CRATES * TONES }, (_, i) => sprite(CW + 9, CH + 11, sc, (x, cw, ch) => { paintCrate(x, i % CRATES); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = ['rgba(255,246,200,.20)', 'rgba(120,40,0,0)', 'rgba(110,30,10,.24)'][i / CRATES | 0]; x.fillRect(0, 0, cw * sc, ch * sc); })) : [],
         shade: sprite(CW + 9, CH + 11, sc, (x) => { x.translate(1.5, 8.5); x.fillStyle = INK; x.fill(new Path2D(`M0 0L6 -7H${CW + 5}V${CH - 6}L${CW} ${CH}H0Z`)); }),
@@ -738,12 +822,13 @@ footer :focus-visible { outline-color: var(--yellow); box-shadow: none; }
     art.cow = sprite(140, 134, art.at(-1).sc, paintCow); art.petal = sprite(20, 20, art.at(-1).sc, (x) => garland(x, [[10, 10], [11, 10]], 9));
     art.nazar = sprite(16, 38, art.at(-1).sc * 1.4, (x) => paintTassel(x, 16, 38, '#3a2233', RED));
     if (N > 1) cabArt(N - 1);
+    turnTo();
   };
-  const cabArt = (k) => art[k].cab ||= sprite(CAB + 20, CROWN + 6, views[k].z * cabSize(k) * Math.min(1.5, Math.max(1, devicePixelRatio || 1)), (x, w, h) => { x.save(); x.translate(18, CROWN); paintCab(x, N < 3 ? 1 : (k - 1) / (N - 2), 17 * views[k].z * cabSize(k) >= 13); x.restore(); paintGrain(x, w, h); });
+  const cabArt = (k) => art[k].cab ||= sprite(CAB + 20, CROWN + 6, zoom[k].cab * cabSize(k) * Math.min(1.5, Math.max(1, devicePixelRatio || 1)), (x, w, h) => { x.save(); x.translate(18, CROWN); paintCab(x, N < 3 ? 1 : (k - 1) / (N - 2), 17 * zoom[k].cab * cabSize(k) >= 13); x.restore(); paintGrain(x, w, h); });
 
   /* ==== The drive ==== */
   const YEAR = 2600;                                                // road between two milestones
-  let T = N, speed = 0, roll = 0, odo = 1750, spun = 0, pan = 0, playing = false, goal = null, gas = false, drag = null, push = 0, clock = 0, rattle = 0, beep = 0, lang = null, opened = null, fresh = null, hovered = null, shade = 0, added = [], steps = 0;
+  let T = N, speed = 0, roll = 0, odo = 1750, spun = 0, pan = 0, playing = false, goal = null, gas = false, drag = null, push = 0, clock = 0, rattle = 0, beep = 0, lang = null, few = false, opened = null, fresh = null, hovered = null, shade = 0, added = [], steps = 0;
   const cam = { x: 0, z: 1 };
   const GUEST = 6, cow = { vis: 0, time: 0, seat: null };   // seconds that she stays
 
@@ -764,7 +849,11 @@ footer :focus-visible { outline-color: var(--yellow); box-shadow: none; }
   const HUMPS = 2700, humpAt = (X) => { const u = ((odo + X) % HUMPS + HUMPS) % HUMPS; return hump(u - HUMPS / 2); };
 
   const now = () => clamp(Math.ceil(T - 1e-6) - 1, 0, N - 1);
-  const aim = () => { const i = now(), f = soft((T - i) / 0.3), a = views[Math.max(0, i - 1)], b = views[i]; return { x: lerp(a.x, b.x, f), z: lerp(a.z, b.z, f) }; };
+  // On a narrow screen only one vehicle fits. For a project, a new commit or a skill the camera turns to the vehicle that carries it; look.k can lie between two.
+  let look = null;
+  const shine = (v) => v.cells.reduce((a, c) => a + (c.m.p.lang === lang ? Math.min(1, Math.min(c.w, c.h) * solo[v.k].z / 30) ** 2 : 0), 0);
+  const turnTo = () => { const one = opened ? paintings.find((m) => m.p.id === opened) : fresh; look = place?.slim && (one || lang) ? { k: one ? one.k : train.reduce((a, v) => shine(v) >= shine(a) ? v : a).k } : null; };
+  const aim = () => { if (look) { const a = solo[Math.floor(look.k)], b = solo[Math.ceil(look.k)], f = look.k % 1; return { x: lerp(a.x, b.x, f), z: lerp(a.z, b.z, f) }; } const i = now(), f = soft((T - i) / 0.3), a = views[Math.max(0, i - 1)], b = views[i]; return { x: lerp(a.x, b.x, f), z: lerp(a.z, b.z, f) }; };
   const cabPlace = () => { const i = now(); if (!i) return null; const f = soft((T - i) / 0.13), to = train[i].X + train[i].W + 2, from = i === 1 ? to + 1500 : train[i - 1].X + train[i - 1].W + 2; return { x: lerp(from, to, f), k: f > 0.5 || i === 1 ? i : i - 1 }; };
 
   const chosen = (m) => { const close = opened === m.p.id || fresh === m; if (close) m.big = true; else if (!m.lit || lang === m.p.lang) m.big = false; return close || lang === m.p.lang ? 1 : 0; };
@@ -793,11 +882,11 @@ footer :focus-visible { outline-color: var(--yellow); box-shadow: none; }
     if (stunt > 0) { path = lay(); const from = path; stunt = Math.max(0, stunt - dt); path = lay(); const go = (path?.go ?? from.go) - from.go; pan += ((path?.shift ?? from.shift) - from.shift) * cam.z * 0.6; spun += go; rattle = Math.max(rattle, 0.6); if (path && Math.random() < dt * 9) { const f = stand(train[now()]); shower(5, f.x, f.y - 60); } if (!path) { train.forEach((v) => { v.vy += 130; }); rattle = 1.4; } }
     else if (playing) { const e = Math.min(1, 0.35 + T * 3, 0.25 + (N - T) * 3); T += N / 11.5 * e * dt; if (T >= N - 0.004) { T = N; play(false); } }
     else if (goal != null) { const d = goal - T; T += clamp(d * 4.2, -1.7, 1.7) * dt; if (Math.abs(goal - T) < 0.004) { T = goal; goal = null; } }
-    else if (drag?.moved) { const want = drag.T + drag.dx * drag.k; T = clamp(T + (clamp(want, 0.02, N) - T) * (1 - Math.exp(-dt * 16)), 0.02, N); const more = Math.max(0, want - N) * YEAR * 0.5; roll += (more - drag.rolled) * (1 - Math.exp(-dt * 12)); drag.rolled += (more - drag.rolled) * (1 - Math.exp(-dt * 12)); }
+    else if (drag?.moved && !look) { const want = drag.T + drag.dx * drag.k; T = clamp(T + (clamp(want, 0.02, N) - T) * (1 - Math.exp(-dt * 16)), 0.02, N); const more = Math.max(0, want - N) * YEAR * 0.5; roll += (more - drag.rolled) * (1 - Math.exp(-dt * 12)); drag.rolled += (more - drag.rolled) * (1 - Math.exp(-dt * 12)); }
     else { push = gas ? Math.min(0.42, push + dt * 0.5) : push * Math.exp(-dt * 2.3); if (Math.abs(push) < 0.006) push = 0; T += push * dt; if (T > N) { roll += (T - N) * YEAR * 0.75; T = N; } if (T < 0.02) { T = 0.02; push = 0; } }
     if (drag) drag.speed = lerp(drag.speed, dt ? (T - T0 + (roll - roll0) / YEAR) / dt : 0, 0.35);
     const d = (T - T0) * YEAR + (roll - roll0); odo += d; pan += d * cam.z; if (dt) speed = lerp(speed, d / dt, 1 - Math.exp(-dt * 14)); if (Math.abs(speed) < 2) speed = 0;
-    const to = aim(), k = 1 - Math.exp(-dt * 7); cam.x += (to.x - cam.x) * k; cam.z += (to.z - cam.z) * k;
+    const to = aim(), k = 1 - Math.exp(-dt * (look && drag?.moved ? 16 : 7)); cam.x += (to.x - cam.x) * k; cam.z += (to.z - cam.z) * k;
     let moves = Math.abs(to.x - cam.x) > 0.3 || Math.abs(to.z - cam.z) > 0.0006;
     const grow = (o, time) => { const want = o.born <= T ? 1 : 0; if (o.vis === want) return; o.vis = clamp(o.vis + (want ? dt / time : -dt / 0.22)); moves = true; if (o.vis === 1 && want && o.load) { rattle = Math.min(1.4, rattle + 0.5); o.vy += 60; } };
     train.forEach((v) => grow(v, 0.42)); paintings.forEach((m) => { grow(m, 0.34); const lit = chosen(m); if (m.lit !== lit) { m.lit = clamp(m.lit + Math.sign(lit - m.lit) * dt / 0.32); moves = true; } const h = hovered === m ? 1 : 0; if (m.hover !== h) { m.hover = clamp(m.hover + Math.sign(h - m.hover) * dt / 0.14); moves = true; } });
@@ -826,11 +915,11 @@ footer :focus-visible { outline-color: var(--yellow); box-shadow: none; }
   };
   const swing = (m, wild) => Math.sin(clock * 27 + m.phase) * wild * 0.035;
 
-  // A lit painting comes forward a little; the one that is open or has a new commit comes out until it can be read.
-  const forward = (c) => 1 + ((c.m.big ? clamp(120 / (Math.max(c.w, c.h) * cam.z), 1.1, 3.4) : 1.1) - 1) * soft(c.m.lit) + 0.06 * c.m.hover;
-  const closeUp = (v, c) => art[v.k].near.get(c.m) || art[v.k].near.set(c.m, sprite(c.w - 3, c.h - 3, 200 / Math.max(c.w, c.h), (x) => paintPanel(x, c.m.p, c.w - 3, c.h - 3))).get(c.m);
+  // A lit painting comes forward a little, further when the skill has only a few; the one that is open or has a new commit comes out until it can be read.
+  const forward = (c) => 1 + (clamp((c.m.big ? 120 : few ? 46 : 0) / (Math.max(c.w, c.h) * cam.z), 1.1, c.m.big ? 3.4 : 1.7) - 1) * soft(c.m.lit) + 0.06 * c.m.hover;
+  const closeUp = (v, c) => art[v.k].near.get(c.m) || art[v.k].near.set(c.m, sprite(c.w - 3, c.h - 3, 200 / Math.max(c.w, c.h), (x) => paintPanel(x, c.m.p, c.w - 3, c.h - 3, v.pickup))).get(c.m);
   const drawPanel = (x, v, c, out) => {
-    const { m } = c, w = c.w - 3, h = c.h - 3, a = m.vis, img = m.big && m.lit ? closeUp(v, c) : art[v.k].panels.get(m); if (!a) return;
+    const { m } = c, w = c.w - 3, h = c.h - 3, a = m.vis, img = (m.big || few) && m.lit ? closeUp(v, c) : art[v.k].panels.get(m); if (!a) return;
     x.save(); x.translate(c.x + 1.5, c.y + 1.5);
     if (out) { // swung out on its hinge, into the sun
       const o = soft(m.lit), s = forward(c); x.fillStyle = 'rgba(24,2,20,.82)'; x.fillRect(0, 0, w, h);
@@ -914,8 +1003,8 @@ footer :focus-visible { outline-color: var(--yellow); box-shadow: none; }
     for (const o of dust) if (o.a > 0) { x.globalAlpha = o.a; x.drawImage(land.dust, o.x - o.r, o.y - o.r, o.r * 2, o.r * 2); } x.globalAlpha = 1;
     if (!lite && shade < 1 && !path) drawGlints(x);
     x.restore();
-    // milestones pass on the near side
-    if (!path) for (let i = 1; i < N; i++) { const X = train[i - 1].X + train[i - 1].len + 520 + (i - T) * YEAR, sx = cam.x + X * cam.z; if (sx > -80 && sx < w + 80 && T < N - 0.001) x.drawImage(land.stones[i], sx - 37 * s, roadTop + (ROADH - 86) * s, 74 * s, 104 * s); }
+    // milestones pass on the near side; at the end of a year the next one is still outside the picture
+    if (!path) for (let i = 1; i < N; i++) { const from = views[i - 1], X = (w + 90 - from.x) / from.z + (i - T) * YEAR, sx = cam.x + X * cam.z; if (sx > -80 && sx < w + 80 && T < N - 0.001) x.drawImage(land.stones[i], sx - 37 * s, roadTop + (ROADH - 86) * s, 74 * s, 104 * s); }
     return moves || (!still && 'idle');
   };
   const drawGlints = (x) => { const k = now(); for (let i = 0; i < 12; i++) { const t = clock * 0.55 + i * 0.37, n = Math.floor(t), f = Math.sin((t - n) * Math.PI), list = crates; if (!list.length) return; const c = list[(n * 53 + i * 97) % list.length], v = train[c.k]; if (c.vis < 1 || c.k > k || v.vis < 1) continue; const q = crateAt(v, c, c.j), z = 13 * f; x.globalAlpha = f; x.drawImage(land.glint, v.X + q.x + 7 - z, v.y + q.y + 5 - z, z * 2, z * 2); } x.globalAlpha = 1; };
@@ -928,19 +1017,20 @@ footer :focus-visible { outline-color: var(--yellow); box-shadow: none; }
   const play = (on) => {
     playing = on; goal = null; push = 0; clearTimeout(play.timer);
     const b = $('#play'); b.setAttribute('aria-pressed', on); b.querySelector('span').textContent = on ? 'Stop' : playText;
-    if (on) { if (T >= N - 0.01) T = calm() ? 1 : 0.02; roll = 0; if (calm()) { playing = false; const next = () => { report(); stage.redraw(); play.timer = setTimeout(() => { if (T >= N) return play(false); T = Math.floor(T) + 1; next(); }, 1100); }; next(); } }
+    if (on) { look = null; if (T >= N - 0.01) T = calm() ? 1 : 0.02; roll = 0; if (calm()) { playing = false; const next = () => { report(); stage.redraw(); play.timer = setTimeout(() => { if (T >= N) return play(false); T = Math.floor(T) + 1; next(); }, 1100); }; next(); } }
     report(); stage.wake();
   };
   const playText = `Drive ${G.first} to ${G.now}`;
-  const driveTo = (i) => { if ($('#play').getAttribute('aria-pressed') === 'true') play(false); push = 0; if (calm()) { T = i + 1; stage.redraw(); } else { goal = i + 1; stage.wake(); } report(i); };
+  const driveTo = (i) => { look = null; if ($('#play').getAttribute('aria-pressed') === 'true') play(false); push = 0; if (calm()) { T = i + 1; stage.redraw(); } else { goal = i + 1; stage.wake(); } report(i); };
 
   let told = '', note = '';
   const report = (chosen = goal != null ? Math.round(goal) - 1 : now()) => {
-    const whole = goal != null || Math.abs(T - Math.round(T)) < 0.005 && T > 0.5, at = G.at(G.years[chosen]), iso = dateAt(T), key = chosen + (whole ? 'end' : iso.slice(0, 7)) + note; if (key === told) return; told = key;
+    const whole = goal != null || Math.abs(T - Math.round(T)) < 0.005 && T > 0.5, at = G.at(G.years[chosen]), iso = dateAt(T), part = look && lang && !note ? Math.round(look.k) : -1, key = [chosen, whole ? 'end' : iso.slice(0, 7), note, part, lang].join(); if (key === told) return; told = key;
     document.querySelectorAll('[data-year]').forEach((b, i) => b.setAttribute('aria-pressed', i === chosen));
     const last = chosen === N - 1 ? D.updated : `${G.years[chosen]}-12-31`, seen = paintings.filter((m) => m.born <= T).length;
     $('#when').textContent = whole ? G.date(last) : new Date(iso + 'T00:00Z').toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
     $('#sofar').textContent = note || (whole ? `${G.many(at.total, 'contribution')} so far` : `${G.many(seen, 'project')} on the truck`);
+    if (part >= 0) { const own = paintings.filter((m) => m.p.lang === lang), here = own.filter((m) => m.k === part).length; $('#when').textContent = `${lang === 'Other' ? 'Other files' : lang} in ${G.years[part]}`; $('#sofar').textContent = here === own.length ? ['', 'The one project is here', 'Both projects are here'][here] || `All ${here} projects are here` : `${here} of ${own.length} projects here. Swipe for more.`; }
   };
 
   // ---- sound: made here, silent until the horn is pressed for the first time ----
@@ -972,17 +1062,17 @@ footer :focus-visible { outline-color: var(--yellow); box-shadow: none; }
   const leave = () => { tag.hidden = true; if (hovered) { hovered = null; stage.wake(); } };
   canvas.addEventListener('pointerdown', (e) => {
     if (e.button || stunt > 0) return; if (playing) play(false); goal = null; push = 0; leave();
-    drag = { id: e.pointerId, x: e.clientX, dx: 0, T, k: 1 / clamp(stage.w * 0.34, 130, 640), rolled: 0, speed: 0, moved: false };
+    drag = { id: e.pointerId, x: e.clientX, dx: 0, T, from: look?.k, k: 1 / clamp(stage.w * 0.34, 130, 640), rolled: 0, speed: 0, moved: false };
     drag.hold = setTimeout(() => { if (drag && !drag.moved && !calm()) { gas = true; stage.wake(); } }, 260);
   });
   addEventListener('pointermove', (e) => {
     if (!drag || e.pointerId !== drag.id) return; drag.dx = e.clientX - drag.x;
     if (!drag.moved && Math.abs(drag.dx) > 6) { drag.moved = true; gas = false; drag.x = e.clientX; drag.dx = 0; drag.T = T; canvas.classList.add('driving'); try { canvas.setPointerCapture(drag.id); } catch { /* the finger is already gone */ } }
-    if (drag.moved) { if (calm()) T = clamp(drag.T + drag.dx * drag.k, 0.02, N); stage.wake(); }
+    if (drag.moved) { if (look) look.k = clamp((drag.from ?? look.k) - drag.dx / (stage.w * 0.6), 0, N - 1); else if (calm()) T = clamp(drag.T + drag.dx * drag.k, 0.02, N); stage.wake(); }
   });
   const drop = (e) => {
     if (!drag || e.pointerId !== drag.id) return; const d = drag, held = gas; drag = null; gas = false; clearTimeout(d.hold); canvas.classList.remove('driving'); told = '';
-    if (d.moved) { if (!calm()) push = clamp(d.speed, -0.9, 0.9); report(); }
+    if (d.moved) { if (look) { const way = look.k - (d.from ?? look.k); look.k = clamp(Math.round(look.k + Math.sign(way) * (Math.abs(way) > 0.12 ? 0.38 : 0)), 0, N - 1); } else if (!calm()) push = clamp(d.speed, -0.9, 0.9); report(); }
     else if (!held && e.type === 'pointerup') { const q = spot(e), m = paintingAt(q); if (m) openProject(m.p.id); else if (crateHit(q)) openPrivate(canvas); else if (cabHit(q)) horn(); }
     stage.wake();
   };
@@ -990,7 +1080,7 @@ footer :focus-visible { outline-color: var(--yellow); box-shadow: none; }
   canvas.addEventListener('pointermove', (e) => { if (!drag && e.pointerType === 'mouse') point(e); }); canvas.addEventListener('pointerleave', leave);
 
   /* ==== The panel: one painted board for a project or for the private work ==== */
-  const box = $('#panel'), panel = G.panel(box, { onclose: () => { opened = null; if (location.hash) history.replaceState(null, '', location.pathname + location.search); stage.wake(); } });
+  const box = $('#panel'), panel = G.panel(box, { onclose: () => { opened = null; if (!lang || !look) turnTo(); if (location.hash) history.replaceState(null, '', location.pathname + location.search); stage.wake(); } });
   const breakable = (name) => name.split(/(?<=[_-])|(?<=[a-z])(?=[A-Z])/).flatMap((part, i) => i ? [G.el('wbr'), part] : [part]);   // long repo names break after _ and -, and before a capital
   const picture = (p, w, h) => { const c = sprite(w, h, Math.min(2, Math.max(1, devicePixelRatio || 1)) * 1.25, (x) => paintPanel(x, p, w, h)); c.setAttribute('aria-hidden', 'true'); c.style.aspectRatio = `${w} / ${h}`; return c; };
   const show = (kind, colour, from, ...content) => {
@@ -1000,7 +1090,7 @@ footer :focus-visible { outline-color: var(--yellow); box-shadow: none; }
   };
   const openProject = (id, from) => {
     const p = G.byId[id]; if (!p) return; const m = paintings.find((q) => q.p === p); opened = id;
-    if (m.born > T) driveTo(m.k);
+    if (m.born > T) driveTo(m.k); turnTo();
     const text = G.el('div', { className: 'about' }, G.el('h2', { id: 'panel-title' }, ...breakable(p.name)), p.text && G.el('p', {}, p.text),
       G.el('dl', {}, ...[['Language', p.lang === 'Other' ? 'Other files' : p.lang], ['Public commits', G.num(p.n)], ['First commit', G.date(p.from, 'short')], ['Last commit', G.date(p.to, 'short')]].flatMap(([a, b]) => [G.el('dt', {}, a), G.el('dd', {}, b)])),
       G.el('div', { className: 'links' }, p.live && G.el('a', { className: 'main', href: p.live }, `Open ${p.name}`), G.el('a', { className: p.live ? '' : 'main', href: p.repo }, 'Code on GitHub')));
@@ -1008,7 +1098,7 @@ footer :focus-visible { outline-color: var(--yellow); box-shadow: none; }
     if (location.hash.slice(1) !== id) history.replaceState(null, '', `#${encodeURIComponent(id)}`); stage.wake();
   };
   const openPrivate = (from) => {
-    opened = null; const open = G.total - G.private;
+    opened = null; if (!lang) turnTo(); const open = G.total - G.private;
     const gold = sprite(200, 96, 2, (x) => { x.scale(1.24, 1.24); [[4, 38, 0], [46, 38, 3], [88, 38, 4], [24, 10, 1], [67, 10, 2]].forEach(([px, py, i]) => { x.save(); x.translate(px, py); paintCrate(x, i); x.restore(); }); }); gold.setAttribute('aria-hidden', 'true');
     const rows = G.years.map((y) => G.el('tr', {}, G.el('th', { scope: 'row' }, String(y)), G.el('td', {}, G.num(D.priv[y])), G.el('td', {}, G.num(D.years[y]))));
     show('gold', '#ffc93c', from, gold, G.el('div', { className: 'about' }, G.el('h2', { id: 'panel-title' }, `${G.num(G.private)} of ${G.num(G.total)}`), G.el('p', {}, 'So many contributions are in private repos. Here you see how much it is, never what it is.'),
@@ -1017,21 +1107,21 @@ footer :focus-visible { outline-color: var(--yellow); box-shadow: none; }
     stage.wake();
   };
 
-  /* ==== Skills: the paintings of one language swing out, and hang above the truck as buttons ==== */
+  /* ==== Skills: the paintings of one language swing out, and their names appear as buttons. The truck makes room for them. ==== */
   const proof = $('#proof'), say = $('#say');
   const choose = (name, from) => {
     lang = lang === name ? null : name; document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lang === lang));
     proof.replaceChildren(); proof.hidden = !lang; say.textContent = '';
     if (lang) {
       if (T < N) { if (playing) play(false); driveTo(N - 1); }
-      const own = G.langs.find((l) => l.name === lang).projects.slice().sort((a, b) => b.n - a.n);
-      proof.classList.toggle('few', own.length <= 8); proof.setAttribute('aria-label', `${lang}: ${G.many(own.length, 'project')}`);
-      const at = canvas.getBoundingClientRect(), end = views[N - 1];
-      proof.append(...own.map((p) => { const b = G.el('button', { type: 'button' }, picture(p, 112, 74), G.el('b', {}, ...breakable(p.name)), G.el('small', {}, G.many(p.n, 'commit'))); b.style.setProperty('--paint', colourOf(p.lang)); b.onclick = () => openProject(p.id, b); return G.el('li', {}, b); }));
+      const own = G.langs.find((l) => l.name === lang).projects.slice().sort((a, b) => b.n - a.n); few = own.length <= 8;
+      proof.setAttribute('aria-label', `${lang}: ${G.many(own.length, 'project')}`);
+      proof.append(...own.map((p) => { const b = G.el('button', { type: 'button' }, picture(p, 64, 64), G.el('span', {}, G.el('b', {}, ...breakable(p.name)), G.el('small', {}, G.many(p.n, 'commit')))); b.style.setProperty('--paint', colourOf(p.lang)); b.onclick = () => openProject(p.id, b); return G.el('li', {}, b); }));
+      reframe(); turnTo(); const at = canvas.getBoundingClientRect(), end = aim();
       if (!calm()) [...proof.children].forEach((li, i) => { const p = own[i], m = paintings.find((q) => q.p === p), v = train[m.k], c = v.cells.find((q) => q.m === m), r = li.getBoundingClientRect(), dx = at.left + end.x + (v.X + c.x + c.w / 2) * end.z - r.left - r.width / 2, dy = at.top + ground + (c.y + c.h / 2) * end.z - r.top - r.height / 2; li.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${Math.min(0.9, c.w * end.z / r.width)}) perspective(600px) rotateY(-80deg)`, opacity: 0 }, { transform: 'perspective(600px) rotateY(16deg)', opacity: 1, offset: 0.75 }, { transform: 'none', opacity: 1 }], { duration: 560, delay: i * 26, easing: 'cubic-bezier(.2,.75,.3,1)', fill: 'backwards' }); });
       say.textContent = `${lang}: ${G.many(own.length, 'project')}, ${G.many(own.reduce((a, p) => a + p.n, 0), 'public commit')}`;
-    }
-    stage.wake();
+    } else { reframe(); turnTo(); }
+    report(); stage.wake();
   };
 
   /* ==== Controls ==== */
@@ -1040,15 +1130,20 @@ footer :focus-visible { outline-color: var(--yellow); box-shadow: none; }
   $('#skills').append(...G.langs.map((l) => { const c = colourOf(l.name), b = G.el('button', { type: 'button', ariaLabel: `${l.name}, ${G.many(l.projects.length, 'project')}` }, G.el('b', {}, l.name), G.el('span', {}, String(l.projects.length))); b.dataset.lang = l.name; b.setAttribute('aria-pressed', 'false'); b.style.setProperty('--paint', c); b.style.setProperty('--on', inkOn(c)); b.onclick = () => choose(l.name, b); return b; }));
   $('#lead').textContent = `Every painting is one of his ${PROJECTS} public projects. Every gold crate is private work, sealed.`;
   $('#private span').textContent = `${G.num(G.private)} private`; $('#private').onclick = () => openPrivate($('#private'));
-  $('#horn').onclick = horn; $('#mute').onclick = () => { loud = !loud; $('#mute').classList.toggle('off', !loud); $('#mute span').textContent = loud ? 'Sound is on' : 'Sound is off'; };
+  $('#horn').onclick = horn; $('#mute').onclick = () => { loud = !loud; $('#mute').classList.toggle('off', !loud); $('#mute b').textContent = loud ? 'on' : 'off'; };
   let fading = 0;
   $('#demo').onclick = () => {
     const newest = paintings.reduce((a, m) => m.p.to >= a.p.to ? m : a), r = Math.random; if (T < N) driveTo(N - 1);
-    if (added.length > 11) added.shift(); added.push({ m: newest, t: calm() ? 1 : -0.001, u: 0.12 + r() * 0.76, v: r() < 0.5 ? 0.14 : 0.86 }); note = say.textContent = `One commit adds a mirror to ${newest.p.name}`; fresh = newest; report(); clearTimeout(fading); fading = setTimeout(() => { note = ''; fresh = null; report(); stage.wake(); }, 4200); calm() ? stage.redraw() : stage.wake();
+    if (added.length > 11) added.shift(); added.push({ m: newest, t: calm() ? 1 : -0.001, u: 0.12 + r() * 0.76, v: r() < 0.5 ? 0.14 : 0.86 }); note = say.textContent = `One commit adds a mirror to ${newest.p.name}`; fresh = newest; turnTo(); report(); clearTimeout(fading); fading = setTimeout(() => { note = ''; fresh = null; if (look) turnTo(); report(); stage.wake(); }, 4200); calm() ? stage.redraw() : stage.wake();
   };
-  G.list($('#list')); G.footer($('#foot')); document.querySelectorAll('.g-group').forEach((s, i) => { const c = colourOf(G.langs[i].name); s.style.setProperty('--paint', c); s.style.setProperty('--on', inkOn(c)); }); $('#count').textContent = `All ${G.num(PROJECTS)} projects`;
+  G.list($('#list')); G.footer($('#foot')); document.querySelectorAll('.g-group').forEach((s, i) => { const c = colourOf(G.langs[i].name); s.style.setProperty('--paint', c); s.style.setProperty('--on', inkOn(c)); });
+  // A group never breaks over two columns, so a long one is split first and its second part gets a heading of its own. Where both parts land in one column that heading is not needed.
+  const LONG = 12, split = [...document.querySelectorAll('.g-group')].flatMap((s) => { const all = [...s.querySelectorAll('li')], n = Math.ceil(all.length / LONG); let last = s; return Array.from({ length: n - 1 }, (_, i) => { const more = G.el('section', { className: 'g-group g-more' }, G.el('h3', {}, `${s.querySelector('h3').firstChild.data}, continued`), G.el('ul', {}, ...all.slice(Math.ceil(all.length * (i + 1) / n), Math.ceil(all.length * (i + 2) / n)))); more.style.cssText = s.style.cssText; last.after(more); return last = more; }); });
+  const below = (s) => s.offsetLeft === s.previousElementSibling.offsetLeft; let listed = 0;
+  new ResizeObserver(([e]) => { if (Math.abs(e.contentRect.width - listed) < 1) return; listed = e.contentRect.width; split.forEach((s) => s.classList.remove('flow')); for (const s of split) s.classList.toggle('flow', below(s)); for (const s of split) if (!below(s)) s.classList.remove('flow'); }).observe($('#list'));
+  $('#count').textContent = `All ${G.num(PROJECTS)} projects`;
   addEventListener('hashchange', () => { let id = ''; try { id = decodeURIComponent(location.hash.slice(1)); } catch { /* not one of ours */ } if (G.byId[id]) openProject(id); });
-  G.crazy(() => { if (stunt > 0) return; if (playing) play(false); goal = null; push = 0; speed = 0; if (T < N) { T = N; settleAll(); } leave(); stunt = SHOW; horn(); report(); });
+  G.crazy(() => { if (stunt > 0) return; if (playing) play(false); look = null; goal = null; push = 0; speed = 0; if (T < N) { T = N; settleAll(); } leave(); stunt = SHOW; horn(); report(); });
   report();
 
   // The lettering has to be there before anything is painted; if it takes too long, it is painted in afterwards.

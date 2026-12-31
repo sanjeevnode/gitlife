@@ -332,6 +332,62 @@
         color: var(--ink-soft);
       }
 
+      /* small screens: the printed names would be too small, so the largest pieces get a readable one */
+      .names {
+        pointer-events: none;
+      }
+      .names span {
+        position: absolute;
+        z-index: 1;
+        left: 0;
+        top: 0;
+        padding: 0 var(--s4);
+        color: var(--ink);
+        background: var(--sheet);
+        border-radius: var(--s4);
+        font-size: var(--t1);
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      /* the chosen skill has nothing in this year */
+      .note {
+        position: absolute;
+        z-index: 1;
+        left: 0;
+        top: 0;
+        width: max-content;
+        max-width: calc(100% - var(--edge) * 2);
+        display: grid;
+        justify-items: center;
+        gap: var(--s12);
+        padding: var(--s16) var(--s24);
+        color: var(--ink);
+        background: var(--sheet) var(--tooth, none);
+        border-radius: var(--round);
+        box-shadow: var(--lift);
+        text-align: center;
+        text-wrap: balance;
+      }
+      .note .paper {
+        background: var(--lemon);
+        box-shadow: none;
+      }
+      .note .paper:hover {
+        color: var(--sheet);
+        background: var(--ink);
+      }
+      .turning :is(.note, .names),
+      .wild :is(.intro, .strip, .flap, .names, .note, .tag, .halves) {
+        opacity: 0;
+        pointer-events: none;
+      }
+      .stage.flapped:not(.single) .intro p {
+        visibility: hidden; /* the open flap may reach up to the hint */
+      }
+      .halves {
+        display: none;
+      }
+
       /* the proof: a strip folded like an accordion */
       .strip {
         position: absolute;
@@ -341,10 +397,32 @@
         right: calc(var(--edge) + 256px + var(--s48));
         color: var(--ink);
       }
+      .strip {
+        display: flex;
+        align-items: flex-start;
+      }
+      .strip .cover {
+        position: relative;
+        flex: none;
+        width: 192px;
+        min-height: 168px;
+        padding: var(--s16);
+        display: grid;
+        align-content: space-between;
+        gap: var(--s8);
+        background: var(--sheet);
+        border-radius: var(--round) 0 0 var(--round);
+        transform: skewY(-3deg);
+        transform-origin: 0 50%;
+        box-shadow: 0 12px 14px -8px var(--shade);
+      }
       .strip ol {
+        flex: 0 1 auto;
+        min-width: 0;
         display: flex;
         overflow-x: auto;
         overscroll-behavior-x: contain;
+        scroll-snap-type: x proximity;
         margin-top: calc(var(--s16) * -1);
         padding: var(--s16) 0 var(--s32);
         scrollbar-width: thin;
@@ -357,31 +435,31 @@
         transform: skewY(-3deg);
         transform-origin: 0 50%;
         box-shadow: 0 12px 14px -8px var(--shade);
+        scroll-snap-align: start;
         animation: unfold 0.5s var(--fold) backwards;
         animation-delay: calc(var(--n) * 45ms);
       }
-      .strip li:nth-child(even) {
+      .strip li:nth-child(odd) {
         transform: skewY(3deg);
         background: linear-gradient(90deg, var(--sheet-shade), var(--sheet) 85%);
-      }
-      .strip li:first-child {
-        min-width: 192px;
-        border-radius: var(--round) 0 0 var(--round);
-        padding: var(--s16);
-        display: grid;
-        align-content: space-between;
       }
       .strip li:last-child {
         border-radius: 0 var(--round) var(--round) 0;
       }
-      .strip.cut ol {
-        mask-image: linear-gradient(270deg, transparent, var(--opaque) 64px);
+      .strip.before ol {
+        mask-image: linear-gradient(90deg, transparent, var(--opaque) 24px);
+      }
+      .strip.after ol {
+        mask-image: linear-gradient(270deg, transparent, var(--opaque) 24px);
+      }
+      .strip.before.after ol {
+        mask-image: linear-gradient(90deg, transparent, var(--opaque) 24px calc(100% - 24px), transparent);
       }
       .strip h2 {
         font-size: var(--t3);
         line-height: 1.15;
       }
-      .strip li > button:not(.paper) {
+      .strip li button {
         display: grid;
         align-content: center;
         width: 100%;
@@ -391,31 +469,44 @@
         line-height: 1.25;
         white-space: nowrap;
       }
-      .strip li > button:not(.paper) + button {
+      .strip li button + button {
         border-top: 1px dashed var(--ink-soft);
       }
-      .strip li > button:not(.paper):hover {
+      .strip li button:hover {
         background: var(--lemon);
       }
-      .strip li > button:not(.paper):active {
+      .strip li button:active {
         background: var(--lemon-deep);
       }
-      .strip li p {
+      .strip .cover p {
         line-height: 1.35;
       }
       .strip h2 + p {
         margin-top: var(--s4);
       }
-      .strip .more {
-        position: absolute;
-        right: calc(var(--s16) * -1);
-        top: 60px;
+      /* the two arrows stand beside the panels, never on them */
+      .strip .slide {
+        flex: none;
+        display: grid;
+        gap: var(--s8);
+        margin: var(--s32) 0 0 var(--s12);
+      }
+      .slide .paper {
         width: 48px;
-        height: 48px;
         padding: 0;
         background: var(--lemon);
       }
-      .strip .more svg {
+      .slide .paper:hover {
+        background: var(--sheet);
+      }
+      .slide .paper[aria-disabled='true'] {
+        color: var(--sheet);
+        background: var(--table-deep);
+        box-shadow: none;
+        transform: none;
+        cursor: default;
+      }
+      .slide svg {
         display: block;
         margin: auto;
         width: 24px;
@@ -426,9 +517,6 @@
         stroke-linecap: round;
         stroke-linejoin: round;
       }
-      .strip .more:hover {
-        transform: translateX(3px);
-      }
       .strip small {
         font-size: var(--t1);
         color: var(--ink-soft);
@@ -436,6 +524,11 @@
       .strip :focus-visible {
         outline-color: var(--tomato);
         outline-offset: -4px;
+      }
+      @media (pointer: coarse) {
+        .strip .slide {
+          display: none; /* a finger pushes the panels */
+        }
       }
       @keyframes unfold {
         from {
@@ -578,16 +671,42 @@
         background: var(--lemon-deep);
       }
 
+      /* smaller laptops: the panels need the place of the title, and a low window needs a smaller title */
+      @media (max-width: 1340px) {
+        .stage.busy:not(.single) .intro {
+          visibility: hidden;
+        }
+        .strip {
+          left: var(--edge);
+        }
+      }
+      @media (min-width: 1000px) and (max-height: 740px) {
+        .stage:not(.single) .intro {
+          top: var(--s24);
+          width: 280px;
+        }
+        .stage:not(.single) .intro h1 {
+          font-size: var(--t4);
+        }
+        .stage:not(.single) .intro p {
+          margin-top: var(--s8);
+        }
+        .actions {
+          top: var(--s24);
+        }
+      }
+
       /* ---------- one page at a time: phones, small tablets, or no 3D ---------- */
       .stage.single {
         height: auto;
         min-height: min(100svh, 860px);
         max-height: none;
         display: grid;
-        grid-template-rows: auto minmax(400px, 1fr) auto auto auto;
+        grid-template: auto minmax(400px, 1fr) auto auto auto auto / minmax(0, 1fr);
         padding: var(--s24) 0 var(--s16);
       }
       .single .intro {
+        grid-row: 1;
         position: relative;
         left: auto;
         top: auto;
@@ -607,13 +726,50 @@
         max-width: 34em;
         text-wrap: balance;
         margin-top: var(--s8);
+        min-height: 3em;
+      }
+      .single .view,
+      .single .halves {
+        grid-area: 2 / 1;
       }
       .single .view {
         position: relative;
         inset: auto;
         margin: var(--s8) 0;
       }
+      /* a small open book: the lemon page is the half you see */
+      .single .halves {
+        align-self: end;
+        justify-self: center;
+        position: relative;
+        z-index: 1;
+        display: flex;
+        justify-content: center;
+        align-items: end;
+        width: 96px;
+        height: 44px;
+        padding-bottom: var(--s8);
+      }
+      .halves::before,
+      .halves::after {
+        content: '';
+        width: 28px;
+        height: 20px;
+        border: 2px solid var(--sheet);
+        border-radius: var(--s4) 0 0 var(--s4);
+        transform: skewY(8deg);
+      }
+      .halves::after {
+        border-radius: 0 var(--s4) var(--s4) 0;
+        transform: skewY(-8deg);
+      }
+      .halves[data-side='-1']::before,
+      .halves[data-side='1']::after {
+        background: var(--lemon);
+        border-color: var(--lemon);
+      }
       .single .caption {
+        grid-row: 3;
         position: relative;
         z-index: 1;
         display: block;
@@ -629,6 +785,7 @@
         margin-right: var(--s8);
       }
       .single .years {
+        grid-row: 4;
         position: relative;
         z-index: 1;
         display: grid;
@@ -668,6 +825,7 @@
         text-underline-offset: 4px;
       }
       .single .pulls {
+        grid-row: 5;
         position: relative;
         z-index: 1;
         display: flex;
@@ -706,11 +864,40 @@
       }
       .single .strip {
         left: var(--edge);
-        right: 0;
-        top: var(--s24);
+        right: var(--edge);
+        top: var(--s16);
+        flex-wrap: wrap;
       }
-      .single .strip .more {
-        right: var(--s8);
+      .single .strip .cover {
+        width: 100%;
+        min-height: 0;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        padding: var(--s8) var(--s8) var(--s8) var(--s16);
+        border-radius: var(--round);
+        transform: none;
+        z-index: 1;
+      }
+      .single .strip .cover .paper {
+        background: var(--lemon);
+        box-shadow: none;
+      }
+      .single .strip .cover p {
+        display: inline-block;
+        margin-right: var(--s8);
+        font-size: var(--t1);
+      }
+      .single .strip ol {
+        max-width: calc(100% - 60px);
+        margin-top: 0;
+      }
+      @media (pointer: coarse) {
+        .single .strip ol {
+          flex: none;
+          max-width: none;
+          width: calc(100% + var(--edge));
+          padding-right: var(--edge);
+        }
       }
       .single .flap {
         left: 50%;
@@ -731,6 +918,7 @@
       }
       .no3d canvas,
       .no3d .actions,
+      .no3d .halves,
       .no3d .view {
         display: none;
       }
@@ -741,6 +929,15 @@
         min-height: 0;
         grid-template-rows: auto;
       }
+      .stage.no3d.busy .intro {
+        visibility: visible;
+      }
+      .stage.no3d .strip {
+        position: relative;
+        inset: auto;
+        grid-row: 6;
+        margin: var(--s8) var(--edge) 0;
+      }
 
       /* a phone on its side: the scene on the left, the controls on the right */
       @media (orientation: landscape) and (max-height: 520px) {
@@ -750,17 +947,19 @@
         .stage.single {
           height: 100svh;
           min-height: 340px;
-          grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-          grid-template-rows: 1fr auto auto auto auto;
+          grid-template: 1fr auto auto auto auto / minmax(0, 1.3fr) minmax(0, 1fr);
           padding: var(--s12) 0;
+        }
+        .single .intro p {
+          min-height: 0;
         }
         .single canvas {
           width: calc(100% * 1.3 / 2.3);
           mask-image: linear-gradient(270deg, transparent, var(--opaque) 24px);
         }
-        .single .view {
-          grid-column: 1;
-          grid-row: 1 / -1;
+        .single .view,
+        .single .halves {
+          grid-area: 1 / 1 / -1;
           margin: 0;
         }
         .single .intro,
@@ -769,9 +968,35 @@
         .single .pulls,
         .single .actions {
           grid-column: 2;
-          grid-row: auto;
           margin-left: 0;
           padding-left: 0;
+        }
+        .single .caption {
+          grid-row: 2;
+          font-size: var(--t1);
+        }
+        .single .years {
+          grid-row: 3;
+        }
+        .single .pulls {
+          grid-row: 4;
+        }
+        .single .actions {
+          grid-row: 5;
+        }
+        .single .strip {
+          left: calc(100% * 1.3 / 2.3);
+          top: var(--s12);
+        }
+        .single .strip .cover {
+          padding-block: var(--s4);
+        }
+        .single .strip .cover .paper {
+          min-height: 44px;
+          padding: var(--s8) var(--s12);
+        }
+        .single .strip ol {
+          padding: var(--s8) var(--edge) var(--s8) 0;
         }
         .single .pulls {
           padding-bottom: var(--s12);
@@ -780,6 +1005,31 @@
           left: 28%;
           max-height: calc(100svh - 24px);
           overflow-y: auto;
+        }
+        .single .leaf .print {
+          padding: var(--s8) var(--s16);
+        }
+        .single .leaf.one > .print {
+          border-top-width: var(--s8);
+        }
+        .single .leaf.three > .print {
+          padding-bottom: var(--s16);
+        }
+        .flap p {
+          line-height: 1.35;
+        }
+        .flap .kind {
+          margin-top: 0;
+        }
+        .flap .facts + p,
+        .flap p + .facts {
+          margin-top: var(--s8);
+        }
+        .flap .facts {
+          row-gap: 0;
+        }
+        .close {
+          top: var(--s8);
         }
       }
 
@@ -995,14 +1245,17 @@
           <p id="hint">Drag a page to turn it. Press a piece to read about it. Pull a paper tab to pick a skill.</p>
         </div>
         <div class="view" id="view" aria-hidden="true"></div>
+        <button class="halves" id="halves" type="button"></button>
         <p class="caption" id="caption"></p>
         <div class="years" id="years" role="group" aria-label="Year"></div>
         <div class="pulls" id="pulls" role="group" aria-label="Skill"></div>
         <div class="actions">
           <button class="paper" id="play" type="button" aria-pressed="false">Flip all years</button>
-          <button class="paper" id="demo" type="button">Play single commit</button>
+          <button class="paper" id="commit" type="button">Play single commit</button>
         </div>
         <div class="spots" id="spots" role="group" aria-label="Pieces on this page"></div>
+        <div class="names" id="names" aria-hidden="true"></div>
+        <div class="note" id="note" hidden></div>
         <section class="strip" id="strip" aria-labelledby="strip-name" hidden></section>
         <section class="flap" id="flap" role="dialog" aria-labelledby="flap-name" hidden></section>
         <div class="tag" id="tag" aria-hidden="true" hidden></div>
@@ -1013,8 +1266,8 @@
         <div class="lead">
           <h2 id="key-title">Many ways to fold a project</h2>
           <p>
-            Each language has its own paper shape. A bigger piece has more commits. One gold envelope holds up to 100 private contributions. Every
-            thin ray printed on a page is one day of work.
+            Each language has its own paper shape. On a page, a bigger piece has more commits. One gold envelope holds up to 100 private
+            contributions. Every thin ray printed on a page is one day of work.
           </p>
         </div>
         <div class="shapes" id="shapes" role="group" aria-label="Shapes by language"></div>
@@ -1194,8 +1447,29 @@
         yearButtons.forEach((b, k) => (k === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
         const y = YEARS[i];
         $('caption').replaceChildren(el('b', { textContent: y }), `${plural(D.years[y], 'contribution')}, ${fmt(D.priv[y])} private`);
-        if (!quiet) say(`${y}. ${plural(D.years[y], 'contribution')}, ${fmt(D.priv[y])} of them private.`);
+        const gap = placeNote();
+        if (!quiet) say(`${y}. ${plural(D.years[y], 'contribution')}, ${fmt(D.priv[y])} of them private. ${gap}`);
         hideTag();
+      }
+      // An empty page says why it is empty, and where the chosen skill can be found.
+      function placeNote() {
+        const note = $('note'),
+          list = byLang[skill] || [],
+          y = YEARS[year],
+          on = YEARS.filter((q) => list.some((p) => inYear(p, q)));
+        note.hidden = !book || !skill || on.includes(y);
+        if (note.hidden) return '';
+        const next = on.find((q) => q > y) || on.at(-1),
+          text = `No ${skill === 'Other' ? 'other files' : skill} in ${y}. ${y < on[0] ? `It starts in ${next}.` : y > next ? `The last was in ${next}.` : `There is more in ${next}.`}`,
+          go = el('button', { type: 'button', className: 'paper', textContent: `Turn to ${next}` });
+        go.onclick = () => {
+          goYear(YEARS.indexOf(next));
+          yearButtons[year].focus({ preventScroll: true });
+        };
+        note.replaceChildren(el('p', { textContent: text }), go);
+        const v = $('view');
+        note.style.transform = `translate(${Math.round(v.offsetLeft + v.offsetWidth / 2)}px, ${Math.round(v.offsetTop + v.offsetHeight * (book.single ? 0.62 : 0.6))}px) translate(-50%, -50%)`;
+        return text;
       }
       function pickSkill(l) {
         stopPlaying();
@@ -1208,72 +1482,91 @@
           b.parentNode.scrollTo({ left: b.offsetLeft - (b.parentNode.clientWidth - b.offsetWidth) / 2 });
         }
         book?.setFilter(l);
-        const strip = $('strip');
-        strip.hidden = !l;
         stage.classList.toggle('busy', !!l);
         hideTag();
+        fillStrip();
         placeOverlays();
         if (!l) {
+          placeNote();
           say('All pieces stand up again.');
           return;
         }
+        // turn to the year where this skill has most to show, if this page has nothing
+        if (book) book.turnTo(byLang[l].some((p) => inYear(p, YEARS[year])) ? year : bestYear(byLang[l]));
+        placeNote();
+        say(`${l}: ${plural(byLang[l].length, 'project')}. The list is open.`);
+      }
+      const LOW = matchMedia('(orientation: landscape) and (max-height: 520px)');
+      let stripRows = 0;
+      function fillStrip() {
+        const strip = $('strip'),
+          l = skill;
+        strip.hidden = !l;
+        if (!l) return;
+        stripRows = rowsNow();
         const list = [...byLang[l]].sort((a, b) => b.n - a.n),
-          panels = [];
-        const close = el('button', { type: 'button', className: 'paper', textContent: 'Fold away' });
+          close = el('button', { type: 'button', className: 'paper', textContent: 'Fold away' });
         close.onclick = () => {
-          const i = LANGS.indexOf(l);
           pickSkill(null);
-          pullButtons[i].focus({ preventScroll: true });
+          pullButtons[LANGS.indexOf(l)].focus({ preventScroll: true });
         };
-        panels.push(
+        const cover = el(
+          'div',
+          { className: 'cover' },
           el(
+            'div',
+            {},
+            el('h2', { id: 'strip-name', textContent: l === 'Other' ? 'Other files' : l }),
+            el('p', { textContent: plural(list.length, 'project') }),
+            el('p', { textContent: plural(commits(list), 'commit') }),
+          ),
+          close,
+        );
+        const row = el('ol');
+        for (let i = 0; i < list.length; i += stripRows) {
+          const panel = el(
             'li',
             {},
-            el(
-              'div',
-              {},
-              el('h2', { id: 'strip-name', textContent: l === 'Other' ? 'Other files' : l }),
-              el('p', { textContent: plural(list.length, 'project') }),
-              el('p', { textContent: plural(commits(list), 'commit') }),
-            ),
-            close,
-          ),
-        );
-        for (let i = 0; i < list.length; i += 3)
-          panels.push(
-            el(
-              'li',
-              {},
-              ...list.slice(i, i + 3).map((p) => {
-                const b = el(
+            ...list.slice(i, i + stripRows).map((p) => {
+              const from = p.from.slice(0, 4),
+                b = el(
                   'button',
-                  { type: 'button', title: nameOf(p) },
+                  { type: 'button' },
                   el('b', { textContent: nameOf(p) }),
-                  el('small', { textContent: `${p.from.slice(0, 4)}, ${plural(p.n, 'commit')}` }),
+                  el('small', { textContent: `${from === p.to.slice(0, 4) ? from : `Since ${from}`}, ${plural(p.n, 'commit')}` }),
                 );
-                b.onclick = () => openProject(p, b);
-                return b;
-              }),
-            ),
+              b.onclick = () => openProject(p, b);
+              return b;
+            }),
           );
-        panels.forEach((n, i) => n.style.setProperty('--n', i));
-        const row = el('ol', {}, ...panels),
-          more = el('button', { type: 'button', className: 'paper more' });
-        more.setAttribute('aria-label', 'Show more projects');
-        more.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
-        const check = () => {
-          const left = row.scrollWidth - row.clientWidth - row.scrollLeft > 8;
-          strip.classList.toggle('cut', left);
-          more.hidden = !left;
+          panel.style.setProperty('--n', i / stripRows);
+          row.append(panel);
+        }
+        const arrow = (label, path, way) => {
+          const b = el('button', { type: 'button', className: 'paper' });
+          b.setAttribute('aria-label', label);
+          b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
+          b.onclick = () => row.scrollBy({ left: way * row.clientWidth * 0.8, behavior: book?.calm ? 'auto' : 'smooth' });
+          return b;
         };
-        more.onclick = () => row.scrollBy({ left: row.clientWidth * 0.7, behavior: book?.calm ? 'auto' : 'smooth' });
+        const back = arrow('Show the projects before', 'M15 5l-7 7 7 7', -1),
+          on = arrow('Show more projects', 'M9 5l7 7-7 7', 1),
+          slide = el('div', { className: 'slide' }, back, on);
+        const check = () => {
+          const room = row.scrollWidth - row.clientWidth,
+            left = row.scrollLeft > 8,
+            right = room - row.scrollLeft > 8;
+          strip.classList.toggle('before', left);
+          strip.classList.toggle('after', right);
+          back.setAttribute('aria-disabled', !left);
+          on.setAttribute('aria-disabled', !right);
+          slide.hidden = room <= 8;
+        };
         row.onscroll = check;
-        strip.replaceChildren(row, more);
+        strip.replaceChildren(cover, row, slide);
         check();
-        // turn to the year where this skill has most to show, if this page has nothing
-        if (book && !byLang[l].some((p) => inYear(p, YEARS[year]))) book.turnTo(bestYear(byLang[l]));
-        say(`${l}: ${plural(list.length, 'project')}. The list is open.`);
       }
+      const rowsNow = () => (LOW.matches ? 1 : isSingle() ? 2 : 3); // projects on one panel
 
       // ---------- the flap ----------
       const cross = () => {
@@ -1340,6 +1633,7 @@
           closeFlap(false);
           book.turnTo(bestYear([p]));
         }
+        if (book?.single) book.showSide(book.find(p.id).side);
         open();
       }
       function openPrivate(from, fold) {
@@ -1417,15 +1711,13 @@
       });
 
       // ---------- the name tag under the pointer ----------
+      const shareOf = (f) => (f.n < f.project.n ? `${f.n} of ` : '') + `${plural(f.project.n, 'commit')} in ${YEARS[book.year]}`;
       function showTag(f, x, y) {
         const t = $('tag');
         t.replaceChildren(
           ...(f.gold
             ? [el('b', { textContent: 'Private work' }), el('small', { textContent: `${plural(f.gold, 'contribution')}, sealed` })]
-            : [
-                el('b', { textContent: nameOf(f.project) }),
-                el('small', { textContent: `${f.project.lang}, ${plural(f.n, 'commit')} in ${YEARS[year]}` }),
-              ]),
+            : [el('b', { textContent: nameOf(f.project) }), el('small', { textContent: `${f.project.lang}, ${shareOf(f)}` })]),
         );
         t.hidden = false;
         const w = t.offsetWidth,
@@ -1467,7 +1759,7 @@
         };
         playing = setTimeout(next, 2300);
       };
-      $('demo').onclick = () => {
+      $('commit').onclick = () => {
         if (!book) return;
         stopPlaying();
         closeFlap(false);
@@ -1478,15 +1770,32 @@
         const f = book.find(newest.id, k);
         if (!f) return; // it lands where the last real commit did
         if (book.single) book.showSide(f.side);
-        $('demo').disabled = true;
+        $('commit').disabled = true;
         $('hint').textContent = `One commit lands in ${nameOf(f.project)}, and its piece grows. Nothing real was saved.`;
         say($('hint').textContent);
-        book.addDemo(f, k, () => {
-          $('demo').disabled = false;
-          $('hint').textContent = HINT;
+        book.addCommit(f, k, () => {
+          $('commit').disabled = false;
+          showHint();
         });
       };
-      const HINT = $('hint').textContent;
+      $('halves').onclick = () => book.showSide(-book.side);
+      function showHint() {
+        $('hint').textContent = isSingle()
+          ? 'Swipe to see the other half, then to turn the page. Tap a piece to read about it.'
+          : 'Drag a page to turn it. Press a piece to read about it. Pull a paper tab to pick a skill.';
+      }
+
+      // ---------- go crazy: the site around this page can ask for it ----------
+      addEventListener('message', (e) => {
+        if (e.source !== parent || e.data !== 'gitlife:crazy' || !book || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        parent.postMessage('gitlife:wow', '*');
+        stopPlaying();
+        hideTag();
+        const r = canvas.getBoundingClientRect();
+        if (r.bottom < innerHeight * 0.6) stage.scrollIntoView({ behavior: 'smooth' });
+        stage.classList.add('wild');
+        book.goCrazy(() => stage.classList.remove('wild'));
+      });
 
       // ---------- lower on the page ----------
       const WORDS =
@@ -1585,7 +1894,7 @@
           $('spots').replaceChildren(
             ...list.map((f) => {
               const b = el('button', { type: 'button' });
-              b.setAttribute('aria-label', `${nameOf(f.project)}, ${f.project.lang}, ${plural(f.n, 'commit')} in ${YEARS[s.i]}`);
+              b.setAttribute('aria-label', `${nameOf(f.project)}, ${f.project.lang}, ${shareOf(f)}`);
               b.onclick = () => openProject(f.project, b);
               b.onfocus = () => {
                 if (book.single && book.side !== f.side) book.showSide(f.side);
@@ -1616,19 +1925,73 @@
         }
         for (const b of $('spots').children) setRect(b, book.rect(b.fold));
       }
+      function placeNames() {
+        // up to four readable names, largest piece first, where they cover neither each other nor another piece
+        const box = $('names'),
+          taken = [];
+        box.replaceChildren();
+        if (book.labels) return;
+        const list = book.spreads[book.year].folds.filter((f) => f.raiseGoal && (!book.single || f.side === book.side)).sort((a, b) => b.n - a.n),
+          faces = list.map((f) => ({ f, ...book.rect(f) }));
+        const share = (x, y, w, h, r) =>
+          (Math.max(0, Math.min(x + w, r.right) - Math.max(x, r.left)) * Math.max(0, Math.min(y + h, r.bottom) - Math.max(y, r.top))) /
+          ((r.right - r.left) * (r.bottom - r.top));
+        for (const f of list.slice(0, 8)) {
+          if (taken.length === 4) break;
+          const tag = el('span', { textContent: nameOf(f.project) });
+          tag.fold = f;
+          box.append(tag);
+          const w = tag.offsetWidth,
+            h = tag.offsetHeight,
+            [cx, y] = book.foot(f),
+            x = Math.max(8, Math.min(canvas.clientWidth - w - 8, cx - w / 2));
+          if (
+            taken.some((t) => x < t.x + t.w + 4 && x + w + 4 > t.x && y < t.y + h + 2 && y + h + 2 > t.y) ||
+            faces.some((r) => r.f !== f && share(x, y, w, h, r) > 0.3)
+          )
+            tag.remove();
+          else {
+            taken.push({ x, y, w });
+            tag.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+          }
+        }
+      }
+      // A name belongs to its piece: pressing it opens the project too.
+      function pieceAt(x, y) {
+        const r = canvas.getBoundingClientRect(),
+          named = [...$('names').children].find((n) => {
+            const b = n.getBoundingClientRect();
+            return x + r.left > b.left && x + r.left < b.right && y + r.top > b.top - 8 && y + r.top < b.bottom + 8;
+          });
+        return named?.fold || book.pick(x, y);
+      }
+
+      function showHalf() {
+        const b = $('halves'),
+          side = String(book.side);
+        if (b.dataset.side === side) return;
+        b.dataset.side = side;
+        b.setAttribute('aria-label', `Show the ${side > 0 ? 'left' : 'right'} half of the page`);
+      }
 
       // ---------- start the 3D book ----------
       const isSingle = () => innerWidth < 1000 || innerWidth / innerHeight < 1.15;
       function layoutStage() {
         const one = isSingle() || !book;
         stage.classList.toggle('single', one);
+        if (!$('commit').disabled) showHint();
+        if (skill && stripRows !== rowsNow()) fillStrip();
         if (!book) return;
         const r = $('view'),
           w = canvas.clientWidth,
           h = canvas.clientHeight;
-        book.resize(w, h, { left: r.offsetLeft, top: r.offsetTop, width: r.offsetWidth, height: r.offsetHeight }, one);
+        book.resize(w, h, { left: r.offsetLeft, top: r.offsetTop, width: r.offsetWidth, height: r.offsetHeight - (one ? 32 : 0) }, one);
         placeOverlays();
+        placeSpots();
+        placeNames();
+        placeNote();
         placeFlap();
+        showHalf();
       }
       markYear(year, true);
       layoutStage();
@@ -1762,6 +2125,18 @@
             c.sv = d / H;
           }
           printGrain(ctx, W, H);
+          return canvas;
+        }
+        // The same sheet for pieces that lie flat: the colour of the page and the white cut edges, nothing else. A quarter of the size is enough.
+        outline(printed) {
+          const canvas = makeCanvas(printed.width / 4, printed.height / 4),
+            ctx = canvas.getContext('2d'),
+            edge = this.solid.get(PAPER);
+          ctx.scale(0.25, 0.25);
+          ctx.fillStyle = this.back;
+          ctx.fillRect(0, 0, printed.width, printed.height);
+          ctx.fillStyle = PAPER;
+          if (edge) ctx.fillRect(edge.px - 2, edge.py - 2, edge.w + 4, edge.h + 4);
           return canvas;
         }
       }
@@ -3135,12 +3510,18 @@
           return m;
         };
 
+        // Boards, pages and everything that stands on them; the hen lifts it off the table.
+        const bookBody = new THREE.Group();
+        bookBody.matrixAutoUpdate = false;
+        scene.add(bookBody);
+
         // ---------- table ----------
         const table = new THREE.Mesh(new THREE.PlaneGeometry(90, 60), new THREE.ShadowMaterial({ color: '#1c0060', opacity: 0.55 }));
         table.rotation.x = -Math.PI / 2;
         table.receiveShadow = true;
         scene.add(table);
-        const litter = new THREE.Group();
+        const litter = new THREE.Group(),
+          scraps = [];
         scene.add(litter);
         {
           // offcuts left over from cutting the pieces
@@ -3182,13 +3563,21 @@
           const mat = paper(asTexture(sheet.print()));
           for (const [q, x, z, a] of flat) {
             const m = place(q.geometry(), mat);
-            m.matrix
-              .makeTranslation(x, 0.01, z)
-              .multiply(new THREE.Matrix4().makeRotationY(a))
-              .multiply(new THREE.Matrix4().makeRotationX(-Math.PI / 2));
             litter.add(m);
+            scraps.push({ m, x, z, a });
           }
         }
+        // A small sheet lying on the table, turned by a and tipped up by tip.
+        const lay = (m, x, y, z, a, tip = 0, size = 1) => {
+          m.matrix
+            .makeTranslation(x, y, z)
+            .multiply(new THREE.Matrix4().makeRotationY(a))
+            .multiply(new THREE.Matrix4().makeRotationX(tip - Math.PI / 2))
+            .scale(new THREE.Vector3(size, size, size));
+          m.matrixWorldNeedsUpdate = true;
+        };
+        const tidy = () => scraps.forEach(({ m, x, z, a }) => lay(m, x, 0.01, z, a));
+        tidy();
 
         // ---------- printed pages ----------
         const maxDay = Math.max(...D.days.map((d) => d[1]));
@@ -3349,7 +3738,7 @@
             front = j === 0 ? edge : plain(j - 1),
             back = j === BOARDS - 1 ? edge : plain(j); // printed later, together with the pieces
           const mesh = place(geo, [front, back, edge]);
-          scene.add(mesh);
+          bookBody.add(mesh);
           let tabs = null;
           if (j <= LAST) {
             // year printed on both faces of the index tab
@@ -3362,7 +3751,7 @@
               g.translate(PAGE_W + TAB_W / 2 + (s < 0 ? 0.06 : -0.02), s * (BOARD / 2 + 0.004), tabZ(j));
               g.setAttribute('uv1', g.attributes.uv);
               const m = place(g, paper(asTexture(printTab(j, s)), { polygonOffset: true, polygonOffsetFactor: -1 }), false);
-              scene.add(m);
+              bookBody.add(m);
               return m;
             });
           }
@@ -3591,7 +3980,8 @@
           lid.closePath();
           return { body: make(cut.round(ENV_W, ENV_L, 0.1), 0.03, 0), lids: [0, 1, 2, 3, 4].map((k) => make(lid, 0.03, 0.05, k)) };
         })();
-        const seals = new Map();
+        const envelopePapers = [foil.face, foil.edge],
+          seals = new Map();
         function sealMesh(n) {
           if (!seals.has(n)) {
             const s = new PrintSheet(110),
@@ -3617,26 +4007,27 @@
         const spreads = YEARS.map(() => null);
         const areaPerCommit = 0.118;
         const heightFor = (n) => Math.min(3.6, Math.max(0.86, Math.sqrt((n * areaPerCommit) / 0.9) * 0.98));
-        // Finds places where pieces do not stand on each other and names stay readable. Always the same result for the same data.
-        function layout(items, seed) {
+        // Finds places where every piece can be seen and pressed, and every name can be read: big ones behind, small ones in front
+        // and beside them. A few pieces get the whole page. Always the same result for the same data.
+        function layout(items, seed, fan) {
           if (!items.length) return;
           const r = makeRandom(seed),
-            dist = 42,
+            dist = 34,
             sin = Math.sin(0.628),
             cos = Math.cos(0.628),
-            few = items.length < 12;
-          const wing = (x) => (x < 7 ? FAN_Z + 1.2 + 0.466 * x : -2.8),
-            at = (x, y, z) => {
-              const k = dist / (dist - (y - 0.1) * sin - z * cos);
-              return [x * k, ((y - 0.1) * cos - z * sin) * k];
-            }; // the same view as the camera
-          const limits = (it, x) => [(x - it.W / 2 > 6.9 ? -2.8 : wing(Math.min(6.9, x + it.W / 2))) + (few ? 0.6 : 0), 2.86 - it.deep];
+            room = items.length < 18 ? 1.1 : 0.3;
+          const at = (x, y, z) => {
+            const k = dist / (dist - (y - 0.1) * sin - z * cos);
+            return [x * k, ((y - 0.1) * cos - z * sin) * k];
+          }; // the same view as the camera
+          const turned = (u) => 0.05 + 0.012 * u; // the outer pieces look a little towards the fold
+          const behind = (x) => (!fan || x > 7.1 ? -3.4 : FAN_Z + (x < 4.6 ? 1.2 : 0.8) + 0.466 * x);
           const settle = (it) => {
-            const a = 0.45 + it.wide / 2,
-              b = (few ? 7.6 : 9.6) - it.wide / 2 - Math.max(0, it.H - 0.9) * 0.4;
-            it.u = clamp(it.u, a, Math.max(a, b));
-            const [lo, hi] = limits(it, it.u);
-            it.z = clamp(it.z, Math.min(lo, hi), hi);
+            const w = Math.max(it.W, it.lw) / 2,
+              a = 0.45 + w,
+              hi = 2.9 - it.deep;
+            it.u = clamp(it.u, a, Math.max(a, 9.65 - w));
+            it.z = clamp(it.z, Math.min(hi, it.u - it.W / 2 > 7.1 ? -3.4 : behind(Math.min(7.1, it.u + it.W / 2))), hi);
           };
           const area = (a, b, m) => {
             const x = Math.min(a[1], b[1]) - Math.max(a[0], b[0]) + m,
@@ -3644,98 +4035,113 @@
             return x > 0 && y > 0 ? x * y : 0;
           };
           const see = (it) => {
-            const x = it.u,
-              a = at(x - it.W / 2, 0, it.z),
-              c = at(x + it.W / 2, 0, it.z),
-              top = at(x, it.H, it.z);
-            it.face = [a[0], c[0], a[1], top[1]];
-            it.floor = [x - it.wide / 2, x + it.wide / 2, it.z - 0.12, it.z + it.deep];
-            const p = at(x - it.lw / 2, 0, it.z + it.deep),
-              q = at(x + it.lw / 2, 0, it.z + it.deep - it.lh);
-            it.sign = it.lw ? [p[0], q[0], p[1], q[1]] : null;
+            // face, name: as the reader sees them. floor, plate: the room they take on the page
+            const { u, z } = it,
+              w = it.W / 2,
+              l = it.lw / 2,
+              a = at(u - w, 0, z),
+              b = at(u + w, 0, z);
+            it.face = [a[0], b[0], a[1], at(u, it.H, z)[1]];
+            it.floor = [u - w, u + w, z - 0.12, z + it.front];
+            it.lo = Math.min(a[0], u - w) - room / 2;
+            it.hi = Math.max(b[0], u + w) + room / 2;
+            if (!l) return;
+            const z1 = z + it.deep,
+              c = u - (it.deep - it.lh / 2) * turned(u),
+              p = at(c - l, 0, z1),
+              q = at(c + l, 0, z1 - it.lh);
+            it.plate = [c - l, c + l, z1 - it.lh, z1];
+            it.sign = [p[0], q[0], p[1], q[1]];
+            it.lo = Math.min(it.lo, c - l - 0.1, p[0]);
+            it.hi = Math.max(it.hi, c + l + 0.1, q[0]);
           };
           const pair = (a, b) => {
-            if (a.s !== b.s) return 0;
-            const [f, k] = a.z + a.deep > b.z + b.deep ? [a, b] : [b, a];
-            return (
-              area(a.floor, b.floor, 0.16) * 60 +
-              area(f.face, k.face, 0.06) * (4 / Math.sqrt(k.W * k.H)) +
-              (k.sign ? area(f.face, k.sign, 0.08) * 90 : 0)
-            );
+            if (a.s !== b.s || a.lo > b.hi || b.lo > a.hi) return 0;
+            const f = a.z > b.z ? a : b,
+              k = f === a ? b : a,
+              hidden = area(f.face, k.face, 0.04) / ((k.face[1] - k.face[0]) * (k.face[3] - k.face[2]));
+            let c = area(a.floor, b.floor, 0.08) * 30 + hidden * 8 + hidden * hidden * 140 + area(f.face, k.face, room) * 0.35;
+            if (a.lw) c += area(a.plate, b.floor, 0.1) * 60;
+            if (b.lw) c += area(b.plate, a.floor, 0.1) * 60;
+            if (a.lw && b.lw) c += area(a.plate, b.plate, 0.12) * 60;
+            if (k.lw) c += area(f.face, k.sign, 0.05) * 120;
+            return c;
           };
           const own = (it) =>
-            (it.H > 2.1 ? Math.max(0, 7 - it.u) * 0.35 : 0) +
-            (it.H < 1.05 ? Math.max(0, 0.9 - it.z) * 0.25 : Math.max(0, it.z - 0.4) * 0.35) +
-            (few ? it.u * 0.12 : 0) +
-            (it.s < 0 && it.z < -0.9 ? Math.max(0, it.H - 1.7) * 4 : 0); // keep clear of the title
-          const cost = (it) => {
-            let c = own(it);
-            for (const o of items) if (o !== it) c += pair(it, o);
-            return c + Math.abs(load) * 0.1;
-          };
+            (it.s < 0 && it.z < -0.9 ? Math.max(0, it.H - 1.7) * 14 : 0) + // keep clear of the title
+            (it.gold ? Math.abs(it.u - 2.6) * 0.5 + it.z + 3 : 0); // a single envelope stands at the back, near the fold
           let load = 0;
           const weigh = () => {
             load = 0;
             for (const o of items) load += o.s * o.W * o.H;
           };
-          const total = () => items.reduce((a, it) => a + cost(it), 0);
-          let best = null;
-          for (let go = 0; go < 3 && (!best || best.c > items.length * 1.6); go++) {
-            items.forEach((it, k) => {
-              it.s = k % 4 === 0 || k % 4 === 3 ? -1 : 1;
-              it.u = 1 + r() * 8;
-              it.z = -2 + r() * 5;
-              settle(it);
-              see(it);
-            });
-            weigh();
-            const rounds = 7000;
-            let heat = 2;
-            for (let q = 0; q < rounds; q++, heat *= 0.9991) {
-              const it = items[Math.floor(r() * items.length)],
-                other = r() < 0.2 ? items[Math.floor(r() * items.length)] : null,
-                old = [it.s, it.u, it.z],
-                before = cost(it) + (other && other !== it ? cost(other) : 0);
-              const was = other && [other.s, other.u, other.z],
-                limit = heat * -Math.log(r() + 1e-9) * 0.35;
-              if (other && other !== it) {
-                [it.s, it.u, it.z] = was;
-                [other.s, other.u, other.z] = old;
-                settle(other);
-                see(other);
-              } else if (r() < 0.3) {
-                it.u = 0.5 + r() * 9;
-                it.z = -3 + r() * 6;
-                if (r() < 0.4) it.s *= -1;
-              } else {
-                const k = 0.3 + heat;
-                it.u += (r() - 0.5) * k;
-                it.z += (r() - 0.5) * k;
-              }
-              settle(it);
-              see(it);
-              weigh();
-              if (cost(it) + (other && other !== it ? cost(other) : 0) - before > limit) {
-                [it.s, it.u, it.z] = old;
-                see(it);
-                if (other && other !== it) {
-                  [other.s, other.u, other.z] = was;
-                  see(other);
-                }
-                weigh();
-              }
-            }
-            const c = total();
-            if (!best || c < best.c) best = { c, at: items.map((it) => [it.s, it.u, it.z]) };
-          }
+          const cost = (it) => {
+            let c = own(it);
+            for (const o of items) if (o !== it) c += pair(it, o);
+            return c + Math.abs(load) * 0.15;
+          };
+          const rounds = 700 + items.length * 500,
+            cool = 0.0008 ** (1 / rounds);
           items.forEach((it, k) => {
-            [it.s, it.u, it.z] = best.at[k];
+            it.s = k % 4 === 0 || k % 4 === 3 ? -1 : 1;
+            it.u = 1 + r() * 8;
+            it.z = -2 + r() * 5;
+            settle(it);
             see(it);
           });
+          weigh();
+          for (let q = 0, heat = 3; q < rounds; q++, heat *= cool) {
+            const it = items[Math.floor(r() * items.length)],
+              drawn = r() < 0.25 ? items[Math.floor(r() * items.length)] : null,
+              other = drawn === it ? null : drawn, // two pieces may change places
+              old = [it.s, it.u, it.z],
+              was = other && [other.s, other.u, other.z],
+              before = cost(it) + (other ? cost(other) : 0);
+            if (other) {
+              [it.s, it.u, it.z] = was;
+              [other.s, other.u, other.z] = old;
+              settle(other);
+              see(other);
+            } else if (r() < 0.3) {
+              it.u = 0.5 + r() * 9;
+              it.z = -3.4 + r() * 6.4;
+              if (r() < 0.4) it.s *= -1;
+            } else {
+              const k = 0.2 + heat;
+              it.u += (r() - 0.5) * k;
+              it.z += (r() - 0.5) * k;
+            }
+            settle(it);
+            see(it);
+            weigh();
+            if (cost(it) + (other ? cost(other) : 0) - before > heat * -Math.log(r() + 1e-9) * 0.35) {
+              [it.s, it.u, it.z] = old;
+              see(it);
+              if (other) {
+                [other.s, other.u, other.z] = was;
+                see(other);
+              }
+              weigh();
+            }
+          }
           for (const it of items) {
             it.x = it.s * it.u;
-            it.yaw = -it.s * (0.05 + 0.012 * it.u);
+            it.yaw = -it.s * turned(it.u);
           }
+        }
+        // Long names break in two where their parts meet: PlantDisease|Classification.
+        function nameLines(name, size, most) {
+          const parts = name.split(/(?<=[-_ ])|(?<=[a-z])(?=[A-Z])/),
+            wide = (lines) => Math.max(...lines.map((l) => measure(l, size)));
+          if (parts.length < 2 || wide([name]) <= most) return [name];
+          const ways = parts.slice(1).map((_, i) => [
+            parts
+              .slice(0, i + 1)
+              .join('')
+              .trim(),
+            parts.slice(i + 1).join(''),
+          ]);
+          return ways.reduce((a, b) => (wide(b) < wide(a) ? b : a));
         }
         function buildSpread(i) {
           boards[i].mesh.material[1] = paper(asTexture(printPage(i, -1)));
@@ -3743,30 +4149,29 @@
           const year = YEARS[i],
             group = new THREE.Group();
           group.matrixAutoUpdate = false;
-          scene.add(group);
+          bookBody.add(group);
           const sheet = new PrintSheet(detail, pageInk(i).back),
             labels = new PrintSheet(150);
           const items = D.projects
             .map((p) => ({ p, n: Object.entries(p.by).reduce((a, [d, c]) => a + (d.startsWith(year) ? c : 0), 0) }))
             .filter((it) => it.n)
             .sort((a, b) => b.n - a.n);
-          for (const it of items) {
-            const H = heightFor(it.n),
+          const fan = D.priv[year] > 200, // more than two envelopes stand as a fan
+            fill = clamp((48 / items.reduce((a, it) => a + heightFor(it.n) ** 2, 1)) ** 0.25, 0.9, 1.6), // a thin year is drawn larger
+            named = fan ? 8 : 16;
+          for (const [rank, it] of items.entries()) {
+            const H = Math.min(3.6, heightFor(it.n) * fill),
               piece = new Piece(sheet, H > 1.7 ? 12 : H > 1.1 ? 8 : 5);
             it.H = H;
             it.W = (FOLDS[it.p.lang] || FOLDS.spare)(piece, H, makeRandom(hash(it.p.id)), it.p.id, it.p.lang);
             it.piece = piece;
+            it.front = piece.front;
             it.deep = piece.front + 0.12;
-            it.wide = it.W;
-            it.lw = 0;
-            it.lh = 0;
-            if (it.n >= (items.length > 20 ? 24 : 16)) {
+            it.lw = it.lh = 0;
+            if (rank < named) {
               // the big ones carry their name
-              const name = nameOf(it.p),
-                words = name.split(' '),
-                size = 0.24,
-                two = words.length > 1 && measure(name, size) > it.W * 1.15,
-                lines = two ? [words.slice(0, Math.ceil(words.length / 2)).join(' '), words.slice(Math.ceil(words.length / 2)).join(' ')] : [name];
+              const size = 0.24,
+                lines = nameLines(nameOf(it.p), size, it.W * 1.15);
               const lw = Math.max(...lines.map((l) => measure(l, size))) + 0.3,
                 lh = lines.length * 0.4 + 0.14,
                 w0 = piece.front + 0.2,
@@ -3783,16 +4188,17 @@
               it.lw = lw;
               it.lh = lh;
               it.deep = w0 + lh;
-              it.wide = Math.max(it.W, lw);
             }
           }
-          layout(items, 1009 + i * 77);
           // private work, counted in hundreds
           const envelopes = [];
           for (let left = D.priv[year]; left > 0; left -= 100) envelopes.push(Math.min(100, left));
-          const map = asTexture(sheet.print()),
-            mat = paper(map),
-            labelMat = items.some((it) => it.label) ? paper(asTexture(labels.print())) : null;
+          const sizeOf = (n) => Math.sqrt(Math.max(n, 8) / 100),
+            lone = fan ? [] : envelopes.map((n) => ({ gold: n, W: ENV_W * sizeOf(n), H: ENV_L * sizeOf(n), front: 0.3, deep: 0.42, lw: 0, lh: 0 }));
+          layout([...items, ...lone], 1009 + i * 77, fan);
+          const printed = sheet.print(),
+            mat = paper(asTexture(printed)),
+            labelMat = items.length ? paper(asTexture(labels.print())) : null;
           const folds = items.map((it) => {
             const mesh = place(it.piece.geometry(), mat),
               f = {
@@ -3825,10 +4231,9 @@
             return f;
           });
           const gold = [];
-          const lone = envelopes.length <= 2;
           const addEnvelope = (n, more) => {
-            const size = Math.sqrt(Math.max(n, 8) / 100),
-              parts = [place(envelopeGeo.body, [foil.face, foil.edge]), place(envelopeGeo.lids[gold.length % 5], [foil.lid, foil.edge]), sealMesh(n)];
+            const size = sizeOf(n),
+              parts = [place(envelopeGeo.body, envelopePapers), place(envelopeGeo.lids[gold.length % 5], [foil.lid, foil.edge]), sealMesh(n)];
             parts.forEach((m) => group.add(m));
             gold.push({
               deep: 0,
@@ -3847,7 +4252,7 @@
               ...more,
             });
           };
-          if (lone) envelopes.forEach((n, k) => addEnvelope(n, { x: 1.9 + k * 3, z: n > 40 ? -2.3 : -0.9, yaw: -0.12, side: 1, lone: true }));
+          if (!fan) for (const { gold: n, x, z, yaw } of lone) addEnvelope(n, { x, z, yaw, side: Math.sign(x), lone: true });
           else {
             const outer = envelopes.length > 12 ? Math.ceil(envelopes.length * 0.6) : envelopes.length,
               rings = [envelopes.slice(0, outer), envelopes.slice(outer)];
@@ -3866,7 +4271,16 @@
               }),
             );
           }
-          const s = { i, group, folds, gold, open: -1, all: [...folds, ...gold] };
+          const s = {
+            i,
+            group,
+            folds,
+            gold,
+            all: [...folds, ...gold],
+            mat,
+            flat: paper(asTexture(sheet.outline(printed))),
+            plain: paper(null, { color: pageInk(i).back }),
+          };
           spreads[i] = s;
           if (filter) applyFilter(s, true);
           return s;
@@ -3886,6 +4300,7 @@
           selected = null,
           drag = null,
           dirtyShadow = true;
+        const SLIP_IN = 1.95; // the moment the slip touches its project, in seconds
         const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z),
           clamp = (v, a, b) => Math.min(b, Math.max(a, v)),
           mixN = (a, b, t) => a + (b - a) * t;
@@ -3904,13 +4319,16 @@
             liftR = top - right * BOARD,
             tiltL = Math.atan(liftL / PAGE_W),
             tiltR = Math.atan(liftR / PAGE_W);
+          const hinge = 0.075 + top - BOARD / 2; // the open pages turn around this line when the book flaps
           boards.forEach((b, j) => {
-            const s = b.t / Math.PI;
-            b.y = 0.075 + mixN((BOARDS - 1 - j) * BOARD + BOARD / 2 + liftR, j * BOARD + BOARD / 2 + liftL, s);
-            b.a = b.t + mixN(-tiltR, tiltL, s);
+            const s = b.t / Math.PI,
+              up = flap * Math.cos(b.t),
+              down = 0.075 + mixN((BOARDS - 1 - j) * BOARD + BOARD / 2 + liftR, j * BOARD + BOARD / 2 + liftL, s) - hinge;
+            b.y = hinge + down * Math.cos(up);
+            b.a = b.t + mixN(-tiltR, tiltL, s) + up;
             const c = Math.cos(b.a),
               n = Math.sin(b.a);
-            b.mesh.matrix.set(c, -n, 0, 0, n, c, 0, b.y, 0, 0, 1, 0, 0, 0, 0, 1);
+            b.mesh.matrix.set(c, -n, 0, -down * Math.sin(up), n, c, 0, b.y, 0, 0, 1, 0, 0, 0, 0, 1);
             b.mesh.matrixWorldNeedsUpdate = true;
             b.tabs?.forEach((t) => {
               t.matrix.copy(b.mesh.matrix);
@@ -3979,13 +4397,17 @@
                 q = Z.clone().multiplyScalar(cs).addScaledVector(p.base, sn);
               const reach = (Math.max(0.3, Math.abs(f.x) - f.W * 0.5) * Math.tan(Math.min(h, 1.55))) / (f.H * 0.9); // a piece may not pass the middle of the opening
               const up = Math.min(rise, reach < 1 ? Math.asin(clamp(reach, 0, 1)) + 0.05 : 9),
-                folded = open > 2.6 ? Math.PI - 0.05 : 0.05; // not wanted: folded forward, face down
-              const a = clamp(mixN(folded, up, f.raise) + f.wob * (0.1 + 0.9 * f.raise), 0.045, Math.PI - 0.045),
+                folded = open > 2.6 ? Math.PI - 0.012 : 0.05; // not wanted: folded forward, face down, flat on the page
+              const a = clamp(mixN(folded, up, f.raise) + f.wob * (0.1 + 0.9 * f.raise), 0.045, Math.PI - 0.012),
                 size = (f.size || 1) * f.grow * mixN(Math.min(1, (3.05 - f.z) / (f.H + f.deep)), 1, clamp(f.raise, 0, 1));
               const c = p.N.clone().multiplyScalar(Math.sin(a)).addScaledVector(q, -Math.cos(a)),
                 o = p.O.clone().addScaledVector(p.R, Math.abs(f.x)).addScaledVector(Z, f.z);
-              f.a = a;
-              for (const m of f.parts) setBasis(m, b, c, q, o, size);
+              for (const m of f.parts) setBasis(m, b, c, q, o, m === f.label ? size / f.grow : size);
+              const flat = f.raise < 0.42; // from here on only the back is seen: it takes the colour of the page, with a white cut edge
+              if (f.lone) {
+                f.parts[0].material = flat ? s.plain : envelopePapers;
+                f.parts[1].visible = f.parts[2].visible = !flat;
+              } else f.mesh.material = flat ? s.flat : s.mat;
               if (f.label) f.label.visible = labelsOn && f.raise > 0.5;
             }
           if (s.gold.length && !s.gold[0].lone) {
@@ -4029,48 +4451,43 @@
             }
           }
         }
-        // The slip of the new-commit demo: falls folded, opens like a triptych, stands up.
+        // The slip of a new commit: falls folded, opens like a triptych over its project, drops into it and stays there like a ticket.
         let slip = null;
         function placeSlip() {
           if (!slip) return;
           const { f, k: at, t, w, parts } = slip,
             s = spreads[at],
-            on = s && s.angle > 2.4;
+            on = !!s && s.angle > 2.4;
           parts.forEach((m) => {
-            m.visible = !!on;
+            m.visible = on;
           });
           if (!on) return;
           const e = (a, b) => {
               const k = clamp((t - a) / (b - a), 0, 1);
               return k * k * (3 - 2 * k);
             },
-            fall = e(0, 0.7),
-            openUp = e(0.75, 1.45),
-            stand = e(1.15, 1.95),
-            fold = e(8.2, 9.4);
-          const p = f.side > 0 ? boards[at + 1] : boards[at],
-            R = V(Math.cos(p.a), Math.sin(p.a)),
-            N = f.side > 0 ? V(-R.y, R.x) : V(R.y, -R.x),
-            Z = V(0, 0, 1),
-            base = R.clone().multiplyScalar(f.side);
-          const turn = (1 - fall) * 2.2,
-            b = base.clone().multiplyScalar(Math.cos(turn)).addScaledVector(Z, -Math.sin(turn)),
-            q = Z.clone().multiplyScalar(Math.cos(turn)).addScaledVector(base, Math.sin(turn)),
-            a = 0.06 + (Math.PI / 2 - 0.06) * stand * (1 - fold);
-          const c = N.clone().multiplyScalar(Math.sin(a)).addScaledVector(q, -Math.cos(a)),
-            n = b.clone().cross(c),
-            o = R.clone()
-              .multiplyScalar(slip.x)
-              .addScaledVector(Z, slip.z)
-              .addScaledVector(N, BOARD / 2 + 0.02 + (1 - fall) * 7 + (1 - stand) * 0.05);
-          o.y += p.y;
-          setBasis(parts[0], b, c, n, o);
+            openUp = e(0.6, 1.2),
+            gone = e(8.2, 8.9),
+            turn = (1 - e(0, 0.75)) * 2.4,
+            b = V(),
+            c = V(),
+            n = V(),
+            o = V().setFromMatrixPosition(f.parts[0].matrix);
+          f.parts[0].matrix.extractBasis(b, c, n); // it moves with its project
+          const size = b.length();
+          for (const v of [b, c, n]) v.normalize();
+          const up = mixN(6, 0.3, e(0, 0.65)) - 0.95 * e(SLIP_IN - 0.3, SLIP_IN) - 0.7 * gone;
+          o.addScaledVector(c, f.H * size + up).addScaledVector(n, f.deep * 0.5 * size);
+          const across = b.clone().multiplyScalar(Math.cos(turn)).addScaledVector(n, -Math.sin(turn)),
+            out = across.clone().cross(c),
+            scale = 1 - gone * 0.98;
+          setBasis(parts[0], across, c, out, o, scale);
           [-1, 1].forEach((k, i) => {
-            const g = mixN(Math.PI - 0.06 - i * 0.05, 0.62, openUp * (1 - fold)),
-              wing = b
+            const g = mixN(Math.PI - 0.06 - i * 0.05, 0.62, openUp * (1 - gone)),
+              wing = across
                 .clone()
                 .multiplyScalar(Math.cos(g))
-                .addScaledVector(n, k * Math.sin(g));
+                .addScaledVector(out, k * Math.sin(g));
             setBasis(
               parts[i + 1],
               wing,
@@ -4078,11 +4495,391 @@
               wing.clone().cross(c),
               o
                 .clone()
-                .addScaledVector(b, (k * w) / 2)
-                .addScaledVector(n, 0.035),
+                .addScaledVector(across, ((k * w) / 2) * scale)
+                .addScaledVector(out, 0.035),
+              scale,
             );
           });
         }
+        // ---------- go crazy: the book turns out to be a hen ----------
+        // The pages are its wings, the gold fan is its tail. It takes off, lays a golden egg, and a very small book hatches.
+        // Every movement is a function of the time t, so it looks the same on a fast and on a slow computer.
+        let flap = 0, // how far both halves of the book are lifted
+          pull = 0, // how far the camera steps back
+          centre = 0; // on a phone: how far it moves from the half to the middle of the book
+        const hen = (() => {
+          const BIG = 1.4, // the size of its head
+            LAND = 3.82,
+            DIVE = 4.95,
+            END = 5.5;
+          let t = 0,
+            on = false,
+            done = null,
+            p = null; // the cut parts, made the first time they are needed
+          const ramp = (a, b) => {
+              const k = clamp((t - a) / (b - a), 0, 1);
+              return k * k * (3 - 2 * k);
+            },
+            during = (a, b, c, d) => ramp(a, b) - ramp(c, d),
+            pop = (at) => (t < at ? 0 : 1 - Math.exp(-7 * (t - at)) * Math.cos(14 * (t - at)));
+          const LOOKS = [
+            // where the eyes look: time, right, up
+            [0, 0, 0.16],
+            [0.45, 0, -0.17],
+            [0.62, -0.19, 0],
+            [0.86, -0.19, 0.02],
+            [0.98, 0.19, 0.02],
+            [1.2, 0.1, -0.1],
+            [1.5, 0, 0.18],
+            [2.35, 0, 0.1],
+            [2.55, 0, -0.2],
+            [3.5, 0, -0.2],
+            [LAND, 0, 0.15],
+            [4, 0.02, -0.2],
+            [4.3, 0.19, 0.06],
+            [4.6, 0, 0.2],
+          ];
+          function look() {
+            const i = Math.max(
+                1,
+                LOOKS.findIndex(([at]) => at > t),
+              ),
+              [t0, x0, y0] = LOOKS[i - 1],
+              [t1, x1, y1] = LOOKS[i];
+            if (t >= LOOKS.at(-1)[0]) return LOOKS.at(-1).slice(1);
+            const k = ramp(t0, t1);
+            return [mixN(x0, x1, k), mixN(y0, y1, k)];
+          }
+          function cutOut() {
+            const sheet = new PrintSheet(96, '#c92a1a'),
+              made = {},
+              WHITE = PAPER,
+              RED = '#ff5a43',
+              LEMON = '#ffc21a';
+            const add = (name, build) => build((made[name] = new Piece(sheet, 14)));
+            const pleat = (piece, w, folds, deep, paint) => {
+              // an accordion strip, one unit high
+              const cell = sheet.cell(-w / 2, 0, w / 2, 1, paint),
+                rear = sheet.plain(sheet.back),
+                k = [0.08, 0.08];
+              for (let i = 0; i < folds; i++) {
+                const [y0, y1] = [i / folds, (i + 1) / folds],
+                  [z0, z1] = i % 2 ? [deep, 0] : [0, deep],
+                  q = (x, y, z) => [(x * w) / 2, y, z];
+                piece.quad(q(-1, y0, z0), q(1, y0, z0), q(1, y1, z1), q(-1, y1, z1), cell, [-w / 2, y0], [w / 2, y0], [w / 2, y1], [-w / 2, y1]);
+                piece.quad(q(1, y0, z0), q(-1, y0, z0), q(-1, y1, z1), q(1, y1, z1), rear, k, k, k, k);
+              }
+            };
+            const eye = (k, x, y, r) => k.disc(x, y, r, INKTEXT).disc(x - r * 0.3, y + r * 0.34, r * 0.3, WHITE);
+            add('neck', (q) => pleat(q, 1.15, 6, 0.34, (k) => k.fill(WHITE).scales(0.3, '#ffd3e4', WHITE)));
+            add('head', (q) => {
+              const skull = cut.circle(1.34, 0, 1.2);
+              q.card(cut.fanTop(0.92, 3, 0), { v: 2.16, w: -0.12, thick: 0.08, paint: (k) => k.fill(RED).rays(0, 0, 18, '#c92a1a', 0.2) })
+                .card(skull, {
+                  thick: 0.1,
+                  paint: (k) =>
+                    k
+                      .fill(WHITE)
+                      .scales(0.44, '#ffe3ee', WHITE)
+                      .disc(-0.92, 0.72, 0.26, '#ff8fc0')
+                      .disc(0.92, 0.72, 0.26, '#ff8fc0')
+                      .rim(skull, 0.05, '#ffc3dc'),
+                })
+                .card(cut.round(0.3, 0.62, 0.15), { u: -0.17, v: -0.12, w: 0.14, paint: (k) => k.fill(RED) })
+                .card(cut.round(0.3, 0.5, 0.15), { u: 0.17, v: -0.04, w: 0.17, paint: (k) => k.fill('#c92a1a') });
+              for (const [x, y, r] of [
+                [-0.56, 1.72, 0.55],
+                [0.56, 1.66, 0.45],
+              ])
+                q.card(cut.circle(r), { u: x, v: y, w: 0.12, paint: (k) => k.fill(WHITE).ring(0, 0, r * 0.95, 0.07, INKTEXT) });
+            });
+            add('pupil', (q) => q.card(cut.circle(0.24), { thick: 0.04, paint: (k) => eye(k, 0, 0, 0.27) }));
+            const beak = [
+              [0.52, 0],
+              [0, 1.05],
+            ];
+            add('beak', (q) => q.ridge(beak, { deep: 0.3, left: (k) => k.fill(LEMON), right: (k) => k.fill('#ff9a1f') }));
+            add('leg', (q) => pleat(q, 0.3, 8, 0.2, (k) => k.fill(LEMON).stripes(0.3, 0.12, '#ff9a1f', 0.5)));
+            add('foot', (q) =>
+              q.card(
+                cut.poly([
+                  [-0.15, 0.1],
+                  [-0.62, -0.75],
+                  [-0.4, -0.85],
+                  [-0.14, -0.5],
+                  [-0.12, -1],
+                  [0.12, -1],
+                  [0.14, -0.5],
+                  [0.4, -0.85],
+                  [0.62, -0.75],
+                  [0.15, 0.1],
+                ]),
+                { paint: (k) => k.fill(LEMON).stripes(0.2, 0.05, '#ff9a1f') },
+              ),
+            );
+            add('bubble', (q) => {
+              const s = cut.round(3.1, 1.3, 0.4, -0.4, 0);
+              q.card(
+                cut.poly([
+                  [-0.1, 0.35],
+                  [0.5, 0.1],
+                  [-0.75, -0.42],
+                ]),
+                { w: -0.04, paint: (k) => k.fill(WHITE) },
+              ).card(s, {
+                paint: (k) => k.fill(WHITE).rim(s, 0.06, RED).text('BAWK!', 1.15, 0.63, 0.66, RED),
+              });
+            });
+            const zig = Array.from({ length: 9 }, (_, i) => [-0.58 + i * 0.145, 0.7 + (i % 2 ? 0.12 : -0.06)]),
+              curve = (tall) =>
+                Array.from({ length: 17 }, (_, i) => [Math.cos((i / 16) * Math.PI) * 0.62, 0.7 + Math.sin((i / 16) * Math.PI) * tall]),
+              shell = (k) => k.fill('#ffc93f').scales(0.3, '#e59a12', '#ffd968').foot(0.4, 0.2);
+            add('cup', (q) => q.card(cut.poly([...zig, ...curve(-0.7)]), { thick: 0.07, w: 0.08, paint: shell }));
+            add('cap', (q) => q.card(cut.poly([...zig, ...curve(0.92)].map(([x, y]) => [x, y - 0.6])), { thick: 0.07, paint: shell }));
+            const leaf = (side) => (k) => {
+              k.fill(side < 0 ? '#a8f0db' : '#fff1ad');
+              for (let i = 0; i < 4; i++)
+                k.line(
+                  [
+                    [side * 0.16, 0.24 + i * 0.19],
+                    [side * (i % 2 ? 0.5 : 0.62), 0.24 + i * 0.19],
+                  ],
+                  0.06,
+                  side < 0 ? '#00a7b3' : '#ff8f2e',
+                );
+            };
+            add('left', (q) => q.card(cut.round(0.78, 1, 0.06, -0.78), { edge: '#ff5a43', paint: leaf(-1) }));
+            add('right', (q) => q.card(cut.round(0.78, 1, 0.06, 0), { edge: '#ff5a43', paint: leaf(1) }));
+            add('chick', (q) =>
+              q.card(cut.fanTop(0.16, 3), { v: 0.32, w: -0.05, paint: (k) => k.fill(RED) }).card(cut.circle(0.36), {
+                paint: (k) => {
+                  k.fill(WHITE);
+                  eye(k, -0.14, 0.08, 0.1);
+                  eye(k, 0.14, 0.08, 0.1);
+                  k.poly(
+                    [
+                      [-0.1, -0.06],
+                      [0.1, -0.06],
+                      [0, -0.24],
+                    ],
+                    LEMON,
+                  );
+                },
+              }),
+            );
+            [WHITE, '#ffd3e4', LEMON, RED].forEach((color, i) =>
+              add('feather' + i, (q) =>
+                q.card(cut.round(0.36, 0.98, 0.18, -0.18, -0.49), {
+                  thick: 0.03,
+                  paint: (k) =>
+                    k
+                      .fill(color)
+                      .stripes(0.14, 0.04, i < 2 ? '#ff8fc0' : WHITE, 0.6)
+                      .line(
+                        [
+                          [0, -0.5],
+                          [0, 0.4],
+                        ],
+                        0.05,
+                        i < 2 ? RED : INKTEXT,
+                      ),
+                }),
+              ),
+            );
+            const mat = paper(asTexture(sheet.print()));
+            const mesh = (name, home) => {
+              const m = place((made[name].geo ??= made[name].geometry()), mat);
+              m.matrixAutoUpdate = true;
+              home.add(m);
+              return m;
+            };
+            const body = new THREE.Group(),
+              head = new THREE.Group(),
+              egg = new THREE.Group(),
+              baby = new THREE.Group();
+            bookBody.add(body);
+            body.add(head);
+            scene.add(egg, baby);
+            p = { body, head, egg, baby, neck: mesh('neck', body), bubble: mesh('bubble', body) };
+            mesh('head', head);
+            p.pupils = [0, 1].map(() => mesh('pupil', head));
+            p.beaks = [0, 1].map(() => mesh('beak', head));
+            p.legs = [-1, 1].map((side) => ({ side, leg: mesh('leg', body), foot: mesh('foot', body) }));
+            p.cup = mesh('cup', egg);
+            p.cap = mesh('cap', egg);
+            p.wings = [mesh('left', baby), mesh('right', baby)];
+            mesh('chick', baby).position.set(0, 0.75, 0.16);
+            const r = makeRandom(99);
+            p.feathers = Array.from({ length: 14 }, (_, i) => ({
+              m: mesh('feather' + (i % 4), scene),
+              born: 1.6 + i * 0.13,
+              side: i % 2 ? 1 : -1,
+              from: 3 + r() * 5,
+              z: -2 + r() * 5,
+              out: 2 + r() * 4,
+              turn: r() * TAU,
+              sway: 1 + r() * 2,
+            }));
+            p.all = [body, egg, baby, ...p.feathers.map((f) => f.m)];
+          }
+          const phase = () => TAU * 2.7 * (t - 1.35);
+          const height = () => {
+            const fall = clamp((t - LAND + 0.4) / 0.4, 0, 1) ** 2,
+              after = t - LAND;
+            return 3.5 * ramp(1.45, 2.15) * (1 - fall) + (after > 0 ? 0.35 * Math.abs(Math.sin(after * 10)) * Math.exp(-6 * after) : 0);
+          };
+          function put(m, x, y, z, size = 1) {
+            m.position.set(x, y, z);
+            m.scale.setScalar(Math.max(0.001, size));
+          }
+          function pose() {
+            if (!on) return;
+            const wild = during(1.3, 1.6, LAND - 0.35, LAND),
+              beat = Math.sin(phase() - Math.PI / 2),
+              up = height(),
+              out = pop(0.05) * (1 - ramp(DIVE, DIVE + 0.35)),
+              here = out > 0.01;
+            flap = Math.max(-0.12 * up, during(1.05, 1.3, 1.35, 1.5) * 0.3 + wild * (0.46 + 0.62 * beat));
+            pull = during(0.9, 1.7, 4.6, END);
+            centre = during(0, 0.35, DIVE, END);
+            bookBody.matrix
+              .makeRotationFromEuler(new THREE.Euler(-0.1 * wild, 0.22 * wild * Math.sin((t - 1.4) * 2.3), 0.15 * wild * Math.sin((t - 1.4) * 3.3)))
+              .setPosition(0, up + 0.35 * wild * Math.max(0, -beat), 0);
+            bookBody.matrixWorldNeedsUpdate = true;
+            // head and neck come out of the fold at the front of the book
+            const neck = 1.5 * out + 0.22 * wild * Math.sin(phase()),
+              talk =
+                during(0.62, 0.7, 1.15, 1.25) * Math.abs(Math.sin(t * 11)) * 0.7 + wild * Math.max(0, beat) * 0.4 + during(4, 4.1, 4.5, 4.7) * 0.25;
+            p.body.visible = here;
+            put(p.body, 0, boards[current()].y + BOARD / 2, 3.95, out * BIG);
+            p.neck.scale.set(1, Math.max(0.01, neck), 1);
+            p.neck.rotation.x = -0.1;
+            p.head.position.set(0, neck - 0.12, 0.2);
+            p.head.rotation.set(
+              -0.36,
+              during(0.55, 0.64, 0.86, 0.95) * -0.45 + during(0.9, 1, 1.15, 1.3) * 0.45,
+              wild * 0.14 * Math.sin(phase() * 0.5) + during(4, 4.2, 4.5, 4.7) * -0.14,
+            );
+            const [x, y] = look();
+            p.pupils.forEach((m, i) => {
+              m.position.set((i ? 0.56 : -0.56) + x * (i ? 0.8 : 1), (i ? 1.66 : 1.72) + (y + 0.08 * wild * beat) * (i ? 0.8 : 1), 0.2);
+            });
+            p.beaks[0].position.set(0, 1.12, 0.1);
+            p.beaks[0].rotation.set(Math.PI / 2 - talk * 0.9 + 0.12, Math.PI, 0);
+            p.beaks[1].position.set(0, 1.06, 0.1);
+            p.beaks[1].rotation.set(Math.PI / 2 + talk * 0.8 + 0.12, 0, 0);
+            const word = pop(0.68) * (1 - ramp(1.35, 1.55));
+            p.bubble.visible = word > 0.01;
+            if (single) put(p.bubble, 0.95, neck + 2.6, 0.7, word * 0.85);
+            else put(p.bubble, 1.75, neck + 1.35, 0.7, word);
+            p.bubble.rotation.set(-0.36, 0, 0.1);
+            // two paper legs run through the air
+            const reach = clamp(up - 0.2, 0, 2.3);
+            for (const { side, leg, foot } of p.legs) {
+              const swing = Math.sin(phase() * 1.3 + (side > 0 ? Math.PI : 0)) * 0.6 * wild;
+              leg.visible = foot.visible = reach > 0.05;
+              leg.position.set(side * 0.85, -BOARD * BOARDS, -0.3);
+              leg.rotation.set(swing, 0, Math.PI + side * 0.12);
+              leg.scale.set(1, Math.max(0.01, reach), 1);
+              foot.position.set(side * (0.85 + Math.sin(0.12) * reach), -BOARD * BOARDS - Math.cos(swing) * reach, -0.3 - Math.sin(swing) * reach);
+              foot.rotation.set(-0.9 + swing, 0, 0);
+            }
+            // the egg
+            const laid = t - 2.45,
+              tidyUp = 1 - ramp(DIVE, DIVE + 0.3);
+            p.egg.visible = laid > 0 && tidyUp > 0.01;
+            const drop = Math.max(0, 2.9 - 13 * laid * laid),
+              hit = laid - Math.sqrt(2.9 / 13),
+              jump = t > LAND ? 0.5 * Math.abs(Math.sin((t - LAND) * 12)) * Math.exp(-9 * (t - LAND)) : 0;
+            const eggZ = 4.3 + 2.5 * clamp(laid / 0.47, 0, 1);
+            put(
+              p.egg,
+              0,
+              0.02 + drop + (hit > 0 ? 0.6 * Math.abs(Math.sin(hit * 9)) * Math.exp(-5 * hit) : 0) + jump,
+              eggZ,
+              tidyUp * Math.min(1, laid * 9) * 1.7,
+            );
+            p.egg.rotation.set(
+              -0.3,
+              0,
+              hit > 0 ? 0.4 * Math.sin(hit * 13) * Math.exp(-3 * hit) + during(LAND, LAND + 0.05, 4.1, 4.2) * 0.12 * Math.sin(t * 60) : laid * 5,
+            );
+            const open = ramp(4.02, 4.25);
+            p.cap.position.set(0, mixN(0.6, 0.1, open) + 0.6 * Math.sin(open * Math.PI), -open * 0.75);
+            p.cap.rotation.x = -open * 1.75;
+            // a very small book hatches and sits down on the hen's head
+            const fly = ramp(4.1, 4.62);
+            p.baby.visible = t > 4.05 && here;
+            const top = boards[current()].y + (neck + 2.3) * out * BIG;
+            put(
+              p.baby,
+              1.5 * Math.sin(fly * Math.PI),
+              mixN(0.5, top, fly) + 1.3 * Math.sin(fly * Math.PI),
+              mixN(eggZ, 2.6, fly),
+              Math.min(1, (t - 4.05) * 8) * out * 1.9,
+            );
+            p.baby.rotation.set(-0.3, 0, -0.5 * Math.sin(fly * TAU));
+            const fold = 0.55 + (fly < 1 ? 0.75 : 0.25) * Math.sin(t * (fly < 1 ? 42 : 16));
+            p.wings[0].rotation.y = fold;
+            p.wings[1].rotation.y = -fold;
+            // loose feathers, and the scraps on the table fly up in the wind
+            for (const f of p.feathers) {
+              const s = t - f.born;
+              f.m.visible = s > 0 && tidyUp > 0.01;
+              const land = Math.max(0, 1 - Math.exp(-1.6 * s));
+              put(
+                f.m,
+                f.side * (f.from + f.out * land) + Math.sin(s * 5 + f.turn) * 0.4 * (1 - land),
+                Math.max(0.04, 4.6 + 1.2 * land - 2.3 * s),
+                f.z + land * 2 * f.sway,
+                tidyUp * clamp(s * 8, 0, 1) * 1.8,
+              );
+              const lying = f.m.position.y < 0.05;
+              f.m.rotation.set(lying ? -Math.PI / 2 : -Math.PI / 2 + Math.sin(s * 6 + f.turn) * 0.9, 0, f.turn + (lying ? 0 : s * 0.6));
+            }
+            const wind = during(1.5, 2.3, 4.3, 5.2),
+              hop = t > LAND ? Math.abs(Math.sin((t - LAND) * 8)) * Math.exp(-4 * (t - LAND)) : 0;
+            scraps.forEach(({ m, x, z, a }, i) =>
+              lay(
+                m,
+                x * (1 + wind * 0.22),
+                0.01 + hop * 1.2 + wind * (1 + Math.sin(t * 5 + i)) * 0.8,
+                z + wind * 1.4,
+                a + wind * 7,
+                Math.sin(t * 6 + i) * wind * 0.7,
+              ),
+            );
+          }
+          return {
+            pose,
+            get on() {
+              return on;
+            },
+            start(after) {
+              done = after;
+              if (on) return;
+              if (!p) cutOut();
+              t = 0;
+              on = true;
+            },
+            // every standing piece feels the take-off and the landing
+            advance(dt) {
+              const before = t;
+              t += dt;
+              const passed = (at) => before < at && t >= at,
+                jolt = passed(0.06) ? 1.6 : passed(1.5) ? 2 : passed(LAND) ? 5.5 : 0;
+              if (jolt) for (const s of spreads) if (s?.angle > 0.035) for (const f of s.all) f.spin -= jolt * f.soft;
+              if (t < END) return;
+              on = false;
+              flap = pull = centre = 0;
+              for (const m of p.all) m.visible = false;
+              bookBody.matrix.identity();
+              bookBody.matrixWorldNeedsUpdate = true;
+              tidy();
+              done();
+            },
+          };
+        })();
         function placePulls() {
           pulls.forEach((p) => {
             const z = PAGE_D / 2 + 1.0 + p.out * 0.85;
@@ -4095,8 +4892,9 @@
         }
 
         function step(dt) {
-          let busy = !!drag;
+          let busy = !!drag || hen.on;
           let sway = 0;
+          if (hen.on) hen.advance(dt);
           for (let j = 1; j <= LAST; j++) {
             const b = boards[j],
               before = b.speed;
@@ -4158,7 +4956,7 @@
                 }
               }
           const markTo = tabZ(current());
-          if (Math.abs(markTo - markZ) > 0.004) {
+          if (!calm && Math.abs(markTo - markZ) > 0.004) {
             markZ += (markTo - markZ) * Math.min(1, dt * 7);
             busy = true;
           } else markZ = markTo;
@@ -4178,18 +4976,18 @@
           if (slip) {
             const was = slip.t;
             slip.t += dt;
-            if (was < 1.7 && slip.t >= 1.7) {
+            if (was < SLIP_IN && slip.t >= SLIP_IN) {
               slip.f.growGoal = 1.22;
               slip.f.spin -= 4;
             }
             if (was < 8.2 && slip.t >= 8.2) slip.f.growGoal = 1;
-            if (slip.t > 9.6) {
-              slip.parts.forEach((m) => scene.remove(m));
+            if (slip.t > 9) {
+              slip.parts.forEach((m) => bookBody.remove(m));
               slip.f.growGoal = 1;
               slip.done?.();
               slip = null;
             }
-            busy = busy || !slip || slip.t < 2.2 || slip.t > 8.1;
+            busy = busy || !slip || slip.t < SLIP_IN + 0.1 || slip.t > 8.1;
             if (slip && !busy) {
               clearTimeout(slip.nap);
               slip.nap = setTimeout(() => {
@@ -4207,18 +5005,20 @@
           return busy;
         }
         function thump(b, j) {
-          // the page lands: everything standing on it shakes
+          // the page lands: everything standing on it shakes, and the shadow it threw while it turned is gone
+          dirtyShadow = true;
           const power = Math.min(1.2, Math.abs(b.speed) * 0.22);
           for (const s of spreads) if (s && (s.i === j || s.i === j - 1)) for (const f of s.all) f.spin -= power * (1.6 + f.soft) * 1.1;
         }
 
         function draw() {
           renderer.shadowMap.needsUpdate = dirtyShadow;
+          hen.pose();
           placeBoards();
           placePulls();
           for (const s of spreads) if (s) placeSpread(s);
           placeSlip();
-          if (single) frame();
+          frame();
           renderer.render(scene, camera);
           dirtyShadow = false;
         }
@@ -4321,13 +5121,12 @@
           lastTime = now; // motion follows the clock, not the frames
           let busy = false;
           for (let i = 0; i < parts; i++) busy = step(span / parts) || busy;
-          if (!busy && !count) {
-            use(REST);
-            dirtyShadow = true;
-          } // nothing moves: no need for a coarse picture first
           if (busy) {
             if (count++ > 0 && !calm) judge(real);
             if (count % LEVELS[level].skip === 0) dirtyShadow = true;
+          } else {
+            if (!count) use(REST); // nothing moved: no need for a coarse picture first
+            dirtyShadow = true; // this picture stays, so its shadows must belong to what stands there now
           }
           if (glint !== null) {
             foil.face.envMapRotation.y = foil.lid.envMapRotation.y = glint;
@@ -4409,7 +5208,8 @@
           camera.updateMatrixWorld();
         }
         let fitD = 40,
-          off = [0, 0];
+          off = [0, 0],
+          labelsOn = true;
         const sideways = (v) => (single ? off[0] * v + W / 2 - box.left - box.width / 2 : off[0]);
         function fit() {
           camera.aspect = W / H;
@@ -4439,20 +5239,19 @@
           }
           fitD = hi;
           bb = bounds(fitD);
+          // printed names only where they can be read. Measured with the camera at its resting place: the hen may have pulled it back right now
+          labelsOn = project(V(1, 1, 0))[0] - project(V(0, 1, 0))[0] > 50;
           off = [(bb[0] + bb[1]) / 2 - (single ? W / 2 : box.left + box.width / 2), (bb[2] + bb[3]) / 2 - (box.top + box.height / 2)];
           if (!single) off[1] = bb[3] - (box.top + box.height); // stand on the lower edge
-          camera.setViewOffset(W, H, sideways(1), off[1], W, H);
-          camera.far = fitD + 40;
-          camera.near = Math.max(1, fitD - 22);
-          camera.updateProjectionMatrix();
           frame();
         }
         function frame() {
-          const el = ((single ? 41 : 36) * Math.PI) / 180;
-          if (single) {
-            aim(fitD, el, 4.8 * view);
-            camera.setViewOffset(W, H, sideways(view), off[1], W, H);
-          } else aim(fitD, el, 0);
+          const v = single ? view * (1 - centre) : 0,
+            d = fitD * (1 + 0.27 * pull);
+          aim(d, ((single ? 41 : 36) * Math.PI) / 180, 4.8 * v);
+          camera.near = Math.max(1, d - 24);
+          camera.far = d + 44;
+          camera.setViewOffset(W, H, sideways(v), off[1], W, H);
         }
         function resize(w, h, free, one) {
           W = w;
@@ -4463,16 +5262,10 @@
           renderer.setSize(w, h, false);
           fit();
           view = viewGoal;
-          const [a] = project(V(0, 1, 0)),
-            [b] = project(V(1, 1, 0));
-          const px = Math.abs(b - a);
-          for (const s of spreads) if (s) for (const f of s.folds) if (f.label) f.label.visible = px > 50;
-          labelsOn = px > 50;
           litter.visible = !one;
           dirtyShadow = true;
           wake();
         }
-        let labelsOn = true;
 
         // ---------- where things are on the screen ----------
         const corners = (f) => {
@@ -4493,9 +5286,10 @@
         };
         function pick(x, y) {
           const s = spreads[current()];
-          if (!s || s.angle < 2) return null;
+          if (!s || s.angle < 2 || hen.on) return null;
           let best = null,
-            depth = 9;
+            depth = 9,
+            sure = false; // a small piece can be pressed a little beside it too, as long as no other piece is there
           const inside = (q) => {
             let c = false;
             for (let i = 0, j = 3; i < 4; j = i++)
@@ -4518,10 +5312,12 @@
                 px = Math.max(0, 22 - (r.right - r.left) / 2),
                 py = Math.max(0, 22 - (r.bottom - r.top) / 2);
               if (x > r.left - px && x < r.right + px && y > r.top - py && y < r.bottom + py) {
-                const z = q[0][2];
-                if (!best || best.gold || z < depth) {
+                const z = q[0][2],
+                  hit = x > r.left && x < r.right && y > r.top && y < r.bottom;
+                if (!best || best.gold || hit > sure || (hit === sure && z < depth)) {
                   best = f;
                   depth = z;
+                  sure = hit;
                 }
               }
             }
@@ -4569,9 +5365,15 @@
             if (now) f.raise = f.raiseGoal;
           }
         }
-        function turnTo(k, { fast = false } = {}) {
+        // One half at a time: show the one where most is standing.
+        function bestSide(k) {
+          const much = { 1: 0, '-1': 0 };
+          for (const f of spreads[k].all) if (!filter || f.project?.lang === filter) much[f.side] += f.W * f.H;
+          return much[1] < much[-1] ? -1 : 1;
+        }
+        function turnTo(k) {
           k = clamp(k, 0, LAST);
-          for (const i of [k]) if (!spreads[i]) buildSpread(i);
+          if (!spreads[k]) buildSpread(k);
           const from = current(),
             dir = Math.sign(k - from);
           let q = 0;
@@ -4588,13 +5390,13 @@
               q++;
             }
           }
-          if (calm || fast)
+          if (calm)
             for (const b of boards.slice(1, BOARDS - 1)) {
               b.t = b.goal;
               b.speed = 0;
               b.wait = 0;
             }
-          if (single && k !== from) viewGoal = dir > 0 ? -1 : 1;
+          viewGoal = bestSide(k);
           if (calm) view = viewGoal;
           prepare(k);
           dirtyShadow = true;
@@ -4611,7 +5413,6 @@
                 () => {
                   if (!spreads[i]) {
                     buildSpread(i);
-                    if (!labelsOn) spreads[i].folds.forEach((f) => f.label && (f.label.visible = false));
                     placeBoards();
                     placeSpread(spreads[i]);
                   }
@@ -4640,14 +5441,9 @@
           return camera.position.clone().addScaledVector(d, t);
         }
         const api = {
-          boards,
           spreads,
-          pulls,
           get year() {
             return current();
-          },
-          get filter() {
-            return filter;
           },
           get single() {
             return single;
@@ -4655,7 +5451,6 @@
           get side() {
             return viewGoal;
           },
-          renderer,
           resize,
           wake,
           turnTo,
@@ -4664,6 +5459,20 @@
           pullRect,
           pageRect,
           rect: (f) => rectOf(corners(f)),
+          foot: (f) => project(V(0, 0, f.deep + 0.15).applyMatrix4(f.parts[0].matrix)), // the page just in front of a piece
+          get labels() {
+            return labelsOn;
+          },
+          // nothing turns, slides or folds: things on the screen are where they stay
+          get steady() {
+            return (
+              !drag &&
+              !hen.on &&
+              Math.abs(viewGoal - view) < 0.01 &&
+              boards.every((b) => Math.abs(b.goal - b.t) < 0.01) &&
+              spreads[current()].all.every((f) => Math.abs(f.raiseGoal - f.raise) < 0.05)
+            );
+          },
           find: (id, k = current()) => spreads[k]?.folds.find((f) => f.project.id === id),
           warmUp,
           start(k) {
@@ -4674,6 +5483,7 @@
               b.t = b.goal;
             });
             buildSpread(k);
+            view = viewGoal = bestSide(k);
             placeBoards();
             placeSpread(spreads[k]);
           },
@@ -4717,7 +5527,6 @@
             if (calm) view = s;
             dirtyShadow = true;
             wake();
-            hooks.side?.(s);
           },
           hover(f) {
             if (f === hot) return;
@@ -4757,6 +5566,7 @@
             }
           },
           dragStart(x, y) {
+            if (hen.on) return false;
             const p = pointOnPage(x, y),
               k = current(),
               side = single ? viewGoal : p.x >= 0 ? 1 : -1;
@@ -4840,9 +5650,8 @@
               left = flung ? d.v < 0 : t > Math.PI / 2;
             k = left ? d.j : d.j - 1;
             b.speed = clamp(-d.v * 5, -9, 9);
-            if (single) viewGoal = left ? -1 : 1;
             const from = current();
-            if (single && k === d.k) viewGoal = d.side;
+            if (single) viewGoal = k === d.k ? d.side : filter ? bestSide(k) : left ? -1 : 1;
             b.goal = left ? Math.PI : 0;
             if (calm) {
               b.t = b.goal;
@@ -4853,18 +5662,10 @@
             wake();
             if (k !== from) hooks.year?.(k);
           },
-          get dragging() {
-            return !!drag;
-          },
           get lifted() {
             return boards.some((b, j) => j && j <= LAST && b.t > (single ? 0.5 : 1.75) && b.t < (single ? 2.5 : 2.72));
           },
-          addDemo(f, k, done) {
-            // a folded slip falls, opens, stands up beside its project, and the project grows
-            if (slip) {
-              slip.parts.forEach((m) => scene.remove(m));
-              slip.f.growGoal = 1;
-            }
+          addCommit(f, k, done) {
             const sheet = new PrintSheet(150),
               w = 0.82,
               h = 1.3,
@@ -4887,16 +5688,20 @@
             const mat = paper(asTexture(sheet.print())),
               parts = made.map((p) => {
                 const m = place(p.geometry(), mat);
-                scene.add(m);
+                bookBody.add(m);
                 return m;
               });
-            slip = { f, k, parts, w, t: 0, done, x: 4.1, z: 3.35 };
+            slip = { f, k, parts, w, t: 0, done };
             if (calm) {
-              slip.t = 2.4;
+              slip.t = SLIP_IN + 0.2;
               f.growGoal = 1.22;
               f.grow = 1.22;
             }
             dirtyShadow = true;
+            wake();
+          },
+          goCrazy(done) {
+            hen.start(done);
             wake();
           },
           foilLight(x) {
@@ -4961,7 +5766,6 @@
           set calm(v) {
             calm = v;
           },
-          project,
         };
         return api;
       }
@@ -4988,15 +5792,17 @@
             closeFlap(false);
             markYear(i);
           },
-          side: () => {},
           moved: () => {
             stage.classList.toggle('turning', !!playing || book.lifted);
+            if (!book.steady) $('names').replaceChildren();
+            showHalf();
             if (!$('flap').hidden && book && !book.single) placeFlap();
           },
           rest: () => {
             stage.classList.toggle('turning', !!playing);
             placeOverlays();
             placeSpots();
+            placeNames();
           },
         });
         book.start(year);
@@ -5038,7 +5844,7 @@
             return;
           }
           if (e.pointerType === 'mouse' && !down) {
-            const f = book.pick(x, y);
+            const f = pieceAt(x, y);
             book.hover(f);
             canvas.classList.toggle('pointing', !!f);
             if (f) showTag(f, x, y);
@@ -5058,7 +5864,7 @@
             return;
           }
           if (down && e.type === 'pointerup') {
-            const f = book.pick(e.offsetX, e.offsetY);
+            const f = pieceAt(e.offsetX, e.offsetY);
             if (f) f.gold ? openPrivate(f.spot || canvas, f) : openProject(f.project, f.spot || canvas);
             else if (!$('flap').hidden) closeFlap();
           }
