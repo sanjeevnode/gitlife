@@ -12,7 +12,7 @@
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reddit+Sans:wght@400;700&amp;family=Sigmar+One&amp;display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reddit+Sans:wght@400;700&amp;family=Sigmar+One&amp;family=Sofia+Sans+Extra+Condensed:wght@700&amp;display=swap" />
     <style>
       /* Hallmark: custom. idea: "the work history is a stocked vending machine" · mint enamel, chrome, Sigmar One with Reddit Sans */
       :root {
@@ -118,7 +118,7 @@
 
       /* ---- the machine: glass at the left, controls at the right ---- */
       .room {
-        padding: var(--s5) var(--edge) var(--s8);
+        padding: var(--s4) var(--edge) var(--s8);
         background: var(--wall) center top;
       }
       .machine {
@@ -126,7 +126,7 @@
         display: grid;
         grid-template: minmax(0, 1fr) 112px / minmax(0, 1fr) clamp(328px, 20vw, 380px);
         gap: var(--s5) var(--s6);
-        height: calc(100svh - var(--s8));
+        height: calc(100svh - var(--s7));
         min-height: 700px;
         max-height: 1160px;
         max-width: 2200px;
@@ -346,9 +346,6 @@
       .covered {
         visibility: hidden;
       }
-      #panel {
-        margin-bottom: calc(-1 * var(--below, 0px));
-      }
       .keys {
         flex: 1;
         min-height: 200px;
@@ -394,9 +391,10 @@
       /* ---- the paper that comes out of the machine: a skill, a project, the private work ---- */
       .paper {
         position: relative;
-        padding: var(--s4) var(--s4) var(--s5);
+        padding: var(--s4) var(--s4) 0;
         overflow: auto;
         overscroll-behavior: contain;
+        scrollbar-width: thin;
         background: var(--paper);
         border-radius: var(--s1) var(--s1) 0 0;
         box-shadow:
@@ -405,6 +403,19 @@
       }
       .paper:focus {
         outline: none;
+      }
+      /* what goes on below the lower edge fades out, so that no line is cut through */
+      #proof::after,
+      .deck::before {
+        content: '';
+        display: block;
+        height: var(--s6);
+        background: linear-gradient(#fffdf500, var(--paper) 85%);
+        pointer-events: none;
+      }
+      #proof::after {
+        position: sticky;
+        bottom: 0;
       }
       .paper h2 {
         font-size: var(--name);
@@ -454,15 +465,22 @@
         text-align: right;
         font-variant-numeric: tabular-nums;
       }
+      /* the buttons of the paper stay in sight while the text scrolls */
       .deck {
+        position: sticky;
+        bottom: 0;
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
         gap: var(--s2);
         margin-top: var(--s4);
+        padding-bottom: var(--s4);
+        background: var(--paper);
       }
-      .deck .go:has(+ [hidden]),
-      .deck > :last-child:nth-child(odd) {
-        grid-column: 1 / -1;
+      .deck::before {
+        position: absolute;
+        inset: auto 0 100%;
+        height: var(--s4);
       }
       .deck > * {
         display: grid;
@@ -501,6 +519,20 @@
         font: 400 var(--small)/1 var(--display);
         min-width: 32px;
         white-space: nowrap;
+      }
+      #proof > .key {
+        margin-top: var(--s4);
+        padding: 0 var(--s4);
+      }
+
+      /* ---- the stunt flies over the whole page ---- */
+      #burst {
+        position: fixed;
+        inset: 0;
+        z-index: 9;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
       }
 
       /* ---- everything as text ---- */
@@ -601,6 +633,30 @@
         align-self: center;
       }
 
+      /* a low window, as on most laptops: three buttons in one row, so that the years below stay free */
+      @media (min-width: 621px) and (min-height: 521px) and (max-height: 860px) {
+        .control,
+        .pad {
+          gap: var(--s2);
+        }
+        .control {
+          padding-top: var(--s3);
+        }
+        #display {
+          min-height: 52px;
+        }
+        .deeds {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        .deeds #demo {
+          grid-column: auto;
+        }
+        .deeds .key {
+          padding: 0 var(--s1);
+          line-height: 1.15;
+          white-space: normal;
+        }
+      }
       @media (max-width: 1400px) {
         .low {
           grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
@@ -648,14 +704,15 @@
           max-height: none;
           padding: var(--s3) var(--s3) var(--s6);
           gap: var(--s3);
-          grid-template: auto clamp(360px, 56svh, 620px) 92px auto auto auto / minmax(0, 1fr);
+          --scene: clamp(330px, 52svh, 620px);
+          grid-template: auto var(--scene) 92px auto auto auto / minmax(0, 1fr);
         }
         .low,
         .side {
           display: contents;
         }
         .sign {
-          grid-row: 1;
+          grid-area: 1 / 1;
           padding: var(--s2) var(--s3) var(--s3);
         }
         .sign p {
@@ -674,7 +731,7 @@
           grid-area: 3 / 1;
         }
         .skills {
-          grid-row: 4;
+          grid-area: 4 / 1;
           display: flex;
           overflow-x: auto;
           overscroll-behavior-x: contain;
@@ -688,22 +745,38 @@
           height: 48px;
           padding-inline: var(--s2);
         }
+        /* the years stand right under the skills, so that the shelves they refill stay in sight */
+        .time {
+          grid-area: 5 / 1;
+          padding: var(--s2) var(--s3) var(--s3);
+        }
+        .time p {
+          position: absolute;
+          clip-path: inset(50%);
+        }
         .control {
-          grid-row: 5;
-          padding: var(--s3) var(--s3) 0;
+          grid-area: 6 / 1;
+          padding: var(--s3) var(--s3) var(--s4);
         }
         .keys {
           grid-auto-rows: 52px;
         }
-        .paper {
-          overflow: visible;
+        /* the paper comes up from the lower edge of the screen: the glass and the mouth stay in sight above it */
+        .machine > .paper {
+          grid-area: 1 / 1 / -1 / 2;
+          align-self: end;
+          position: sticky;
+          bottom: 0;
+          z-index: 3;
+          margin: 0 calc(-1 * var(--s3) - var(--s2));
+          border-radius: var(--s4) var(--s4) 0 0;
+          box-shadow: 0 -6px 20px var(--shade-deep);
         }
-        #panel {
-          margin-bottom: 0;
+        .machine > #panel {
+          max-height: max(224px, calc(100svh - var(--scene) - 136px));
         }
-        .time {
-          grid-row: 6;
-          padding: 0 var(--s3) var(--s4);
+        .machine > #proof {
+          max-height: max(196px, calc(100svh - var(--scene) - 204px));
         }
         .stock {
           padding: var(--s7) var(--edge);
@@ -745,6 +818,9 @@
         .control {
           grid-area: 2 / 2 / 5 / 3;
         }
+        .slot > .paper {
+          max-height: calc(100svh - 112px);
+        }
         .keys {
           grid-auto-rows: 44px;
           min-height: 0;
@@ -755,6 +831,10 @@
         }
         .time {
           grid-area: 5 / 1 / 6 / 3;
+        }
+        .time p {
+          position: static;
+          clip-path: none;
         }
       }
       @media (prefers-reduced-motion: reduce) {
@@ -783,7 +863,7 @@
             </header>
             <div class="control" id="control">
               <output id="display" aria-live="polite"><b></b><span></span></output>
-              <div class="slot">
+              <div class="slot" id="slot">
                 <div class="pad" id="pad">
                   <div class="keys" id="keys" role="group" aria-label="Type a code"></div>
                   <div class="deeds">
@@ -810,6 +890,7 @@
       </section>
     </main>
     <footer id="footer"></footer>
+    <canvas id="burst" aria-hidden="true" hidden></canvas>
 
     <script src="data.js"></script>
     <script src="about.js"></script>
@@ -1132,7 +1213,8 @@
             .filter(Boolean);
         const ruler = document.createElement('canvas').getContext('2d');
         const DISPLAY = '"Sigmar One", Impact, sans-serif',
-          TEXT = '"Reddit Sans", system-ui, sans-serif';
+          TEXT = '"Reddit Sans", system-ui, sans-serif',
+          NARROW = '"Sofia Sans Extra Condensed", "Arial Narrow", sans-serif';
         function letter(name, w, h) {
           const all = words(name),
             wide = (t) => {
@@ -1156,6 +1238,37 @@
             if (size > best.size) best = { size, lines };
           }
           return best;
+        }
+        // The words of a name, and the parts of a word like PrivacyGlass, which stay together when there is room.
+        const labelParts = (name) =>
+          name
+            .split(/[\s\-_.]+/)
+            .filter(Boolean)
+            .flatMap((word) => word.split(/(?<=[a-z])(?=[A-Z])/).map((text, i) => ({ text, glue: i ? '' : ' ' })));
+        function widestPart(name) {
+          ruler.font = LABEL;
+          return Math.max(...labelParts(name).map(({ text }) => ruler.measureText(text).width));
+        }
+        // The name for a shelf label: at most two lines, cut only when there is no other way.
+        function labelLines(name, w) {
+          ruler.font = LABEL;
+          const fits = (t) => ruler.measureText(t).width <= w * (t.length < 10 && !t.includes(' ') ? 1.25 : 1.12), // set a little narrower rather than cut
+            cut = (t) => {
+              while (t.length > 1 && !fits(`${t}…`)) t = t.slice(0, -1);
+              return `${t.trim()}…`;
+            },
+            lines = [''];
+          for (const { text, glue } of labelParts(name)) {
+            const line = lines.at(-1),
+              next = line ? line + glue + text : text;
+            if (fits(next)) lines[lines.length - 1] = next;
+            else if (lines.length === 2 || !line) {
+              lines[lines.length - 1] = cut(next);
+              break;
+            } else lines.push(fits(text) ? text : cut(text));
+            if (lines.at(-1).endsWith('…')) break;
+          }
+          return lines;
         }
         function lettering(c, { lines, size }, x, y, fill, edge, tilt = 0) {
           c.save();
@@ -1235,7 +1348,7 @@
               const kind = KIND_OF[p.id] || next(names, h % 997, (k) => before.some((b) => b.kind === k));
               const pal = next(PALETTES, (h >> 9) & 1023, (x) => apart(x.base, shelf) < 120 || before.some((b) => b.pal === x));
               const pat = next(PATTERNS, (h >> 4) & 1023, (x) => before.some((b) => b.pat === x));
-              kits[p.id] = { p, ...KINDS[kind], kind, pal, pat, drawing: drawingOf(p), nameOnTop: (h >> 6) % 3 > 0, tilt: (((h >> 3) % 5) - 2) * 0.035, seed: (h % 100) / 100 };
+              kits[p.id] = { p, ...KINDS[kind], kind, pal, pat, drawing: drawingOf(p), tilt: (((h >> 3) % 5) - 2) * 0.035, seed: (h % 100) / 100 };
               before = [kits[p.id], ...before].slice(0, 2);
             }
         }
@@ -1265,8 +1378,8 @@
           const art = Math.min(sw * 0.92, room - nameH - gap),
             total = nameH + gap + art,
             top = sy + (room - total) / 2;
-          const artY = kit.nameOnTop || !shown ? top + nameH + gap : top,
-            nameY = kit.nameOnTop ? top + nameH / 2 : top + art + gap + nameH / 2;
+          const artY = top + nameH + gap, // the name stands above the drawing, where the spiral does not cross it
+            nameY = top + nameH / 2;
           c.save();
           if (kit.kind === 'bottle') {
             c.beginPath();
@@ -1483,7 +1596,7 @@
             }
           });
         // prettier-ignore
-        const CAN = [[.36, 0, 1], [.44, .02, 1], [.5, .075, 0], [.5, .86, 0], [.415, .95, 1], [.44, .962, 1], [.44, .985, 1], [.405, .985, 4], [.385, .955, 4], [0, .955, 4]];
+        const CAN = [[0, .03, 1], [.36, 0, 1], [.44, .02, 1], [.5, .075, 0], [.5, .86, 0], [.415, .95, 1], [.44, .962, 1], [.44, .985, 1], [.405, .985, 4], [.385, .955, 4], [0, .955, 4]];
         const flat = (put, quad, ps, n, uvs, s) => {
           const q = ps.map((p, i) => put(p, n, uvs[i][0], uvs[i][1], s));
           quad(q[0], q[1], q[2], q[3]);
@@ -1526,11 +1639,12 @@
           }),
           can: lathe(CAN, 26),
           gold: lathe(
-            CAN.filter((_, i) => i !== 1),
+            CAN.filter((_, i) => i > 0 && i !== 2), // a simpler one, because there are hundreds
             14,
           ),
           tube: lathe(
             [
+              [0, 0, 1],
               [0.49, 0, 1],
               [0.5, 0.03, 0],
               [0.5, 0.9, 0],
@@ -1543,6 +1657,8 @@
           ),
           bottle: lathe(
             [
+              [0, 0.02, 2],
+              [0.42, 0, 2],
               [0.42, 0, 0],
               [0.49, 0.025, 0],
               [0.5, 0.06, 0],
@@ -1561,6 +1677,7 @@
           ),
           tin: lathe(
             [
+              [0, 0, 1],
               [0.49, 0, 1],
               [0.5, 0.03, 0],
               [0.5, 0.74, 0],
@@ -1892,7 +2009,11 @@
     }`;
 
         /* ==== 5. Where everything stands ==== */
-        const RAIL = 24,
+        const RAIL = 24, // the rail of the gold cans
+          TAGS = 22, // on the other rails: a line for the codes and a paper strip for the names
+          LINE = 13,
+          EDGE = TAGS + LINE * 2 + 3,
+          LABEL = `700 14px ${NARROW}`,
           DEPTH = 190,
           LETTERS = 'ABCDEFGH';
         const view = { W: 0, H: 0, glass: null, mouth: null, wide: 0 }; // sizes in CSS pixels inside the canvas; "wide" = length of a shelf (longer than the glass on a phone)
@@ -1912,8 +2033,9 @@
                 s = grow(p.n);
               return { p, k, s, w: Math.max(k.w, 0.68) * s + 0.05, h: k.h * s };
             });
-          const total = G.sum(cell.map((c) => c.w)),
-            goldTop = H * (slide ? 0.25 : 0.22),
+          const share = (c) => Math.max(c.w, 0.82), // small packs need room for their name
+            total = G.sum(cell.map(share)),
+            goldTop = H * (slide ? 0.21 : 0.19),
             least = slide ? 42 : 33,
             long = (row, unit) => G.sum(row.map((c) => Math.max(least, c.w * unit)));
           let best = null;
@@ -1921,15 +2043,15 @@
             const split = [[]];
             let used = 0;
             for (const c of cell) {
-              if (split.length < rows && used + c.w / 2 > (total * split.length) / rows) split.push([]);
+              if (split.length < rows && used + share(c) / 2 > (total * split.length) / rows) split.push([]);
               split.at(-1).push(c);
-              used += c.w;
+              used += share(c);
             }
             const tall = G.sum(split.map((r) => Math.max(...r.map((c) => c.h)))),
-              place = H - goldTop - rows * (RAIL + 12);
+              place = H - goldTop - rows * (EDGE + 10);
             let unit = place / tall;
             while (!slide && unit > 8 && split.some((row) => long(row, unit) > W - 20)) unit *= 0.985;
-            if (!best || (slide ? unit > 44 : unit > best.unit)) best = { split, unit, tall, place, rows };
+            if (!best || (slide ? unit > 36 : unit > best.unit)) best = { split, unit, tall, place, rows };
           }
           const { split, unit, rows, place, tall } = best,
             wide = (view.wide = Math.max(W, ...(slide ? split.map((row) => long(row, unit) + 20) : []))),
@@ -1941,14 +2063,18 @@
           codes = {};
           shelves = split.map((row, r) => {
             const top = y,
-              high = Math.max(...row.map((c) => c.h)) * unit * stretch + 12 + spare,
+              high = Math.max(...row.map((c) => c.h)) * unit * stretch + 10 + spare,
               base = top + high,
-              gap = (wide - 20 - long(row, unit)) / row.length;
+              // the free room goes first to the packs whose name needs it
+              free = wide - 20 - long(row, unit),
+              need = row.map((c) => clamp(widestPart(c.p.name) / 1.2 + 4 - Math.max(least, c.w * unit), 0, 20)),
+              give = Math.min(1, free / Math.max(1, G.sum(need))),
+              gap = (free - give * G.sum(need)) / row.length;
             let x = 10;
-            y = base + RAIL;
+            y = base + EDGE;
             const shelf = { r, top, base, high, offset: shelves[r]?.offset || 0, speed: 0, slots: [], zones: [] };
             row.forEach((c, i) => {
-              const w = Math.max(least, c.w * unit) + gap,
+              const w = Math.max(least, c.w * unit) + need[i] * give + gap,
                 s = c.s * unit,
                 code = LETTERS[r] + (i + 1);
               const slot = {
@@ -1964,6 +2090,7 @@
                 ...(old[c.p.id]
                   ? pickState(old[c.p.id])
                   : { show: 1, had: c.p.n, grown: 1, back: 0, light: 1, lean: 0, leanV: 0, hop: 0, hopV: 0, coil: 0, push: 0, near: 0, extra: 0 }),
+                drop: 0, // how far it has fallen out of its place, only in the stunt
               };
               slots[c.p.id] = slot;
               codes[code] = c.p.id;
@@ -1989,6 +2116,7 @@
           } while (cw > 12 && cw * 1.62 + (steps - 1) * cw * 0.56 > room);
           gold = { top: y, base, cw, cols, steps, rise: cw * 0.56, back: cw * 0.8, letter: LETTERS[rows], offset: gold.offset || 0, speed: 0, code: LETTERS[rows] + 1 };
           view.eye = [W / 2, H * 0.34, 1500];
+          view.strips = shelves.length * EDGE + RAIL;
         }
         const pickState = ({ show, had, grown, back, light, lean, leanV, hop, hopV, coil, push, near, extra }) => ({
           show,
@@ -2025,6 +2153,8 @@
           touched: false,
           waiting: 0,
           wiggle: 0,
+          tongue: 0,
+          shakes: [],
         };
         const still = () => G.calm.matches;
         const ease = (from, to, dt, speed) => (Math.abs(to - from) < 0.002 ? to : from + (to - from) * (1 - Math.exp(-dt * speed)));
@@ -2096,12 +2226,13 @@
             [w, h, d] = item.size,
             round = isRound(item.kit),
             places = view.glass.w < 640 ? 2 : 3,
-            m = (item.m = Math.min(1.25, (mouth.h * 0.96) / (round ? Math.max(w * 1.12, h * 0.5) : h * 0.62 + d * 0.3), (mouth.w * 0.8) / places / (round ? h * 0.95 : w)));
+            free = mouth.h * 0.7, // below the teeth
+              m = (item.m = Math.min(1.25, free / (round ? w * 1.08 : h * 0.7 + d * 0.3), (mouth.w * 0.8) / places / (round ? h * 0.95 : w)));
           const p = 1 - Math.pow(1 - t, 3),
             goal = mouth.x + mouth.w * (places === 2 ? [0.3, 0.7][item.place] : [0.2, 0.5, 0.8][item.place]),
             start = clamp(item.fallX ?? goal, mouth.x + 60, mouth.x + mouth.w - 60);
           item.x = start + (goal - start) * p;
-          const floor = -(mouth.y + mouth.h * 0.93),
+          const floor = -(mouth.y + mouth.h * 0.96),
             rest = round ? w * m * 0.5 : (h * 0.62 + d * 0.55) * m * 0.5;
           item.y = floor + rest + Math.abs(Math.cos(t * 7.5)) * (1 - p) * (1 - p) * mouth.h * 1.3;
           item.z = 30;
@@ -2207,6 +2338,10 @@
         function step(dt) {
           let moves = false;
           const quick = still();
+          if (stunt) {
+            runStunt(dt);
+            moves = true;
+          }
           const go = (o, key, to, speed) => {
             if (o[key] === to) return;
             o[key] = quick ? to : ease(o[key], to, dt, speed);
@@ -2454,11 +2589,12 @@
             make.rails = texture(railCanvas, { mips: false });
           }
         }
-        // The rails with the codes, one line for each shelf.
+        // The rails with codes and names, one strip for each shelf and one for the gold cans.
         function printRails(px) {
-          const wide = view.wide,
-            rows = shelves.length + 1;
-          railCanvas = paper(wide * px, rows * RAIL * px);
+          const { wide } = view,
+            then = G.at(state.year || G.first),
+            there = new Set(then.projects.map((p) => p.id));
+          railCanvas = paper(wide * px, view.strips * px);
           const c = railCanvas.getContext('2d');
           c.scale(railCanvas.width / wide, px);
           c.textBaseline = 'middle';
@@ -2480,25 +2616,46 @@
             c.font = `700 14px ${TEXT}`;
             c.fillText(text, x, y + RAIL / 2);
           };
-          const edge = (y) => {
-            const g = c.createLinearGradient(0, y, 0, y + RAIL);
+          const edge = (y, high) => {
+            const g = c.createLinearGradient(0, y, 0, y + high);
             g.addColorStop(0, '#fff9');
-            g.addColorStop(0.12, '#fff2');
-            g.addColorStop(0.6, '#0000');
+            g.addColorStop(3 / high, '#fff2');
+            g.addColorStop(1 - (high > RAIL ? 5 : 9) / high, '#0000');
             g.addColorStop(1, '#0007');
             c.fillStyle = g;
-            c.fillRect(0, y, wide, RAIL);
+            c.fillRect(0, y, wide, high);
+          };
+          // the paper strip with the names lies in a groove under the codes
+          const names = (y, slots) => {
+            const high = EDGE - TAGS;
+            c.fillStyle = LIGHT;
+            c.fillRect(0, y, wide, high);
+            c.fillStyle = '#0003';
+            c.fillRect(0, y, wide, 1.5);
+            for (const s of slots) {
+              if (s !== slots[0]) {
+                c.fillStyle = '#2a123038';
+                c.fillRect(s.left - 0.5, y + 4, 1, high - 8);
+              }
+              if (!there.has(s.p.id)) continue;
+              c.fillStyle = DARK;
+              c.font = LABEL;
+              const room = s.wide - 4,
+                lines = labelLines(s.p.name, room);
+              lines.forEach((line, i) => c.fillText(line, s.x, y + high / 2 + 0.5 + (i - (lines.length - 1) / 2) * LINE, room));
+            }
           };
           shelves.forEach((s, i) => {
-            for (const z of s.zones) strip(i * RAIL, z.from, z.to, G.pick(SHELF, z.lang));
-            edge(i * RAIL);
-            for (const t of s.slots) tag(t.x, i * RAIL, t.code, clamp(t.wide - 4, 30, 38));
+            const y = i * EDGE;
+            for (const z of s.zones) strip(y, z.from, z.to, G.pick(SHELF, z.lang));
+            names(y + TAGS, s.slots);
+            edge(y, EDGE);
+            for (const t of s.slots) tag(t.x, y - 1, t.code, clamp(t.wide - 4, 30, 38));
           });
-          const y = (rows - 1) * RAIL,
-            then = G.at(state.year || G.first),
+          const y = view.strips - RAIL,
             text = `${gold.code}   Private work: ${G.num(then.private)} of ${G.num(then.total)}`;
           strip(y, 0, wide, '#c98f1c');
-          edge(y);
+          edge(y, RAIL);
           c.font = `700 14px ${TEXT}`;
           tag(view.glass.w / 2, y, text, c.measureText(text).width + 24);
         }
@@ -2623,7 +2780,7 @@
           if (!parts.length) return;
           const { p, at } = make.part;
           gl.useProgram(p);
-          gl.uniform2f(at.uSize, view.W, view.H);
+          gl.uniform2f(at.uSize, ...field);
           gl.uniform3f(at.uCam, ...cam);
           gl.uniform1i(at.uArt, 0);
           gl.activeTexture(gl.TEXTURE0);
@@ -2641,7 +2798,7 @@
           if (!names.length) return;
           const { p, at } = make.body;
           gl.useProgram(p);
-          gl.uniform2f(at.uSize, view.W, view.H);
+          gl.uniform2f(at.uSize, ...field);
           gl.uniform3f(at.uCam, ...cam);
           gl.uniform1i(at.uArt, 0);
           gl.uniform1i(at.uFolds, 1);
@@ -2680,7 +2837,8 @@
           gl.uniform1f(at.uPx, px);
           gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         }
-        let cam = [0, 0, 1500];
+        let cam = [0, 0, 1500],
+          field = [1, 1]; // size of the picture that the camera sees, in CSS pixels
         const only = (r, px) => {
           const x = Math.round(r.x * px),
             y = Math.round((view.H - r.y - r.h) * px);
@@ -2693,8 +2851,8 @@
           const {
               glass: { w: W },
               wide,
+              strips,
             } = view,
-            lines = shelves.length + 1,
             quiet = state.lang ? 0.38 : 1;
           shelves.forEach((s, r) => {
             const { top, base, offset: o } = s;
@@ -2743,15 +2901,15 @@
                 [
                   [a, base, 3],
                   [b, base, 3],
-                  [b, base + RAIL, 3],
-                  [a, base + RAIL, 3],
+                  [b, base + EDGE, 3],
+                  [a, base + EDGE, 3],
                 ],
                 [
                   [a, r],
                   [b, r],
                   [b, r + 1],
                   [a, r + 1],
-                ].map(([x, y]) => [(x - o) / wide, y / lines]),
+                ].map(([x, y]) => [(x - o) / wide, (y * EDGE) / strips]),
                 3,
                 state.lang && z.lang !== state.lang ? 0.55 : 1,
                 WHITE,
@@ -2846,11 +3004,11 @@
               [0, base + RAIL, 3],
             ],
             [
-              [0, lines - 1],
-              [W, lines - 1],
-              [W, lines],
-              [0, lines],
-            ].map(([x, y]) => [x / wide, y / lines]),
+              [0, strips - RAIL],
+              [W, strips - RAIL],
+              [W, strips],
+              [0, strips],
+            ].map(([x, y]) => [x / wide, y / strips]),
             3,
             state.lang ? 0.7 : 1,
             WHITE,
@@ -2865,16 +3023,16 @@
               size = s.size.map((v) => v * k),
               count = standing(s.had + s.extra * 20),
               pitch = Math.min(size[2] + 5, (DEPTH - size[2]) / count);
-            if (x < -s.wide || x > view.glass.w + s.wide) continue;
-            const front = -size[2] / 2 - 8 - s.back * (DEPTH - size[2] - 20) - (1 - s.show) * 120 + s.near * 14,
-              q = turnBy(0, 0, 1, -s.lean - (s === state.wiggler ? state.wiggle : 0)),
+            if (x < -s.wide || x > view.glass.w + s.wide || s.drop > view.glass.h) continue;
+            const front = -size[2] / 2 - 8 - s.back * (DEPTH - size[2] - 20) - (1 - s.show) * 120 + s.near * 14 + Math.min(1, s.drop / 12) * (size[2] + 16),
+              q = turnBy(0, 0, 1, -s.lean - (s === state.wiggler ? state.wiggle : 0) + s.drop * 0.0016 * (s.kit.seed - 0.5)),
               taken = s.push > 0 ? 1 : 0;
             for (let i = taken; i < count + taken; i++) {
               const last = i === count + taken - 1;
               each(
                 s,
                 x,
-                -s.shelf.base + (i === taken ? s.hop + s.near * 5 : 0),
+                -s.shelf.base - s.drop + (i === taken ? s.hop + s.near * 5 : 0),
                 front - (i - (taken ? s.push : 0)) * pitch - (last ? ((taken ? 1 - s.push : 0) + (s.arrive || 0)) * 90 : 0),
                 q,
                 size,
@@ -2886,7 +3044,7 @@
         const spotOfCan = (i) => {
           const row = Math.floor(i / gold.cols),
             n = i % gold.cols,
-            col = (gold.cols >> 1) + (n % 2 ? -1 : 1) * Math.ceil(n / 2);
+            col = view.wide > view.glass.w ? n : (gold.cols >> 1) + (n % 2 ? -1 : 1) * Math.ceil(n / 2); // from the middle outward; on a phone from the left, where they are in sight
           return { x: (view.wide - gold.cols * gold.cw) / 2 + (col + 0.5) * gold.cw + gold.offset, y: gold.base - row * gold.rise, z: -(row + 0.5) * gold.back, row };
         };
 
@@ -2915,6 +3073,8 @@
           gl.enable(gl.DEPTH_TEST);
           gl.depthMask(true);
           gl.clearColor(0, 0, 0, 0);
+          if (stunt) drawStunt();
+          field = [view.W, view.H];
           gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
           const blend = (on) => {
             if (on) {
@@ -2941,7 +3101,7 @@
           eachPack((s, x, y, z, q, size, light) => addPack(many[s.kit.mesh], s.kit, x, y, z, q, size, light, artAt[s.p.id]));
           for (const s of Object.values(slots)) {
             const x = s.x + s.shelf.offset,
-              r = Math.min(s.wide * 0.92, s.size[1] * 0.86);
+              r = Math.min(s.wide * 0.9, s.size[1] * (s.kit.kind === 'bottle' ? 0.42 : 0.52)); // low enough to leave the name free
             if (x > -s.wide && x < glass.w + s.wide)
               many.coil.push(
                 x,
@@ -3025,7 +3185,7 @@
             0,
             1,
             mouth.w * 0.96,
-            mouth.h * 0.74,
+            mouth.h * (0.74 + state.tongue),
             150,
             1,
             ...NONE,
@@ -3116,11 +3276,11 @@
               c.fillStyle = G.pick(SHELF, z.lang);
               c.fillRect(z.from + s.offset, s.top, z.to - z.from, s.high);
             }
-            c.drawImage(railCanvas, 0, r * RAIL * px, railCanvas.width, RAIL * px, s.offset, s.base, view.wide, RAIL);
+            c.drawImage(railCanvas, 0, r * EDGE * px, railCanvas.width, EDGE * px, s.offset, s.base, view.wide, EDGE);
           });
           c.fillStyle = '#5b0f3f';
           c.fillRect(0, gold.top, glass.w, gold.base - gold.top);
-          c.drawImage(railCanvas, 0, shelves.length * RAIL * px, railCanvas.width, RAIL * px, 0, gold.base, view.wide, RAIL);
+          c.drawImage(railCanvas, 0, (view.strips - RAIL) * px, railCanvas.width, RAIL * px, 0, gold.base, view.wide, RAIL);
           eachPack((s, x, y, z, q, [w, h], light) => {
             const [u, v, uw, vh] = artAt[s.p.id],
               wrap = 1 / s.kit.wrap,
@@ -3336,9 +3496,8 @@
           const sign = boxOf($('sign')),
             con = boxOf($('control')),
             time = boxOf($('time')),
-            apart = time.w > con.w + 40,
-            plate = { ...con, h: apart ? con.h : Math.max(con.h, time.y + time.h - con.y) };
-          for (const r of apart ? [plate, { ...time, y: time.y - 8, h: time.h + 8 }] : [plate]) {
+            apart = time.w > con.w + 40 || time.y < con.y;
+          for (const r of apart ? [con, time] : [{ ...con, h: time.y + time.h - con.y }]) {
             block({ ...r, y: r.y + 3 }, 3, 20, '#00332a77');
             block(
               r,
@@ -3433,10 +3592,17 @@
           b.textContent = code;
           span.textContent = text;
         };
+        // The skill as it was in the chosen year: its projects, with the commits they had by then.
+        const isNow = () => !state.year || state.year === G.now;
+        const skillThen = (lang) =>
+          G.at(state.year || G.now)
+            .projects.filter((p) => p.lang === lang)
+            .sort((a, b) => b.had - a.had);
+        const langName = (lang) => (lang === 'Other' ? 'other files' : lang);
         const calmText = () => {
           if (state.lang) {
-            const l = G.langs.find((x) => x.name === state.lang);
-            say(l.projects.length, `${l.projects.length === 1 ? 'pack' : 'packs'} with ${l.name}`);
+            const { length } = skillThen(state.lang);
+            say(length, length ? `${length === 1 ? 'pack' : 'packs'} with ${langName(state.lang)}${isNow() ? '' : ` in ${state.year}`}` : `No ${langName(state.lang)} yet in ${state.year}`);
           } else say(typed || '_ _', typed ? 'Now the number' : state.year === G.now ? 'Press a code' : `As it was at the end of ${state.year}`);
         };
         let typed = '',
@@ -3445,14 +3611,20 @@
         const proof = $('proof'),
           panelBox = $('panel');
         const cover = () => {
-          const on = !panelBox.hidden || !proof.hidden;
+          const on = !view.sheet && (!panelBox.hidden || !proof.hidden);
           $('pad').classList.toggle('covered', on);
           $('pad').inert = on;
-          $('time').classList.toggle('covered', !panelBox.hidden && !!view.below);
-          $('time').inert = !panelBox.hidden && !!view.below;
           proof.style.visibility = panelBox.hidden ? '' : 'hidden';
           proof.inert = !panelBox.hidden;
         };
+        // Whatever happens in the glass has to be seen. "low" is the lowest thing that belongs in the picture.
+        function inSight(low = $('mouth')) {
+          const top = $('glass').getBoundingClientRect().top,
+            open = [panelBox, proof].find((box) => !box.hidden),
+            end = innerHeight - (view.sheet && open ? open.offsetHeight : 0);
+          if (top >= 0 && low.getBoundingClientRect().bottom + 8 <= end) return;
+          scrollTo({ top: Math.max(0, scrollY + top - 12), behavior: still() ? 'auto' : 'smooth' });
+        }
         const softName = (name) => name.split(/(?<=[_.-])|(?<=[a-z])(?=[A-Z])/).flatMap((part, i) => (i ? [G.el('wbr'), part] : [part])); // long names may break between their words
         const panel = G.panel(panelBox, {
           onclose() {
@@ -3469,6 +3641,7 @@
           b.setAttribute('aria-label', 'Close');
           return b;
         };
+        const outside = (a) => Object.assign(a, { target: '_blank', rel: 'noopener' }); // other sites open in their own tab
         const table = (rows) => G.el('dl', { className: 'facts' }, ...rows.map(([a, b]) => G.el('div', {}, G.el('dt', {}, a), G.el('dd', {}, b))));
 
         // The one big button on the paper follows the pack: wait, pick it up, turn it round.
@@ -3498,11 +3671,13 @@
           panel.open(from);
           cover();
           showDeck();
+          inSight();
         }
         function choose(id, from) {
           const p = G.byId[id];
           if (!p) return;
           const slot = slots[id];
+          if (stunt) calmDown();
           if (state.playing) stop();
           if (!slot.had) setYear(G.now);
           if (state.held && state.held.kit !== slot.kit) putBack();
@@ -3522,23 +3697,24 @@
               G.el('h2', {}, ...softName(p.name)),
               p.text && G.el('p', {}, p.text),
               table([
-                [p.langs.length > 1 ? 'Languages' : 'Language', p.langs.length ? p.langs.join(', ') : p.lang === 'Other' ? 'Other files' : p.lang],
                 ['Commits', G.num(p.n)],
+                [p.langs.length > 1 ? 'Languages' : 'Language', p.langs.length ? p.langs.join(', ') : p.lang === 'Other' ? 'Other files' : p.lang],
                 p.from === p.to
                   ? ['Made on', G.date(p.from)]
                   : ['From', `${G.date(p.from, 'short').replace(p.from.slice(0, 4) === p.to.slice(0, 4) ? / \d+$/ : '', '')} to ${G.date(p.to, 'short')}`],
               ]),
             ].filter(Boolean),
             from,
-            [p.live && G.el('a', { href: p.live, className: 'key main' }, `Open ${p.name}`), G.el('a', { href: p.repo, className: 'key' }, 'Code on GitHub')],
+            [p.live && outside(G.el('a', { href: p.live, className: 'key main' }, 'Open it live')), outside(G.el('a', { href: p.repo, className: 'key' }, 'Code on GitHub'))],
           );
         }
         function choosePrivate(from) {
+          if (stunt) calmDown();
           if (state.playing) stop();
           if (state.held && !state.held.kit.gold) putBack();
           const { x, y } = spotOfCan(0),
             s = gold.cw * 1.5,
-            item = state.held?.kit.gold ? state.held : drop(goldKit, { x, y: -y, z: 0 }, [s * 0.95, s * 1.62, s * 0.95], null);
+            item = state.held?.kit.gold ? state.held : drop(goldKit, { x: view.wide > view.glass.w ? view.glass.w / 2 : x, y: -y, z: 0 }, [s * 0.95, s * 1.62, s * 0.95], null);
           say(gold.code, 'Private work');
           openPaper(
             item,
@@ -3547,9 +3723,9 @@
               G.el(
                 'p',
                 {},
-                `${G.num(G.private)} of ${G.num(G.total)} contributions are in private repositories. One gold can stands for about ${G.num(Math.round(perCan))} of them. Only the amount is shown.`,
+                `${G.num(G.private)} of ${G.num(G.total)} contributions are in private repositories. One gold can is about ${G.num(Math.round(perCan))} of them. Only the amount is shown.`,
               ),
-              table([['Year', 'Private, of all'], ...G.years.map((y) => [y, `${G.num(D.priv[y])} of ${G.num(D.years[y])}`])]),
+              table([['Year', 'Private, of all'], ...[...G.years].reverse().map((y) => [y, `${G.num(D.priv[y])} of ${G.num(D.years[y])}`])]),
             ],
             from,
           );
@@ -3560,10 +3736,12 @@
           Object.assign(item, { phase: 'lift', t: 0, restQ: item.q, restX: item.x, restY: item.y, yaw: still() ? 0 : -Math.PI * 2, yawV: 0, pitch: 0, pitchV: 0, goal: 0 });
           if (still()) item.phase = 'held';
           showDeck();
+          inSight();
           stage.wake();
         }
         function turnRound(item) {
           item.goal = (Math.round((item.goal ?? item.yaw) / Math.PI) + 1) * Math.PI;
+          inSight();
           stage.wake();
         }
         function putBack(now) {
@@ -3582,10 +3760,7 @@
           stage.wake();
         }
         function landed(item) {
-          if (state.shown === item) {
-            showDeck();
-            if (panelBox.getBoundingClientRect().top > innerHeight - 160) pickUp(item);
-          } // on a phone the paper is further down: the pack comes up by itself
+          if (state.shown === item) showDeck();
           else if (!state.shown) say('!', `${item.kit.gold ? 'A gold can' : item.kit.p.name} fell out. Pick it up.`);
         }
         const showRow = (slot) => {
@@ -3657,39 +3832,63 @@
 
         // skills
         function chooseLang(name) {
+          if (stunt) calmDown();
           state.lang = state.lang === name ? '' : name;
           if (panel.isOpen) panel.close(false);
           for (const b of $('skills').children) b.setAttribute('aria-pressed', b.dataset.lang === state.lang);
-          const l = G.langs.find((x) => x.name === state.lang);
-          proof.hidden = !l;
-          if (l) {
-            const own = [...l.projects].sort((a, b) => b.n - a.n);
-            proof.replaceChildren(
-              closer(() => {
-                chooseLang(state.lang);
-              }),
-              G.el('h2', {}, l.name === 'Other' ? 'Other files' : l.name),
-              G.el('p', {}, `${G.many(own.length, 'project')}, ${G.many(l.commits, 'commit')}. Press one to drop it.`),
-              G.el(
-                'ul',
-                { className: 'proof' },
-                ...own.map((p) => {
-                  const b = button('', '', () => choose(p.id, b));
-                  b.append(G.el('b', {}, slots[p.id].code), G.el('span', {}, ...softName(p.name)));
-                  return G.el('li', {}, b);
-                }),
-              ),
-            );
-            proof.scrollTop = 0;
-            showRow(slots[own[0].id]);
-          }
-          cover();
+          showSkill();
+          if (state.lang) inSight(view.sheet ? $('skills') : undefined);
           calmText();
           stage.wake();
+        }
+        // the paper with the projects of the chosen skill, always as it was in the chosen year
+        function showSkill() {
+          const l = G.langs.find((x) => x.name === state.lang);
+          proof.hidden = !l;
+          cover();
+          if (!l) return;
+          const own = skillThen(l.name),
+            head = [
+              closer(() => {
+                const flap = document.querySelector('[data-lang][aria-pressed="true"]');
+                chooseLang(state.lang);
+                flap.focus({ preventScroll: true });
+              }),
+              G.el('h2', {}, l.name === 'Other' ? 'Other files' : l.name),
+            ];
+          proof.scrollTop = 0;
+          if (!own.length) {
+            const since = Math.min(...l.projects.map((p) => +p.from.slice(0, 4)));
+            proof.replaceChildren(
+              ...head,
+              G.el('p', {}, `No ${langName(l.name)} yet in ${state.year}. The first project came in ${since}.`),
+              button(`Refill it to ${since}`, 'key go', () => {
+                setYear(since);
+                proof.focus({ preventScroll: true });
+              }),
+            );
+            return;
+          }
+          const amount = `${G.many(own.length, 'project')}, ${G.many(G.sum(own.map((p) => p.had)), 'commit')}`;
+          proof.replaceChildren(
+            ...head,
+            G.el('p', {}, `${isNow() ? amount : `By the end of ${state.year}: ${amount}`}. Press one to drop it.`),
+            G.el(
+              'ul',
+              { className: 'proof' },
+              ...own.map((p) => {
+                const b = button('', '', () => choose(p.id, b));
+                b.append(G.el('b', {}, slots[p.id].code), G.el('span', {}, ...softName(p.name)));
+                return G.el('li', {}, b);
+              }),
+            ),
+          );
+          showRow(slots[own[0].id]);
         }
 
         // years
         function fill(hadOf, privateSoFar) {
+          if (stunt) calmDown();
           for (const s of Object.values(slots)) s.had = hadOf(s.p);
           state.goldWant = privateSoFar ? Math.max(1, Math.round(privateSoFar / perCan)) : 0;
           stage.wake();
@@ -3698,6 +3897,11 @@
           state.year = year;
           if (year) freshRails();
           for (const b of document.querySelectorAll('[data-year]')) b.setAttribute('aria-pressed', +b.dataset.year === year);
+          for (const b of $('skills').children) {
+            const { length } = skillThen(b.dataset.lang);
+            b.lastChild.textContent = length ? G.many(length, 'pack') : 'not yet';
+          }
+          if (state.lang) showSkill();
         };
         function setYear(year) {
           if (state.playing) stop();
@@ -3706,7 +3910,8 @@
           markYear(year);
           fill((p) => had[p.id] || 0, then.private);
           const { total } = then;
-          say(`${year}`, `${G.many(then.projects.length, 'project')}, ${G.num(total)} contributions so far`);
+          if (state.lang) calmText();
+          else say(`${year}`, `${G.many(then.projects.length, 'project')}, ${G.num(total)} contributions so far`);
         }
         const LENGTH = 12.5,
           dayOf = (iso) => Date.parse(iso) / 864e5,
@@ -3759,6 +3964,7 @@
           state.clock = performance.now();
           $('play').setAttribute('aria-pressed', 'true');
           $('play').textContent = 'Stop';
+          inSight();
           stage.wake();
         }
         function stop() {
@@ -3772,7 +3978,14 @@
         }
 
         function shake(side = 1) {
-          state.tiltV += 11 * side;
+          const now = performance.now();
+          state.shakes = [...state.shakes.filter((t) => now - t < 20000), now];
+          if (state.shakes.length > 2 && canThrowUp()) {
+            state.shakes = [];
+            return throwUp();
+          }
+          if (!still()) state.tiltV += 11 * side;
+          inSight();
           stage.wake();
           const here = Object.values(slots).filter(
             (s) =>
@@ -3782,7 +3995,7 @@
               s.x + s.shelf.offset > 30 &&
               s.x + s.shelf.offset < view.glass.w - 30,
           ); // one snack always loses its hold
-          say('!', 'Something is coming loose');
+          say('!', state.shakes.length > 1 && canThrowUp() ? 'Careful, it feels sick' : 'Something is coming loose');
           const s = here[Math.floor(Math.random() * here.length)];
           if (s) drop(s.kit, { x: s.x, y: -s.shelf.base, z: -s.size[2] / 2 - 8 }, s.size, s);
         }
@@ -3793,6 +4006,7 @@
             s = slots[p.id];
           if (panel.isOpen) panel.close(false);
           s.extra = Math.min(3, s.extra + 1);
+          inSight();
           s.arrive = still() ? 0 : 1;
           s.hopV = still() ? 0 : 240;
           state.tiltV += 2;
@@ -3801,7 +4015,138 @@
           stage.wake();
         }
 
-        /* ==== 10. The pointer ==== */
+        /* ==== 10. The stunt: too many shakes, and the machine throws everything up ==== */
+        // All packs fall down behind the glass, shoot out of the mouth, bounce over the whole page and are sucked back to their places.
+        // They are drawn with the same graphics chip and then copied to #burst, a sheet that lies over the page.
+        const burst = $('burst'),
+          sky = burst.getContext('2d');
+        let stunt = null;
+        const canThrowUp = () => !!gl && !still();
+        function throwUp() {
+          if (stunt || !canThrowUp()) return;
+          if (state.playing || state.year !== G.now) setYear(G.now);
+          if (panel.isOpen) panel.close(false);
+          if (state.lang) chooseLang(state.lang);
+          for (const it of [...state.items]) forget(it);
+          state.held = null;
+          inSight();
+          const chance = G.random(performance.now()),
+            all = Object.values(slots)
+              .map((slot) => [chance(), slot])
+              .sort((a, b) => a[0] - b[0])
+              .map(([, slot]) => slot);
+          stunt = {
+            t: 0,
+            chance,
+            packs: all.map((slot, i) => {
+              const falls = 0.25 + 0.6 * chance(),
+                at = i / all.length;
+              return { slot, kit: slot.kit, size: slot.size, falls, out: Math.max(falls + 0.45, 0.9 + 1.5 * at), home: 3.4 + 1.1 * at, near: i % 12 === 6 ? 2.6 : 0.3 + 0.7 * chance() };
+            }),
+          };
+          const s = Math.max(40, view.mouth.h * 0.42);
+          stunt.packs.push({ kit: goldKit, size: [s * 0.95, s * 1.62, s * 0.95], out: 4.7, near: 1.4 }); // the last one is a hiccup
+          say('!!!', 'Too many snacks. Stand back!');
+          burst.hidden = false;
+          stage.wake();
+        }
+        function calmDown() {
+          for (const s of Object.values(slots)) s.drop = 0;
+          stunt = null;
+          state.tongue = 0;
+          burst.hidden = true;
+        }
+        function runStunt(dt) {
+          const t = (stunt.t += dt),
+            { chance } = stunt,
+            [W, H] = [innerWidth, innerHeight],
+            b = canvas.getBoundingClientRect(),
+            { mouth, glass, eye } = view,
+            from = { x: b.left + mouth.x + mouth.w / 2, y: b.top + mouth.y + mouth.h * 0.6 },
+            pull = 2700 * (H / 900);
+          if (t < 2.6) state.tiltV += Math.sin(t * 20) * 130 * Math.min(1, t) * dt;
+          state.tongue = t > 0.8 && t < 2.6 ? 0.3 * Math.abs(Math.sin(t * 15)) : t > 4.6 ? 0.45 * Math.sin(Math.PI * clamp((t - 4.6) / 0.9, 0, 1)) : 0;
+          for (const p of stunt.packs) {
+            const { slot } = p;
+            if (slot && !p.done && t > p.falls) slot.drop = 1300 * (t - p.falls) ** 2;
+            if (p.done || t < p.out) continue;
+            if (!p.speed) {
+              // out of the mouth: high enough to come down somewhere on the page after "p.time" seconds
+              p.time = slot ? 1.15 + 0.45 * chance() : 1.05;
+              const goal = slot ? { x: W * (0.03 + 0.94 * chance()), y: H } : from;
+              Object.assign(p, { x: from.x, y: from.y, age: 0, grown: 0.4, q: turnBy(0, 0, 1, chance() * 6), axis: unit(chance() - 0.5, chance() - 0.5, chance() - 0.5), spin: 5 + 8 * chance() });
+              p.speed = [(goal.x - p.x) / p.time, (goal.y - p.y) / p.time - (pull * p.time) / 2];
+              if (!slot) say('Burp', 'Pardon me. All snacks are back.');
+            }
+            if (!slot || t < p.home) {
+              const parts = Math.min(5, Math.ceil(dt / 0.017));
+              for (let i = 0; i < parts; i++) {
+                const h = dt / parts;
+                p.age += h;
+                p.speed[1] += pull * h;
+                p.x += p.speed[0] * h;
+                p.y += p.speed[1] * h;
+                p.grown = 1 + p.near * Math.sin(Math.PI * clamp(p.age / p.time, 0, 1)) - 0.6 * Math.exp(-p.age * 14);
+                const floor = H - p.size[1] * p.grown * 0.42;
+                if (slot && p.y > floor && p.speed[1] > 0) {
+                  p.y = floor;
+                  p.speed = [p.speed[0] * 0.7, p.speed[1] > 160 ? p.speed[1] * -0.46 : 0];
+                  p.spin *= 0.55;
+                }
+                if ((p.x < 20 && p.speed[0] < 0) || (p.x > W - 20 && p.speed[0] > 0)) p.speed[0] *= -0.6;
+                p.q = mul(turnBy(...p.axis, p.spin * h), p.q);
+              }
+              if (!slot && p.age > p.time) p.done = true;
+              continue;
+            }
+            // and back: sucked to the place on the shelf, or into the mouth when that place cannot be seen
+            p.left ??= { x: p.x, y: p.y, grown: p.grown, q: p.q };
+            const way = clamp((t - p.home) / 0.7, 0, 1),
+              e = way ** 2.4,
+              x = slot.x + slot.shelf.offset,
+              deep = (eye[2] + p.size[2] / 2 + 8) / eye[2],
+              seen = x > 0 && x < glass.w,
+              goal = seen ? { x: b.left + eye[0] + (x - eye[0]) / deep, y: b.top + eye[1] + (slot.shelf.base - p.size[1] / 2 - eye[1]) / deep, grown: 1 / deep } : { ...from, grown: 0.1 },
+              curve = Math.sin(Math.PI * e) * 90 * (slot.kit.seed > 0.5 ? 1 : -1);
+            p.x = p.left.x + (goal.x - p.left.x) * e + curve;
+            p.y = p.left.y + (goal.y - p.left.y) * e;
+            p.grown = p.left.grown + (goal.grown - p.left.grown) * e;
+            p.q = mix4(p.left.q, [0, 0, 0, 1], e);
+            if (way === 1) {
+              p.done = true;
+              slot.drop = 0;
+              slot.hopV = 170;
+              state.tiltV += (chance() - 0.5) * 2;
+            }
+          }
+          if (stunt.packs.every((p) => p.done)) calmDown();
+        }
+        function drawStunt() {
+          const [W, H] = [innerWidth, innerHeight];
+          if (burst.width !== W || burst.height !== H) Object.assign(burst, { width: W, height: H });
+          else sky.clearRect(0, 0, W, H);
+          field = [W, H];
+          cam = [W / 2, H / 2, 1500];
+          gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+          for (const p of stunt.packs) {
+            if (!p.speed || p.done) continue;
+            const size = p.size.map((v) => v * p.grown),
+              u = up(p.q, size[1] / 2),
+              low = clamp(1 - (H - p.y - size[1] / 2) / (H * 0.4), 0, 1);
+            if (low) {
+              sky.fillStyle = `rgba(0,45,38,${0.34 * low * low})`; // the shadow on the floor
+              sky.beginPath();
+              sky.ellipse(p.x + 10, H - 5, size[0] * (0.95 - 0.3 * low), 9, 0, 0, 7);
+              sky.fill();
+            }
+            addPack(many[p.kit.mesh], p.kit, p.x - u[0], -p.y - u[1], (p.grown - 1) * 90 - u[2], p.q, size, 1.05, p.slot ? artAt[p.slot.p.id] : NONE);
+          }
+          drawBodies(make.art, false);
+          sky.drawImage(canvas, 0, 0, W, H);
+        }
+        G.crazy(throwUp); // the "Go crazy" button of the site
+
+        /* ==== 11. The pointer ==== */
         const stage = G.stage(canvas, { gl, draw, size: resize });
         const spot = (e) => {
           const b = canvas.getBoundingClientRect();
@@ -3815,7 +4160,7 @@
             return it && Math.abs(it.x - x) < Math.max(60, it.size[1] * it.m * 0.5) ? { item: it } : {};
           }
           if (y > gold.top && y < glass.h) return { gold: true };
-          const shelf = shelves.find((s) => y < s.base + RAIL);
+          const shelf = shelves.find((s) => y < s.base + EDGE);
           if (!shelf || x > glass.w) return {};
           const near = shelf.slots
             .filter((s) => s.had && Math.abs(s.x + shelf.offset - x) < s.wide / 2 + 6)
@@ -3831,7 +4176,7 @@
             it.drag = true;
             it.goal = null;
           } else if (view.wide > view.glass.w && y < view.glass.h) {
-            press.line = y > gold.top ? gold : shelves.find((s) => y < s.base + RAIL);
+            press.line = y > gold.top ? gold : shelves.find((s) => y < s.base + EDGE);
             if (press.line) {
               press.line.drag = true;
               press.line.goal = null;
@@ -3928,10 +4273,10 @@
           }
         });
 
-        /* ==== 11. Build the page, then switch the light on ==== */
+        /* ==== 12. Build the page, then switch the light on ==== */
         function print(px) {
           // everything that carries lettering or drawings
-          lettered = document.fonts.check('24px "Sigmar One"');
+          lettered = FONTS.every((f) => document.fonts.check(f, 'A1'));
           printSheet(px);
           printLock(px);
           if (!gl) return;
@@ -3940,7 +4285,8 @@
           make.art = texture(artCanvas);
           make.lock = texture(lockCanvas);
         }
-        let lettered = false;
+        let lettered = false; // is every typeface there?
+        const FONTS = ['24px "Sigmar One"', '700 16px "Reddit Sans"', '400 16px "Reddit Sans"', '700 14px "Sofia Sans Extra Condensed"'];
         function resize({ w, h, px }) {
           // called for each new picture size; the layout changes only with the page
           if (w === view.W && h === view.H) return;
@@ -3958,23 +4304,20 @@
           for (const it of [...state.items]) forget(it);
           state.held = null;
           if (panel.isOpen) panel.close(false);
+          if (stunt) calmDown();
           plan();
           print(px);
           if (state.year === G.now || !state.year) freshRails();
           else setYear(state.year);
           if (rowsBefore !== shelves.length) buildKeys();
-          const time = boxOf($('time')),
-            pad = boxOf($('control'));
-          view.below = time.w < pad.w + 40 && time.y > pad.y && glass.w > 640 ? time.y + time.h - pad.y - pad.h - 16 : 0;
-          $('control').style.setProperty('--below', `${view.below}px`);
+          // one column: the paper comes up from the lower edge of the screen. Otherwise it lies over the keys.
+          view.sheet = $('time').offsetTop < $('control').offsetTop;
+          (view.sheet ? $('machine') : $('slot')).append(proof, panelBox);
           paintCabinet();
-          if (state.lang) {
-            const { lang } = state;
-            state.lang = '';
-            chooseLang(lang);
-          }
+          if (state.lang) showSkill();
+          cover();
         }
-        // on a phone the paper makes the machine longer: paint the cabinet anew
+        // on a phone the machine can become longer, for example when the lettering arrives: paint the cabinet anew
         let painted = '';
         new ResizeObserver(() => {
           const { offsetWidth: w, offsetHeight: h } = $('machine');
@@ -4013,7 +4356,10 @@
         }
         $('skills').style.setProperty('--columns', Math.ceil(G.langs.length / 2));
         for (const y of G.years) {
-          const b = button(`${y}`, 'key', () => setYear(y));
+          const b = button(`${y}`, 'key', () => {
+            setYear(y);
+            inSight();
+          });
           b.dataset.year = y;
           b.setAttribute('aria-pressed', y === G.now);
           $('years').append(b);
@@ -4032,6 +4378,7 @@
           s.setProperty('--two', Math.min(2, l.projects.length));
         });
         G.footer($('footer'));
+        document.querySelectorAll('#list a, #footer a').forEach(outside);
         $('stock-text').append(
           G.el(
             'span',
@@ -4049,17 +4396,16 @@
           const id = decodeURIComponent(location.hash.slice(1));
           if (G.byId[id]) {
             choose(id, null);
-            if (panelBox.getBoundingClientRect().top > innerHeight - 80 || panelBox.getBoundingClientRect().bottom < 80) $('machine').scrollIntoView({ block: 'start' });
           }
         };
         addEventListener('hashchange', openAddress);
         // The lettering first, but never wait long for it. When it comes late, everything is printed again.
-        const letters = Promise.allSettled(['24px "Sigmar One"', '700 16px "Reddit Sans"', '400 16px "Reddit Sans"'].map((f) => document.fonts.load(f, 'A1')));
+        const letters = Promise.allSettled(FONTS.map((f) => document.fonts.load(f, 'A1')));
         Promise.race([letters, new Promise((r) => setTimeout(r, 1500))]).then(() => {
           stage.start();
           openAddress();
-          document.fonts.addEventListener('loadingdone', () => {
-            if (!lettered && document.fonts.check('24px "Sigmar One"')) reprint();
+          letters.then(() => {
+            if (!lettered) reprint();
           });
         });
       }
