@@ -1,0 +1,2898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sanjeev’s flock</title>
+<script src="links.js"></script>
+<meta name="claude:search" content="A playable flock of parrots over a vermilion evening sky, where every single contribution of Sanjeev on GitHub is one bird: public work in the colour of its language, private work in gold. Visitors scatter the flock with a hawk, call a language to land on a tree, and open the project behind each bird.">
+<meta name="description" content="Sanjeev’s GitHub work as a flock of parrots, one bird for each contribution: scatter them, call a language to the tree, open the project behind a bird.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@100..900&family=Sofia+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Hallmark · genre: playful · theme: custom · idea: "every contribution is one parrot, and together they are one animal you can scare" · vibe: "burning sky, bright parrots, gold swarm, deadpan faces" · paper #c12313 · accent #ffc629 · display Big Shoulders Display · body Sofia Sans */
+/* Hallmark · pre-emit critique: P5 H4 E5 S5 R4 V5 · weakest: H, thousands of moving birds against one title; the title got its own dark cloud and nothing else sits near it */
+/* Hallmark · waive 23 · the ground is an evening sky full of birds · the owner of the site fixed vermilion for the flock */
+:root {
+  color-scheme: dark;
+  --sky: #a81710;
+  --cloud: #7d0c12;
+  --land: #460a2e;
+  --land-light: #6d0f36;
+  --wood: #2b0c26;
+  --ink: #22081c;
+  --cream: #fff3dd;
+  --cream-deep: #f0d3b0;
+  --gold: #ffc629;
+  --gold-light: #ffdc70;
+  --gold-deep: #f09a0b;
+  --wine: #5a0c2b;
+  --wine-light: #7d163c;
+  --rose: #97143c;
+  --rose-light: #b52350;
+  --font-display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+  --font-body: "Sofia Sans", "Segoe UI", system-ui, sans-serif;
+  --t-small: 14px;
+  --t-body: 17px;
+  --t-lead: 24px;
+  --t-title: 56px;
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 64px;
+  --s9: 96px;
+  --edge: 64px;
+  --swallow: polygon(0 0, 100% 0, calc(100% - 12px) 50%, 100% 100%, 0 100%);
+}
+@media (max-width: 1599px) { :root { --edge: 48px; } }
+@media (max-width: 899px), (max-height: 520px) { :root { --edge: 24px; --t-title: 40px; } }
+@media (max-width: 639px) { :root { --edge: 16px; } }
+
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { overflow-x: clip; }
+body { background: var(--land); color: var(--cream); font: 500 var(--t-body) / 1.5 var(--font-body); }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 800; line-height: 1; overflow-wrap: break-word; min-width: 0; }
+h2 { font-size: var(--t-lead); }
+ul { list-style: none; padding: 0; }
+small { font-size: inherit; font-weight: 500; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; box-shadow: 0 0 0 3px var(--ink); }
+svg { display: block; overflow: visible; }
+
+/* ---- the evening: one picture behind everything ---- */
+.sky {
+  position: relative; display: grid; gap: var(--s4) var(--s6); padding: var(--s6) var(--edge) 0;
+  grid: "head time" auto "proof ." minmax(0, 1fr) "perch perch" auto / 400px minmax(0, 1fr);
+  min-height: max(100svh, 720px); overflow: clip; user-select: none; -webkit-user-select: none;
+}
+.scene { position: absolute; inset: 0; overflow: clip; background: var(--sky); }
+.scene > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#flock { touch-action: pan-y; }
+.head, .time, #proof, .perch, #panel { position: relative; }
+.head, .time { pointer-events: none; }
+.time > * { pointer-events: auto; }
+
+.head { grid-area: head; align-self: start; }
+h1 { font-size: var(--t-title); line-height: 1.1; text-wrap: balance; }
+#status { margin-top: var(--s4); min-height: 4.5em; }
+#hint { margin-top: var(--s2); text-wrap: balance; color: var(--gold-light); font-weight: 700; }
+
+/* ---- cloth flags: every button that carries words ---- */
+.cloth { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; padding: var(--s1) var(--s5) var(--s1) var(--s4); color: var(--ink); font-weight: 700; line-height: 1.2; text-align: left; text-decoration: none; --cloth: var(--cream); --point: var(--cream-deep); }
+.cloth::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--cloth); clip-path: var(--swallow); }
+.cloth:hover::before { background: var(--point); }
+.cloth:active::before { background: var(--gold-deep); }
+.cloth svg { flex: none; width: 24px; height: 24px; }
+.gold { --cloth: var(--gold); --point: var(--gold-light); }
+.dark { --cloth: var(--wine); --point: var(--wine-light); color: var(--cream); }
+.dark:active { color: var(--ink); }
+
+.time { grid-area: time; justify-self: end; display: grid; justify-items: end; align-content: start; gap: var(--s3); }
+.years, .extra { display: flex; align-items: center; gap: var(--s3); }
+.eggs { display: flex; align-items: flex-end; gap: var(--s2); }
+#play { min-width: 172px; }
+#play .stop, #play[aria-pressed="true"] .go { display: none; }
+#play[aria-pressed="true"] .stop { display: block; }
+
+/* an egg is a year; the chosen one has hatched */
+.egg { position: relative; width: 60px; height: 74px; display: grid; justify-items: center; align-items: end; padding-bottom: var(--s4); color: var(--ink); font: 800 var(--t-lead) / 1 var(--font-display); }
+.egg svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.egg span { position: relative; }
+.egg .lid, .egg .chick { transition: transform 0.35s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.egg .chick { transform: translateY(13px); }
+.egg[aria-pressed="true"] .chick { transform: none; }
+.egg[aria-pressed="true"] .lid { transform: translate(2px, -21px) rotate(14deg); }
+.egg:hover .lid { transform: translateY(-5px) rotate(-4deg); }
+.egg[aria-pressed="true"]:hover .lid { transform: translate(4px, -25px) rotate(18deg); }
+.egg:active svg { transform: translateY(2px); }
+
+/* ---- the perch: one parrot for each language ---- */
+.perch { grid-area: perch; display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr)); margin: 0 calc(-1 * var(--edge)); padding: 0 var(--edge) var(--s3); }
+.perch > canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+.parrot { display: grid; justify-items: center; grid-template-rows: 116px 48px; }
+.parrot > svg { width: 94px; height: 135px; margin-bottom: calc(-1 * var(--s4) - var(--s1)); }
+.parrot > .toes { position: relative; grid-area: 1 / 1; align-self: end; width: 94px; height: 18px; margin-bottom: calc(-1 * var(--s2)); z-index: 2; }
+.parrot > svg:first-child { grid-area: 1 / 1; }
+.parrot > span { position: relative; z-index: 2; align-self: center; padding: var(--s1) var(--s3); font-size: var(--t-body); font-weight: 700; line-height: 1.2; }
+.parrot[aria-pressed="true"] > span { background: var(--gold); color: var(--ink); }
+.parrot .wing, .parrot .head, .parrot .lid, .parrot .tail { transition: transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1); transform-box: view-box; }
+.parrot .wing { transform-origin: 48px 58px; }
+.parrot .lid, #panel .lid { transform-origin: 76px 29px; }
+.parrot:hover .lid { transform: scaleY(0); }
+.parrot:hover .wing { transform: rotate(16deg); }
+.parrot[aria-pressed="true"] .lid { transform: scaleY(0); }
+.parrot[aria-pressed="true"] .wing { transform: rotate(74deg); }
+.parrot[aria-pressed="true"] > svg:first-child { translate: 0 -6px; }
+.parrot:active .wing { transform: rotate(40deg); }
+
+#proof { grid-area: proof; height: 0; display: flex; flex-wrap: wrap; align-content: flex-start; gap: var(--s2); pointer-events: none; }
+#proof .cloth { pointer-events: auto; font-size: var(--t-small); padding-left: var(--s3); }
+#proof small { font-variant-numeric: tabular-nums; }
+
+/* ---- what flies with the birds ---- */
+#flags { position: absolute; inset: 0; pointer-events: none; }
+.flag { position: absolute; left: 0; top: 0; font-size: var(--t-small); white-space: nowrap; padding-left: var(--s3); pointer-events: auto; transition: opacity 0.25s; will-change: transform; }
+.flag > .strings { position: absolute; left: 0; bottom: calc(100% - 1px); width: 100%; height: 18px; fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.flag.off { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.25s, visibility 0s 0.25s; }
+#tag { position: absolute; left: 0; top: 0; pointer-events: none; max-width: 260px; padding: var(--s1) var(--s3); background: var(--ink); color: var(--cream); font-size: var(--t-small); font-weight: 700; line-height: 1.3; }
+#eye { position: absolute; left: 0; top: 0; pointer-events: none; }
+#eye .lid { transform-origin: 0 -50px; animation: blink 1.1s 0.5s infinite; }
+@keyframes blink { 0%, 78%, 100% { transform: scaleY(0.32); } 86%, 92% { transform: scaleY(1); } }
+
+/* ---- the panel: a cloth with its parrot on the edge ---- */
+#panel { position: absolute; right: var(--edge); bottom: calc(100% - var(--panel-bottom, 700px)); z-index: 3; width: 420px; color: var(--ink); user-select: text; -webkit-user-select: text; }
+#panel:focus { outline: none; box-shadow: none; }
+#panel .bird { position: relative; z-index: 1; width: 118px; height: 144px; margin: 0 0 calc(-1 * var(--s1)) var(--s5); pointer-events: none; }
+#panel .bird svg { width: 100%; height: 169px; }
+#panel .bird .lid { transform: scaleY(0.35); }
+#panel .sheet { background: var(--cream); padding: calc(var(--s5) + var(--s4)) var(--s5) var(--s7); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 28px), 0 100%); }
+#panel h2 { font-size: calc(var(--t-lead) * 1.5); padding-right: var(--s8); }
+#panel p { margin-top: var(--s2); max-width: 60ch; }
+#panel dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s1) var(--s4); margin: var(--s4) 0; }
+#panel dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+#panel table { width: 100%; border-collapse: collapse; margin: var(--s4) 0 var(--s2); }
+#panel th, #panel td { text-align: right; padding: var(--s1) 0; font-variant-numeric: tabular-nums; border-bottom: 1px solid var(--cream-deep); }
+#panel th:first-child { text-align: left; }
+#panel .links { display: flex; flex-wrap: wrap; gap: var(--s2); }
+#panel .links .cloth { --cloth: var(--cream-deep); --point: var(--gold-light); }
+#panel .links .gold { --cloth: var(--gold); }
+#panel .close { position: absolute; z-index: 1; right: var(--s3); top: 155px; width: 44px; height: 44px; display: grid; place-items: center; }
+#panel .close:hover { background: var(--cream-deep); }
+#panel .close:active { background: var(--gold); }
+#panel .close svg { width: 20px; height: 20px; }
+
+/* ---- all projects ---- */
+.all { padding: var(--s8) var(--edge) var(--s8); }
+.all h2 { font-size: calc(var(--t-title) * 0.75); }
+.all > p { margin: var(--s3) 0 var(--s6); max-width: 60ch; }
+#list { columns: 4 320px; column-gap: var(--s7); }
+.g-group { margin-bottom: var(--s6); }
+.g-group h3 { display: flex; align-items: flex-end; gap: var(--s3); font-size: var(--t-lead); margin-bottom: var(--s2); break-after: avoid; }
+.g-group h3 svg { width: 40px; height: 57px; margin-bottom: calc(-1 * var(--s2)); }
+.g-group h3 small { font: 500 var(--t-small) / 1.4 var(--font-body); }
+.g-group li { padding: var(--s2) 0; border-bottom: 1px solid var(--land-light); break-inside: avoid; }
+.g-name { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; margin: calc(-1 * var(--s2)) 0; font-weight: 700; color: var(--gold-light); text-underline-offset: 3px; overflow-wrap: anywhere; }
+.g-facts { font-size: var(--t-small); font-variant-numeric: tabular-nums; }
+.g-live { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--cream); text-underline-offset: 3px; }
+.g-name:hover, .g-live:hover, footer a:hover { color: var(--gold); text-decoration-thickness: 2px; }
+.g-name:active, .g-live:active, footer a:active { color: var(--gold-deep); }
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s2) var(--s6); padding: var(--s5) var(--edge) var(--s6); background: var(--wood); color: var(--cream); }
+footer a { display: inline-flex; align-items: center; min-height: 44px; margin-right: var(--s4); color: var(--gold-light); font-weight: 700; text-underline-offset: 3px; }
+footer p:last-child { align-self: center; }
+
+/* ---- small and low screens: the picture first, the controls on the land below ---- */
+@media (max-width: 899px), (max-height: 520px) {
+  .sky { grid: "scene" auto "years" auto "perch" auto "proof" auto "extra" auto / minmax(0, 1fr); gap: var(--s5) 0; padding: 0 var(--edge); min-height: 0; }
+  .scene { grid-area: scene; position: relative; inset: auto; height: max(62svh, 460px); margin: 0 calc(-1 * var(--edge)); }
+  .head { grid-area: scene; align-self: start; padding-top: var(--s5); max-width: 420px; }
+  #status { margin-top: var(--s2); min-height: 0; }
+  .time { display: contents; }
+  .years { grid-area: years; justify-self: stretch; flex-wrap: wrap; justify-content: space-between; gap: var(--s4) var(--s2); }
+  .extra { grid-area: extra; flex-wrap: wrap; margin-bottom: var(--s2); }
+  #proof { height: auto; }
+  .dark { --cloth: var(--rose); --point: var(--rose-light); }
+  .perch { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: var(--s4); padding-bottom: 0; }
+  #panel { position: fixed; left: 0; right: 0; bottom: 0; width: auto; max-width: 560px; margin: 0 auto; }
+  #panel .bird { width: 84px; height: 103px; margin-left: var(--edge); }
+  #panel .bird svg { height: 121px; }
+  #panel .sheet { max-height: 62svh; overflow-y: auto; clip-path: none; padding: var(--s6) var(--edge) var(--s5); }
+  #panel .close { top: 120px; }
+}
+@media (min-width: 640px) and (max-width: 899px) { .perch { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (max-width: 899px) and (min-aspect-ratio: 6/5), (max-height: 520px) { .scene { height: max(100svh, 340px); } .head { max-width: 300px; } }
+@media (max-height: 520px) { /* a phone on its side: the panel stands on the right, the title stays free */
+  #panel { left: auto; width: 440px; max-width: calc(100% - 340px); }
+  #panel .bird { display: none; }
+  #panel .sheet { max-height: 100svh; padding: var(--s5) var(--s5); }
+  #panel .close { top: var(--s3); }
+}
+@media (max-width: 639px) {
+  .egg { width: 52px; height: 66px; font-size: 22px; padding-bottom: var(--s3); }
+  #play { flex: 1 0 100%; justify-content: center; }
+  .eggs { flex: 1; justify-content: space-between; }
+  .parrot { grid-template-rows: 100px 44px; }
+  .parrot > svg:first-child { width: 80px; height: 115px; }
+  .parrot > .toes { width: 80px; }
+  .parrot > span { font-size: var(--t-small); padding: var(--s1) var(--s2); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+<main>
+  <section class="sky" aria-label="The flock">
+    <div class="scene" id="scene">
+      <canvas id="back" aria-hidden="true"></canvas>
+      <canvas id="flock" role="img"></canvas>
+      <svg id="eye" viewBox="-50 -50 100 100" aria-hidden="true" hidden><circle r="46" fill="#fff8e6"/><circle cx="6" r="33" fill="#22081c"/><circle cx="18" cy="-12" r="10" fill="#fff"/><path class="lid" d="M-50 -50H50V50H-50z" fill="#f09a0b" clip-path="circle(47px at 50px 50px)"/><path d="M64 48C88 48 106 58 100 82C80 84 66 72 58 54Z" fill="#3a1802"/><path d="M62 -48C112 -56 156 -8 142 74C132 60 122 50 104 46C90 43 76 42 60 48C50 16 50 -22 62 -48Z" fill="#6b2f05"/><path d="M72 -36C106 -38 134 -6 134 34" fill="none" stroke="#ffdc70" stroke-width="7" stroke-linecap="round" opacity=".6"/></svg>
+      <div id="flags"></div>
+      <p id="tag" hidden></p>
+    </div>
+    <header class="head">
+      <h1 id="title"></h1>
+      <p id="status" aria-live="polite"></p>
+      <p id="hint"></p>
+    </header>
+    <div class="time">
+      <div class="years">
+        <button id="play" class="cloth gold" type="button" aria-pressed="false">
+          <svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l15 9-15 9z" fill="currentColor"/></svg>
+          <svg class="stop" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5z" fill="currentColor"/></svg>
+          <span>Play the years</span>
+        </button>
+        <div class="eggs" id="eggs" role="group" aria-label="Years"></div>
+      </div>
+      <div class="extra">
+        <button id="demo" class="cloth dark" type="button">Play single commit</button>
+        <button id="private" class="cloth dark" type="button">Private work</button>
+        <button id="sound" class="cloth dark" type="button" aria-pressed="false">Sound is off</button>
+      </div>
+    </div>
+    <ul id="proof" aria-label="Projects of the chosen language"></ul>
+    <div class="perch" id="perch" role="group" aria-label="Languages"><canvas id="wood" aria-hidden="true"></canvas></div>
+    <section id="panel" aria-label="Details" hidden></section>
+  </section>
+  <section class="all" aria-labelledby="all">
+    <h2 id="all">All projects</h2>
+    <p id="sum"></p>
+    <div id="list"></div>
+  </section>
+</main>
+<footer id="footer"></footer>
+<script src="data.js"></script>
+<script src="about.js"></script>
+<script src="gitlife.js"></script>
+<script>
+{
+  /* ================================ who is who ================================ */
+  // Every language is a parrot species. The same colours paint the small birds in the sky and the big ones on the perch.
+  const SPECIES = {
+    TypeScript: { body: '#1c5fe6', wing: '#0e3bb8', flight: '#27c4ff', belly: '#ffe169', tail: '#0b2f9c', beak: '#2a0a22', face: '#fff6e6', head: 'macaw' },
+    Dart: { body: '#0fb3a4', wing: '#077a78', flight: '#0b4a63', belly: '#a7f3d8', tail: '#077a78', beak: '#fff1cf', face: '#0fb3a4', head: 'ring' },
+    Python: { body: '#3fae35', wing: '#1f7f2f', flight: '#0d4f3a', belly: '#c9ee5a', tail: '#146b34', beak: '#e3123f', face: '#3fae35', head: 'ring' },
+    JavaScript: { body: '#c3ea2b', wing: '#5c9a12', flight: '#2f5d10', belly: '#f4ffb3', tail: '#3f7d12', beak: '#5b3a1a', face: '#f4ffb3', head: 'cheek' },
+    Java: { body: '#ff5da2', wing: '#a9a3c4', flight: '#6c6694', belly: '#ffc0d9', tail: '#8d87b1', beak: '#fff1cf', face: '#ffc0d9', head: 'tuft' },
+    'C++': { body: '#7b3bea', wing: '#5220b8', flight: '#2f0f7d', belly: '#c9a5ff', tail: '#5220b8', beak: '#1c0a2e', face: '#ffd84a', head: 'eyering' },
+    AutoHotkey: { body: '#8fe8c4', wing: '#3fb893', flight: '#1c6b66', belly: '#e6fff2', tail: '#3fb893', beak: '#ff9d2e', face: '#ff9d2e', head: 'cheek' },
+    Rust: { body: '#33172f', wing: '#1f0c1f', flight: '#4a2744', belly: '#5a3350', tail: '#e3123f', beak: '#a59aa8', face: '#e3123f', head: 'crest' },
+    Go: { body: '#7fdcff', wing: '#3aa9e0', flight: '#1c5e9e', belly: '#ffffff', tail: '#3aa9e0', beak: '#46506e', face: '#ffffff', head: 'cheek' },
+    Kotlin: { body: '#c9a1ff', wing: '#8d5be0', flight: '#ff7ac0', belly: '#f1e2ff', tail: '#8d5be0', beak: '#fff1cf', face: '#f1e2ff', head: 'tuft' },
+    HTML: { body: '#a80f2c', wing: '#1f4fc2', flight: '#12307d', belly: '#d92a45', tail: '#1f4fc2', beak: '#ffb02e', face: '#a80f2c', head: 'cap' },
+    Other: { body: '#a7aec2', wing: '#7a8199', flight: '#4a4f66', belly: '#d9deea', tail: '#d3122f', beak: '#22182c', face: '#f3f5fb', head: 'macaw' },
+  };
+  const SPARE = [
+    { body: '#12386b', wing: '#0b2347', flight: '#ff9f43', belly: '#8fc1ff', tail: '#0b2347', beak: '#fff1cf', face: '#ff9f43', head: 'crest' },
+    { body: '#5d6b1c', wing: '#3d480d', flight: '#ff8fc0', belly: '#cbd86a', tail: '#3d480d', beak: '#2a0a22', face: '#ff8fc0', head: 'eyering' },
+    { body: '#e9d7ff', wing: '#0fb3a4', flight: '#07605e', belly: '#ffffff', tail: '#0fb3a4', beak: '#46506e', face: '#ffffff', head: 'crest' },
+  ];
+  const GOLD = { body: '#ffc629', wing: '#f09a0b', flight: '#b25c05', belly: '#fff0a6', tail: '#d67d06', beak: '#6b2f05', face: '#fff0a6', head: 'crest' };
+  const WHITE = { body: '#fff3dd', wing: '#f3dcc0', flight: '#cfae9d', belly: '#ffffff', tail: '#f3dcc0', beak: '#46303f', face: '#ffffff', head: 'crest' };
+  const HAWK = { body: '#4a1c2a', wing: '#3a1224', flight: '#1f0818', belly: '#ffd9a0', tail: '#5e2a2c', beak: '#ffb02e', face: '#6b2f33', head: 'cap' };
+  const species = (lang) => G.pick(SPECIES, lang, SPARE);
+  const rows = [GOLD, WHITE, HAWK, ...G.langs.map((l) => species(l.name))]; // palette rows for the graphics chip
+  const rowOf = (lang) => 3 + G.langs.findIndex((l) => l.name === lang);
+
+  /* one bird for each contribution. kind: a project number, or one of the two below */
+  const PRIVATE = -1,
+    OTHER = -2;
+  const birds = []; // { year, kind }
+  for (const y of G.years) {
+    let left = D.years[y] - D.priv[y];
+    G.projects.forEach((p, i) => {
+      const n = Object.entries(p.by).reduce((a, [d, c]) => a + (+d.slice(0, 4) === y ? c : 0), 0);
+      for (let k = 0; k < Math.min(n, left); k++) birds.push({ year: y, kind: i });
+      left = Math.max(0, left - n);
+    });
+    for (let k = 0; k < left; k++) birds.push({ year: y, kind: OTHER });
+    for (let k = 0; k < D.priv[y]; k++) birds.push({ year: y, kind: PRIVATE });
+  }
+  const N = birds.length;
+  const MAX = N + 2; // two seats more: the bird of the "single commit" and the hawk
+  /* ================================ the body of a bird ================================ */
+  // One bird is built here from polygons, in two poses: flying (a) and sitting (b). The graphics chip mixes the poses and beats the wings.
+  // Forward is +x, up is +y, the right wing is +z. Colours are places in the palette: 0 body, 1 wing, 2 flight feathers, 3 belly, 4 tail, 5 beak, 6 face, 7 eye.
+  const FLOATS = 18;
+  function buildBird({ rings, sides, feathers, fan = false, eye = false }) {
+    const verts = [],
+      index = [];
+    const vertex = (v) => {
+      verts.push(...v.a, ...(v.b || v.a), ...v.n, ...(v.m || v.n), v.span || 0, v.side || 0, v.c1, v.c2 ?? v.c1, v.mix || 0, v.line || 0);
+      return verts.length / FLOATS - 1;
+    };
+    const NECK = 0.2,
+      BOW = -1.05; // sitting birds look ahead: the head turns down round the neck
+    const bow = ([x, y, z]) => {
+      const t = Math.min(1, Math.max(0, (x - NECK) / 0.16)) * BOW,
+        dx = x - NECK,
+        c = Math.cos(t),
+        s = Math.sin(t);
+      return x < NECK ? [x, y, z] : [NECK + dx * c - y * s, dx * s + y * c, z];
+    };
+
+    // body and head: rings of points along the back
+    const spine = [
+      [-0.5, 0.02, 0.03],
+      [-0.34, 0.01, 0.12],
+      [-0.12, -0.03, 0.2],
+      [0.1, -0.03, 0.215],
+      [0.26, 0.02, 0.175],
+      [0.36, 0.06, 0.168],
+      [0.47, 0.07, 0.16],
+      [0.565, 0.05, 0.11],
+      [0.6, 0.03, 0.04],
+    ];
+    const keep = rings === spine.length ? spine : [spine[0], spine[2], spine[4], spine[6], spine[8]];
+    const start = [];
+    for (const [x, y, r] of keep) {
+      const row = [];
+      for (let k = 0; k < sides; k++) {
+        const a = (k / sides) * Math.PI * 2,
+          ny = Math.cos(a),
+          nz = Math.sin(a);
+        const p = [x, y + ny * r, nz * r * 0.92],
+          n = [0.12 * Math.sign(x - 0.1), ny, nz];
+        const face = x > 0.4 && ny < 0.75;
+        row.push(vertex({ a: p, b: bow(p), n, c1: face ? 6 : x > 0.3 ? 0 : ny < -0.25 ? 3 : 0 }));
+      }
+      start.push(row);
+    }
+    for (let i = 1; i < start.length; i++)
+      for (let k = 0; k < sides; k++) {
+        const l = (k + 1) % sides;
+        index.push(start[i - 1][k], start[i][k], start[i][l], start[i - 1][k], start[i][l], start[i - 1][l]);
+      }
+
+    // the hooked beak
+    const beak = [
+      [0.55, 0.12, 0],
+      [0.55, 0.0, 0.07],
+      [0.55, 0.0, -0.07],
+      [0.68, 0.06, 0],
+      [0.7, -0.09, 0],
+      [0.56, -0.05, 0],
+    ].map((p) => vertex({ a: p, b: bow(p), n: [0.4, 0.7, p[2] * 6], c1: 5 }));
+    for (const [a, b, c] of [
+      [0, 1, 3],
+      [0, 3, 2],
+      [1, 4, 3],
+      [2, 3, 4],
+      [1, 5, 4],
+      [2, 4, 5],
+    ])
+      index.push(beak[a], beak[b], beak[c]);
+
+    if (eye)
+      for (const s of [1, -1])
+        for (const [r, c, off] of [
+          [0.054, 3, 0.14],
+          [0.037, 7, 0.152],
+          [0.012, 3, 0.16],
+        ]) {
+          const cx = 0.47 + (r < 0.02 ? 0.012 : 0),
+            cy = 0.1 + (r < 0.02 ? 0.014 : 0);
+          const ring = [...Array(8)].map((_, k) => {
+            const p = [cx + Math.cos(k * 0.785) * r, cy + Math.sin(k * 0.785) * r, s * off];
+            return vertex({ a: p, b: bow(p), n: [0, 0.5, s], c1: c });
+          });
+          for (let k = 1; k < 7; k++) index.push(ring[0], ring[k], ring[k + 1]);
+        }
+
+    // a feather: a long leaf with a soft point, from its root to its tip
+    const feather = ({ root, tip, wide, lift = 0, c1, c2, place, side = 0 }) => {
+      const dx = tip[0] - root[0],
+        dz = tip[1] - root[1],
+        l = Math.hypot(dx, dz),
+        nx = (-dz / l) * wide,
+        nz = (dx / l) * wide;
+      const at = (t, s, mix) => {
+        const x = root[0] + dx * t + nx * s,
+          z = root[1] + dz * t + nz * s;
+        return vertex({ ...place(x, z, lift), side, c1, c2, mix, line: s });
+      };
+      const q = [at(0, -0.6, 0), at(0, 0.6, 0), at(0.55, -1, 0.55), at(0.55, 1, 0.55), at(0.88, -0.7, 0.9), at(0.88, 0.7, 0.9), at(1, 0, 1)];
+      index.push(q[0], q[1], q[3], q[0], q[3], q[2], q[2], q[3], q[5], q[2], q[5], q[4], q[4], q[5], q[6]);
+    };
+
+    // tail
+    const tailPlace = (x, z, lift) => ({ a: [x, 0.02 + lift, z], b: [x, 0.02 + lift, z * 0.55], n: [0, 1, z] });
+    const tails = fan ? [-0.42, -0.21, 0, 0.21, 0.42] : feathers ? [-0.2, 0.2, -0.1, 0.1, 0] : [0];
+    tails.forEach((s, k) =>
+      feather({
+        root: [-0.36, s * 0.16],
+        tip: fan ? [-1.05 + Math.abs(s) * 0.3, s] : [feathers ? -1.42 + Math.abs(s) * 1.7 : -1.18, s * 0.9],
+        wide: feathers ? 0.06 : 0.13,
+        lift: k * 0.009,
+        c1: 4,
+        c2: fan ? 3 : 2,
+        place: tailPlace,
+      }),
+    );
+
+    // wings: a covered arm in front, long feathers behind. x along the bird, l along the wing
+    const wingPlace = (side) => (x, l, lift) => ({
+      a: [x, 0.09 + lift, l],
+      b: [0.26 - l * 0.86 + (x - 0.1) * 0.2, 0.13 + (x - 0.1) * 0.42 - l * 0.03, side * (0.2 - l * l * 0.09 + lift * 0.5)],
+      n: [0.1, 1, 0],
+      m: [0.1, 0.35, side],
+      span: l,
+    });
+    for (const side of [1, -1]) {
+      const place = wingPlace(side);
+      const patch = (outline, c1, c2, lift) => {
+        const q = outline.map(([x, l, mix]) => vertex({ ...place(x, l, lift), side, c1, c2, mix }));
+        for (let k = 1; k < q.length - 1; k++) index.push(q[0], q[k], q[k + 1]);
+      };
+      if (feathers) {
+        for (let k = 0; k < 5; k++) {
+          const l = 0.14 + k * 0.1;
+          feather({ root: [0.05, l], tip: [-0.34 + k * 0.012, l + 0.02 + k * 0.012], wide: 0.075, lift: k * 0.007, c1: 1, c2: 2, place, side });
+        }
+        for (let k = 0; k < 7; k++) {
+          const t = k / 6,
+            a = 1.62 - t * 1.36,
+            len = 0.5 + 0.17 * Math.sin(t * 2.6);
+          feather({
+            root: [0.06 + t * 0.12, 0.6 + t * 0.1],
+            tip: [0.06 + t * 0.12 - Math.sin(a) * len, 0.6 + t * 0.1 + Math.cos(a) * len + t * 0.1],
+            wide: 0.062,
+            lift: 0.04 + k * 0.008,
+            c1: 2,
+            c2: k > 3 ? 2 : 1,
+            place,
+            side,
+          });
+        }
+        for (let k = 0; k < 6; k++) {
+          const l = 0.16 + k * 0.1;
+          feather({ root: [0.14, l], tip: [-0.13 + k * 0.012, l + 0.015], wide: 0.066, lift: 0.1 + k * 0.004, c1: 1, c2: 0, place, side });
+        }
+        patch(
+          [
+            [0.21, 0.08, 0],
+            [0.27, 0.3, 0],
+            [0.28, 0.56, 0],
+            [0.2, 0.8, 0],
+            [0.06, 0.78, 0.4],
+            [0.0, 0.56, 0.5],
+            [-0.02, 0.3, 0.5],
+            [-0.02, 0.08, 0.5],
+          ],
+          0,
+          1,
+          0.135,
+        );
+      } else {
+        patch(
+          [
+            [0.24, 0.08, 0],
+            [0.33, 0.54, 0],
+            [0.02, 0.6, 0],
+            [-0.04, 0.08, 0],
+          ],
+          0,
+          1,
+          0.01,
+        );
+        patch(
+          [
+            [0.33, 0.54, 0],
+            [0.14, 1.12, 0],
+            [-0.08, 1.0, 0],
+            [0.02, 0.6, 0],
+          ],
+          1,
+          2,
+          0.01,
+        );
+        patch(
+          [
+            [-0.04, 0.08, 1],
+            [0.02, 0.6, 1],
+            [-0.42, 0.64, 1],
+            [-0.4, 0.1, 1],
+          ],
+          1,
+          2,
+          0,
+        );
+        patch(
+          [
+            [0.02, 0.6, 1],
+            [-0.08, 1.0, 1],
+            [-0.36, 0.86, 1],
+            [-0.42, 0.64, 1],
+          ],
+          1,
+          2,
+          0,
+        );
+      }
+    }
+    return { verts: new Float32Array(verts), index: new Uint16Array(index) };
+  }
+  const FAR = buildBird({ rings: 5, sides: 5, feathers: false });
+  const NEAR = buildBird({ rings: 9, sides: 10, feathers: true, eye: true });
+  const RAPTOR = buildBird({ rings: 9, sides: 10, feathers: true, eye: true, fan: true });
+  /* ================================ drawing the birds ================================ */
+  const flock = document.querySelector('#flock');
+  const gl = flock.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'high-performance' });
+  const SEAT = 12; // numbers for each bird on the chip: place, direction, roll, beat, how far, size, palette row, sitting
+  const seats = { far: new Float32Array(MAX * SEAT), near: new Float32Array(MAX * SEAT), hawk: new Float32Array(SEAT) };
+
+  const BIRD_VS = `#version 300 es
+    precision highp float;
+    layout(location=0) in vec3 a; layout(location=1) in vec3 b; layout(location=2) in vec3 na; layout(location=3) in vec3 nb;
+    layout(location=4) in vec2 wing; layout(location=5) in vec4 paint;
+    layout(location=6) in vec3 place; layout(location=7) in vec3 ahead; layout(location=8) in vec4 move; layout(location=9) in vec2 kind;
+    uniform vec3 view; uniform vec3 sun; uniform sampler2D colours;
+    out vec3 tint; out vec4 lit; out vec2 line;
+    void main() {
+      float fold = kind.y, amp = move.z * (1.0 - fold), beat = move.y;
+      vec3 p = a, n = na;
+      if (wing.y != 0.0) {                                    // the wing bends at the wrist, the hand follows a little later
+        float l = a.z, j = 0.5, t1 = amp * sin(beat) + 0.16, t2 = t1 + amp * 0.8 * sin(beat - 1.1) - 0.1;
+        float arm = min(l, j), hand = max(l - j, 0.0);
+        p.z = cos(t1) * arm + cos(t2) * hand; p.y = 0.05 + sin(t1) * arm + sin(t2) * hand + (a.y - 0.05);
+        p.x -= hand * 0.35 * amp * max(0.0, cos(beat));
+        float t = l > j ? t2 : t1; n = vec3(0.12, cos(t), -sin(t)); p.z *= wing.y; n.z *= wing.y;
+      }
+      p = mix(p, b, fold); n = normalize(mix(n, nb, fold));
+      vec3 f = normalize(ahead), over = normalize(mix(vec3(0.0, 0.8, 0.6), vec3(0.0, 1.0, 0.0), fold));
+      vec3 r = normalize(cross(f, over)), u = cross(r, f);
+      float cr = cos(move.x), sr = sin(move.x); vec3 r2 = r * cr + u * sr, u2 = u * cr - r * sr;
+      vec3 at = place + (f * p.x + u2 * p.y + r2 * p.z) * move.w;
+      vec3 normal = f * n.x + u2 * n.y + r2 * n.z;
+      float under = 0.0; if (wing.y != 0.0 && dot(normal, vec3(-at.xy, view.z - at.z)) < 0.0) { normal = -normal; under = 1.0; }
+      vec3 h = normalize(sun + vec3(0.0, 0.0, 1.0));
+      lit = vec4(dot(normal, sun), pow(max(dot(normal, h), 0.0), 18.0), under, clamp(-at.z / view.z * 0.36, 0.0, 0.62));
+      int row = int(kind.x + 0.5); vec3 c1 = texelFetch(colours, ivec2(int(paint.x + 0.5), row), 0).rgb, c2 = texelFetch(colours, ivec2(int(paint.y + 0.5), row), 0).rgb;
+      tint = mix(c1, c2, paint.z); line = vec2(paint.w, smoothstep(13.0, 42.0, move.w * view.z / (view.z - place.z)));
+      float w = view.z - at.z; gl_Position = vec4(at.x * view.z / view.x, at.y * view.z / view.y, w * 1.04 - view.z * 0.5, w);
+      lit.w += kind.x < 0.5 ? 10.0 : 0.0;                     // gold shines
+    }`;
+  const BIRD_FS = `#version 300 es
+    precision mediump float; in vec3 tint; in vec4 lit; in vec2 line; out vec4 colour;
+    void main() {
+      float gold = step(5.0, lit.w), haze = lit.w - gold * 10.0;
+      float tone = smoothstep(-0.55, -0.35, lit.x) * 0.36 + smoothstep(-0.05, 0.12, lit.x) * 0.36 + smoothstep(0.45, 0.62, lit.x) * 0.28; // three flat tones, like poster paint
+      vec3 shade = tint * mix(vec3(0.5, 0.33, 0.52), vec3(0.8, 0.44, 0.2), gold), light = tint * 1.04 + vec3(0.05, 0.03, 0.0);
+      vec3 c = mix(shade, light, tone) * (1.0 - lit.z * 0.2);
+      c = mix(c, vec3(1.0, 0.95, 0.72), clamp(lit.y * (0.16 + gold * 0.75), 0.0, 1.0));
+      float shaft = smoothstep(0.12, 0.0, abs(line.x)) * 0.16 + smoothstep(0.7, 0.98, abs(line.x)) * 0.3; // the quill and the edge of each feather
+      c *= 1.0 - shaft * line.y;
+      c = mix(c, vec3(0.93, 0.36, 0.17), haze);
+      colour = vec4(c, 1.0);
+    }`;
+  const TREE_VS = `#version 300 es
+    precision highp float; layout(location=0) in vec2 q; uniform vec4 box; uniform vec2 screen; uniform vec4 bend; uniform float soft; out vec2 uv;
+    void main() { uv = q; vec2 p = box.xy + q * box.zw; float free = 1.0 - q.x;                 // free = how far from the trunk
+      p.y += free * free * (bend.x * smoothstep(bend.y - soft, bend.y, q.y) * (1.0 - smoothstep(bend.z, bend.z + soft, q.y)) + bend.w);
+      gl_Position = vec4(p.x / screen.x * 2.0 - 1.0, 1.0 - p.y / screen.y * 2.0, 0.0, 1.0); }`;
+  const TREE_FS = `#version 300 es
+    precision mediump float; in vec2 uv; uniform sampler2D wood; out vec4 colour; void main() { colour = texture(wood, uv); }`;
+
+  const chip = {};
+  function setUpChip() {
+    const program = (vs, fs) => {
+      const p = gl.createProgram();
+      for (const [kind, text] of [
+        [gl.VERTEX_SHADER, vs],
+        [gl.FRAGMENT_SHADER, fs],
+      ]) {
+        const s = gl.createShader(kind);
+        gl.shaderSource(s, text);
+        gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s));
+        gl.attachShader(p, s);
+      }
+      gl.linkProgram(p);
+      return p;
+    };
+    const mesh = ({ verts, index }, room) => {
+      const vao = gl.createVertexArray(),
+        buffer = gl.createBuffer();
+      gl.bindVertexArray(vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, verts, gl.STATIC_DRAW);
+      let from = 0;
+      [3, 3, 3, 3, 2, 4].forEach((size, i) => {
+        gl.enableVertexAttribArray(i);
+        gl.vertexAttribPointer(i, size, gl.FLOAT, false, FLOATS * 4, from * 4);
+        from += size;
+      });
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, index, gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(gl.ARRAY_BUFFER, room * SEAT * 4, gl.DYNAMIC_DRAW);
+      from = 0;
+      [3, 3, 4, 2].forEach((size, k) => {
+        gl.enableVertexAttribArray(6 + k);
+        gl.vertexAttribPointer(6 + k, size, gl.FLOAT, false, SEAT * 4, from * 4);
+        gl.vertexAttribDivisor(6 + k, 1);
+        from += size;
+      });
+      gl.bindVertexArray(null);
+      return { vao, buffer, count: index.length };
+    };
+    chip.bird = program(BIRD_VS, BIRD_FS);
+    chip.tree = program(TREE_VS, TREE_FS);
+    chip.at = Object.fromEntries(['view', 'sun', 'colours'].map((n) => [n, gl.getUniformLocation(chip.bird, n)]));
+    chip.treeAt = Object.fromEntries(['box', 'screen', 'bend', 'soft', 'wood'].map((n) => [n, gl.getUniformLocation(chip.tree, n)]));
+    chip.far = mesh(FAR, MAX);
+    chip.near = mesh(NEAR, MAX);
+    chip.hawk = mesh(RAPTOR, 1);
+    // the palette as a small picture: one row for each species
+    const rgb = (hex) => [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16));
+    const pixels = new Uint8Array(rows.flatMap((s) => [s.body, s.wing, s.flight, s.belly, s.tail, s.beak, s.face, '#160510'].flatMap((c) => [...rgb(c), 255])));
+    chip.colours = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, chip.colours);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 8, rows.length, 0, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    // the tree is one painted sheet on a grid that can bend
+    const grid = [],
+      COLS = 24,
+      ROWS = 40;
+    for (let y = 0; y < ROWS; y++)
+      for (let x = 0; x < COLS; x++)
+        for (const [i, j] of [
+          [0, 0],
+          [1, 0],
+          [0, 1],
+          [0, 1],
+          [1, 0],
+          [1, 1],
+        ])
+          grid.push((x + i) / COLS, (y + j) / ROWS);
+    chip.sheet = gl.createVertexArray();
+    gl.bindVertexArray(chip.sheet);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(grid), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.bindVertexArray(null);
+    chip.sheetCount = grid.length / 2;
+    chip.wood = gl.createTexture();
+  }
+  /* ================================ the evening ================================ */
+  const TAU = Math.PI * 2,
+    clamp = (v, a, b) => Math.min(b, Math.max(a, v)),
+    mix = (a, b, t) => a + (b - a) * t;
+  const back = document.querySelector('#back');
+  const scene = { w: 0, h: 0, f: 1000, sunX: 0, sunY: 0, sunR: 0 }; // f = distance of the eye
+
+  // dry brush: long soft streaks and grains, painted once and laid over everything
+  function brushTile() {
+    const c = G.el('canvas', { width: 512, height: 512 }),
+      x = c.getContext('2d'),
+      r = G.random('brush');
+    for (let i = 0; i < 900; i++) {
+      const dark = r() < 0.5;
+      x.fillStyle = `rgb(${dark ? '60 0 30' : '255 226 160'} / ${0.02 + r() * 0.05})`;
+      const w = 60 + r() * 320,
+        y = r() * 512,
+        px = r() * 512;
+      for (const o of [0, -512]) x.fillRect(px + o, y, w, 0.6 + r() * 2.4);
+    }
+    for (let i = 0; i < 5200; i++) {
+      x.fillStyle = `rgb(${r() < 0.5 ? '60 0 30' : '255 226 160'} / ${0.05 + r() * 0.12})`;
+      x.fillRect(r() * 512, r() * 512, 1 + r() * 1.4, 1);
+    }
+    return c;
+  }
+  const brush = brushTile();
+
+  // a paper-cut outline: a circle whose edge is not quite true
+  function wobbly(x, cx, cy, r, seed, amount = 0.012) {
+    const rnd = G.random(seed),
+      a = [rnd() * TAU, rnd() * TAU, rnd() * TAU];
+    x.beginPath();
+    for (let i = 0; i <= 90; i++) {
+      const t = (i / 90) * TAU,
+        q = r * (1 + amount * (Math.sin(t * 3 + a[0]) + 0.6 * Math.sin(t * 7 + a[1]) + 0.35 * Math.sin(t * 13 + a[2])));
+      x.lineTo(cx + Math.cos(t) * q, cy + Math.sin(t) * q);
+    }
+    x.closePath();
+  }
+
+  // one long evening cloud: heaps of round puffs on a flat floor, lit from the sun underneath
+  function cloud(x, cx, cy, len, tall, seed, [dark, mid, light]) {
+    const rnd = G.random(seed),
+      puffs = [],
+      peak = 0.25 + rnd() * 0.5;
+    for (let t = 0.03; t < 0.97; ) {
+      const hill = Math.min(t / peak, (1 - t) / (1 - peak)) ** 0.75,
+        r = tall * (0.16 + hill * (0.42 + rnd() * 0.42));
+      puffs.push([cx + (t - 0.5) * len, cy - r * 0.35, r]);
+      t += (r * (0.75 + rnd() * 0.75)) / len;
+    }
+    const heap = (dy, grow) => {
+      x.beginPath();
+      for (const [a, b, r] of puffs) {
+        x.moveTo(a + r * grow, b + dy * r);
+        x.arc(a, b + dy * r, r * grow, 0, TAU);
+      }
+      x.fill();
+    };
+    const [first, last] = [puffs[0], puffs.at(-1)],
+      x0 = first[0] - first[2] * 1.1,
+      x1 = last[0] + last[2] * 1.1;
+    x.save();
+    x.beginPath();
+    x.moveTo(x0, cy - tall * 3);
+    x.lineTo(x1, cy - tall * 3);
+    x.lineTo(x1, cy - first[2] * 0.2);
+    x.bezierCurveTo(mix(x0, x1, 0.7), cy + tall * 0.13, mix(x0, x1, 0.3), cy + tall * 0.09, x0, cy - first[2] * 0.2);
+    x.clip(); // the floor hangs a little
+    x.fillStyle = dark;
+    heap(0, 1);
+    x.beginPath();
+    for (const [a, b, r] of puffs) {
+      x.moveTo(a + r, b);
+      x.arc(a, b, r, 0, TAU);
+    }
+    x.clip();
+    x.fillStyle = mid;
+    heap(0.42, 0.92);
+    x.fillStyle = light;
+    heap(0.86, 0.84);
+    x.restore();
+  }
+
+  const ridge = (x, w, h, base, seed, waves, fill) => {
+    const r = G.random(seed),
+      p = [r() * 9, r() * 9, r() * 9];
+    const y = (px) => base - waves * (Math.sin((px / w) * 5.2 + p[0]) * 0.6 + Math.sin((px / w) * 11 + p[1]) * 0.28 + Math.sin((px / w) * 29 + p[2]) * 0.08);
+    x.beginPath();
+    x.moveTo(0, h);
+    for (let px = 0; px <= w + 8; px += 8) x.lineTo(px, y(px));
+    x.lineTo(w, h);
+    x.closePath();
+    x.fillStyle = fill;
+    x.fill();
+    return y;
+  };
+
+  function palm(x, px, py, s, lean, fill, glow) {
+    const tx = px + lean * s,
+      ty = py - s;
+    for (const [c, off] of [
+      [fill, 0],
+      [glow, -s * 0.012],
+    ]) {
+      x.strokeStyle = c;
+      x.lineWidth = off ? s * 0.012 : s * 0.045;
+      x.lineCap = 'round';
+      x.beginPath();
+      x.moveTo(px + off, py);
+      x.quadraticCurveTo(px + lean * s * 0.2 + off, py - s * 0.6, tx + off, ty);
+      x.stroke();
+    }
+    for (let k = 0; k < 9; k++) {
+      const a = -Math.PI * 0.5 + (k - 4) * 0.52,
+        l = s * (0.42 + 0.06 * ((k * 7) % 3)),
+        ex = tx + Math.cos(a) * l,
+        ey = ty + Math.sin(a) * l * 0.55 + s * 0.12,
+        mx = tx + Math.cos(a) * l * 0.55,
+        my = ty + Math.sin(a) * l * 0.6 - s * 0.1;
+      x.fillStyle = fill;
+      x.beginPath();
+      x.moveTo(tx, ty);
+      x.quadraticCurveTo(mx, my - s * 0.02, ex, ey);
+      x.quadraticCurveTo(mx, my + s * 0.13, tx, ty + s * 0.02);
+      x.fill();
+      if (Math.cos(a) < 0.3) {
+        x.strokeStyle = glow;
+        x.lineWidth = s * 0.012;
+        x.beginPath();
+        x.moveTo(tx, ty);
+        x.quadraticCurveTo(mx, my - s * 0.02, ex, ey);
+        x.stroke();
+      }
+    }
+  }
+
+  function crown(x, px, py, s, seed, fill, glow) {
+    // a round wild fig tree
+    const r = G.random(seed);
+    x.fillStyle = fill;
+    x.fillRect(px - s * 0.035, py - s * 0.45, s * 0.07, s * 0.5);
+    const lumps = [...Array(9)].map(() => [px + (r() - 0.5) * s * 0.95, py - s * (0.5 + r() * 0.34), s * (0.16 + r() * 0.13)]);
+    for (const [a, b, q] of lumps) {
+      x.fillStyle = fill;
+      wobbly(x, a, b, q, seed + a, 0.04);
+      x.fill();
+    }
+    for (const [a, b, q] of lumps) {
+      x.strokeStyle = glow;
+      x.lineWidth = Math.max(1, s * 0.014);
+      x.beginPath();
+      x.arc(a, b, q * 0.86, Math.PI * 0.95, Math.PI * 1.45);
+      x.stroke();
+    }
+  }
+
+  // the title stands on a heavy dark cloud
+  function bank(x) {
+    const { x: hx, y: hy, w: hw, h: hh } = scene.head,
+      size = clamp(scene.w * 0.028, 18, 46),
+      wide = hx + hw + size * 2.4,
+      tall = hy + hh + size * 2,
+      r = G.random('bank'),
+      puffs = [];
+    let q = size,
+      lx = wide,
+      ly = -size * 2;
+    const puff = (px, py) => {
+      if (Math.hypot(px - lx, py - ly) < q * 1.1) return;
+      q = size * (0.75 + r() * 1.15);
+      lx = px;
+      ly = py;
+      puffs.push([px - q * 0.9, py - q * 0.9, q]);
+    };
+    for (let i = 0; i <= 300; i++) {
+      const a = ((i / 300) * TAU) / 4;
+      puff(wide * Math.cos(a) ** 0.5, tall * Math.sin(a) ** 0.5);
+    }
+    for (let px = lx; px > -size * 3; px -= 4) puff(px, tall);
+    const heap = (dx, dy, grow, fill) => {
+      x.fillStyle = fill;
+      x.beginPath();
+      x.moveTo(-60, -60);
+      x.lineTo(wide, -60);
+      for (const [a, b] of puffs) x.lineTo(a + dx, b + dy);
+      x.lineTo(-60, tall);
+      x.fill();
+      x.beginPath();
+      for (const [a, b, q] of puffs) {
+        x.moveTo(a + dx + q * grow, b + dy);
+        x.arc(a + dx, b + dy, q * grow, 0, TAU);
+      }
+      x.fill();
+    };
+    heap(3, 7, 1, '#ff8a3f');
+    heap(1, 1, 1, '#c22a18');
+    heap(-size * 0.2, -size * 0.3, 0.96, '#9a150f');
+    heap(-size * 0.55, -size * 0.75, 0.94, '#7d0c12');
+  }
+
+  function paintBack() {
+    const { w, h, sunX, sunY, sunR, ground } = scene,
+      px = Math.min(2, Math.max(1, devicePixelRatio || 1));
+    back.width = Math.round(w * px);
+    back.height = Math.round(h * px);
+    const x = back.getContext('2d');
+    x.setTransform(px, 0, 0, px, 0, 0);
+    // sky: rings of flat paint round the sun, the deep red ones outside
+    x.fillStyle = '#a81710';
+    x.fillRect(0, 0, w, h);
+    const rings = [
+      [9.2, '#b51c11'],
+      [7.6, '#c12313'],
+      [6.2, '#cd2b16'],
+      [5, '#d93519'],
+      [3.95, '#e4431d'],
+      [3.05, '#ee5522'],
+      [2.35, '#f66a29'],
+      [1.82, '#fc8434'],
+      [1.42, '#ffa244'],
+    ];
+    rings.forEach(([r, c], i) => {
+      wobbly(x, sunX, sunY, sunR * r, 'ring' + i, 0.009);
+      x.fillStyle = c;
+      x.fill();
+    });
+    const u = Math.min(w, h * 2.1);
+    // clouds, far to near
+    const sky = [
+      [0.1, 0.2, 0.42, 0.045, ['#971413', '#b01b14', '#c62716']],
+      [0.47, 0.09, 0.5, 0.04, ['#9c1514', '#b41d14', '#cb2a17']],
+      [0.86, 0.23, 0.46, 0.06, ['#a01616', '#bb2116', '#d6351b']],
+      [0.62, 0.37, 0.34, 0.035, ['#c42a18', '#de431d', '#f6682b']],
+      [0.12, 0.47, 0.36, 0.045, ['#bf2618', '#dc421f', '#fb7a33']],
+      [0.93, 0.5, 0.4, 0.05, ['#b22018', '#cf341b', '#ee5a26']],
+      [0.5, 0.56, 0.26, 0.022, ['#e04a22', '#fa7a35', '#ffb75c']],
+    ];
+    sky.forEach(([cx, cy, len, tall, c], i) => cloud(x, cx * w, cy * h, len * u, tall * u, 'cloud' + i, c));
+    // the sun and two thin clouds in front of it
+    wobbly(x, sunX, sunY, sunR, 'sun', 0.006);
+    x.fillStyle = '#ffdc82';
+    x.fill();
+    wobbly(x, sunX - sunR * 0.05, sunY - sunR * 0.05, sunR * 0.84, 'sun2', 0.008);
+    x.fillStyle = '#ffeaa9';
+    x.fill();
+    cloud(x, sunX + sunR * 0.55, sunY + sunR * 0.12, sunR * 2.1, sunR * 0.17, 'sash', ['#ee5a2a', '#ff8a3f', '#ffc069']);
+    cloud(x, sunX - sunR * 0.8, sunY + sunR * 0.42, sunR * 1.7, sunR * 0.13, 'sash2', ['#e04a26', '#fa7a38', '#ffb45e']);
+    bank(x);
+    // the land
+    const y0 = ground;
+    ridge(x, w, h, y0 - h * 0.035, 'hill-a', h * 0.05, '#c92d2a');
+    const y1 = ridge(x, w, h, y0, 'hill-b', h * 0.042, '#9c1835');
+    x.save();
+    x.beginPath();
+    x.rect(0, y0 + h * 0.012, w, h * 0.05);
+    x.clip(); // a river that keeps the light
+    x.fillStyle = '#f0622b';
+    x.fillRect(0, 0, w, h);
+    const rr = G.random('river');
+    for (let i = 0; i < 70; i++) {
+      const d = rr() ** 1.6,
+        px0 = sunX + (rr() - 0.5) * w * 1.3 * d;
+      x.fillStyle = d < 0.32 ? '#ffe39a' : i % 2 ? '#c92f22' : '#ff9a45';
+      x.fillRect(px0, y0 + h * (0.014 + rr() * 0.044), (18 + rr() * 90) * (u / 1500), 1.5 + rr() * 2.5);
+    }
+    x.restore();
+    const y2 = ridge(x, w, h, y0 + h * 0.055, 'hill-c', h * 0.03, '#6d0f36');
+    const y3 = ridge(x, w, h, y0 + h * 0.12, 'hill-d', h * 0.03, '#460a2e');
+    const t = G.random('trees'),
+      s = h / 900;
+    for (let i = 0; i < 15; i++) {
+      const q = t() * w;
+      if (Math.abs(q - sunX) > sunR * 0.6) crown(x, q, y1(q) + 4, (30 + t() * 34) * s, 'far' + i, '#9c1835', '#ee6038');
+    }
+    for (const [q, g] of [
+      [0.045, 120],
+      [0.075, 90],
+      [0.27, 78],
+      [0.655, 104],
+      [0.68, 132],
+      [0.7, 88],
+      [0.955, 110],
+    ])
+      palm(x, q * w, y2(q * w) + 6, g * s, (t() - 0.5) * 0.5, '#6d0f36', '#ff7d3c');
+    for (let i = 0; i < 11; i++) {
+      const q = t() * w;
+      crown(x, q, y3(q) + 8, (52 + t() * 56) * s, 'near' + i, '#460a2e', '#d84a35');
+    }
+    x.globalCompositeOperation = 'overlay';
+    x.fillStyle = x.createPattern(brush, 'repeat');
+    x.fillRect(0, 0, w, h);
+    x.globalCompositeOperation = 'source-over';
+  }
+  /* ================================ the tree they land on ================================ */
+  // A bough is a curve from the trunk (t = 0, right) to its tip (t = 1, left). All places are parts of the sheet the tree is painted on.
+  const BOUGHS = [
+    { from: 0.2, tip: 0.11, len: 0.76, sag: 0.035, thick: 0.026 },
+    { from: 0.36, tip: 0.3, len: 0.95, sag: 0.02, thick: 0.034 },
+    { from: 0.54, tip: 0.5, len: 0.82, sag: 0.03, thick: 0.03 },
+    { from: 0.71, tip: 0.68, len: 0.97, sag: 0.02, thick: 0.037 },
+    { from: 0.88, tip: 0.87, len: 0.8, sag: 0.02, thick: 0.034 },
+  ];
+  const tree = { x: 0, y: 0, w: 900, h: 500, top: 0, span: 1, out: 1, push: 0, speed: 0, sway: 0, low: 0.64, high: 0.8, sheet: G.el('canvas') }; // out: 1 = only the tips look in from the right, 0 = all of it
+  const boughY = (b, t) => b.from + (b.tip - b.from) * t + b.sag * Math.sin(t * Math.PI) + 0.009 * Math.sin(t * 13 + b.from * 40);
+  const treeY = (y) => tree.top + y * tree.span; // from the boughs to the sheet
+  const boughThick = (b, t) => b.thick * (1 - t) ** 0.7 + 0.007 + 0.02 * Math.max(0, 1 - t * 12);
+  const bendAt = (x, y) => {
+    const free = 1 - x,
+      soft = 0.12 * tree.span,
+      up = clamp((y - treeY(tree.low) + soft) / soft, 0, 1),
+      down = clamp((y - treeY(tree.high)) / soft, 0, 1),
+      s = (v) => v * v * (3 - 2 * v);
+    return free * free * (tree.push * s(up) * (1 - s(down)) + tree.sway);
+  };
+
+  function leaf(x, px, py, a, s, [dark, light, vein]) {
+    x.save();
+    x.translate(px, py);
+    x.rotate(a);
+    x.fillStyle = dark;
+    x.beginPath();
+    x.moveTo(0, 0);
+    x.bezierCurveTo(s * 0.25, -s * 0.34, s * 0.7, -s * 0.3, s, 0);
+    x.bezierCurveTo(s * 0.7, s * 0.3, s * 0.25, s * 0.34, 0, 0);
+    x.fill();
+    x.fillStyle = light;
+    x.beginPath();
+    x.moveTo(0, 0);
+    x.bezierCurveTo(s * 0.25, -s * 0.34, s * 0.7, -s * 0.3, s, 0);
+    x.quadraticCurveTo(s * 0.5, -s * 0.06, 0, 0);
+    x.fill();
+    x.strokeStyle = vein;
+    x.lineWidth = Math.max(0.7, s * 0.03);
+    x.beginPath();
+    x.moveTo(-s * 0.16, 0);
+    x.lineTo(s * 0.9, 0);
+    x.stroke();
+    x.restore();
+  }
+  const LEAVES = [
+    ['#3c1230', '#7a1f38', '#d85a34'],
+    ['#2c0c2a', '#5b1834', '#b8432f'],
+    ['#51152f', '#a62f33', '#ff8b42'],
+    ['#23222f', '#47422f', '#c98a3a'],
+  ];
+
+  function bark(x, points, seed, grain = 1) {
+    // points = [x, y, half thickness]: wood with a lit upper edge
+    const r = G.random(seed),
+      top = points.map(([a, b, q]) => [a, b - q]),
+      low = points.map(([a, b, q]) => [a, b + q]).reverse();
+    const outline = () => {
+      x.beginPath();
+      [...top, ...low].forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b)));
+      x.closePath();
+    };
+    outline();
+    x.fillStyle = '#34102c';
+    x.fill();
+    x.save();
+    outline();
+    x.clip();
+    const line = (k, colour, width) => {
+      x.strokeStyle = colour;
+      x.lineWidth = width;
+      x.beginPath();
+      points.forEach(([a, b, q], i) => {
+        const y = b + q * k;
+        if (i) x.lineTo(a, y);
+        else x.moveTo(a, y);
+      });
+      x.stroke();
+    };
+    const thick = Math.max(...points.map((p) => p[2]));
+    line(-0.55, '#5b1a34', thick * 0.7);
+    line(-0.86, '#a83b30', thick * 0.34);
+    line(-1, '#ffa552', Math.max(1.4, thick * 0.13));
+    line(0.75, '#210819', thick * 0.6);
+    for (let i = 0; i < points.length * 5 * grain; i++) {
+      const n = Math.floor(r() * (points.length - 4)),
+        k = r() * 1.8 - 0.9;
+      x.strokeStyle = r() < 0.4 ? 'rgb(255 150 80 / .28)' : 'rgb(24 4 20 / .5)';
+      x.lineWidth = 0.8 + r();
+      x.beginPath();
+      for (let j = 0; j < 4; j++) {
+        const [a, b, q] = points[n + j];
+        if (j) x.lineTo(a, b + q * (k + j * 0.03));
+        else x.moveTo(a, b + q * k);
+      }
+      x.stroke();
+    }
+    x.restore();
+  }
+
+  function paintTree(px) {
+    const c = tree.sheet,
+      { w } = tree,
+      h = tree.h * tree.span;
+    c.width = Math.round(w * px);
+    c.height = Math.round(tree.h * px);
+    const x = c.getContext('2d');
+    x.setTransform(px, 0, 0, px, 0, tree.top * tree.h * px);
+    x.lineCap = 'round';
+    const r = G.random('leaves'),
+      size = clamp(h * 0.062, 15, 38);
+    const hang = (b, t, n, big = 1) => {
+      for (let i = 0; i < n; i++) {
+        const q = clamp(t + (r() - 0.5) * 0.05, 0, 1),
+          px0 = w - q * b.len * w * 0.985,
+          py = (boughY(b, q) + boughThick(b, q) * 0.3) * h;
+        leaf(x, px0, py, Math.PI * (0.28 + r() * 0.5), size * big * (0.75 + r() * 0.6), LEAVES[Math.floor(r() * LEAVES.length)]);
+      }
+    };
+    for (const b of BOUGHS) for (let k = 0; k < 9; k++) hang(b, 0.09 + k * 0.1 + r() * 0.06, 2 + Math.floor(r() * 4));
+    const from = -tree.top * tree.h,
+      to = from + tree.h; // the trunk, wider at the foot
+    x.save();
+    x.translate(w, 0);
+    x.rotate(Math.PI / 2);
+    bark(
+      x,
+      [...Array(60)].map((_, k) => {
+        const t = k / 59;
+        return [from + t * (to - from), 0, Math.min(w * 0.04, 46) * (0.8 + 0.12 * Math.sin(t * 9) + 1.6 * Math.max(0, t - 0.82))];
+      }),
+      'trunk',
+    );
+    x.restore();
+    BOUGHS.forEach((b, i) => {
+      bark(
+        x,
+        [...Array(60)].map((_, k) => {
+          const t = k / 59;
+          return [w + 6 - t * b.len * w, (boughY(b, t) + boughThick(b, t)) * h, boughThick(b, t) * h];
+        }),
+        'bark' + i,
+      );
+      for (let k = 0; k < 5; k++) {
+        const t = 1 - k * 0.012,
+          a = Math.PI * (0.72 + k * 0.13);
+        leaf(x, w - t * b.len * w + 8, (boughY(b, t) + 0.01) * h, a, size * (1.25 - k * 0.08), LEAVES[(k + i) % 4]);
+      }
+      hang(b, 0.22 + 0.13 * i, 2, 0.9);
+      hang(b, 0.72 - 0.06 * i, 2, 0.9);
+    });
+  }
+
+  // places for n birds in rows, the longest boughs first; the birds get smaller when many come
+  function seatsFor(n) {
+    const total = BOUGHS.reduce((a, b) => a + b.len * tree.w * 0.87, 0);
+    let gap = clamp(total / n, 5, Math.min(92, tree.h * tree.span * 0.17)),
+      out = [];
+    while (true) {
+      out = [];
+      for (const k of [2, 1, 3, 0, 4]) {
+        const b = BOUGHS[k],
+          room = b.len * tree.w * 0.87,
+          many = Math.floor(room / gap);
+        for (let i = 0; i < many; i++) {
+          const t = 0.075 + ((i + 0.5) / many) * 0.87;
+          out.push({ x: 1 - t * b.len, y: treeY(boughY(b, t) + 0.006), k, i });
+        }
+      }
+      if (out.length >= n || gap < 3) break;
+      gap *= 0.97;
+    }
+    return { gap, places: out.slice(0, n) };
+  }
+  /* ================================ the flock ================================ */
+  const F32 = () => new Float32Array(MAX);
+  const X = F32(),
+    Y = F32(),
+    Z = F32(),
+    VX = F32(),
+    VY = F32(),
+    VZ = F32(); // place and speed
+  const AX = F32(),
+    AY = F32(),
+    AZ = F32(),
+    ROLL = F32(),
+    KICK = F32(); // where it looks, how it leans
+  const BEAT = F32(),
+    PACE = F32(),
+    FOLD = F32(),
+    SIZE = F32(),
+    WANT = F32(); // wings, sitting, size
+  const LANE = F32(),
+    SIDE = F32(),
+    DEEP = F32(),
+    HASTE = F32(); // its place in the free flock and its temper
+  const PX = F32(),
+    PY = F32(),
+    PZ = F32(),
+    SX = F32(),
+    SY = F32(); // its goal, and where it is on the screen
+  const role = new Uint8Array(MAX),
+    here = new Uint8Array(MAX),
+    row = new Uint8Array(MAX);
+  const FREE = 0,
+    POINT = 1,
+    PERCH = 2,
+    AWAY = 3,
+    RING = 4,
+    GIANT = 5,
+    MOB = 6,
+    LEAVE = 7;
+  const GUEST = N; // the seat of the new commit
+
+  const members = G.projects.map(() => []); // bird numbers of each project
+  const chunks = []; // the order of birds in a drawing: a patch for each project, gold between them
+  {
+    const r = G.random('flock'),
+      bell = () => (r() + r() + r()) / 1.5 - 1;
+    birds.forEach((b, i) => {
+      if (b.kind >= 0) members[b.kind].push(i);
+    });
+    const big = [...G.projects.keys()].sort((a, b) => G.projects[b].n - G.projects[a].n);
+    const lane = new Map(
+      big.map((p, k) => [
+        p,
+        {
+          at: k < 8 ? ((k * 3) % 8) / 8 + 0.03 : r(),
+          side: k < 8 ? (k % 2 ? 0.45 : -0.35) : r() * 1.6 - 0.8,
+          long: 0.02 + Math.sqrt(G.projects[p].n) * 0.0085,
+          wide: 0.05 + Math.sqrt(G.projects[p].n) * 0.02,
+        },
+      ]),
+    );
+    birds.forEach((b, i) => {
+      const l = lane.get(b.kind);
+      LANE[i] = l ? l.at + bell() * l.long : r();
+      SIDE[i] = l ? l.side + bell() * l.wide : r() * 2 - 1;
+      DEEP[i] = bell();
+      row[i] = b.kind === PRIVATE ? 0 : b.kind === OTHER ? 1 : rowOf(G.projects[b.kind].lang);
+      HASTE[i] = 0.75 + r() * 0.6;
+      BEAT[i] = r() * TAU;
+      PACE[i] = 2.6 + r() * 1.5;
+      SIZE[i] = 0;
+    });
+    const rest = birds.map((_, i) => i).filter((i) => birds[i].kind < 0),
+      shuffled = [...big].sort((a, b) => G.hash(G.projects[a].id) - G.hash(G.projects[b].id));
+    rest.sort((a, b) => G.hash('b' + a) - G.hash('b' + b));
+    const share = rest.length / (big.length + 1);
+    shuffled.forEach((p, k) => chunks.push(...rest.slice(Math.round(k * share), Math.round((k + 1) * share)), ...members[p]));
+    chunks.push(...rest.slice(Math.round(shuffled.length * share)));
+  }
+
+  let year = G.now,
+    act = { name: 'free' },
+    T = 0,
+    unit = 8; // unit = half the length of a common bird
+  const air = { x: 0, y: 0, w: 800, h: 400 }; // the open sky between title and controls
+  const hawk = { x: -400, y: 200, vx: 0, vy: 0, px: -400, py: 200, ax: 1, ay: 0, roll: 0, beat: 0, amp: 0.5, on: false, rush: 0, fear: 0, dive: 0, size: 0 };
+  let waves = []; // fear runs through a flock as a ring
+  let total = G.total; // birds in the chosen year
+
+  /* ---- writing: the places of n birds in a word ---- */
+  const ink = G.el('canvas', { width: 700, height: 300 }),
+    inkPen = ink.getContext('2d', { willReadFrequently: true });
+  const written = new Map();
+  // Few birds can only write thin numbers: these are their lines, each digit 1 wide and 1.6 high.
+  const DIGITS = [
+    '00 10 1g 0g 00',
+    '32 60 6g',
+    '00 10 18 08 0g 1g',
+    '00 10 1g 0g/28 18',
+    '00 08 18/10 1g',
+    '10 00 08 18 1g 0g',
+    '10 00 0g 1g 18 08',
+    '00 10 4g',
+    '00 10 1g 0g 00/08 18',
+    '18 08 00 10 1g 0g',
+  ].map((d) => d.split('/').map((line) => line.split(' ').map(([x, y]) => [x === '1' ? 1 : x / 10, parseInt(y, 17) / 10])));
+  function thin(text, n, box) {
+    const size = Math.min(box.h / 1.6, box.w / (text.length * 1.55 - 0.55)),
+      x0 = box.x + (box.w - size * (text.length * 1.55 - 0.55)) / 2,
+      y0 = box.y + (box.h - size * 1.6) / 2;
+    const parts = [...text].flatMap((c, k) =>
+      DIGITS[c].flatMap((line) =>
+        line.slice(1).map((b, i) => [x0 + (line[i][0] + k * 1.55) * size, y0 + line[i][1] * size, x0 + (b[0] + k * 1.55) * size, y0 + b[1] * size]),
+      ),
+    );
+    const long = parts.map(([a, b, c, d]) => Math.hypot(c - a, d - b)),
+      gap = long.reduce((a, b) => a + b, 0) / n,
+      places = [];
+    let at = gap / 2,
+      i = 0;
+    while (places.length < n) {
+      while (i < parts.length - 1 && at > long[i]) at -= long[i++];
+      const [a, b, c, d] = parts[i],
+        t = at / long[i];
+      places.push([a + (c - a) * t, b + (d - b) * t]);
+      at += gap;
+    }
+    places.gap = gap;
+    return places;
+  }
+  function write(text, n, box) {
+    if (n < 700 && /^\d+$/.test(text)) return thin(text, n, box);
+    const key = [text, n, Math.round(box.w), Math.round(box.h), document.fonts.status].join('|');
+    if (written.has(key)) return written.get(key);
+    const weight = n < 700 ? 200 : 900,
+      face = `${weight} 100px ${getComputedStyle(document.documentElement).getPropertyValue('--font-display')}`;
+    inkPen.font = face;
+    const m = inkPen.measureText(text),
+      tw = m.width,
+      th = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent,
+      k = Math.min(ink.width / tw, ink.height / th) * 0.96;
+    inkPen.clearRect(0, 0, ink.width, ink.height);
+    inkPen.font = face.replace('100px', 100 * k + 'px');
+    inkPen.fillText(text, 4, 4 + m.actualBoundingBoxAscent * k);
+    const iw = Math.ceil(tw * k) + 8,
+      ih = Math.ceil(th * k) + 8,
+      data = inkPen.getImageData(0, 0, iw, ih).data,
+      on = (x, y) => data[((y | 0) * iw + (x | 0)) * 4 + 3] > 120;
+    const r = G.random(text + n);
+    let dots = [],
+      gap = 0; // gap = how far apart they are
+    if (n < 700) {
+      // few birds: each new one goes where the largest gap is
+      const all = [];
+      for (let y = 0; y < ih; y += 2) for (let x = 0; x < iw; x += 2) if (on(x, y)) all.push([x, y, 1e9]);
+      let next = all[Math.floor(r() * all.length)] || [0, 0];
+      while (dots.length < n) {
+        dots.push([next[0], next[1]]);
+        let far = -1,
+          best = next;
+        for (const p of all) {
+          const d = (p[0] - next[0]) ** 2 + (p[1] - next[1]) ** 2;
+          if (d < p[2]) p[2] = d;
+          if (p[2] > far) {
+            far = p[2];
+            best = p;
+          }
+        }
+        next = best;
+        gap = Math.sqrt(far);
+      }
+    } else {
+      // many: a honeycomb, as fine as needed
+      const comb = (g) => {
+        const out = [];
+        for (let j = 0, y = g / 2; y < ih; y += g * 0.866, j++)
+          for (let x = ((j % 2) * g) / 2; x < iw; x += g) if (on(x, y)) out.push([x + (r() - 0.5) * g * 0.35, y + (r() - 0.5) * g * 0.35]);
+        return out;
+      };
+      let a = 1,
+        b = 40;
+      for (let i = 0; i < 13; i++) {
+        const g = (a + b) / 2;
+        if (comb(g).length >= n) a = g;
+        else b = g;
+      }
+      dots = comb(a);
+      gap = a * 1.45;
+      const extra = dots.length - n;
+      dots = dots.filter((_, i) => Math.floor(((i + 1) * extra) / dots.length) === Math.floor((i * extra) / dots.length)).slice(0, n);
+    }
+    while (dots.length < n) dots.push(dots[Math.floor(r() * dots.length)]);
+    const s = Math.min(box.w / iw, box.h / ih),
+      ox = box.x + (box.w - iw * s) / 2,
+      oy = box.y + (box.h - ih * s) / 2,
+      wide = iw / Math.max(6, Math.sqrt(n) * 0.75);
+    const column = (d) => Math.floor(d[0] / wide);
+    dots.sort((a, b) => column(a) - column(b) || (column(a) % 2 ? b[1] - a[1] : a[1] - b[1]));
+    const places = dots.map(([x, y]) => [ox + x * s, oy + y * s]);
+    places.gap = gap * s;
+    written.set(key, places);
+    return places;
+  }
+
+  /* ---- what the flock does now ---- */
+  const inset = (b, x, y) => ({ x: b.x + b.w * x, y: b.y + b.h * y, w: b.w * (1 - 2 * x), h: b.h * (1 - 2 * y) });
+  const isLang = (i, lang) => birds[i].kind >= 0 && G.projects[birds[i].kind].lang === lang;
+  function pointsFor(list, text, box) {
+    const p = write(text, list.length, box);
+    list.forEach((i, k) => {
+      role[i] = POINT;
+      PX[i] = p[k][0];
+      PY[i] = p[k][1];
+      PZ[i] = 0;
+      WANT[i] = clamp(p.gap * 0.62, list.length < 700 ? box.w * 0.0115 : 3.4, Math.min(32, box.w * 0.03));
+    });
+  }
+  function perform(name, arg) {
+    act = { name, arg };
+    const roomy = Math.sqrt((air.w * air.h) / Math.max(total, 1));
+    unit = clamp(roomy * 0.72, 3.6, Math.min(34, air.w * 0.055));
+    const inAir = chunks.filter((i) => birds[i].year <= year);
+    for (let i = 0; i < N; i++) {
+      role[i] = birds[i].year <= year ? FREE : LEAVE;
+      WANT[i] = unit * (0.85 + (HASTE[i] - 0.75) * 0.5);
+    }
+    role[GUEST] = name === 'free' ? FREE : AWAY;
+    if (name === 'sign') pointsFor(inAir, arg, inset(air, 0.01, 0.04));
+    if (name === 'word') {
+      // a large language writes its own sign, a small one gets help from everybody
+      const own = inAir.filter((i) => isLang(i, arg.lang)),
+        rest = inAir.filter((i) => !isLang(i, arg.lang)),
+        alone = own.length > 250;
+      if (alone) for (const i of rest) role[i] = AWAY;
+      pointsFor(alone ? own : [...rest.slice(0, rest.length >> 1), ...own, ...rest.slice(rest.length >> 1)], arg.text, inset(air, 0.08, 0.06));
+    }
+    if (name === 'private') {
+      const gold = inAir.filter((i) => birds[i].kind === PRIVATE);
+      for (const i of inAir) role[i] = AWAY;
+      if (gold.length) pointsFor(gold, G.num(gold.length), inset(air, 0.02, 0.08));
+    }
+    if (name === 'skill') {
+      const own = members
+        .flatMap((m, p) => (G.projects[p].lang === arg ? [{ p, m: m.filter((i) => birds[i].year <= year) }] : []))
+        .sort((a, b) => b.m.length - a.m.length)
+        .flatMap((g) => g.m);
+      for (const i of inAir) role[i] = AWAY;
+      const { gap, places } = seatsFor(Math.max(own.length, 1));
+      own.forEach((i, k) => {
+        role[i] = PERCH;
+        const s = places[k % places.length];
+        PX[i] = s.x;
+        PY[i] = s.y;
+        PZ[i] = (s.i % 3) * 2;
+        WANT[i] = clamp(gap * 1.25, 5, 46);
+      });
+    }
+    if (name === 'project') {
+      for (const i of inAir) role[i] = birds[i].kind === arg ? RING : AWAY;
+      const own = members[arg].filter((i) => birds[i].year <= year),
+        s = clamp(150 / Math.sqrt(own.length), unit * 1.8, Math.min(58, air.w * 0.1));
+      own.forEach((i, k) => {
+        PX[i] = k / own.length;
+        PY[i] = (k % 3) - 1;
+        WANT[i] = s;
+      });
+    }
+    if (name === 'giant')
+      for (const i of inAir) {
+        role[i] = GIANT;
+        WANT[i] *= 1.25;
+      }
+    if (name === 'mob') for (const i of inAir) role[i] = MOB;
+    const lead = leaders();
+    for (const { i } of lead) WANT[i] = Math.max(WANT[i], name === 'free' ? Math.max(unit * 2.3, 15) : 0);
+  }
+  // the largest projects fly with a flag; its first bird carries it
+  function leaders() {
+    const at = G.at(year)
+      .projects.sort((a, b) => b.had - a.had)
+      .slice(0, scene.w * scene.h < 500000 ? 4 : 8);
+    return at
+      .map((p) => {
+        const k = G.projects.findIndex((q) => q.id === p.id);
+        return { p: k, i: members[k].find((i) => birds[i].year <= year) };
+      })
+      .filter((l) => l.i !== undefined);
+  }
+
+  /* ---- the free flock is a wide, folded band that flies in a loop; this table is its shape right now ---- */
+  const BAND = 160,
+    band = {
+      x: new Float32Array(BAND + 1),
+      y: new Float32Array(BAND + 1),
+      z: new Float32Array(BAND + 1),
+      across: new Float32Array(BAND + 1),
+      out: new Float32Array(BAND + 1),
+    };
+  function shapeBand(t) {
+    const cx = air.x + air.w * 0.5,
+      cy = air.y + air.h * 0.5,
+      few = clamp(total / 3000, 0, 1) ** 0.3,
+      lx = air.w * (0.33 + 0.14 * few),
+      ly = air.h * 0.44,
+      wide = Math.min(air.h * 0.36, air.w * 0.25) * (0.5 + 0.5 * few);
+    for (let i = 0; i <= BAND; i++) {
+      const a = (i / BAND) * TAU,
+        z = scene.f * (0.08 + 0.42 * Math.cos(a + 0.7 + 0.25 * Math.sin(t * 0.09))),
+        k = (scene.f - z) / scene.f,
+        twist = a + t * 0.21 + 0.9 * Math.sin(a + t * 0.13);
+      const w = wide * (0.42 + 0.58 * (0.5 + 0.5 * Math.sin(2 * a + t * 0.17 + 0.8)));
+      band.x[i] = (cx + lx * (Math.sin(a) + 0.2 * Math.sin(2 * a + t * 0.12)) - scene.w / 2) * k;
+      band.y[i] = (scene.h / 2 - (cy + ly * (0.62 * Math.sin(2 * a + 0.5 + 0.5 * Math.sin(t * 0.08)) - 0.36 * Math.cos(a + t * 0.05)))) * k;
+      band.z[i] = z;
+      band.across[i] = w * Math.cos(twist);
+      band.out[i] = w * Math.sin(twist) * 1.3;
+    }
+  }
+
+  let gx = 0,
+    gy = 0,
+    gz = 0; // the goal of one bird, in the space of the eye
+  const deep = (sx, sy, z) => {
+    const k = (scene.f - z) / scene.f;
+    gx = (sx - scene.w / 2) * k;
+    gy = (scene.h / 2 - sy) * k;
+    gz = z;
+  };
+  function goal(i, t) {
+    const kind = role[i];
+    if (kind === FREE) {
+      let a = LANE[i] + t * 0.042;
+      a = (a - Math.floor(a)) * BAND;
+      const k = a | 0,
+        q = a - k,
+        x = band.x,
+        s = SIDE[i];
+      const across = band.across[k] + (band.across[k + 1] - band.across[k]) * q,
+        out = band.out[k] + (band.out[k + 1] - band.out[k]) * q,
+        d = DEEP[i] * unit * 3.2;
+      gx = x[k] + (x[k + 1] - x[k]) * q - across * s * 0.42 + d;
+      gy = band.y[k] + (band.y[k + 1] - band.y[k]) * q + across * s * 0.95 + d * 0.8;
+      gz = band.z[k] + (band.z[k + 1] - band.z[k]) * q + out * s + d;
+    } else if (kind === POINT) {
+      const wave = Math.sin(PX[i] * 0.012 - t * 1.5) * 26;
+      deep(PX[i] + Math.sin(t * 1.3 + LANE[i] * 40) * 1.2, PY[i] + Math.sin(t * 1.7 + LANE[i] * 60) * 1.4, wave);
+    } else if (kind === PERCH) {
+      deep(tree.x + PX[i] * tree.w, tree.y + (PY[i] + bendAt(PX[i], PY[i])) * tree.h - WANT[i] * 0.3, 8 + PZ[i]);
+    } else if (kind === AWAY) {
+      const a = LANE[i] * TAU + t * (0.2 + SIDE[i] * 0.03),
+        r = scene.sunR * (2.1 + SIDE[i] * 0.55);
+      deep(
+        scene.sunX + Math.cos(a) * r,
+        scene.sunY - scene.sunR * 0.1 + Math.sin(a) * r * 0.42 - Math.cos(a) * r * 0.2 + DEEP[i] * 6,
+        -scene.f * (0.75 - 0.35 * Math.sin(a)),
+      );
+    } else if (kind === RING) {
+      const a = PX[i] * TAU + t * 0.55,
+        r = 1 + PY[i] * 0.13;
+      deep(
+        air.x + air.w * 0.5 + Math.cos(a) * air.w * 0.36 * r,
+        air.y + air.h * (0.5 + 0.1 * Math.sin(a * 2 + t * 0.2)) + Math.sin(a) * air.h * 0.3 * r,
+        scene.f * 0.24 * Math.sin(a),
+      );
+    } else if (kind === GIANT) giantGoal(i, t);
+    else if (kind === MOB) {
+      const a = LANE[i] * TAU + t * (3 + HASTE[i]),
+        b = SIDE[i] * 1.5,
+        r = (0.5 + Math.abs(DEEP[i])) * Math.min(170, scene.w * 0.3);
+      deep(hawk.x + Math.cos(a) * Math.cos(b) * r, hawk.y + Math.sin(b) * r * 0.8, Math.sin(a) * Math.cos(b) * r);
+    } else if (i % 3)
+      deep(scene.w + 260 + (i % 89) * 3, scene.h * LANE[i], -300); // away to the right, or low over the river, never across the title
+    else deep(-260 - (i % 97) * 3, scene.h * (0.62 + 0.3 * LANE[i]), -300);
+  }
+
+  function nearestLane(x, y) {
+    let best = 0,
+      close = 1e9;
+    for (let i = 0; i < BAND; i++) {
+      const d = Math.hypot(band.x[i] - x, band.y[i] - y);
+      if (d < close) {
+        close = d;
+        best = i;
+      }
+    }
+    return best / BAND;
+  }
+
+  /* one small step in time */
+  function step(h) {
+    T += h;
+    shapeBand(T);
+    const f = scene.f,
+      w2 = scene.w / 2,
+      h2 = scene.h / 2,
+      reach = Math.min(230, scene.w * 0.34) * (0.35 + 0.65 * hawk.fear),
+      blend = 1 - Math.exp(-7 * h),
+      slow = 1 - Math.exp(-3 * h),
+      keep = scene.keep;
+    waves = waves.filter((v) => (v.age += h) < 1.6);
+    tree.sway = Math.sin(T * 0.8) * 0.004;
+    if (act.name !== 'giant') {
+      tree.speed += (-tree.push * 90 - tree.speed * 3.2) * h;
+      tree.push += tree.speed * h;
+    }
+    tree.out += ((act.name === 'skill' || act.name === 'giant' ? 0 : 1) - tree.out) * (1 - Math.exp(-4 * h));
+    tree.x = scene.w + 6 - tree.w * (1 - tree.out * 0.84);
+    if (act.name === 'giant') stunt(h);
+    if (guest >= 0) {
+      guest += h;
+      if (guest > 3.6) {
+        guest = -1;
+        WANT[GUEST] = Math.max(unit * 2.3, 15);
+        LANE[GUEST] = nearestLane(X[GUEST], Y[GUEST]) - T * 0.042;
+        waves.push({ x: SX[GUEST], y: SY[GUEST], age: 0, speed: 700, power: 0.4 });
+        sound.chirps(8);
+      }
+    }
+    for (let i = 0; i < MAX; i++) {
+      if (!here[i]) continue;
+      if (i === GUEST && guest >= 0) guestGoal();
+      else goal(i, T);
+      const kind = role[i],
+        dx = gx - X[i],
+        dy = gy - Y[i],
+        dz = gz - Z[i],
+        dist = Math.hypot(dx, dy, dz) + 1e-3;
+      const eager = (kind === FREE ? 1.9 : kind === MOB ? 5 : kind === GIANT ? 6 : 3.1) * HASTE[i],
+        top = kind === PERCH || kind === GIANT || kind === MOB ? 1500 : 1050,
+        pull = Math.min(eager, top / dist);
+      let ux = dx * pull,
+        uy = dy * pull,
+        uz = dz * pull;
+      if (kind === FREE || kind === AWAY) {
+        ux += Math.sin(T * 1.9 + LANE[i] * 90) * unit * 2.2;
+        uy += Math.cos(T * 2.3 + SIDE[i] * 40) * unit * 2.4;
+      }
+      const k = f / (f - Z[i]),
+        sx = w2 + X[i] * k,
+        sy = h2 - Y[i] * k;
+      const hx = sx - hawk.x,
+        hy = sy - hawk.y,
+        away = Math.hypot(hx, hy);
+      if (hawk.fear > 0.04 && away < reach && kind !== MOB) {
+        // flee from the hawk: sideways, along its path, and into the depth
+        const q = (1 - away / reach) ** 1.3 * hawk.fear * 1900 * HASTE[i],
+          side = i & 1 ? 1 : -1;
+        ux += (hx / (away + 1)) * q + hawk.vx * 0.35 * (q / 1900);
+        uy -= (hy / (away + 1)) * q + hawk.vy * 0.35 * (q / 1900);
+        uz += side * q * 0.55;
+        KICK[i] += side * h * 5 * hawk.fear;
+      }
+      for (const v of waves) {
+        const ax = sx - v.x,
+          ay = sy - v.y,
+          d = Math.hypot(ax, ay) + 1,
+          ring = v.speed * v.age,
+          near = 1 - Math.abs(d - ring) / 90;
+        if (near > 0) {
+          const q = near * v.power * Math.exp(-v.age * 1.5) * 2600;
+          ux += (ax / d) * q;
+          uy -= (ay / d) * q;
+          uz += (i & 1 ? 1 : -1) * q * 0.7;
+          KICK[i] += near * h * 16 * (i & 1 ? 1 : -1);
+        }
+      }
+      if (kind !== MOB && kind !== GIANT && kind !== AWAY && keep && sx > keep.x && sx < keep.x + keep.w && sy > keep.y && sy < keep.y + keep.h) {
+        const right = keep.x + keep.w - sx,
+          down = keep.y + keep.h - sy;
+        if (right < down * 1.6) ux += 260 + right * 5;
+        else uy -= 260 + down * 5;
+      }
+      const grip = 1 - Math.exp(-(kind === FREE ? 4.2 : 6.5) * h);
+      VX[i] += (ux - VX[i]) * grip;
+      VY[i] += (uy - VY[i]) * grip;
+      VZ[i] += (uz - VZ[i]) * grip;
+      X[i] += VX[i] * h;
+      Y[i] += VY[i] * h;
+      Z[i] = Math.min(Z[i] + VZ[i] * h, f * 0.72);
+      // sit down when the bough is under the feet
+      const sit = kind === PERCH && dist < 16 && hawk.fear < 0.35 && !waves.length ? 1 : 0;
+      FOLD[i] += (sit - FOLD[i]) * (1 - Math.exp(-(sit ? 6 : 12) * h));
+      SIZE[i] += (WANT[i] * (i < N && now.hover !== null && birds[i].kind === now.hover ? 1.7 : 1) - SIZE[i]) * slow;
+      look(i, blend);
+      const speed = Math.hypot(VX[i], VY[i], VZ[i]);
+      KICK[i] *= 1 - 2.4 * h;
+      if (KICK[i] > 3) KICK[i] = 3;
+      else if (KICK[i] < -3) KICK[i] = -3;
+      BEAT[i] += h * PACE[i] * TAU * (speed > 420 ? 1.5 : 1);
+      if (kind === LEAVE && dist < 200) here[i] = 0;
+    }
+  }
+  // turn the head into the flight; those that stand still in the air look ahead
+  function look(i, blend) {
+    const speed = Math.hypot(VX[i], VY[i], VZ[i]),
+      move = clamp((speed - 25) / 110, 0, 1),
+      sits = FOLD[i];
+    let ax = (VX[i] / (speed + 1)) * move + (1 - move) * 0.94,
+      ay = (VY[i] / (speed + 1)) * move * 0.85 + (1 - move) * 0.14,
+      az = (VZ[i] / (speed + 1)) * move + (1 - move) * 0.3;
+    if (sits > 0.02) {
+      const s = i % 5 ? 1 : -1;
+      ax = mix(ax, 0.45 * s, sits);
+      ay = mix(ay, 0.88, sits);
+      az = mix(az, 0.12, sits);
+    }
+    const ox = AX[i],
+      oz = AZ[i];
+    AX[i] += (ax - ox) * blend;
+    AY[i] += (ay - AY[i]) * blend;
+    AZ[i] += (az - oz) * blend;
+    const turn = (ox * AZ[i] - oz * AX[i]) / (Math.hypot(ox, oz) + 0.01);
+    ROLL[i] += (clamp(turn * 16, -1.1, 1.1) * (1 - sits) - ROLL[i]) * blend;
+  }
+  // put every bird on its goal at once: the first picture, and every picture for people who want no movement
+  function snap() {
+    const next = 0.05;
+    tree.out = act.name === 'skill' ? 0 : 1;
+    tree.x = scene.w + 6 - tree.w * (1 - tree.out * 0.84);
+    tree.push = tree.speed = 0;
+    hawk.fear = 0;
+    waves = [];
+    for (let i = 0; i < N; i++) here[i] = birds[i].year <= year ? 1 : 0;
+    if (G.calm.matches) here[GUEST] = 0;
+    shapeBand(T);
+    for (let i = 0; i < N; i++)
+      if (here[i]) {
+        goal(i, T);
+        X[i] = gx;
+        Y[i] = gy;
+        Z[i] = gz;
+        SIZE[i] = WANT[i];
+        FOLD[i] = role[i] === PERCH ? 1 : 0;
+        KICK[i] = 0;
+      }
+    shapeBand(T + next);
+    for (let i = 0; i < N; i++)
+      if (here[i]) {
+        goal(i, T + next);
+        VX[i] = (gx - X[i]) / next;
+        VY[i] = (gy - Y[i]) / next;
+        VZ[i] = (gz - Z[i]) / next;
+        AX[i] = AY[i] = AZ[i] = 0;
+        look(i, 1);
+        ROLL[i] = ((i % 7) - 3) * 0.12;
+      }
+  }
+  /* ---- the stunt: all of them together are one parrot, and it wants to sit down ---- */
+  // Every bird gets a place on the skin of the same body that the small ones have.
+  const skin = (() => {
+    const { verts, index } = NEAR,
+      r = G.random('giant'),
+      areas = [];
+    let all = 0;
+    const at = (v, k) => verts[v * FLOATS + k];
+    for (let i = 0; i < index.length; i += 3) {
+      const [a, b, c] = [index[i], index[i + 1], index[i + 2]],
+        u = [0, 1, 2].map((k) => at(b, k) - at(a, k)),
+        v = [0, 1, 2].map((k) => at(c, k) - at(a, k));
+      all += Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) * (at(a, 13) ? 0.8 : 1.5);
+      areas.push(all);
+    }
+    // colour parts of the giant: gold body, bright wings, white face
+    const want = (part) => (part === 6 || part === 3 || part === 7 ? 'pale' : part === 2 || part === 4 ? 'bright' : 'gold'),
+      spots = { pale: [], bright: [], gold: [] };
+    for (let n = 0; n < N * 1.6; n++) {
+      const pick = r() * all,
+        t = areas.findIndex((v) => v >= pick) * 3,
+        [a, b, c] = [index[t], index[t + 1], index[t + 2]];
+      let u = r(),
+        v = r();
+      if (u + v > 1) {
+        u = 1 - u;
+        v = 1 - v;
+      }
+      const m = (k) => at(a, k) + (at(b, k) - at(a, k)) * u + (at(c, k) - at(a, k)) * v;
+      const far = m(16) > 0.45;
+      spots[want(far ? at(a, 15) : at(a, 14))].push([m(0), m(1), m(2), m(3), m(4), m(5), at(a, 13)]);
+    }
+    const spare = [...spots.gold, ...spots.bright, ...spots.pale];
+    return birds.map((b, i) => (b.kind === PRIVATE ? spots.gold : b.kind === OTHER ? spots.pale : spots.bright).pop() || spare[i % spare.length]);
+  })();
+  const giant = { x: 0, y: 0, size: 100, fold: 0, beat: 0, amp: 0.8, ax: 1, ay: 0.1 };
+  function giantGoal(i) {
+    const s = skin[i],
+      g = giant;
+    let px = s[0],
+      py = s[1],
+      pz = s[2];
+    if (s[6]) {
+      const l = s[2],
+        t1 = g.amp * Math.sin(g.beat) + 0.16,
+        t2 = t1 + g.amp * 0.8 * Math.sin(g.beat - 1.1) - 0.1,
+        arm = Math.min(l, 0.5),
+        hand = Math.max(l - 0.5, 0);
+      py = s[1] + Math.sin(t1) * arm + Math.sin(t2) * hand;
+      pz = (Math.cos(t1) * arm + Math.cos(t2) * hand) * s[6];
+    }
+    const fat = s[6] ? 1 : 1.45; // it has eaten well
+    giantPlace(mix(px, s[3], g.fold), mix(py * fat, s[4] * (s[6] ? 1.3 : 1.55), g.fold), mix(pz * fat, s[5] * 1.4, g.fold));
+  }
+  function giantPlace(px, py, pz) {
+    // from a place on its body to a place in the air
+    const g = giant;
+    // the same turn as in the shader: look along (ax, ay), a little from above
+    const l = Math.hypot(g.ax, g.ay),
+      fx = g.ax / l,
+      fy = g.ay / l,
+      oy = mix(0.8, 1, g.fold),
+      oz = mix(0.6, 0, g.fold);
+    let rx = fy * oz,
+      ry = -fx * oz,
+      rz = fx * oy;
+    const rl = Math.hypot(rx, ry, rz);
+    rx /= rl;
+    ry /= rl;
+    rz /= rl;
+    const ux = -rz * fy,
+      uy = rz * fx,
+      uz = rx * fy - ry * fx;
+    deep(g.x, g.y, 0);
+    gx += (fx * px + ux * py + rx * pz) * g.size;
+    gy += (fy * px + uy * py + ry * pz) * g.size;
+    gz += (uz * py + rz * pz) * g.size;
+  }
+
+  /* ================================ one picture ================================ */
+  function drawBirds(lite) {
+    const f = scene.f,
+      w2 = scene.w / 2,
+      h2 = scene.h / 2,
+      rich = lite ? 30 : 18;
+    let far = 0,
+      near = 0;
+    for (let i = 0; i < MAX; i++) {
+      if (!here[i] || SIZE[i] < 0.4) continue;
+      const k = f / (f - Z[i]);
+      SX[i] = w2 + X[i] * k;
+      SY[i] = h2 - Y[i] * k;
+      const s = SIZE[i],
+        r = s * k * 1.5;
+      if (SX[i] < -r || SX[i] > scene.w + r || SY[i] < -r || SY[i] > scene.h + r) continue;
+      const big = s * k > rich,
+        to = big ? seats.near : seats.far,
+        o = (big ? near++ : far++) * SEAT;
+      const speed = Math.abs(VX[i]) + Math.abs(VY[i]),
+        rest = Math.sin(T * 0.7 + LANE[i] * 50) > 0.72 && speed > 60 ? 0.12 : 1;
+      to[o] = X[i];
+      to[o + 1] = Y[i];
+      to[o + 2] = Z[i];
+      to[o + 3] = AX[i];
+      to[o + 4] = AY[i];
+      to[o + 5] = AZ[i];
+      to[o + 6] = ROLL[i] + KICK[i];
+      to[o + 7] = BEAT[i];
+      to[o + 8] = 0.85 * rest;
+      to[o + 9] = s;
+      to[o + 10] = row[i];
+      to[o + 11] = FOLD[i];
+    }
+    gl.viewport(0, 0, flock.width, flock.height);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.useProgram(chip.tree);
+    gl.disable(gl.DEPTH_TEST);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.bindTexture(gl.TEXTURE_2D, chip.wood);
+    gl.uniform1i(chip.treeAt.wood, 0);
+    gl.uniform4f(chip.treeAt.box, tree.x, tree.y, tree.w, tree.h);
+    gl.uniform2f(chip.treeAt.screen, scene.w, scene.h);
+    gl.uniform4f(chip.treeAt.bend, tree.push * tree.h, treeY(tree.low), treeY(tree.high), tree.sway * tree.h);
+    gl.uniform1f(chip.treeAt.soft, 0.12 * tree.span);
+    gl.bindVertexArray(chip.sheet);
+    gl.drawArrays(gl.TRIANGLES, 0, chip.sheetCount);
+    gl.useProgram(chip.bird);
+    gl.enable(gl.DEPTH_TEST);
+    gl.disable(gl.BLEND);
+    gl.bindTexture(gl.TEXTURE_2D, chip.colours);
+    gl.uniform1i(chip.at.colours, 0);
+    gl.uniform3f(chip.at.view, w2, h2, f);
+    const lx = (scene.sunX - w2) / f,
+      ly = (h2 - scene.sunY) / f,
+      l = Math.hypot(lx - 0.35, ly + 0.55, 0.75);
+    gl.uniform3f(chip.at.sun, (lx - 0.35) / l, (ly + 0.55) / l, 0.75 / l);
+    const batch = (mesh, data, n) => {
+      if (!n) return;
+      gl.bindVertexArray(mesh.vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, mesh.buffer);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, data, 0, n * SEAT);
+      gl.drawElementsInstanced(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0, n);
+    };
+    batch(chip.near, seats.near, near);
+    batch(chip.far, seats.far, far);
+    if (hawk.size > 1) {
+      const d = seats.hawk,
+        l2 = Math.hypot(hawk.ax, hawk.ay) + 0.001,
+        z = 60,
+        k = (f - z) / f;
+      d.set([(hawk.x - w2) * k, (h2 - hawk.y) * k, z, hawk.ax / l2, hawk.ay / l2, 0.25, hawk.roll, hawk.beat, hawk.amp, hawk.size, 2, 0]);
+      batch(chip.hawk, d, 1);
+    }
+    gl.bindVertexArray(null);
+  }
+  /* ================================ portraits: the same species, drawn large ================================ */
+  // One sitting parrot as SVG. The head differs by species. "prop" is what it carries: something from its project.
+  let shapes = 0;
+  function portrait(s, { prop = '', flip = false, feet = true } = {}) {
+    const id = 'p' + ++shapes,
+      ink = '#22081c';
+    const body = 'M62 13C83 10 97 25 95 46C94 55 98 64 100 74C104 96 94 114 74 121C56 126 43 115 37 98C30 78 33 60 39 46C38 27 46 15 62 13Z';
+    const wing = 'M46 55C33 66 26 90 31 112C33 122 36 131 41 137C49 128 63 110 69 93C74 77 66 56 46 55Z';
+    const plume = (d, c) => `<path d="${d}" fill="${c}"/>`;
+    const heads = {
+      macaw: `<path d="M70 24C84 20 95 29 94 43C93 54 84 60 74 57C66 52 62 32 70 24Z" fill="${s.face}"/><path d="M71 49q7 4 15 2M70 44q6 3 12 3M73 54q5 2 9 1" fill="none" stroke="${ink}" stroke-width="1.3" stroke-linecap="round" opacity=".65"/>`,
+      ring: `<path d="M41 50C54 62 78 66 97 56L97 62C80 72 54 68 39 57Z" fill="${s.beak}"/><path d="M42 47C55 58 78 61 96 52L96.500 55C79 65 54 62 41 51Z" fill="${ink}" opacity=".75"/>`,
+      cheek: `<path d="M44 27C52 13 74 8 88 20C80 26 58 24 44 27Z" fill="${s.belly}"/><circle cx="73" cy="50" r="8.500" fill="${s.face === s.belly ? s.beak : s.face}"/>`,
+      tuft: `<path d="M50 20C46 8 56 2 66 5C74 3 84 8 86 17C76 12 60 13 50 20Z" fill="${s.belly}"/><path d="M56 14C58 8 66 6 72 8" fill="none" stroke="${s.wing}" stroke-width="1.500" stroke-linecap="round"/>`,
+      eyering: `<circle cx="76" cy="37" r="12" fill="${s.face}"/>`,
+      crest: ['M58 18C46 10 40 -2 30 -6C32 8 40 20 52 24Z', 'M62 15C54 6 52 -6 45 -13C43 2 48 14 58 21Z', 'M67 13C63 4 64 -7 60 -15C54 -3 56 9 63 18Z']
+        .map((d, k) => plume(d, k === 1 ? s.belly : s.face))
+        .join(''),
+      cap: `<path d="M41 42C39 22 52 9 68 12C82 11 92 19 94 32C80 24 58 26 41 42Z" fill="${s.wing}"/>`,
+    };
+    const quills = [
+      [41, 137, 38, 104],
+      [48, 130, 45, 96],
+      [55, 121, 52, 90],
+      [62, 109, 58, 84],
+    ]
+      .map(([a, b, c, d]) => `M${c} ${d}Q${(a + c) / 2 - 3} ${(b + d) / 2} ${a} ${b}`)
+      .join('');
+    return `<svg viewBox="4 -18 124 178" aria-hidden="true"><defs><clipPath id="${id}b"><path d="${body}"/></clipPath><clipPath id="${id}w"><path d="${wing}"/></clipPath></defs><g${flip ? ' transform="translate(132 0) scale(-1 1)"' : ''}>
+      <g class="tail">${plume('M47 104C36 122 26 140 20 158C27 160 32 157 36 151C44 138 55 126 64 116Z', s.tail)}${plume('M54 108C46 124 38 142 34 160C41 160 46 156 49 149C54 136 64 125 70 116Z', s.flight)}<path d="M58 113Q46 132 36 158M50 110Q34 132 23 157" fill="none" stroke="${ink}" stroke-width="1.200" opacity=".35"/></g>
+      <g class="head">${s.head === 'crest' ? heads.crest : ''}</g>
+      <path d="${body}" fill="${s.body}"/>
+      <g clip-path="url(#${id}b)">${plume('M97 52C106 76 102 104 76 122C62 128 58 116 64 104C74 88 80 70 97 52Z', s.belly)}<path d="M84 72q4 4 8 1M77 86q5 5 10 1M86 95q4 4 8 1M71 100q5 5 10 1M80 109q4 3 8 0" fill="none" stroke="${s.body}" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+        ${s.head === 'crest' ? '' : heads[s.head]}<path d="M62 13C46 15 38 27 39 46C33 60 30 78 37 98C43 115 56 126 74 121C52 112 46 92 49 66C50 48 46 28 62 13Z" fill="${ink}" opacity=".2"/><path d="M92 26C97 36 95 46 95 50C99 62 102 78 99 92" fill="none" stroke="#ffe2a8" stroke-width="3" opacity=".75"/></g>
+      <g class="wing">${plume(wing, s.wing)}<g clip-path="url(#${id}w)">${plume('M24 98C40 104 58 98 74 84L70 150L20 150Z', s.flight)}<path d="M28 80q5 8 10 1q5 8 10 0q5 7 10-1q5 6 10-2M31 92q5 8 10 1q5 7 9-1q5 6 9-2q4 5 8-2M34 69q5 7 9 0q5 7 9 0q5 6 9-1" fill="none" stroke="${s.body}" stroke-width="2.400" stroke-linecap="round" opacity=".85"/><path d="${quills}" fill="none" stroke="${ink}" stroke-width="1.500" opacity=".45"/><path d="M46 55C33 66 26 90 31 112" fill="none" stroke="${ink}" stroke-width="7" opacity=".22"/></g></g>
+      <g class="beak"><path d="M86 47C93 49 97 53 95 60C89 61 84 57 82 51Z" fill="${ink}"/><path d="M85 27C100 23 112 36 108 56C105 61 102 60 101 55C98 49 91 48 84 48C79 42 79 32 85 27Z" fill="${s.beak}"/><path d="M88 30C98 29 105 36 106 46" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" opacity=".45"/></g>
+      <g class="eye"><circle cx="76" cy="36" r="6.400" fill="#fff8e6"/><circle cx="77" cy="36" r="4.600" fill="${ink}"/><circle cx="78.700" cy="34.200" r="1.500" fill="#fff"/><path class="lid" d="M69 36a7 7 0 0 1 14 0z" fill="${s.body}"/></g>
+      ${prop ? `<g transform="translate(78 44)">${flip ? `<g transform="translate(52 0) scale(-1 1)">${prop}</g>` : prop}</g>` : ''}
+      ${feet ? `<path d="M60 116c-3 6-1 11-3 14M67 118c0 5 1 9 0 13M74 118c3 5 3 9 5 12" fill="none" stroke="#b9836b" stroke-width="5" stroke-linecap="round"/>` : ''}</g></svg>`;
+  }
+
+  // What the projects carry, each in a square of 52. Only for projects that say in ABOUT what they do.
+  const inkLine = 'fill="none" stroke="#22081c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"';
+  const PROPS = {
+    privacyglass: `<path d="M3 8h46v28H27l-9 9v-9H3z" fill="#fff"/><path d="M9 15h13v6H9zM26 15h17v6H26zM9 25h20v6H9z" fill="#5fc7b0" opacity=".45"/><path d="M20 3l26 0-14 40-26 0z" fill="#9fe8ff" opacity=".7"/><path d="M27 9l-7 20M35 9l-4 12" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`,
+    'emergent-world': `<circle cx="26" cy="27" r="20" fill="#19a7c9"/><path d="M11 17c8-9 16-4 14 3s-9 5-10 11-7 1-7-4 1-7 3-10zM30 30c5-5 13-3 14 2-3 8-9 12-12 9s-5-8-2-11z" fill="#8fd43a"/><circle cx="20" cy="21" r="3.500" fill="#ff4f8b"/><circle cx="36" cy="19" r="3" fill="#ffd21a"/><circle cx="30" cy="34" r="3" fill="#fff"/><path d="M20 21l16-2-6 15z" fill="none" stroke="#fff" stroke-width="1.500"/>`,
+    authforge: `<rect x="4" y="9" width="44" height="32" rx="7" fill="#22304f"/><rect x="9" y="15" width="34" height="13" rx="3" fill="#c9f2a5"/><path d="M13 25v-6M18 19h4v3h-4v3h4M27 19h4v6h-4M36 19v3h4v-3M40 22v3" stroke="#22304f" stroke-width="1.800" fill="none"/><path d="M14 35h15" stroke="#ff9d2e" stroke-width="4" stroke-linecap="round"/><circle cx="39" cy="35" r="3" fill="#ff4f5e"/>`,
+    'authforge-server': `<path d="M26 3l20 7v14c0 12-8 20-20 25C14 44 6 36 6 24V10z" fill="#ffd21a"/><path d="M26 9v34C17 38 12 32 12 23v-9z" fill="#ff9d2e"/><circle cx="26" cy="22" r="6" fill="#22081c"/><path d="M26 24v11" stroke="#22081c" stroke-width="5" stroke-linecap="round"/>`,
+    'authforge-client': `<path d="M8 47V21a18 18 0 0 1 36 0v26z" fill="#ffd21a"/><path d="M14 47V22a12 12 0 0 1 24 0v25z" fill="#3a1c74"/><path d="M14 47V22a12 12 0 0 1 8-11v31z" fill="#8a4bff"/><circle cx="18" cy="29" r="2.200" fill="#ffd21a"/><path d="M5 47h42" ${inkLine}/>`,
+    win_rewrite_app: `<rect x="3" y="8" width="38" height="32" rx="4" fill="#fff"/><path d="M3 12a4 4 0 0 1 4-4h30a4 4 0 0 1 4 4v5H3z" fill="#1c5fe6"/><path d="M9 24h14M9 31h9" ${inkLine}/><path d="M46 14l4 5-19 20-7 2 2-7z" fill="#ffc629" stroke="#22081c" stroke-width="2" stroke-linejoin="round"/>`,
+    'droid-rewrite': `<rect x="10" y="2" width="28" height="48" rx="6" fill="#22304f"/><rect x="14" y="8" width="20" height="34" rx="2" fill="#dff5c4"/><path d="M17 15h13M17 21h8" ${inkLine}/><path d="M45 18l4 5-17 17-7 2 2-7z" fill="#ff7ac0" stroke="#22081c" stroke-width="2" stroke-linejoin="round"/>`,
+    airtone: `<path d="M7 47C2 22 15 3 42 5c5 1 4 8-1 8-18-1-26 12-22 31z" fill="#ff8a3f"/><path d="M12 47L46 9" stroke="#ff8a3f" stroke-width="0"/><path d="M17 41V20M23 45V15M29 46V13M35 46V12M41 46V12" stroke="#fff6d8" stroke-width="1.800"/><path d="M8 47h37" stroke="#b5451c" stroke-width="6" stroke-linecap="round"/>`,
+    Locraft: `<path d="M3 12h17l5 6h24v28H3z" fill="#e58a00"/><path d="M12 6h26v30H12z" fill="#fff"/><path d="M17 13h16M17 19h16" ${inkLine}/><path d="M3 24h46l-4 22H7z" fill="#ffc629"/>`,
+    handyman: `<path d="M8 41L31 18" stroke="#8f97ad" stroke-width="9" stroke-linecap="round"/><path d="M46 12l-8 8-7-2-2-7 8-8c-8-3-17 4-15 13s14 15 21 9c4-3 5-9 3-13z" fill="#c3cadb"/><circle cx="10" cy="39" r="2.400" fill="#22081c"/>`,
+    vanishcam: `<rect x="4" y="13" width="44" height="30" rx="6" fill="#fff" stroke="#22081c" stroke-width="2.400" stroke-dasharray="5 4"/><path d="M17 13l4-6h10l4 6z" fill="#7b3bea"/><circle cx="26" cy="28" r="10" fill="#7b3bea"/><circle cx="26" cy="28" r="5.500" fill="#d6c2ff"/>`,
+    autoflow: `<circle cx="26" cy="26" r="22" fill="#33172f"/><circle cx="26" cy="26" r="13" fill="#ff4f5e"/><path d="M22 18l14 13-7 0 4 8-4 2-4-8-4 4z" fill="#fff" stroke="#22081c" stroke-width="1.500"/>`,
+    easyrelay: `<path d="M4 18h30v-8l15 13-15 12v-8H4z" fill="#19c3a5"/><path d="M48 40H20v-6L7 42l13 8v-5h28z" fill="#ff4f8b"/>`,
+    'easyrelay-ui': `<rect x="3" y="6" width="46" height="40" rx="5" fill="#fff"/><path d="M11 17h30M11 27h30M11 37h30" stroke="#c9b9d6" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="17" r="5" fill="#19c3a5"/><circle cx="18" cy="27" r="5" fill="#ff4f8b"/><circle cx="37" cy="37" r="5" fill="#ffb02e"/>`,
+    mypassword: `<path d="M14 24v-7a12 12 0 0 1 24 0v7" fill="none" stroke="#c3cadb" stroke-width="6"/><rect x="7" y="22" width="38" height="27" rx="6" fill="#ffc629"/><path d="M7 28a6 6 0 0 1 6-6h13v27H13a6 6 0 0 1-6-6z" fill="#ffdf70"/><circle cx="26" cy="33" r="4" fill="#22081c"/><path d="M26 34v8" stroke="#22081c" stroke-width="3.500" stroke-linecap="round"/>`,
+    secure_note: `<path d="M8 4h28l9 9v35H8z" fill="#fff"/><path d="M36 4v9h9z" fill="#c9d8ff"/><path d="M15 16h16M15 23h9" ${inkLine}/><rect x="20" y="32" width="19" height="13" rx="3" fill="#0fb3a4"/><path d="M24 32v-3a5.500 5.500 0 0 1 11 0v3" fill="none" stroke="#077a78" stroke-width="3"/>`,
+    myblog: `<path d="M26 2c9 8 13 17 11 27l-6 9H21l-6-9C13 19 17 10 26 2z" fill="#c3cadb"/><path d="M26 2v24" ${inkLine}/><circle cx="26" cy="27" r="3.400" fill="#22081c"/><path d="M19 38h14v9H19z" fill="#e3123f"/>`,
+    'sanjeevnode.github.io': `<path d="M26 4L3 24h6v23h34V24h6z" fill="#ff7a3f"/><path d="M26 4L3 24h6L26 9l17 15h6z" fill="#8c1230"/><path d="M21 47V32h10v15z" fill="#5a1032"/><path d="M13 27h7v7h-7zM33 27h7v7h-7z" fill="#ffe9a8"/>`,
+    Trimly: `<path d="M12 4l20 30M40 4L20 34" stroke="#c3cadb" stroke-width="6" stroke-linecap="round"/><circle cx="14" cy="41" r="7" fill="none" stroke="#ff4f8b" stroke-width="5"/><circle cx="38" cy="41" r="7" fill="none" stroke="#ff4f8b" stroke-width="5"/><circle cx="26" cy="25" r="2.500" fill="#22081c"/>`,
+    KManager: `<circle cx="15" cy="16" r="10" fill="none" stroke="#ffc629" stroke-width="7"/><path d="M22 23l24 24M36 37l6-6M43 44l5-5" stroke="#ffc629" stroke-width="6" stroke-linecap="round"/>`,
+    kagazz: `<path d="M12 14l30-6 5 32-30 6z" fill="#ffb45e"/><path d="M5 9l30-3 4 33-30 4z" fill="#fff"/><path d="M12 17l17-2M13 24l17-2M14 31l10-1" ${inkLine}/>`,
+    'blog-api': `<path d="M6 12v28c0 10 40 10 40 0V12z" fill="#1c5fe6"/><ellipse cx="26" cy="12" rx="20" ry="7.500" fill="#7fb4ff"/><path d="M6 22c0 9 40 9 40 0M6 32c0 9 40 9 40 0" fill="none" stroke="#cfe2ff" stroke-width="2.400"/>`,
+    fetchnow: `<path d="M12 40a7 7 0 1 1-6-10 7 7 0 1 1 11-7l16 12a7 7 0 1 1 6 11 7 7 0 1 1-11 6z" transform="translate(2 -8)" fill="#fff3dd" stroke="#22081c" stroke-width="2" stroke-linejoin="round"/>`,
+    IndiCraze: `<rect x="3" y="7" width="46" height="37" rx="5" fill="#c3ea2b"/><path d="M3 12a5 5 0 0 1 5-5h36a5 5 0 0 1 5 5v5H3z" fill="#3f7d12"/><circle cx="10" cy="12" r="1.800" fill="#fff"/><circle cx="16" cy="12" r="1.800" fill="#fff"/><path d="M19 24l-7 6 7 6M33 24l7 6-7 6M29 22l-6 17" ${inkLine}/>`,
+    'rms-microservices': `<path d="M4 38a22 22 0 0 1 44 0z" fill="#c3cadb"/><path d="M10 35a16 16 0 0 1 13-14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="26" cy="13" r="4" fill="#ffc629"/><path d="M2 42h48" stroke="#ff5da2" stroke-width="6" stroke-linecap="round"/>`,
+  };
+  const letterProp = (p) =>
+    `<path d="M9 5h34a6 6 0 0 1 6 6v30a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6V11a6 6 0 0 1 6-6z" fill="${species(p.lang).wing}"/><path d="M9 5h34a6 6 0 0 1 6 6v3H3v-3a6 6 0 0 1 6-6z" fill="${species(p.lang).flight}"/><text x="26" y="42" text-anchor="middle" font-size="30" font-weight="800" fill="#fff" style="font-family:var(--font-display)">${G.el('i', { textContent: [...p.name][0].toUpperCase() }).innerHTML}</text>`;
+  const propOf = (p) => PROPS[p.id] || letterProp(p);
+  /* ================================ the page around it ================================ */
+  const $ = (s) => document.querySelector(s),
+    html = (tag, inner, props = {}) => G.el(tag, { innerHTML: inner, ...props });
+  const sky = $('.sky'),
+    flags = $('#flags'),
+    tag = $('#tag'),
+    eye = $('#eye'),
+    proof = $('#proof'),
+    panelBox = $('#panel');
+  const plural = (n) => G.many(n, 'bird');
+  const now = { skill: null, open: null, playing: false, hover: null, quiet: 0, busy: 0, until: 0, scares: [], show: 0 };
+  let stage = null;
+
+  /* ---- words ---- */
+  function say(text) {
+    const at = G.at(year);
+    if (!text) {
+      if (now.skill) {
+        const own = members
+            .filter((_, p) => G.projects[p].lang === now.skill)
+            .map((m) => m.filter((i) => birds[i].year <= year).length)
+            .filter(Boolean),
+          name = now.skill === 'Other' ? 'Other files' : now.skill;
+        text = own.length
+          ? `${name}${year === G.now ? '' : ` at the end of ${year}`}: ${plural(G.sum(own))} from ${G.many(own.length, 'project')} on the tree.`
+          : `No ${name} birds yet at the end of ${year}.`;
+      } else if (year === G.now) {
+        const white = birds.filter((b) => b.kind === OTHER).length;
+        text = `${G.num(at.total - at.private - white)} birds in colour are commits to public projects, ${G.num(white)} white ones are other public work. The ${G.num(at.private)} gold ones are private.`;
+      } else text = `At the end of ${year} the flock had ${plural(at.total)}. ${at.private === 1 ? 'One was' : G.num(at.private) + ' were'} gold, for private work.`;
+    }
+    $('#status').textContent = text;
+  }
+  $('#title').textContent = `Sanjeev’s work, as ${plural(G.total)}`;
+  $('#hint').textContent = G.touch.matches ? 'Swipe sideways through the flock, or tap it.' : 'You are the hawk. Sweep through them.';
+  $('#sum').textContent =
+    `${G.many(G.projects.length, 'public project')}, grouped by language. A bird is one contribution, so a project with many commits has many birds.`;
+  flock.setAttribute(
+    'aria-label',
+    `A flock of ${plural(G.total)} in an evening sky: ${G.num(G.private)} gold ones for private work, the others in the colours of ${G.langs.length} languages. All projects are listed below.`,
+  );
+
+  /* ---- every change of the picture goes through here ---- */
+  const busy = (seconds) => {
+    if (G.calm.matches) return;
+    now.busy = Math.max(now.busy, performance.now() + seconds * 1000);
+    stage?.wake();
+  };
+  function show(name, arg, seconds = 3.5) {
+    perform(name, arg);
+    makeFlags();
+    now.until = 0;
+    if (G.calm.matches) {
+      snap();
+      stage?.redraw();
+    } else busy(seconds);
+  }
+  // what belongs on the screen when nobody does anything special
+  function home() {
+    if (now.open === 'private') show('private');
+    else if (now.open !== null) show('project', now.open);
+    else if (now.skill) show('skill', now.skill);
+    else show('free');
+  }
+  function setYear(y, write = true) {
+    const before = year;
+    year = y;
+    total = G.at(y).total;
+    birds.forEach((b, i) => {
+      // the new ones come in from the right and from below
+      if (b.year > y || here[i]) return;
+      const a = (LANE[i] * 1.1 - 0.42) * Math.PI,
+        z = SIDE[i] * 500;
+      deep(scene.w * 0.4 + Math.cos(a) * scene.w * 0.85, scene.h * 0.4 + Math.sin(a) * scene.h * 0.95, z);
+      X[i] = gx;
+      Y[i] = gy;
+      Z[i] = gz;
+      VX[i] = VY[i] = VZ[i] = 0;
+      here[i] = 1;
+      SIZE[i] = 4;
+      FOLD[i] = 0;
+    });
+    for (const e of $('#eggs').children) e.setAttribute('aria-pressed', +e.dataset.year === y);
+    if (write && now.open === null && !now.skill) {
+      show('sign', String(y));
+      now.until = T + 5;
+    } else home();
+    if (y !== before) sound.flutter(0.5);
+    makeProof();
+    say();
+  }
+  const touchAll = () => {
+    now.quiet = 0;
+    now.show = 0;
+  };
+
+  /* ---- years: eggs ---- */
+  const SHELLS = ['#fff3dd', '#a9ecd2', '#ffb9d2', '#ffdc70', '#a8e4ff', '#d9c2ff', '#ffc09a'];
+  G.years.forEach((y, k) => {
+    const c = SHELLS[k % SHELLS.length],
+      r = G.random('egg' + y),
+      spots = [...Array(9)].map(() => `<circle cx="${(10 + r() * 40).toFixed(1)}" cy="${(12 + r() * 54).toFixed(1)}" r="${(0.9 + r() * 1.8).toFixed(1)}"/>`).join('');
+    const crack = 'L50 36L43 30L36 37L29 30L22 37L15 30L7 36',
+      b = html(
+        'button',
+        `<svg viewBox="0 0 60 74" aria-hidden="true"><defs><clipPath id="egg${y}"><path d="M30 3C44 3 55 26 55 45C55 61 44 72 30 72C16 72 5 61 5 45C5 26 16 3 30 3Z"/></clipPath></defs>
+      <g class="chick"><path d="M15 44V30C15 14 23 8 31 8C40 8 46 16 46 30V44C46 60 15 60 15 44Z" fill="#ffc629"/><path d="M27 9q-3-7-7-7M31 8q0-6 3-8" stroke="#f09a0b" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="24" cy="23" r="4.500" fill="#fff"/><circle cx="37" cy="23" r="4.500" fill="#fff"/><circle cx="25" cy="23" r="2.600" fill="#22081c"/><circle cx="36" cy="23" r="2.600" fill="#22081c"/><path d="M30.500 25l5 4-5 5-5-5z" fill="#ff5a2a"/></g>
+      <g clip-path="url(#egg${y})"><path d="M0 80V36L7 36L15 30L22 37L29 30L36 37L43 30L50 36L60 34V80Z" fill="${c}"/><path d="M5 45C5 61 16 72 30 72C44 72 55 61 55 45L62 45V80H0Z" fill="#22081c" opacity=".12"/></g>
+      <g class="lid" style="transform-origin:50px 34px"><g clip-path="url(#egg${y})"><path d="M0 -4H60V34${crack}L0 34Z" fill="${c}"/><path d="M14 30C16 20 21 12 27 9" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/></g></g>
+      <g clip-path="url(#egg${y})" fill="#6d0f36" opacity=".45" class="spots">${spots}</g></svg><span>${y}</span>`,
+        { type: 'button', className: 'egg', title: `${plural(G.at(y).total)} at the end of ${y}` },
+      );
+    b.dataset.year = y;
+    b.setAttribute('aria-pressed', y === year);
+    b.onclick = () => {
+      stopPlay();
+      touchAll();
+      setYear(y);
+    };
+    $('#eggs').append(b);
+  });
+
+  /* ---- playing the years, by the clock ---- */
+  let playFrom = 0;
+  function startPlay() {
+    closePanel(false);
+    now.skill = null;
+    markSkill();
+    now.playing = true;
+    $('#play').setAttribute('aria-pressed', true);
+    $('#play span').textContent = 'Stop';
+    playFrom = performance.now();
+    setYear(G.first);
+    tick();
+  }
+  function stopPlay() {
+    if (!now.playing) return;
+    now.playing = false;
+    $('#play').setAttribute('aria-pressed', false);
+    $('#play span').textContent = 'Play the years';
+  }
+  function tick() {
+    if (!now.playing) return;
+    const share = 12000 / G.years.length,
+      k = Math.floor((performance.now() - playFrom) / share);
+    if (k >= G.years.length) {
+      stopPlay();
+      now.until = T + 3;
+      busy(4);
+      return;
+    }
+    if (G.years[k] !== year) setYear(G.years[k]);
+    busy(1);
+    setTimeout(tick, 120);
+  }
+  $('#play').onclick = () => {
+    touchAll();
+    if (now.playing) {
+      stopPlay();
+      setYear(G.now);
+    } else startPlay();
+  };
+
+  /* ---- languages: parrots on the perch ---- */
+  const toes = '<path d="M38 9c-3 5-2 8-4 10M46 10c0 4 1 7 0 9M54 10c3 4 3 7 5 9" fill="none" stroke="#b9836b" stroke-width="5" stroke-linecap="round"/>';
+  const perch = $('#perch');
+  perch.style.setProperty('--count', G.langs.length);
+  G.langs.forEach((l, k) => {
+    const name = l.name === 'Other' ? 'Other files' : l.name;
+    const b = html(
+      'button',
+      `${portrait(species(l.name), { flip: k % 2 === 1, feet: false })}<svg class="toes" viewBox="0 0 94 18" aria-hidden="true">${toes}</svg><span>${name}</span>`,
+      { type: 'button', className: 'parrot' },
+    );
+    b.dataset.lang = l.name;
+    b.setAttribute('aria-pressed', false);
+    b.setAttribute('aria-label', `${name}, ${plural(l.commits)}`);
+    b.onclick = () => chooseSkill(now.skill === l.name ? null : l.name);
+    perch.append(b);
+  });
+  const markSkill = () => {
+    for (const b of perch.querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.lang === now.skill);
+  };
+  function chooseSkill(lang) {
+    stopPlay();
+    touchAll();
+    closePanel(false);
+    now.skill = lang;
+    if (lang && !members.some((m, p) => G.projects[p].lang === lang && m.some((i) => birds[i].year <= year))) {
+      now.skill = null;
+      setYear(G.now, false);
+      now.skill = lang;
+    }
+    markSkill();
+    home();
+    makeProof();
+    say();
+    if (lang) sound.chirps(6);
+  }
+  function makeProof() {
+    proof.replaceChildren();
+    if (!now.skill) return;
+    const own = G.at(year)
+      .projects.filter((p) => p.lang === now.skill)
+      .sort((a, b) => b.had - a.had);
+    for (const p of own) {
+      const k = G.projects.findIndex((q) => q.id === p.id),
+        b = html('button', `<svg viewBox="0 0 52 52" aria-hidden="true">${propOf(p)}</svg><span>${p.name} <small>${G.num(p.had)}</small></span>`, {
+          type: 'button',
+          className: 'cloth',
+        });
+      b.onclick = () => openProject(k, b);
+      b.onpointerenter = b.onfocus = () => {
+        now.hover = k;
+        busy(1);
+      };
+      b.onpointerleave = b.onblur = () => {
+        now.hover = null;
+        busy(1);
+      };
+      proof.append(G.el('li', {}, b));
+    }
+    if (!stacked()) {
+      // what does not fit beside the tree is in the list below
+      let hidden = 0;
+      const room = perch.offsetTop - proof.offsetTop - 16,
+        items = [...proof.children],
+        bottom = () => (proof.lastElementChild?.offsetTop ?? 0) + 44; // the list is its own frame of reference
+      if (bottom() > room) {
+        const more = G.el('a', { className: 'cloth dark', href: '#all' });
+        proof.append(G.el('li', {}, more));
+        while (items.length && bottom() > room) {
+          items.pop().remove();
+          more.textContent = `${G.num(++hidden)} more in the list`;
+        }
+        more.onclick = (e) => {
+          e.preventDefault();
+          $('#all').scrollIntoView({ behavior: G.calm.matches ? 'auto' : 'smooth' });
+        };
+      }
+    }
+  }
+
+  /* ---- the panel ---- */
+  const panel = G.panel(panelBox, {
+    onclose: () => {
+      now.open = null;
+      if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+      measure();
+      home();
+      makeProof();
+      say();
+    },
+  });
+  function closePanel(back = true) {
+    panel.close(back);
+  }
+  function fillPanel(bird, ...content) {
+    const x = html(
+      'button',
+      '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
+      { type: 'button', className: 'close', onclick: () => closePanel() },
+    );
+    x.setAttribute('aria-label', 'Close');
+    panelBox.replaceChildren(html('div', bird, { className: 'bird' }), x, G.el('div', { className: 'sheet' }, ...content));
+  }
+  const pair = (k, v) => [G.el('dt', {}, k), G.el('dd', {}, v)];
+  function openProject(k, from) {
+    const p = G.projects[k];
+    stopPlay();
+    touchAll();
+    if (!members[k].some((i) => birds[i].year <= year)) setYear(G.now, false);
+    now.open = k;
+    now.hover = null;
+    fillPanel(
+      portrait(species(p.lang), { prop: propOf(p) }),
+      G.el('h2', {}, p.name),
+      p.text && G.el('p', {}, p.text),
+      G.el(
+        'dl',
+        {},
+        ...pair('Language', p.lang === 'Other' ? 'Other files' : p.lang),
+        ...pair('Birds', G.many(p.n, 'commit')),
+        ...pair('First', G.date(p.from)),
+        ...pair('Last', G.date(p.to)),
+      ),
+      G.el(
+        'div',
+        { className: 'links' },
+        p.live && G.el('a', { className: 'cloth gold', href: p.live }, 'Open it'),
+        G.el('a', { className: 'cloth', href: p.repo }, 'Code on GitHub'),
+      ),
+    );
+    panel.open(from);
+    history.replaceState(null, '', '#' + encodeURIComponent(p.id));
+    measure();
+    home();
+    proof.replaceChildren();
+    say(`${plural(members[k].filter((i) => birds[i].year <= year).length)} of ${p.name} ${members[k].length === 1 ? 'flies' : 'fly'} in front now.`);
+    sound.chirps(4);
+  }
+  const PLASTER =
+    '<g transform="translate(17 -6) rotate(-18)"><rect x="-12" y="-5" width="30" height="11" rx="5" fill="#fff3dd" stroke="#22081c" stroke-width="1.500"/><rect x="-1" y="-5" width="9" height="11" fill="#f0d3b0"/></g>';
+  function openPrivate(from) {
+    stopPlay();
+    touchAll();
+    now.open = 'private';
+    if (year !== G.now) setYear(G.now, false);
+    const row = (tagName, ...cells) => G.el('tr', {}, ...cells.map((c, i) => G.el(i ? tagName : 'th', i ? {} : { scope: tagName === 'th' ? 'col' : 'row' }, c)));
+    fillPanel(
+      portrait(GOLD, { prop: PLASTER }),
+      G.el('h2', {}, `${G.num(G.private)} of ${G.num(G.total)}`),
+      G.el('p', {}, 'Gold birds are contributions to private projects. Parrots repeat everything they hear. These keep their beaks shut, so you only get the number.'),
+      G.el(
+        'table',
+        {},
+        G.el('thead', {}, row('th', 'Year', 'Gold', 'All')),
+        G.el('tbody', {}, ...G.years.map((y) => row('td', String(y), G.num(D.priv[y]), G.num(D.years[y])))),
+      ),
+    );
+    panel.open(from);
+    measure();
+    home();
+    proof.replaceChildren();
+    say(`These are all ${G.num(G.private)} gold birds. They write their own number.`);
+  }
+  $('#private').onclick = (e) => {
+    if (now.open === 'private') closePanel();
+    else openPrivate(e.currentTarget);
+  };
+  const fromAddress = () => {
+    const k = G.projects.findIndex((p) => p.id === decodeURIComponent(location.hash.slice(1)));
+    if (k >= 0) openProject(k);
+  };
+  addEventListener('hashchange', fromAddress);
+
+  /* ---- name flags of the big projects ---- */
+  let carried = []; // { i, el, w, h }
+  function makeFlags() {
+    flags.replaceChildren();
+    carried = [];
+    now.hover = null;
+    if (act.name !== 'free') return;
+    for (const { p, i } of leaders()) addFlag(i, G.projects[p].name, p);
+  }
+  function addFlag(i, text, p) {
+    const e = html(
+      'button',
+      `<svg class="strings" viewBox="0 0 100 18" preserveAspectRatio="none" aria-hidden="true"><path d="M6 18L48 0L92 18" vector-effect="non-scaling-stroke"/></svg><svg viewBox="0 0 52 52" aria-hidden="true">${propOf(G.projects[p])}</svg><span></span>`,
+      { type: 'button', className: 'cloth flag off', tabIndex: -1 },
+    );
+    e.lastChild.textContent = text;
+    e.setAttribute('aria-hidden', true);
+    e.onclick = () => openProject(p);
+    e.onpointerenter = () => {
+      now.hover = p;
+      busy(2);
+    };
+    e.onpointerleave = () => {
+      now.hover = null;
+    };
+    flags.append(e);
+    carried.push({ i, el: e, w: e.offsetWidth, h: e.offsetHeight, on: false });
+  }
+  function moveFlags() {
+    const taken = [...scene.zones];
+    for (const c of carried) {
+      const x = Math.round(SX[c.i] - c.w / 2),
+        y = Math.round(SY[c.i] + SIZE[c.i] * 0.25 + 18),
+        free =
+          here[c.i] &&
+          Z[c.i] > -scene.f * 0.3 &&
+          x > 8 &&
+          x + c.w < scene.w - 8 &&
+          y > 26 &&
+          y + c.h < scene.floor &&
+          !taken.some((t) => x < t.x + t.w + 8 && x + c.w + 8 > t.x && y - 26 < t.y + t.h && y + c.h + 8 > t.y);
+      if (free) {
+        const over = c.i === GUEST ? 110 : 26;
+        taken.push({ x, y: y - over, w: c.w, h: c.h + over });
+      }
+      if (free !== c.on) {
+        c.on = free;
+        c.el.classList.toggle('off', !free);
+      }
+      if (free) c.el.style.transform = `translate(${x}px, ${y}px)`;
+    }
+  }
+
+  /* ---- the hawk ---- */
+  const place = (e) => {
+    const b = flock.getBoundingClientRect();
+    return [e.clientX - b.left, e.clientY - b.top];
+  };
+  function nearest(x, y, reach) {
+    let best = -1,
+      close = reach;
+    for (let i = 0; i < N; i++)
+      if (here[i]) {
+        const d = Math.hypot(SX[i] - x, SY[i] - y) - Math.min(14, SIZE[i] * 0.5) - (birds[i].kind >= 0 ? 9 : 0);
+        if (d < close) {
+          close = d;
+          best = i;
+        }
+      }
+    return best;
+  }
+  function point(x, y) {
+    const i = hawk.fear < 0.12 && act.name !== 'mob' && act.name !== 'giant' ? nearest(x, y, 12) : -1,
+      kind = i < 0 ? null : birds[i].kind;
+    now.hover = kind !== null && kind >= 0 ? kind : null;
+    flock.style.cursor = now.hover === null ? 'default' : 'pointer';
+    tag.hidden = kind === null;
+    if (kind === null) return;
+    tag.textContent =
+      kind === PRIVATE ? 'A gold bird: private work' : kind === OTHER ? 'A white bird: other public work' : `${G.projects[kind].name}, ${plural(members[kind].length)}`;
+    tag.style.transform = `translate(${Math.round(clamp(x + 18, 8, scene.w - tag.offsetWidth - 8))}px, ${Math.round(clamp(y - 44, 8, scene.h - 60))}px)`;
+  }
+  flock.addEventListener('pointermove', (e) => {
+    if (G.calm.matches) return point(...place(e));
+    const [x, y] = place(e);
+    if (!hawk.on) {
+      hawk.on = true;
+      hawk.x = x;
+      hawk.y = y;
+      hawk.px = x;
+      hawk.py = y;
+    }
+    hawk.rush = Math.min(3200, hawk.rush + Math.hypot(x - hawk.px, y - hawk.py) * 9);
+    hawk.px = x;
+    hawk.py = y;
+    touchAll();
+    if (e.pointerType === 'mouse') point(x, y);
+    busy(1.6);
+  });
+  flock.addEventListener('pointerdown', (e) => {
+    sound.unlock();
+    if (e.pointerType !== 'mouse' && !G.calm.matches) {
+      [hawk.px, hawk.py] = place(e);
+      hawk.x = hawk.px;
+      hawk.y = hawk.py;
+      hawk.on = true;
+      busy(1.6);
+    }
+  });
+  for (const name of ['pointerleave', 'pointercancel', 'pointerup'])
+    flock.addEventListener(name, (e) => {
+      if (name === 'pointerup' && e.pointerType === 'mouse') return;
+      hawk.on = false;
+      tag.hidden = true;
+      now.hover = null;
+    });
+  flock.addEventListener('click', (e) => {
+    const [x, y] = place(e),
+      i = nearest(x, y, 12);
+    touchAll();
+    if (i >= 0 && birds[i].kind >= 0 && act.name !== 'mob' && act.name !== 'giant') {
+      tag.hidden = true;
+      return openProject(birds[i].kind);
+    }
+    if (G.calm.matches) return;
+    waves.push({ x, y, age: 0, speed: 950, power: 1 });
+    hawk.fear = 1;
+    hawk.dive = 1;
+    sound.screech();
+    sound.flutter(1);
+    scared();
+    busy(4);
+  });
+  function scared() {
+    const t = performance.now();
+    now.scares = now.scares.filter((s) => t - s < 15000);
+    now.scares.push(t);
+    if (now.scares.length < 7 || !['free', 'sign', 'word'].includes(act.name)) return;
+    now.scares = [];
+    hawk.fear = 0;
+    waves = [];
+    show('mob', null, 7);
+    now.until = T + 5.5;
+    say('That was the seventh scare. Now the flock hunts the hawk.');
+    sound.chirps(16); // small birds really do this
+  }
+  function moveHawk(h) {
+    hawk.rush *= Math.exp(-5 * h);
+    const mob = act.name === 'mob',
+      calmly = hawk.rush < 260 || mob;
+    const cx =
+        !hawk.on && !mob ? -300 : mob ? clamp(hawk.px, air.x + air.w * 0.2, air.x + air.w * 0.8) + Math.sin(T * 5) * 60 : hawk.px + (calmly ? Math.cos(T * 1.6) * 58 : 0),
+      cy =
+        !hawk.on && !mob
+          ? -200
+          : mob
+            ? clamp(hawk.py, air.y + air.h * 0.35, air.y + air.h * 0.65) + Math.cos(T * 7) * 40
+            : hawk.py + (calmly ? Math.sin(T * 1.6) * 34 - 26 : 0);
+    const k = 1 - Math.exp(-(hawk.on ? (calmly ? 5 : 16) : 1.8) * h),
+      ox = hawk.x,
+      oy = hawk.y;
+    hawk.x += (cx - hawk.x) * k;
+    hawk.y += (cy - hawk.y) * k;
+    const q = 1 - Math.exp(-10 * h);
+    hawk.vx += ((hawk.x - ox) / h - hawk.vx) * q;
+    hawk.vy += ((hawk.y - oy) / h - hawk.vy) * q;
+    const fright = mob || (!hawk.on && hawk.fear < 0.05) ? 0 : clamp((hawk.rush - 380) / 1300, 0, 1);
+    if (fright > 0.75 && hawk.fear <= 0.75) {
+      scared();
+      sound.flutter(0.8);
+    }
+    hawk.fear = mob ? 0 : Math.max(fright, hawk.fear * Math.exp(-2.4 * h));
+    hawk.dive *= Math.exp(-3 * h);
+    const speed = Math.hypot(hawk.vx, hawk.vy),
+      full = clamp(scene.w * 0.024, 24, 42) * (1 + hawk.dive * 0.9);
+    hawk.size += ((hawk.on || mob ? (mob ? full * 0.6 : full) : 0) - hawk.size) * (1 - Math.exp(-5 * h));
+    const l = speed + 30,
+      b = 1 - Math.exp(-9 * h);
+    hawk.ax += ((hawk.vx + 20) / l - hawk.ax) * b;
+    hawk.ay += (-hawk.vy / l - hawk.ay) * b;
+    hawk.roll += (clamp(hawk.vy / 900, -0.5, 0.5) + 0.35 * Math.sin(T * 1.6) - hawk.roll) * b;
+    hawk.beat += h * TAU * (mob ? 6 : 1.5 + hawk.fear * 3);
+    hawk.amp = mob ? 1 : 0.35 + 0.45 * hawk.fear;
+  }
+
+  /* ---- one new commit ---- */
+  const days = (a, b) => (Date.parse(a) - Date.parse(b)) / 864e5;
+  const fresh = G.projects.map((p, k) => k).filter((k) => days(D.updated, G.projects[k].to) < 21),
+    latest = (fresh.length ? fresh : [...G.projects.keys()]).sort((a, b) => G.projects[b].n - G.projects[a].n)[0]; // the largest one that is still being worked on
+  function newCommit() {
+    const p = G.projects[latest];
+    stopPlay();
+    touchAll();
+    closePanel(false);
+    now.skill = null;
+    markSkill();
+    if (year !== G.now) setYear(G.now, false);
+    row[GUEST] = rowOf(p.lang);
+    here[GUEST] = 1;
+    role[GUEST] = FREE;
+    HASTE[GUEST] = 1;
+    PACE[GUEST] = 2.4;
+    SIDE[GUEST] = 0;
+    LANE[GUEST] = 0;
+    FOLD[GUEST] = 0;
+    KICK[GUEST] = 0;
+    WANT[GUEST] = SIZE[GUEST] = clamp(scene.w * 0.036, 30, 62);
+    show('free', undefined, 6.5);
+    makeProof();
+    addFlag(GUEST, `New commit in ${p.name}`, latest);
+    carried.unshift(carried.pop());
+    say(`One new commit, one new bird. It belongs to ${p.name}, so it is a ${p.lang === 'Other' ? 'plain' : p.lang} parrot, and it stays with the flock.`);
+    sound.chirps(3);
+    guest = 0;
+    if (G.calm.matches) {
+      here[GUEST] = 1;
+      guest = 2;
+      guestGoal();
+      X[GUEST] = gx;
+      Y[GUEST] = gy;
+      Z[GUEST] = gz;
+      VX[GUEST] = 200;
+      VY[GUEST] = VZ[GUEST] = 0;
+      AX[GUEST] = AY[GUEST] = AZ[GUEST] = 0;
+      look(GUEST, 1);
+      BEAT[GUEST] = 1;
+      stage.redraw();
+    } else {
+      guestGoal();
+      X[GUEST] = gx;
+      Y[GUEST] = gy;
+      Z[GUEST] = gz;
+    }
+  }
+  $('#demo').onclick = newCommit;
+  let guest = -1; // seconds since the new bird arrived; below 0 = there is none, or it is one of the flock
+  function guestGoal() {
+    // from behind the visitor, one loop in front of everybody, then into the flock
+    const t = guest,
+      a = clamp((t - 1.1) / 2.2, 0, 1) * TAU;
+    deep(
+      mix(scene.w * 1.1, air.x + air.w * 0.52, Math.min(1, t / 1.1) ** 0.6) + Math.sin(a) * air.w * 0.2,
+      mix(scene.h * 0.8, air.y + air.h * 0.56, Math.min(1, t / 1.1)) - (1 - Math.cos(a)) * air.h * 0.24,
+      scene.f * mix(0.45, 0.2, clamp(t / 3, 0, 1)),
+    );
+  }
+
+  /* ---- "Go crazy": the whole flock sits down on one bough ---- */
+  G.crazy(() => {
+    stopPlay();
+    touchAll();
+    closePanel(false);
+    now.skill = null;
+    markSkill();
+    if (year !== G.now) setYear(G.now, false);
+    show('giant', null, 12);
+    makeProof();
+    say(`${plural(total)} have an idea: be one big parrot.`);
+    giant.time = 0;
+    giant.fold = 0;
+    giant.size = Math.min(scene.h * 0.4, scene.w * 0.3, air.h * 0.72);
+    giant.done = false;
+    tree.low = 0.64;
+    tree.high = 0.8;
+    sound.flutter(1);
+  });
+  function stunt(h) {
+    const g = giant,
+      b = BOUGHS[3],
+      x = 0.4,
+      t = (1 - x) / b.len;
+    g.time += h;
+    const s = g.time,
+      land = clamp((s - 1.7) / 1.1, 0, 1),
+      ease = land * land * (3 - 2 * land);
+    const footX = tree.x + x * tree.w,
+      footY = tree.y + (treeY(boughY(b, t)) + bendAt(x, treeY(boughY(b, t)))) * tree.h;
+    const flyX = air.x + air.w * mix(0.02, 0.42, clamp(s / 1.9, 0, 1)),
+      flyY = air.y + air.h * (0.42 + 0.06 * Math.sin(s * 3));
+    g.fold = clamp((s - 2.6) / 0.45, 0, 1);
+    g.beat += h * TAU * mix(1.1, 2, land);
+    g.amp = 0.85 * (1 - g.fold);
+    g.x = mix(flyX, footX, ease);
+    g.y = mix(flyY, footY - g.size * mix(0.5, 0.33, g.fold), ease);
+    const turn = s > 3.5 ? Math.cos(clamp((s - 3.5) / 0.35, 0, 1) * Math.PI) : 1;
+    g.ax = mix(1, 0.45, g.fold) * (Math.abs(turn) < 0.12 ? 0.12 : turn);
+    g.ay = mix(0.12, 0.88, g.fold);
+    const load = s > 2.6 ? 0.1 * (1 - Math.exp(-(s - 2.6) * 5)) + clamp((s - 3.4) / 1.5, 0, 1) ** 2 * 0.2 + Math.sin(s * 42) * 0.004 * clamp(s - 3.6, 0, 1) : 0;
+    tree.push = load;
+    tree.speed = 0;
+    if (s > 3.5 && !g.done) {
+      g.done = true;
+      say('It is comfortable. The bough is not.');
+      sound.creak();
+    }
+    if (s < 5) return;
+    tree.speed = -7;
+    eye.toggleAttribute('hidden', true);
+    perform('free');
+    makeFlags();
+    say('Too heavy. Sorry about the tree.');
+    sound.boing();
+    sound.flutter(1);
+    busy(6); // the bough springs back
+    for (let i = 0; i < N; i++)
+      if (here[i]) {
+        const a = LANE[i] * TAU,
+          p = 900 + HASTE[i] * 1700;
+        VX[i] = Math.cos(a) * p;
+        VY[i] = Math.abs(Math.sin(a)) * p * 0.9 + 300;
+        VZ[i] = SIDE[i] * 1500 + 500;
+        KICK[i] = SIDE[i] * 3;
+      }
+  }
+  function moveEye() {
+    const on = act.name === 'giant' && giant.time > 0.9;
+    if (on === eye.hasAttribute('hidden')) eye.toggleAttribute('hidden', !on);
+    if (!on) return;
+    const side = giant.ax * 1 >= 0 ? 1 : -1;
+    giantPlace(mix(0.42, 0.4, giant.fold), mix(0.13, -0.16, giant.fold), 0.2 * side);
+    const k = scene.f / (scene.f - gz),
+      s = giant.size * 0.16 * k;
+    eye.style.cssText = `width:${s}px;height:${s}px;transform:translate(${scene.w / 2 + gx * k - s / 2}px, ${scene.h / 2 - gy * k - s / 2}px) scaleX(${side})`;
+  }
+
+  /* ---- a quiet flock starts to write by itself ---- */
+  const signs = G.langs
+    .filter((l) => l.commits >= 60)
+    .map((l) => ({ lang: l.name, text: { TypeScript: 'TS', JavaScript: 'JS', Python: 'Py', Dart: 'Dart' }[l.name] || l.name.slice(0, 4) }));
+  function direct(h) {
+    if (now.until && T > now.until && !now.playing) {
+      now.until = 0;
+      home();
+      say();
+    }
+    if (now.playing || now.open !== null || now.skill || act.name === 'giant' || act.name === 'mob' || guest >= 0) {
+      now.quiet = 0;
+      return;
+    }
+    now.quiet += h;
+    if (now.quiet < 6) return;
+    now.quiet = 0;
+    now.show++;
+    if (now.show > 14) return;
+    if (act.name !== 'free') home();
+    else if (now.show % 4 === 1 || !signs.length || year !== G.now) show('sign', String(year), 1);
+    else {
+      const s = signs[(now.show >> 2) % signs.length];
+      show('word', s, 1);
+    }
+    setTimeout(() => stage.wake());
+  }
+
+  /* ================================ sound: small, made here, off until asked for ================================ */
+  const sound = {
+    on: false,
+    ctx: null,
+    out: null,
+    noise: null,
+    unlock() {
+      if (this.on && this.ctx?.state === 'suspended') this.ctx.resume();
+    },
+    toggle() {
+      this.on = !this.on;
+      $('#sound').textContent = this.on ? 'Sound is on' : 'Sound is off';
+      $('#sound').setAttribute('aria-pressed', this.on);
+      if (this.on && !this.ctx) {
+        const c = (this.ctx = new AudioContext());
+        this.out = c.createGain();
+        const limit = c.createDynamicsCompressor();
+        limit.threshold.value = -12;
+        limit.ratio.value = 12;
+        this.out.connect(limit);
+        const last = c.createGain();
+        last.gain.value = 0.7;
+        limit.connect(last);
+        last.connect(c.destination);
+        this.noise = c.createBuffer(1, c.sampleRate, c.sampleRate);
+        const d = this.noise.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      }
+      if (this.ctx) {
+        this.out.gain.value = this.on ? 0.9 : 0;
+        if (this.on) this.ctx.resume();
+      }
+      if (this.on) this.chirps(5);
+    },
+    tone(at, long, loud, from, to, kind = 'sine', pan = 0) {
+      const c = this.ctx,
+        o = c.createOscillator(),
+        g = c.createGain(),
+        p = c.createStereoPanner();
+      o.type = kind;
+      o.frequency.setValueAtTime(from, at);
+      o.frequency.exponentialRampToValueAtTime(to, at + long);
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(loud, at + Math.min(0.02, long / 3));
+      g.gain.exponentialRampToValueAtTime(0.0001, at + long);
+      p.pan.value = pan;
+      o.connect(g);
+      g.connect(p);
+      p.connect(this.out);
+      o.start(at);
+      o.stop(at + long + 0.02);
+      return o;
+    },
+    chirps(n) {
+      if (!this.on) return;
+      for (let k = 0; k < n; k++) {
+        const at = this.ctx.currentTime + 0.02 + Math.random() * 0.12 * n,
+          f = 1500 + Math.random() * 1700,
+          pan = Math.random() * 1.6 - 0.8;
+        this.tone(at, 0.07, 0.16, f, f * 1.5, 'triangle', pan);
+        this.tone(at + 0.08, 0.1, 0.14, f * 1.4, f * 0.8, 'triangle', pan);
+      }
+    },
+    flutter(power) {
+      // many wings: noise that beats
+      if (!this.on) return;
+      const c = this.ctx,
+        at = c.currentTime,
+        s = c.createBufferSource(),
+        f = c.createBiquadFilter(),
+        g = c.createGain(),
+        beat = c.createOscillator(),
+        depth = c.createGain(),
+        all = c.createGain();
+      s.buffer = this.noise;
+      s.loop = true;
+      f.type = 'bandpass';
+      f.Q.value = 0.7;
+      f.frequency.setValueAtTime(1500, at);
+      f.frequency.exponentialRampToValueAtTime(420, at + 1.3);
+      g.gain.value = 0.5;
+      beat.frequency.value = 17;
+      depth.gain.value = 0.45;
+      beat.connect(depth);
+      depth.connect(g.gain);
+      all.gain.setValueAtTime(0.0001, at);
+      all.gain.exponentialRampToValueAtTime(0.7 * power, at + 0.06);
+      all.gain.exponentialRampToValueAtTime(0.0001, at + 1.4);
+      s.connect(f);
+      f.connect(g);
+      g.connect(all);
+      all.connect(this.out);
+      s.start(at);
+      beat.start(at);
+      s.stop(at + 1.5);
+      beat.stop(at + 1.5);
+    },
+    screech() {
+      if (!this.on) return;
+      const at = this.ctx.currentTime;
+      this.tone(at, 0.55, 0.13, 2900, 1700, 'sawtooth');
+      this.tone(at + 0.01, 0.5, 0.08, 3080, 1820, 'square');
+    },
+    creak() {
+      if (!this.on) return;
+      const at = this.ctx.currentTime;
+      for (let k = 0; k < 14; k++) this.tone(at + k * 0.1 - k * k * 0.0016, 0.05, 0.16, 190 - k * 5, 120, 'sawtooth');
+    },
+    boing() {
+      if (!this.on) return;
+      const at = this.ctx.currentTime,
+        o = this.tone(at, 1.1, 0.5, 95, 260);
+      const w = this.ctx.createOscillator(),
+        d = this.ctx.createGain();
+      w.frequency.value = 13;
+      d.gain.value = 45;
+      w.connect(d);
+      d.connect(o.frequency);
+      w.start(at);
+      w.stop(at + 1.1);
+    },
+  };
+  $('#sound').onclick = () => sound.toggle();
+
+  /* ================================ places on the page, and the loop ================================ */
+  const stacked = () => getComputedStyle(sky).paddingTop === '0px';
+  const rect = (e) => {
+    const a = $('#scene').getBoundingClientRect(),
+      b = e.getBoundingClientRect();
+    return { x: b.left - a.left, y: b.top - a.top, w: b.width, h: b.height };
+  };
+  function measure() {
+    const head = rect($('.head')),
+      edge = parseFloat(getComputedStyle(sky).getPropertyValue('--edge')),
+      low = stacked();
+    let text = 0;
+    for (const e of $('.head').children) {
+      const r = document.createRange();
+      r.selectNodeContents(e);
+      text = Math.max(text, r.getBoundingClientRect().width);
+    }
+    scene.head = { ...head, w: low ? Math.min(text, head.w) : head.w };
+    scene.zones = [scene.head];
+    scene.floor = scene.h - 8;
+    if (!low) {
+      const time = rect($('.time')),
+        wood = rect(perch),
+        x = head.x + head.w + 32;
+      scene.zones.push(time);
+      scene.floor = wood.y - 4;
+      Object.assign(air, { x, y: time.y + time.h + 20, w: scene.w - edge - x, h: wood.y - time.y - time.h - 52 });
+      panelBox.style.setProperty('--panel-bottom', sky.offsetHeight + 'px');
+      panelBox.style.bottom = `${Math.round(sky.offsetHeight - wood.y + 20)}px`;
+      if (panel.isOpen) air.w -= panelBox.offsetWidth + 24;
+    } else if (scene.w > scene.h * 1.3) Object.assign(air, { x: head.x + scene.head.w + 24, y: 20, w: scene.w - head.x - scene.head.w - 24 - edge, h: scene.h - 44 });
+    else Object.assign(air, { x: 12, y: head.y + head.h + 12, w: scene.w - 24, h: scene.h - head.y - head.h - 40 });
+    scene.keep = { x: -400, y: -400, w: scene.head.x + scene.head.w + 424, h: scene.head.y + scene.head.h + 424 };
+  }
+  function layout(w, h) {
+    const low = stacked(),
+      px = Math.min(1.5, Math.max(1, devicePixelRatio || 1));
+    Object.assign(scene, { w, h, f: Math.max(w, h * 1.3) });
+    measure();
+    scene.ground = low ? h * 0.8 : h * 0.72;
+    scene.sunR = low ? Math.min(h * 0.14, w * 0.17) : h * 0.13;
+    scene.sunX = low && w < h ? w * 0.7 : scene.head.x + scene.head.w * 0.42;
+    scene.sunY = scene.ground - scene.sunR * 0.75;
+    paintBack();
+    paintPerch();
+    Object.assign(tree, { w: low ? w - air.x + 8 : Math.min(w * 0.66, 1300), y: -12, h: scene.ground + h * 0.16 });
+    tree.top = (air.y + air.h * 0.02 - tree.y) / tree.h;
+    tree.span = air.h / tree.h;
+    paintTree(px);
+    gl.bindTexture(gl.TEXTURE_2D, chip.wood);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tree.sheet);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    for (const [k, v] of [
+      [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
+      [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
+      [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
+    ])
+      gl.texParameteri(gl.TEXTURE_2D, k, v);
+  }
+  // the wood under the language parrots, one bough for each row
+  function paintPerch() {
+    const c = $('#wood'),
+      w = perch.offsetWidth,
+      h = perch.offsetHeight,
+      px = Math.min(2, Math.max(1, devicePixelRatio || 1)),
+      x = c.getContext('2d'),
+      all = perch.getBoundingClientRect();
+    c.width = Math.round(w * px);
+    c.height = Math.round(h * px);
+    x.setTransform(px, 0, 0, px, 0, 0);
+    x.lineCap = 'round';
+    const few = getComputedStyle(perch).gridTemplateColumns.split(' ').length,
+      names = [...perch.querySelectorAll('.parrot')],
+      r = G.random('perch');
+    for (let k = 0; k < names.length; k += few) {
+      const b = names[k].getBoundingClientRect(),
+        mid = b.bottom - all.top - 24,
+        last = names[Math.min(names.length - 1, k + few - 1)].getBoundingClientRect().right - all.left,
+        end = last + 40 < w - 40 ? last + 30 : w + 20;
+      for (let i = 0; i < w / 70; i++) leaf(x, r() * end * 0.98, mid + 12, Math.PI * (0.2 + r() * 0.6), 20 + r() * 12, LEAVES[Math.floor(r() * 4)]);
+      bark(
+        x,
+        [...Array(70)].map((_, i) => {
+          const t = i / 69;
+          return [-20 + t * (end + 20), mid + Math.sin(t * 9 + k) * 1.5, (21 + Math.sin(t * 23 + k) * 1.4) * (end < w && t > 0.9 ? 1 - (t - 0.9) * 7 : 1)];
+        }),
+        'perch' + k,
+        0.35,
+      );
+    }
+  }
+  let pace = 1; // a slow pointer on a project: the flock flies in slow motion, so that a click hits
+  let looked = 0; // the pointer rests, but the birds under it change
+  function draw({ dt, still, lite }) {
+    if (still || G.calm.matches) {
+      if (!G.calm.matches && !['free', 'mob', 'giant'].includes(act.name)) snap();
+      drawBirds();
+      moveFlags();
+      return false;
+    }
+    const n = Math.min(5, Math.ceil(dt / 0.034));
+    for (let k = 0; k < n; k++) {
+      const h = Math.min(dt / n, 0.05),
+        calmly = now.hover !== null && act.name === 'free' && guest < 0 && hawk.fear < 0.1;
+      pace += ((calmly ? 0.12 : 1) - pace) * (1 - Math.exp(-7 * h));
+      moveHawk(h);
+      step(h * pace);
+      direct(h);
+    }
+    drawBirds(lite);
+    moveFlags();
+    moveEye();
+    if (!tag.hidden && (looked += dt) > 0.3) {
+      looked = 0;
+      point(hawk.px, hawk.py);
+    }
+    if (sound.on && Math.random() < dt * 1.1) sound.chirps(1);
+    return now.playing || performance.now() < now.busy || hawk.fear > 0.05 ? true : 'idle';
+  }
+
+  G.list($('#list'));
+  [...$('#list').children].forEach((s, k) => s.querySelector('h3').prepend(html('span', portrait(species(G.langs[k].name), { flip: k % 2 === 1 })).firstChild));
+  G.footer($('#footer'));
+  say();
+  if (gl) {
+    setUpChip();
+    stage = G.stage(flock, {
+      gl,
+      draw,
+      size: ({ w, h }) => {
+        if (w === scene.w && h === scene.h) return;
+        layout(w, h);
+        perform(act.name, act.arg);
+        makeFlags();
+        snap();
+      },
+    });
+    stage.start();
+    fromAddress();
+    document.fonts.ready.then(() => {
+      measure();
+      home();
+    }); // the real letters may come later than the first picture
+  } else {
+    $('#status').textContent = 'This browser cannot draw the birds (WebGL is off). All projects are in the list below.';
+    $('.time').hidden = perch.hidden = $('#hint').hidden = true;
+    G.ready();
+  }
+}
+</script>
+</body>
+</html>
