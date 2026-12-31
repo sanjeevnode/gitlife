@@ -48,8 +48,10 @@ dialog[open] { animation: rise .25s ease-out; }
 .top { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: var(--s16); padding: var(--s16) var(--edge); background: var(--paper); }
 dialog { --edge: clamp(16px, 3.4vw, 64px); }
 h1 { margin: 0; font-size: 24px; line-height: 1.2; }
-#close { flex: none; display: inline-flex; align-items: center; gap: var(--s8); height: 44px; padding: 0 var(--s16); border: 2px solid var(--ink); border-radius: 8px; font-weight: 700; }
-#close:hover { background: var(--ink); color: var(--paper); }
+.acts { flex: none; display: flex; gap: var(--s12); }
+.acts button { display: inline-flex; align-items: center; height: 44px; padding: 0 var(--s16); border: 2px solid var(--ink); border-radius: 8px; font-weight: 700; }
+#any { background: var(--ink); color: var(--paper); }
+.acts button:hover { background: #e9e6ee; color: var(--ink); }
 #list { list-style: none; margin: 0; padding: var(--s8) var(--edge) var(--s48); display: grid; gap: var(--s32) var(--s24); grid-template-columns: repeat(5, minmax(0, 1fr)); }
 #list a { display: grid; gap: var(--s12); text-decoration: none; }
 #list .shot { aspect-ratio: 4 / 3; border-radius: 8px; overflow: hidden; background: var(--tone); }
@@ -61,7 +63,7 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; }
 #list a[aria-current] .shot { box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--ink); }
 #list a[aria-current] b::after { content: " (open now)"; font-weight: 500; }
 @media (max-width: 1240px) { #list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 720px) { #list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s24) var(--s16); } #list span { font-size: 14px; } }
+@media (max-width: 720px) { .top { flex-wrap: wrap; } .acts { width: 100%; } .acts button { flex: 1; justify-content: center; } #list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s24) var(--s16); } #list span { font-size: 14px; } }
 @media (max-width: 520px) { .bar button span { display: none; } .bar button { min-width: 56px; } #open { padding: 0 var(--s12); } }
 @media (prefers-reduced-motion: reduce) { *, dialog[open] { animation: none; transition: none; } }
 </style>
@@ -79,7 +81,7 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; }
   <div id="cover" role="status"><b></b><span></span></div>
 </main>
 <dialog id="gallery" aria-labelledby="title">
-  <div class="top"><h1 id="title">One work history, many ways to play with it</h1><button id="close" type="button">Close</button></div>
+  <div class="top"><h1 id="title">One work history, many ways to play with it</h1><div class="acts"><button id="any" type="button">Surprise me</button><button id="close" type="button">Close</button></div></div>
   <ul id="list"></ul>
 </dialog>
 <script>
@@ -94,6 +96,7 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; }
     ['glass', 'Kaleidoscope', 'Turn it', '#ffd60a', '#15121a'],
     ['garden', 'Garden', 'Touch the flowers', '#1436b8', '#ffffff'],
     ['stickers', 'Stickers', 'Peel them off', '#b3220f', '#ffffff'],
+    ['play', 'Instrument', 'Play the bars', '#0a3b2c', '#ffffff'],
     ['planet', 'Clay planet', 'Spin and press it', '#f8781f', '#15121a'],
   ];
   const $ = (selector) => document.querySelector(selector);
@@ -146,6 +149,7 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; }
   $('#next').addEventListener('click', () => go(1));
   $('#open').addEventListener('click', () => { gallery.showModal(); $('#list a[aria-current]')?.scrollIntoView({ block: 'nearest' }); });
   $('#close').addEventListener('click', () => gallery.close());
+  $('#any').addEventListener('click', () => { location.hash = beside(1 + Math.floor(Math.random() * (designs.length - 1)))[0]; gallery.close(); });
   $('#list').addEventListener('click', (event) => { if (event.target.closest('a')) gallery.close(); });
   addEventListener('hashchange', show);
   show();
