@@ -240,7 +240,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; font-wei
 
   <div id="actions">
     <button class="btn main" id="go" type="button"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2l12 7-12 7z"/></svg><span class="steady">Play</span></button>
-    <button class="btn quiet" id="sound" type="button" aria-pressed="true"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 6h4l5-4v14l-5-4H1z"/><path class="wave" d="M12 5.2a5 5 0 010 7.6M14 2.6a8.4 8.4 0 010 12.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="steady" data-widest="Sound off">Sound on</span></button>
+    <button class="btn quiet" id="sound" type="button" aria-pressed="true"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 6h4l5-4v14l-5-4H1z"/><path class="wave" d="M12 5.2a5 5 0 010 7.6M14 2.6a8.4 8.4 0 010 12.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="steady" data-widest="Sound is off">Sound is on</span></button>
     <button class="btn quiet" id="demo" type="button">Play single commit</button>
   </div>
 
@@ -600,13 +600,14 @@ function sampleFor(kind, freq) {
 }
 // The same chain is used live and for the offline level check.
 function makeDesk(ctx) {
-  const bus = new GainNode(ctx, { gain: .3 }), dry = new GainNode(ctx, { gain: .85 }), wet = new GainNode(ctx, { gain: .3 });
+  const bus = new GainNode(ctx, { gain: .46 }), dry = new GainNode(ctx, { gain: .85 }), wet = new GainNode(ctx, { gain: .3 });
   const soft = new BiquadFilterNode(ctx, { type: 'highshelf', frequency: 3200, gain: -5 });
   const room = new ConvolverNode(ctx, { disableNormalization: false });
-  const ir = new AudioBuffer({ length: RATE * 1.9, numberOfChannels: 2, sampleRate: RATE });
+  // The echo needs the rate of the sound card: 48,000 on most phones. With another rate the browser refuses it.
+  const rate = ctx.sampleRate, ir = new AudioBuffer({ length: Math.round(rate * 1.9), numberOfChannels: 2, sampleRate: rate });
   for (let c = 0; c < 2; c++) {
     const d = ir.getChannelData(c); let s = 11 + c * 977, low = 0;
-    for (let i = 0; i < d.length; i++) { s = (s * 16807) % 2147483647; low += (s / 2147483647 * 2 - 1 - low) * lerp(.5, .12, i / d.length); d[i] = low * Math.exp(-i / (RATE * .38)) * Math.min(1, i / 400); }
+    for (let i = 0; i < d.length; i++) { s = (s * 16807) % 2147483647; low += (s / 2147483647 * 2 - 1 - low) * lerp(.5, .12, i / d.length); d[i] = low * Math.exp(-i / (rate * .38)) * Math.min(1, i / 400); }
   }
   room.buffer = ir;
   const glue = new DynamicsCompressorNode(ctx, { threshold: -20, knee: 14, ratio: 5, attack: .004, release: .22 });
@@ -634,7 +635,10 @@ function wakeSound() {                                              // only ever
     if (desk.ctx.state === 'suspended') desk.ctx.resume();
   } catch (e) { soundOn = false; paintSound(); }
 }
-function hear(kind, freq, strength, x, when) { if (soundOn && desk && desk.ctx.state !== 'closed') ring(desk, kind, freq, strength, x / L.W * 2 - 1, when); }
+// On a phone the browser allows sound after the finger is lifted once. Strikes before that are dropped, not saved up.
+const allowed = () => navigator.userActivation?.hasBeenActive ?? true;
+addEventListener('pointerup', () => { if (desk) wakeSound(); });
+function hear(kind, freq, strength, x, when) { if (soundOn && desk && desk.ctx.state !== 'closed' && allowed()) ring(desk, kind, freq, strength, x / L.W * 2 - 1, when); }
 // Prepare the notes in quiet moments, so that the first strike is instant.
 {
   const todo = [...new Set(bars.map((b) => b.skill.tone + '|' + b.freq))].map((k) => k.split('|')).concat(GONG_NOTES.map((f) => ['gong', f]));
@@ -866,7 +870,7 @@ function goYear(i) {
 }
 function leaveSkill() { picked = null; $('intro').hidden = false; $('family').hidden = true; }
 
-function paintSound() { const b = $('sound'); b.setAttribute('aria-pressed', soundOn); b.querySelector('.steady').textContent = soundOn ? 'Sound on' : 'Sound off'; b.querySelector('.wave').style.visibility = soundOn ? '' : 'hidden'; }
+function paintSound() { const b = $('sound'); b.setAttribute('aria-pressed', soundOn); b.querySelector('.steady').textContent = soundOn ? 'Sound is on' : 'Sound is off'; b.querySelector('.wave').style.visibility = soundOn ? '' : 'hidden'; }
 const playAll = `Play ${YEARS[0]} to ${YEARS[NOW - 1]}`;
 $('go').querySelector('.steady').dataset.widest = playAll;
 let paintedText = '';

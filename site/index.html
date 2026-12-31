@@ -60,9 +60,19 @@ main { position: relative; overflow: clip; background: var(--tone, var(--paper))
 iframe { display: block; width: 100%; height: 100%; border: 0; }
 
 /* The cover hides a design until its first sharp picture is there. */
-#cover { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: var(--s8); padding: var(--s24); background: var(--tone); color: var(--on); text-align: center; transition: opacity .35s, visibility .35s; }
-#cover b { font-size: 32px; line-height: 1.15; }
+#cover { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; padding: var(--s24); background: var(--tone); color: var(--on); text-align: center; transition: opacity .35s, visibility .35s; }
+#cover b { margin-top: var(--s32); font-size: 32px; line-height: 1.15; }
+#line { margin-top: var(--s8); min-height: 1.4em; font-size: 18px; }
 #cover.gone { opacity: 0; visibility: hidden; pointer-events: none; }
+/* Only transforms move here, so the windmill keeps turning while the computer prepares the picture. */
+#mill { position: relative; width: 144px; height: 176px; animation: arrive .5s cubic-bezier(.3, 1.6, .5, 1) backwards .12s; }
+#mill svg { position: absolute; left: 8px; top: 0; width: 128px; height: 128px; will-change: transform; animation: turn 1.5s linear infinite; }
+#mill path { stroke: #fff; stroke-width: 1.4; stroke-linejoin: round; }
+#mill i { position: absolute; left: 69px; top: 64px; width: 6px; height: 112px; border-radius: 3px; background: currentColor; }
+#mill.fast svg { animation-duration: .28s; }
+#mill:active { scale: .94; }
+#cover.gone #mill { scale: 3; transition: scale .35s ease-in; }
+@keyframes arrive { from { transform: scale(0) rotate(-40deg); } }
 
 /* The gallery */
 dialog { width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; background: var(--paper); color: var(--ink); overflow-y: auto; }
@@ -111,7 +121,10 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; }
   <canvas id="over" class="over" aria-hidden="true" hidden></canvas>
   <canvas id="over2" class="over" aria-hidden="true" hidden></canvas>
   <p id="stunt" role="status" hidden></p>
-  <div id="cover" role="status"><b></b><span></span></div>
+  <div id="cover">
+    <button id="mill" type="button" aria-label="Spin faster"><i></i><svg viewBox="7 7 50 50" aria-hidden="true"><path d="M32 32V8c11 0 19 7 19 15 0 5-3 9-8 9Z" fill="#ffd21a"/><path d="M32 32h24c0 11-7 19-15 19-5 0-9-3-9-8Z" fill="#ff4f8b"/><path d="M32 32v24c-11 0-19-7-19-15 0-5 3-9 8-9Z" fill="#19c9b8"/><path d="M32 32H8c0-11 7-19 15-19 5 0 9 3 9 8Z" fill="#ff7a1f"/><circle cx="32" cy="32" r="4.5" fill="#fff"/></svg></button>
+    <b role="status"></b><span id="line"></span>
+  </div>
 </main>
 <dialog id="gallery" aria-labelledby="title">
   <div class="top"><h1 id="title">One work history, many ways to play with it</h1><div class="acts"><button id="party" type="button">Party mode</button><button id="any" type="button">Surprise me</button><button id="close" type="button">Close</button></div></div>
@@ -142,11 +155,18 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; }
     <div><b>${title}</b><span>${hint}</span></div></a></li>`).join('');
 
   // A design says "gitlife:ready" after its first sharp picture. The timers are for the case that it cannot.
-  let timer = 0;
+  let timer = 0, talk = 0, lines = [];
+  const LINES = ['Waking up the ducks', 'Counting commits by hand', 'Polishing the gold', 'Looking for a missing semicolon', 'Asking the compiler nicely', 'Blowing off the dust', 'Mixing the colours', 'Untangling the code', 'Feeding the bugs', 'Oiling the hinges', 'Putting the pixels in a row', 'Turning coffee into commits', 'Hiding the private work', 'Tap the windmill, it likes it'];
+  function say() {
+    if (talk) return;
+    const next = () => { if (!lines.length) lines = [...LINES].sort(() => Math.random() - 0.5); $('#line').textContent = lines.pop(); };
+    next(); talk = setInterval(next, 1800);
+  }
+  $('#mill').addEventListener('click', () => $('#mill').classList.toggle('fast'));
   function cover(on, wait = 9000) {
     clearTimeout(timer);
     $('#cover').classList.toggle('gone', !on);
-    if (on) timer = setTimeout(cover, wait, false);
+    if (on) { timer = setTimeout(cover, wait, false); say(); } else { clearInterval(talk); talk = 0; $('#mill').classList.remove('fast'); }
   }
   addEventListener('message', (event) => { if (event.source === view.contentWindow && event.data === 'gitlife:ready') cover(false); });
   view.addEventListener('load', () => { if (!$('#cover').classList.contains('gone')) cover(true, 5000); });
@@ -158,7 +178,7 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; }
     const now = Math.max(0, found);
     if (now === at) return;
     at = now;
-    const [file, title, hint, tone, on] = designs[at];
+    const [file, title, , tone, on] = designs[at];
     document.documentElement.style.setProperty('--tone', tone);
     document.documentElement.style.setProperty('--on', on);
     document.title = `${title}: Sanjeev’s work`;
@@ -173,7 +193,6 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; }
     view.title = `${title} design`;
     cover(true);
     $('#cover b').textContent = title;
-    $('#cover span').textContent = hint;
     // replace(): the browser's Back button then goes through the designs once, not twice.
     view.contentWindow.location.replace(`${file}.html`);
   }
