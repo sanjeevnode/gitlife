@@ -577,7 +577,9 @@ void main(){
   // Wet light: a tall window mirrored in the surface, bent by the ink.
   vec2 s = mat2(.94, .34, -.34, .94) * ((px - lamp * world) / 300. + nn * 2.6);
   vec2 pane = abs(s) - vec2(.62, .95);
-  float win = (1. - smoothstep(-.16, .10, max(pane.x, pane.y))) * (1. - .75 * (1. - smoothstep(.02, .07, abs(s.x))));
+  float side = max(pane.x, pane.y), win = (1. - smoothstep(-.16, .10, side)) * (1. - .75 * (1. - smoothstep(.02, .07, abs(s.x))));
+  float bare = (1. - mask) * (1. - smoothstep(.02, .10, distance(c.rgb, WATER)));
+  win = mix(win, .3 * (1. - smoothstep(-1.1, .7, side)), bare);        // on water without ink only a soft glow is left of it
   float spark = clamp(dot(normalize(vec3(nn * 2.6, 1.)), vec3(-.3515, -.4185, .8370)), 0., 1.);
   spark *= spark; spark *= spark; spark *= spark; spark *= spark;
   col += wet * (win * .13 + spark * .12 - .035 + clamp(dot(n, vec2(-.6, -.8)), -.4, .4) * .55);
@@ -631,7 +633,7 @@ class Printer {
   setup() {
     const gl = this.gl, v3 = (a) => `vec3(${a.map((x) => x.toFixed(3)).join(',')})`;
     this.inkP = this.program(VS_INK, FS_INK);
-    this.postP = this.program(VS_POST, FS_POST.replaceAll(/PEARL_([ABCD])/g, (_, k) => v3(this.look.pearl['ABCD'.indexOf(k)])).replaceAll('PEARL_SAT', this.look.pearlColour.toFixed(2)));
+    this.postP = this.program(VS_POST, FS_POST.replaceAll(/PEARL_([ABCD])/g, (_, k) => v3(this.look.pearl['ABCD'.indexOf(k)])).replaceAll('PEARL_SAT', this.look.pearlColour.toFixed(2)).replace('WATER', v3(this.water)));
     this.vao = gl.createVertexArray(); gl.bindVertexArray(this.vao);
     this.vb = gl.createBuffer(); this.ib = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, this.vb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.ib);
@@ -958,7 +960,7 @@ class Bath {
     this.listen();
     this.frame = this.frame.bind(this);
     new ResizeObserver(() => this.refit()).observe(this.canvas.parentElement);
-    new IntersectionObserver((e) => { this.seen = e[0].isIntersecting; if (this.seen) this.wake(); }).observe(this.canvas);
+    new IntersectionObserver((e) => { this.seen = e.at(-1).isIntersecting; if (this.seen) { this.rest = 1; this.wake(); } }).observe(this.canvas);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) this.wake(); });
     this.wake();
   }
@@ -1002,12 +1004,22 @@ class Bath {
     const rings = this.rings(op).map((g) => ({ ...g, k: g.k * r / R }));
     if (halo) rings.unshift({ k: 1, water: true, col: WHITE });
     const ink = { key: op.key, sub: op.sub, rings };
+    // Inside a drop that is still growing the two would blow each other up: the older one is finished first.
+    for (const g of this.growing) if (!g.over && sheet.polys.some((o) => o.drop === g.id && sheet.inside(o, at.x, at.y))) this.swell(g, g.size);
     if (op.key[1] === ':') sheet.marks[op.key] = { ...at };
     if (!grow) { sheet.push(at.x, at.y, R * R); sheet.lay(at.x, at.y, R, ink, id); return; }
     sheet.lay(at.x, at.y, 1.5, ink, id);
     for (const o of sheet.polys) if (o.drop === id) o.live = true;
     sheet.marks['~' + id] = { ...at };
-    this.growing.push({ id, size: R * R, done: 2.25, t: -(op.wait || 0), ms: op.ms || 420, splash: op.splash });
+    this.growing.push({ id, size: R * R, done: 2.25, t: 0, ms: op.ms || 420, splash: op.splash });
+  }
+  /* A growing drop takes its next size (radius * radius) and pushes the rest aside. */
+  swell(g, to) {
+    const { x, y } = this.sheet.marks['~' + g.id];
+    this.sheet.push(x, y, to - g.done, g.id);
+    this.sheet.swell(g.id, x, y, Math.sqrt(to / g.done));
+    g.done = to; g.over = to >= g.size; this.inkDirty = true;
+    if (g.over) { for (const o of this.sheet.polys) if (o.drop === g.id) o.live = false; delete this.sheet.marks['~' + g.id]; }
   }
   step(sheet, op, grow) {
     if (op.type === 'drop') { this.land(sheet, op, grow); sheet.tidy(); }
@@ -1056,21 +1068,24 @@ class Bath {
   reset() { this.stop(); this.rebuild(this.day); this.ripple(this.W / 2, this.H / 2, 1); this.wake(); }
 
   /* ---- colour ---- */
-  setFocus(fn) { this.want = fn || (() => 1); this.fading = true; if (calmMotion.matches) this.snap = true; this.wake(); }
+  setFocus(fn) {                       // keeps how strong each ink is shown now. Ink that arrives later has no entry and follows want()
+    const now = {};
+    for (const { key } of this.sheet.polys) now[key] = this.focus[key] ?? this.want(key);
+    this.focus = now; this.want = fn || (() => 1);
+    this.fading = true; if (calmMotion.matches) this.snap = true; this.wake();
+  }
   fade(dt) {
-    let moving = false;
-    const seen = new Set(['priv']);
-    for (const o of this.sheet.polys) seen.add(o.key);
-    for (const k of seen) {
-      const to = this.want(k), now = this.focus[k] ?? 1;
+    const still = {};                  // only ink on its way to a new strength keeps an entry, so that ink which leaves the bath comes back right
+    for (const k of new Set(this.sheet.polys.map((o) => o.key))) {
+      const to = this.want(k), now = this.focus[k] ?? to;
       const next = this.snap || Math.abs(to - now) < 0.02 ? to : now + (to - now) * Math.min(1, dt * 9);
-      if (next !== now) { this.focus[k] = next; this.inkDirty = true; }
-      if (next !== to) moving = true;
+      if (next !== now) this.inkDirty = true;
+      if (next !== to) still[k] = next;
     }
-    this.fading = moving; this.snap = false;
+    this.focus = still; this.fading = Object.keys(still).length > 0; this.snap = false;
   }
   colour(o) {
-    const f = this.focus[o.key] ?? 1;
+    const f = this.focus[o.key] ?? this.want(o.key);
     let c = f >= 1 ? o.col : towards(greyOf(o.col), o.col, f);
     if (o.key === this.over) c = towards(c, WHITE, 0.2);
     return c;
@@ -1091,6 +1106,7 @@ class Bath {
       this.wake();
     });
     c.addEventListener('pointermove', (e) => {
+      if (!this.down && e.movementX === 0 && e.movementY === 0) return;       // only the page moved, not the pointer
       const p = pos(e);
       this.lampTo = [0.42 + 0.5 * p.x / this.W, 0.12 + 0.4 * p.y / this.H];
       this.showNeedle(p, e.pointerType);
@@ -1138,6 +1154,7 @@ class Bath {
     return first;
   }
   tap(x, y, touch) {
+    this.look = null;                  // no name tag again until the pointer moves
     if (this.tool === 'drop') return this.dropHere(x, y);
     this.ripple(x, y, 0.5);
     this.onTap?.(this.find(x, y, touch), x, y);
@@ -1208,11 +1225,12 @@ class Bath {
   wake() { this.stay = 6; if (!this.raf && this.frame) this.raf = requestAnimationFrame(this.frame); }
   frame(now) {
     this.raf = 0;
-    if (document.hidden || this.seen === false) { this.last = 0; return; }
-    if (!this.printer.free) { this.raf = requestAnimationFrame(this.frame); return; }
+    const unseen = document.hidden || this.seen === false;           // then nothing is drawn, but the years play on
+    if (unseen && !this.playing) { this.last = 0; return; }
+    if (!unseen && !this.printer.free) { this.raf = requestAnimationFrame(this.frame); return; }
     const ms = this.last ? now - this.last : 16, dt = Math.min(0.5, ms / 1000);   // true time, also when frames are slow
     this.last = now;
-    const t0 = performance.now(), still = calmMotion.matches;
+    const still = calmMotion.matches;
     this.moving = !!(this.playing || this.strokes.length || this.growing.length || this.path.length || this.glide || this.auto || this.fading || this.target !== null || this.down?.moved);
     if (this.moving) { if (this.touched) { if (this.rest === 0) this.judge(ms); this.setLevel(this.slowBy); } this.rest = 0; }
     else {
@@ -1223,22 +1241,17 @@ class Bath {
     if (this.playing) {
       const p = this.playing;
       if (still) { p.wait -= dt; if (p.wait <= 0) { p.p = Math.min(1, p.p + 1 / p.steps + 1e-9); p.wait = 1.1; this.goTo(Math.round(p.pace(p.p)), false); } }
-      else { p.p = Math.min(1, p.p + dt / (p.time || 14)); this.goTo(Math.round(p.pace(p.p)), ms < 90); }   // very slow frames: drops land at once
+      else { p.p = Math.min(1, p.p + dt / (p.time || 14)); this.goTo(Math.round(p.pace(p.p)), ms < 90 && !unseen); }   // very slow frames: drops land at once
       if (p.p >= 1) this.stop();
     }
     if (this.target !== null && this.pour(this.target, false, 14)) this.target = null;
     for (const s of this.strokes) { const add = Math.min(1 - s.done, dt / 0.6); this.sheet[s.op.type](s.op, add); s.done += add; this.inkDirty = true; }
     this.strokes = this.strokes.filter((s) => s.done < 1);
     for (const g of this.growing) {
+      if (g.over) continue;
+      if (g.splash && !g.t) { const m = this.sheet.marks['~' + g.id]; this.ripple(m.x, m.y, g.splash); }
       g.t += dt * 1000;
-      if (g.t < 0) continue;
-      const m = this.sheet.marks['~' + g.id];
-      if (g.splash && !g.wet) { g.wet = true; this.ripple(m.x, m.y, g.splash); }
-      const u = Math.min(1, g.t / g.ms), e = 1 - Math.pow(1 - u, 3), to = Math.max(g.done, g.size * e);
-      this.sheet.push(m.x, m.y, to - g.done, g.id);
-      this.sheet.swell(g.id, m.x, m.y, Math.sqrt(to / g.done));
-      g.done = to; g.over = u >= 1; this.inkDirty = true;
-      if (g.over) { for (const o of this.sheet.polys) if (o.drop === g.id) o.live = false; delete this.sheet.marks['~' + g.id]; }
+      this.swell(g, Math.max(g.done, g.size * (1 - Math.pow(1 - Math.min(1, g.t / g.ms), 3))));
     }
     this.growing = this.growing.filter((g) => !g.over);
     if (this.path.length || this.glide || this.down) this.work(dt);
@@ -1247,7 +1260,7 @@ class Bath {
     if (this.look && !this.down) { const o = this.find(this.look.x, this.look.y); this.point(o, this.look); this.look = null; }
     if (this.fading) this.fade(dt);
 
-    if (this.inkDirty) { this.printer.ink(this.sheet, (o) => this.colour(o)); this.inkDirty = false; }
+    if (this.inkDirty && !unseen) { this.printer.ink(this.sheet, (o) => this.colour(o)); this.inkDirty = false; }
     this.stay -= dt;
     if (this.slowBy > 1) this.stay = Math.min(this.stay, 0.6);        // no idle shimmer on a slow computer
     this.calm += ((this.stay > 1.5 && !still ? 1 : 0) - this.calm) * Math.min(1, dt * 1.6);
@@ -1257,8 +1270,7 @@ class Bath {
     if (!still) this.lamp = this.lamp.map((v, i) => v + (this.lampTo[i] - v) * e);
     for (const r of this.ripples) r.age += dt;
     this.ripples = this.ripples.filter((r) => r.age < 3);
-    this.printer.light(this.lights());
-    this.cost = performance.now() - t0;
+    if (!unseen) this.printer.light(this.lights());
     this.onFrame?.(dt);
     const busy = this.playing || this.strokes.length || this.growing.length || this.path.length || this.glide || this.down || this.ripples.length || this.fading || this.auto || this.target !== null;
     if (busy || this.level || this.rest < 0.45 || (this.stay > 0 && !still)) this.raf = requestAnimationFrame(this.frame);
@@ -1266,15 +1278,15 @@ class Bath {
   }
   lights() {
     const h = this.hand;
-    return { time: this.time, wet: 1, quiet: 1 - (this.focus.priv ?? 1), lamp: this.lamp, ripples: this.ripples, dent: [h.x, h.y, this.reach * 0.9, this.dent] };
+    return { time: this.time, wet: 1, quiet: 1 - (this.focus.priv ?? this.want('priv')), lamp: this.lamp, ripples: this.ripples, dent: [h.x, h.y, this.reach * 0.9, this.dent] };
   }
 
   /* ---- paper ---- */
   /* Paint a sheet, dry, on a small press of its own. The bath is not touched. */
-  static paper(sheet, W, H, out, colour, scale = Math.min(1.5, devicePixelRatio || 1)) {
+  static paper(sheet, W, H, out, scale = Math.min(1.5, devicePixelRatio || 1)) {
     const press = Bath.press = Bath.press || new Printer(document.createElement('canvas'), LOOK);
     if (press.W !== W || press.H !== H || press.scale !== scale) press.size(W, H, scale);
-    press.ink(sheet, colour || ((o) => o.col));
+    press.ink(sheet, (o) => o.col);
     press.light({ time: 3, wet: 0.35, quiet: 0, lamp: [0.75, 0.2] });
     out.width = press.canvas.width; out.height = press.canvas.height;
     out.getContext('2d').drawImage(press.canvas, 0, 0);
@@ -1283,7 +1295,7 @@ class Bath {
      stops = [{ day, canvas }] also prints the sheet as it was on those days. */
   static async sample(story, W, H, out, rings, spot, cover = 1.25, stops = []) {
     W = Math.max(40, Math.round(W)); H = Math.max(40, Math.round(H));
-    const mini = { W, H, story, cover, nextId: 1, rings, spot, radius2: Bath.prototype.radius2 }, sheet = new Sheet(W, H, 40000), left = stops.slice();
+    const mini = { W, H, story, cover, nextId: 1, rings, spot, growing: [], radius2: Bath.prototype.radius2 }, sheet = new Sheet(W, H, 40000), left = stops.slice();
     let t = performance.now();
     for (const op of story) {
       while (left.length && op.day > left[0].day) { Bath.paper(sheet, W, H, left[0].canvas); left.shift(); }
@@ -1426,6 +1438,7 @@ async function covers() {
 $('#again').addEventListener('click', () => {
   if (!bath) return;
   hint.classList.add('gone');
+  if (!bath.playing && matchMedia('(max-width: 1100px)').matches) $('#bath').scrollIntoView();     // here the button lies far below the bath
   if (days.length === 1 || calmMotion.matches) { bath.rebuild(-1); setTimeout(() => bath.goTo(days.length - 1, !calmMotion.matches), 350); bath.wake(); return; }
   const last = days.length - 1;
   bath.play((q) => Math.min(last, Math.floor(q * days.length)), clamp(days.length * 0.6, 1.5, 12));      // seconds
