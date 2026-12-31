@@ -72,7 +72,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 canvas, svg { display: block; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 3px solid var(--color-wine); outline-offset: 3px; box-shadow: 0 0 0 3px var(--color-ivory); }
-.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .small { font-size: var(--text-s); }
 .num { font-variant-numeric: tabular-nums; }
 
@@ -94,9 +93,9 @@ canvas, svg { display: block; }
 .bar nav a[aria-current] { font-weight: var(--strong); text-decoration: underline; text-decoration-thickness: 4px; text-decoration-color: var(--color-rani); }
 
 /* spools of yarn: the more commits, the more yarn is wound on */
-.spools { display: flex; padding: 0 var(--edge); }
+.spools { display: flex; padding: var(--space-2) var(--edge) 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-padding: 0 var(--edge); }
 .spools > * {
-  position: relative; flex: 1 1 auto; min-width: 72px; min-height: 72px; padding: var(--space-1) var(--space-2) 0; border: 0; background: none; color: inherit; text-decoration: none;
+  position: relative; flex: 1 0 auto; min-width: 72px; min-height: 72px; padding: var(--space-1) var(--space-2) 0; border: 0; background: none; color: inherit; text-decoration: none;
   display: grid; justify-items: center; align-content: start; gap: var(--space-1); line-height: 1.2; white-space: nowrap;
 }
 .spools canvas { transition: transform .25s cubic-bezier(.2, .9, .3, 1.3); }
@@ -119,10 +118,6 @@ canvas, svg { display: block; }
 .foot a { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; }
 .foot :focus-visible { outline-color: var(--color-gold-pale); box-shadow: none; }
 
-@media (max-width: 1300px) {
-  .spools { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-padding: 0 var(--edge); }
-  .spools > * { flex: 1 0 auto; }
-}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
@@ -175,13 +170,21 @@ canvas, svg { display: block; }
   .columns { grid-template-columns: 1fr; }
   .columns .empty { display: none; }
 }
+@media (max-height: 500px) { /* a phone held sideways: the open pleat and its words on one screen, the spools below */
+  .bar { padding-block: 0; }
+  .head { flex-wrap: nowrap; padding-block: 0 var(--space-2); }
+  .head h1 { font-size: var(--text-l); white-space: nowrap; }
+  .stage { min-height: 184px; }
+  .open { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) max-content; gap: var(--space-5); min-height: 80px; padding-block: var(--space-2) 0; line-height: 1.35; }
+  .open h2 + p { margin-top: 0; }
+}
 </style>
 </head>
 <body>
 <div class="top">
   <header class="bar">
-    <a class="back" href="cloth.html">Back to the big cloth</a>
-    <nav aria-label="Pages"><a href="cloth.html">Cloth</a><a href="cloth-skill.html" aria-current="page">Skills</a><a href="cloth-project.html">Projects</a></nav>
+    <a class="back" id="back" href="cloth.html">Back to the big cloth</a>
+    <nav aria-label="Pages"><a href="cloth.html">Cloth</a><a href="cloth-skill.html" aria-current="page">Skills</a><a href="cloth.html#all">Projects</a></nav>
   </header>
   <div class="head"><h1 id="title" tabindex="-1"></h1><p id="how"></p></div>
   <main class="stage" id="stage">
@@ -212,7 +215,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const START = Date.parse(D.days[0][0] + 'T00:00Z');
 const dayOf = (iso) => Math.round((Date.parse(iso + 'T00:00Z') - START) / 864e5);
 const slug = (s) => s.toLowerCase().replace(/\+/g, 'p').replace(/[^a-z0-9._-]/g, '-');
-const DAYS = D.days.length, FIRST = D.days[0][0], YEARS = Object.keys(D.years).sort();
+const YEARS = Object.keys(D.years).sort();
 const PROJECTS = D.projects.map((p, i) => {
   const about = ABOUT[p.id] || [p.id, ''];
   return { ...p, i, lang: p.lang || 'Other', langs: p.langs || [], name: about[0], text: about[1], url: about[2] || '', repo: 'https://github.com/sanjeevnode/' + p.id,
@@ -228,6 +231,7 @@ const span = (p) => { // "6 to 10 December 2026", without saying the same month 
   const [a, b] = [longDate(p.from), longDate(p.to)], x = a.split(' '), y = b.split(' ');
   return a === b ? a : (x[2] !== y[2] ? a : x[1] !== y[1] ? x[0] + ' ' + x[1] : x[0]) + ' to ' + b;
 };
+const langName = (lang) => (lang === 'Other' ? 'No main language' : lang);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const seed = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -508,7 +512,7 @@ class Sheet {
     const n = (nx + 1) * (ny + 1);
     this.pos = new Float32Array(n * 3); this.nor = new Float32Array(n * 3); this.cell = new Float32Array(n * 2); this.dark = new Float32Array(n).fill(1); this.scr = new Float32Array(n * 2);
     this.u = { wipe: 1e6, front: 1e6, pick: 1e6, mark: [], lamp: [0, 0, 260] };
-    this.size = [1, 1]; this.eye = 2000; this.sharpness = matchMedia('(pointer: coarse)').matches ? 1 : 1.5; // drawn pixels for one CSS pixel, at most this.threads = [1, 1];
+    this.size = [1, 1]; this.eye = 2000; this.sharpness = matchMedia('(pointer: coarse)').matches ? 1 : 1.5; // drawn pixels for one CSS pixel, at most
     const gl = this.gl = canvas.getContext('webgl2', { antialias: loose, alpha: true, premultipliedAlpha: false });
     if (!gl) return;
     canvas.addEventListener('webglcontextlost', () => this.onlost?.());
@@ -693,12 +697,12 @@ function spools(box, make) { // one spool for each language
   const most = Math.max(...LANGS.map((l) => l.n));
   for (const l of LANGS) {
     const el = make(l); el.dataset.lang = l.slug;
-    el.innerHTML = `<canvas></canvas><span class="name">${esc(l.name)} <span class="num">${l.n}</span></span>`;
-    el.setAttribute('aria-label', `${l.name}, ${count(l.n, 'public commit')}`);
+    el.innerHTML = `<canvas></canvas><span class="name">${esc(langName(l.name))} <span class="num">${num(l.n)}</span></span>`;
+    el.setAttribute('aria-label', `${langName(l.name)}, ${count(l.n, 'public commit')}`);
     paintSpool($('canvas', el), YARN[l.name], l.n, most); box.append(el);
   }
 }
-const wrapName = (s) => esc(s).replace(/([_.-])(?=\w)/g, '$1<wbr>'); // long repo names may break after a hyphen
+const wrapName = (s) => esc(s).replace(/([_.-])(?=\w)|([a-z])(?=[A-Z])/g, '$1$2<wbr>'); // long repo names may break after a hyphen and before a capital
 
 for (const el of document.querySelectorAll('.updated')) el.textContent = 'Updated ' + longDate(D.updated);
 
@@ -714,9 +718,9 @@ function open() {
   const want = location.hash.slice(1).toLowerCase();
   lang = LANGS.find((l) => l.slug === want) || LANGS[0];
   list = PROJECTS.filter((p) => p.lang === lang.name); // oldest first: time runs from left to right
-  const other = lang.name === 'Other', name = other ? 'other languages' : lang.name;
-  document.title = lang.name + ', pleated';
-  $('#title').textContent = other ? count(list.length, 'project') + ' with no main language' : `${count(list.length, 'project')} in ${lang.name}`;
+  const other = lang.name === 'Other';
+  document.title = langName(lang.name) + ', pleated'; $('#back').href = 'cloth.html#' + lang.slug; // the big cloth opens with the same yarn
+  $('#title').textContent = other ? `No main language: ${count(list.length, 'project')}` : `${count(list.length, 'project')} in ${lang.name}`;
   $('#how').textContent = list.length > 1 ? 'Drag along the cloth to open the pleats. Oldest project on the left.' : 'Drag along the cloth to open the pleats. Every flower is one commit.';
   for (const a of $('#spools').children) if (a.dataset.lang === lang.slug) { a.setAttribute('aria-current', 'page'); const b = $('#spools'); b.scrollLeft = a.offsetLeft - b.offsetLeft - b.clientWidth / 2 + a.offsetWidth / 2; } else a.removeAttribute('aria-current');
   $('#years-title').textContent = list.length > 1 ? `When each ${other ? 'one' : lang.name + ' project'} began` : `When the ${other ? 'project' : lang.name + ' project'} began`;

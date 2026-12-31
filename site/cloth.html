@@ -84,7 +84,7 @@ canvas, svg { display: block; }
 .tag::after { content: ""; position: absolute; inset: 4px; border: 1.5px dashed var(--color-gold-pale); pointer-events: none; opacity: .75; }
 .tag:hover { background: var(--color-rani-deep); }
 .tag:active { transform: translateY(2px); }
-.tag:disabled { background: var(--color-blush-deep); color: var(--color-rani-deep); cursor: default; transform: none; }
+.tag:disabled, .tag[aria-disabled="true"] { background: var(--color-blush-deep); color: var(--color-rani-deep); cursor: default; transform: none; }
 
 /* the bar that every page shares */
 .bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-6); padding: var(--space-3) var(--edge); }
@@ -94,9 +94,9 @@ canvas, svg { display: block; }
 .bar nav a[aria-current] { font-weight: var(--strong); text-decoration: underline; text-decoration-thickness: 4px; text-decoration-color: var(--color-rani); }
 
 /* spools of yarn: the more commits, the more yarn is wound on */
-.spools { display: flex; padding: 0 var(--edge); }
+.spools { display: flex; padding: var(--space-2) var(--edge) 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-padding: 0 var(--edge); }
 .spools > * {
-  position: relative; flex: 1 1 auto; min-width: 72px; min-height: 72px; padding: var(--space-1) var(--space-2) 0; border: 0; background: none; color: inherit; text-decoration: none;
+  position: relative; flex: 1 0 auto; min-width: 72px; min-height: 72px; padding: var(--space-1) var(--space-2) 0; border: 0; background: none; color: inherit; text-decoration: none;
   display: grid; justify-items: center; align-content: start; gap: var(--space-1); line-height: 1.2; white-space: nowrap;
 }
 .spools canvas { transition: transform .25s cubic-bezier(.2, .9, .3, 1.3); }
@@ -119,10 +119,6 @@ canvas, svg { display: block; }
 .foot a { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; }
 .foot :focus-visible { outline-color: var(--color-gold-pale); box-shadow: none; }
 
-@media (max-width: 1300px) {
-  .spools { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-padding: 0 var(--edge); }
-  .spools > * { flex: 1 0 auto; }
-}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
@@ -130,7 +126,7 @@ canvas, svg { display: block; }
 .back { min-height: 44px; display: inline-flex; align-items: center; }
 @media (max-height: 500px) { .bar { padding-block: var(--space-1); } }
 
-.loom { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; min-height: 100svh; }
+.loom { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; min-height: 100svh; }
 .loom .bar { align-items: center; }
 .loom .bar p { margin-top: var(--space-1); }
 .stage { position: relative; min-height: 340px; overflow: clip; }
@@ -143,7 +139,15 @@ canvas, svg { display: block; }
 .hint { position: absolute; left: var(--edge); bottom: 21%; z-index: 2; padding: var(--space-3) var(--space-5); font-weight: var(--strong); pointer-events: none; transition: opacity .4s; }
 .hint.gone { opacity: 0; }
 
-.spools { margin-top: var(--space-2); }
+/* a new commit: a bright line around its thread, and a label that is stitched to it */
+.newest { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; fill: none; stroke-linejoin: round; pointer-events: none; }
+.newest path { stroke: var(--color-wine); stroke-width: 9px; }
+.newest path + path { stroke: var(--color-gold-pale); stroke-width: 4px; }
+.note { position: absolute; right: calc(28% + var(--space-7)); top: 50%; translate: 0 -50%; z-index: 3; max-width: min(340px, 72% - var(--space-9)); padding: var(--space-4) var(--space-5); line-height: 1.35; pointer-events: none; animation: laid .32s cubic-bezier(.2, .9, .3, 1.1); }
+.note::before { content: ""; position: absolute; left: 100%; top: 50%; width: var(--space-6); border-top: 4px dashed var(--color-gold-pale); }
+.num.more { width: max-content; background: var(--color-gold-pale); box-shadow: 0 0 0 3px var(--color-gold-pale); }
+.guest { position: absolute; left: 0; top: 0; width: 100%; z-index: 5; pointer-events: none; } /* the cat has the cloth and the head of the page to play on */
+
 .time { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; gap: var(--space-1) var(--space-5); align-items: center; padding: var(--space-4) var(--edge) var(--space-4); }
 .length { position: relative; height: 44px; background: var(--color-blush-deep); }
 .length canvas { width: 100%; height: 100%; }
@@ -159,11 +163,12 @@ canvas, svg { display: block; }
 .years button:active { transform: translateY(1px); }
 .years [aria-pressed="true"] b { font-weight: var(--strong); text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 3px; text-decoration-color: var(--color-rani); }
 .years span { display: block; margin-top: var(--space-1); }
-.sum { text-align: right; }
+#play { min-width: 11em; } /* room for the longest of its texts, so the strip beside it never moves */
 
 /* a project opens as its own piece of cloth, laid on the big one, with a sewn label */
 .piece { position: absolute; z-index: 4; top: 50%; translate: 0 -50%; width: min(880px, 100% - var(--edge) * 2); display: grid; grid-template-columns: 320px minmax(0, 1fr); align-items: center; }
 .piece { left: var(--edge); }
+.stage:has(.piece:not([hidden])) { overflow: visible; } /* on a phone an open project reaches below the cloth */
 .piece.right { left: auto; right: var(--edge); }
 .piece > canvas { width: 320px; height: auto; filter: drop-shadow(0 12px 16px var(--color-shadow)); }
 .piece .label { padding: var(--space-6) var(--space-6) var(--space-5); margin-left: calc(var(--space-2) * -1); }
@@ -183,7 +188,18 @@ canvas, svg { display: block; }
 .proof > * { pointer-events: auto; }
 .proof header { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-5); width: max-content; max-width: calc(100% - var(--edge) * 2); margin-left: var(--edge); padding: var(--space-2) var(--space-5); }
 .proof h2 { font-size: var(--text-l); }
+.proof header p:empty { display: none; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; }
+.row .step { display: none; min-width: 44px; height: 96px; padding: 0; }
 .patches { display: flex; gap: var(--space-3); overflow-x: auto; overscroll-behavior-x: contain; padding: var(--space-2) var(--edge) var(--space-3); scroll-padding: var(--edge); scrollbar-width: thin; scrollbar-color: var(--color-ivory) transparent; }
+@media (hover: hover) and (pointer: fine) { /* a mouse gets a button at each end, in the margin of the page */
+  .row { grid-template-columns: max(var(--edge), 48px) minmax(0, 1fr) max(var(--edge), 48px); justify-items: center; }
+  .row .step { display: inline-flex; }
+  .patches { grid-column: 2; grid-row: 1; justify-self: stretch; padding-inline: 0; scroll-padding: 0; }
+  .patches.long { cursor: grab; }
+}
+.drag { cursor: grabbing; user-select: none; }
+.drag button { pointer-events: none; }
 .patches li { flex: 0 0 176px; }
 .patches button { width: 100%; height: 100%; display: grid; grid-template-rows: auto 1fr; padding: 0; border: 0; text-align: left; background: var(--color-ivory); box-shadow: 0 6px 16px var(--color-shadow); line-height: 1.3; transition: transform .2s; }
 .patches .year { padding: var(--space-3) var(--space-4); background: var(--color-ivory); box-shadow: 0 6px 16px var(--color-shadow); }
@@ -194,6 +210,11 @@ canvas, svg { display: block; }
 .patches button:hover { transform: translateY(-6px) rotate(-1deg); }
 .patches button:active { transform: none; }
 .patches :focus-visible { outline-offset: -5px; }
+@media (min-width: 1200px) and (min-height: 700px) { /* many projects: two rows of smaller patches */
+  .patches.many { display: grid; grid-auto-flow: column; grid-template-rows: auto auto; grid-auto-columns: 166px; }
+  .patches.many canvas { height: 32px; }
+  .patches.many button > span { padding-block: var(--space-1) var(--space-2); }
+}
 
 body > section { padding: var(--space-9) var(--edge); }
 body > section > h2 + p { margin-top: var(--space-4); }
@@ -225,9 +246,14 @@ body > section > h2 + p { margin-top: var(--space-4); }
   .time { grid-template-columns: 1fr 1fr; align-items: stretch; gap: var(--space-3) var(--space-4); }
   .length, .years { grid-column: 1 / -1; order: -1; }
   .years { grid-template-columns: repeat(auto-fit, minmax(48px, 1fr)); }
-  .sum { display: none; }
-  .piece { grid-template-columns: 240px minmax(0, 1fr); }
-  .piece > canvas { width: 240px; }
+  #play { min-width: 0; }
+  .piece { width: 64%; grid-template-columns: 200px minmax(0, 1fr); }
+  .piece > canvas { width: 200px; }
+}
+@media (max-width: 900px) {
+  .piece { grid-template-columns: minmax(0, 1fr); }
+  .piece > canvas { display: none; }
+  .piece .label { margin: 0; }
 }
 @media (max-width: 720px) {
   .loom .bar { display: grid; justify-items: start; }
@@ -235,9 +261,9 @@ body > section > h2 + p { margin-top: var(--space-4); }
   .loom .bar p { display: none; }
   .time { padding-top: var(--space-3); }
   .time .tag { padding: var(--space-2) var(--space-3); white-space: normal; }
-  .piece, .piece.right { left: var(--edge); right: var(--edge); width: auto; grid-template-columns: minmax(0, 1fr); }
-  .piece > canvas { width: 100%; height: 48px; object-fit: cover; }
-  .piece .label { margin: 0; padding: var(--space-4); }
+  .piece, .piece.right { left: var(--edge); right: var(--edge); top: auto; bottom: calc(var(--space-9) * -.75); translate: none; width: auto; } /* it hangs over the spools, so that the thread stays in sight above it */
+  .stage:has(.piece:not([hidden])) + .spools { visibility: hidden; }
+  .piece .label { padding: var(--space-4); }
   .piece .label::after { inset: 4px; }
   .piece h2 { padding-right: var(--space-7); }
   .piece .says { margin-top: var(--space-1); line-height: 1.35; }
@@ -247,7 +273,12 @@ body > section > h2 + p { margin-top: var(--space-4); }
   .facts { gap: 0 var(--space-4); }
   .piece .shut { top: var(--space-2); right: var(--space-4); }
   .patches li { flex-basis: 152px; }
-  .proof { bottom: var(--space-5); }
+  .patches canvas { height: 40px; }
+  .proof { bottom: var(--space-5); gap: var(--space-1); }
+  .proof header { padding: var(--space-3) var(--space-4) var(--space-1); line-height: 1.3; }
+  .proof header p { flex-basis: 100%; }
+  .note { right: calc(28% + var(--space-5)); max-width: calc(72% - var(--space-6)); padding: var(--space-3) var(--space-4); }
+  .note::before { width: var(--space-3); }
   body > section { padding-block: var(--space-8); }
   .cuttings ul { grid-template-columns: 1fr 1fr; gap: var(--space-6) var(--space-4); }
   .all ul { gap: var(--space-4); }
@@ -257,10 +288,45 @@ body > section > h2 + p { margin-top: var(--space-4); }
   .hint { right: var(--edge); text-align: center; bottom: var(--space-6); }
   .all .meta { column-gap: var(--space-3); }
 }
-@media (max-height: 500px) { /* a phone held sideways */
-  .stage { min-height: 270px; }
+@media (max-height: 500px) { /* a phone held sideways: cloth, yarns, strip and buttons on one screen, each in one slim row */
+  .stage { min-height: 128px; }
+  .loom .bar { display: flex; padding-block: 0; }
+  .loom .bar nav { order: 0; }
   .loom .bar p { display: none; }
+  .hint { right: auto; bottom: var(--space-3); padding: var(--space-1) var(--space-4); }
+  .hint::after, .proof .label::after { display: none; }
+  .spools { padding-top: 0; margin-top: var(--space-1); }
+  .spools > * { grid-template-columns: max-content max-content; align-items: center; min-height: 44px; padding: 0 var(--space-2) 0 0; }
+  .spools > [aria-pressed="true"] canvas { transform: none; }
+  .time { grid-template-columns: max-content minmax(0, 1fr) max-content; align-items: center; gap: 0 var(--space-4); padding-block: var(--space-1) 0; }
+  .time .tag { padding-inline: var(--space-4); white-space: nowrap; }
+  #play { min-width: 9.75em; }
+  .length, .years { grid-column: 2; order: 0; }
+  .length { height: 32px; }
+  .length input { inset: -6px 0; height: 44px; }
+  .shuttle { top: -14px; }
+  .years { grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); }
+  .piece, .piece.right { top: var(--space-2); bottom: auto; left: var(--edge); right: auto; translate: none; width: min(480px, 60%); height: calc(100svh - 52px); grid-template-columns: minmax(0, 1fr); overflow-y: auto; overscroll-behavior: contain; }
+  .piece.right { left: auto; right: var(--edge); }
+  .piece > canvas { display: none; }
+  .piece .label { min-height: 100%; margin: 0; padding: var(--space-3) var(--space-4); }
+  .piece .says { margin-top: var(--space-1); line-height: 1.35; }
+  .facts, .links { margin-top: var(--space-2); }
+  .facts { gap: 0 var(--space-4); }
+  .piece .shut { top: var(--space-1); right: var(--space-4); }
+  .note { max-width: min(400px, 60%); padding: var(--space-2) var(--space-4); }
+  .proof { bottom: 0; gap: 0; }
+  .proof header { flex-wrap: nowrap; padding: 0 var(--space-4); white-space: nowrap; }
+  .proof h2 { font-size: var(--text-m); }
+  .proof header p { flex-basis: auto; }
+  .patches li { flex-basis: 232px; }
+  .patches button { grid-template: auto / 40px minmax(0, 1fr); align-items: center; }
+  .patches canvas { height: 100%; min-height: 52px; }
+  .patches button > span { padding-block: var(--space-1); }
+  .patches b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .patches .year { padding-block: var(--space-1); }
 }
+@media (max-height: 500px) and (max-width: 720px) { .loom h1 { font-size: var(--text-m); } .bar nav { gap: var(--space-2); } .proof header a { display: none; } }
 </style>
 </head>
 <body>
@@ -270,13 +336,14 @@ body > section > h2 + p { margin-top: var(--space-4); }
       <h1>Sanjeev’s work, one thread for each day</h1>
       <p>Gold is private work. Every other colour is a language in public code.</p>
     </div>
-    <nav aria-label="Pages"><a href="cloth.html" aria-current="page">Cloth</a><a href="cloth-skill.html">Skills</a><a href="cloth-project.html">Projects</a></nav>
+    <nav aria-label="Pages"><a href="cloth.html" aria-current="page">Cloth</a><a href="cloth-skill.html">Skills</a><a href="#all">Projects</a></nav>
   </header>
   <main class="stage" id="stage">
     <canvas id="still" aria-hidden="true" hidden></canvas>
     <canvas id="cloth" hidden tabindex="0" role="application" aria-label="Cloth woven from daily work. Use the left and right arrow keys to read one day after another, Enter to open its project."></canvas>
     <p class="hint label" id="hint">Pull the cloth, or pick a coloured thread</p>
     <div class="reading label" id="reading" hidden></div>
+    <div class="note label" id="note" hidden></div>
     <p class="vh" id="say" aria-live="polite"></p>
     <section class="proof" id="proof" aria-labelledby="proof-title" hidden></section>
     <article class="piece" id="piece" role="dialog" aria-labelledby="piece-title" hidden></article>
@@ -353,6 +420,7 @@ const span = (p) => { // "6 to 10 December 2026", without saying the same month 
   const [a, b] = [longDate(p.from), longDate(p.to)], x = a.split(' '), y = b.split(' ');
   return a === b ? a : (x[2] !== y[2] ? a : x[1] !== y[1] ? x[0] + ' ' + x[1] : x[0]) + ' to ' + b;
 };
+const langName = (lang) => (lang === 'Other' ? 'No main language' : lang);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const seed = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -561,11 +629,11 @@ void main() {
   vec3 L = normalize(vec3(-0.55, 0.6, 0.6));
   float body = dot(N, L);
 
-  // Past the newest thread only the bare warp is on the loom.
-  if (c.x > uFront || (cell.x == uFront - 1.0 && c.y > uPick)) {
+  // Before the first thread and past the newest one only the bare warp is on the loom.
+  if (c.x < 0.0 || c.x > uFront || (cell.x == uFront - 1.0 && c.y > uPick)) {
     float d = abs(f.y - 0.5), soft = max(fw.y, 0.05);
     float thread = 1.0 - smoothstep(0.26 - soft * 0.5, 0.26 + soft * 0.5, d);
-    vec3 back = uBack * (0.72 + 0.28 * smoothstep(0.0, 10.0, c.x - uFront + 1.0)) * (0.8 + 0.25 * vDark);
+    vec3 back = uBack * (0.72 + 0.28 * smoothstep(0.0, 10.0, max(c.x - uFront, -c.x) + 1.0)) * (0.8 + 0.25 * vDark);
     vec3 w = uWarp * (0.55 + 0.55 * max(body, 0.0)) * (1.15 - d * 1.5);
     color = vec4(mix(back, w, thread), edge);
     return;
@@ -640,7 +708,7 @@ class Sheet {
     const n = (nx + 1) * (ny + 1);
     this.pos = new Float32Array(n * 3); this.nor = new Float32Array(n * 3); this.cell = new Float32Array(n * 2); this.dark = new Float32Array(n).fill(1); this.scr = new Float32Array(n * 2);
     this.u = { wipe: 1e6, front: 1e6, pick: 1e6, mark: [], lamp: [0, 0, 260] };
-    this.size = [1, 1]; this.eye = 2000; this.sharpness = matchMedia('(pointer: coarse)').matches ? 1 : 1.5; // drawn pixels for one CSS pixel, at most this.threads = [1, 1];
+    this.size = [1, 1]; this.eye = 2000; this.sharpness = matchMedia('(pointer: coarse)').matches ? 1 : 1.5; // drawn pixels for one CSS pixel, at most
     const gl = this.gl = canvas.getContext('webgl2', { antialias: loose, alpha: true, premultipliedAlpha: false });
     if (!gl) return;
     canvas.addEventListener('webglcontextlost', () => this.onlost?.());
@@ -784,9 +852,10 @@ class Ripple {
 // The first picture is the finished one, drawn sharp. A slow computer keeps it still until the visitor touches something;
 // from then on it gets fewer pixels while things move. At rest there is always one sharp picture, and the loop stops.
 function animate(sheet, frame) {
-  let id = 0, seen = true, asked = true, moving = 0, wind = 0, breeze = 1, slow = false, odd = false, used = false;
+  let id = 0, asked = true, moving = 0, wind = 0, breeze = 1, slow = false, odd = false, used = false;
   let last = 0, drawn = 0, lost = 0, started = performance.now(), touched = started, first = []; // times in milliseconds
   sheet.quiet = false; // true: this computer is too slow for motion that nobody asked for
+  sheet.seen = true;   // false: the cloth is scrolled out of sight, then only time goes on and frame() draws nothing
   const tick = (now) => {
     id = 0; const gap = last ? now - last : 0; last = now;
     if (gap && first.length < 5) { first.push(gap); if (first.length === 5) sheet.quiet = first.sort((a, b) => a - b)[2] > 20; }
@@ -805,11 +874,12 @@ function animate(sheet, frame) {
   };
   const go = () => {
     if (id) return;
-    if (seen && !document.hidden && (asked || (!STILL.matches && (moving || breeze > 0)))) id = requestAnimationFrame(tick); else last = drawn = 0;
+    const due = asked || (!STILL.matches && (sheet.seen ? moving || breeze > 0 : moving === 2));
+    if (due && !document.hidden) id = requestAnimationFrame(tick); else last = drawn = 0;
   };
   const ask = () => { touched = performance.now(); asked = true; if (!STILL.matches) breeze = Math.max(breeze, 0.01); go(); };
   const hand = () => { if (!used) { used = true; lost = 0; } ask(); };
-  new IntersectionObserver((e) => { const now = e[e.length - 1].isIntersecting; if (now && !seen) { seen = true; ask(); } seen = now; }).observe(sheet.canvas);
+  new IntersectionObserver((e) => { const now = e[e.length - 1].isIntersecting, back = now && !sheet.seen; sheet.seen = now; if (back) ask(); }).observe(sheet.canvas);
   new ResizeObserver(() => { if (sheet.canvas.clientWidth !== sheet.size[0] || sheet.canvas.clientHeight !== sheet.size[1]) ask(); }).observe(sheet.canvas);
   document.addEventListener('visibilitychange', ask);
   STILL.addEventListener('change', ask);
@@ -825,12 +895,13 @@ function spools(box, make) { // one spool for each language
   const most = Math.max(...LANGS.map((l) => l.n));
   for (const l of LANGS) {
     const el = make(l); el.dataset.lang = l.slug;
-    el.innerHTML = `<canvas></canvas><span class="name">${esc(l.name)} <span class="num">${l.n}</span></span>`;
-    el.setAttribute('aria-label', `${l.name}, ${count(l.n, 'public commit')}`);
+    el.innerHTML = `<canvas></canvas><span class="name">${esc(l.name)} <span class="num">${num(l.n)}</span></span>`;
+    el.setAttribute('aria-label', `${langName(l.name)}, ${count(l.n, 'public commit')}`);
     paintSpool($('canvas', el), YARN[l.name], l.n, most); box.append(el);
   }
 }
-const wrapName = (s) => esc(s).replace(/([_.-])(?=\w)/g, '$1<wbr>'); // long repo names may break after a hyphen
+const put = (el, text) => { if (el.textContent !== text) el.textContent = text; };
+const wrapName = (s) => esc(s).replace(/([_.-])(?=\w)|([a-z])(?=[A-Z])/g, '$1$2<wbr>'); // long repo names may break after a hyphen and before a capital
 
 for (const el of document.querySelectorAll('.updated')) el.textContent = 'Updated ' + longDate(D.updated);
 
@@ -839,14 +910,14 @@ const sum = (years) => Object.values(years).reduce((a, b) => a + b, 0);
 const TOTAL = sum(D.years), PRIVATE = sum(D.priv);
 
 // ================================================================ the big cloth: which thread is what
-const LEAD = 8, SPARE = 24, COLS = LEAD + DAYS + SPARE;
+const LEAD = 8, SPARE = 4, COLS = LEAD + DAYS + SPARE;
 const LANES = 160, EDGE = 24, TEMPLE = 6, BODY = LANES - 2 * (EDGE + TEMPLE), HALF = BODY / 2, REPEAT = 28;
 const colOf = (day) => day + LEAD;
 const byDay = D.days.map(([date, all, open]) => ({ date, all, open, gold: Math.max(0, all - open), projects: [] }));
 PROJECTS.forEach((p) => p.dates.forEach((d) => byDay[dayOf(d)]?.projects.push(p)));
 const MOST = Math.max(...byDay.map((d) => d.all)), MOST_ONE = Math.max(...PROJECTS.flatMap((p) => Object.values(p.by)));
 byDay.forEach((d) => d.projects.sort((a, b) => b.by[d.date] - a.by[d.date]));
-let extra = []; // threads added by the demo
+let guest = null; // the made-up day that "Play single commit" shows for a moment
 
 // A brocade of pointed ovals. Each spot of the pattern has a rank from 0 to 1. A day fills its thread in
 // that order, so few contributions show only the seeds and many show the whole flower.
@@ -887,7 +958,7 @@ function weaveAll(keep) {
   const tone = mix(C.rani, C.ivory, 0.13), quiet = mix(C.rani, C.deep, 0.55), ghost = mix(C.border, C.rani, 0.3);
   g.fill(0, 0, COLS, LANES, C.rani);
   // body
-  const total = [...byDay, ...extra];
+  const total = guest ? [...byDay, guest] : byDay;
   for (let c = 0; c < COLS; c++) {
     const order = ORDER[c % REPEAT], day = total[c - LEAD];
     const shade = keep ? quiet : tone;
@@ -909,6 +980,10 @@ function weaveAll(keep) {
       for (; k < to && k < BODY; k++) g.set(c, EDGE + TEMPLE + order[k].l, YARN[p.lang], SILK, p.i);
     }
     if (gold) for (const to = Math.max(k + 2, Math.round(size)); k < to && k < BODY; k++) g.set(c, EDGE + TEMPLE + order[k].l, C.gold, GOLD, -2);
+  }
+  if (keep?.id >= 0) { // an open project: a pale stitched edge along its threads, because some yarns are dark
+    const own = new Set(PROJECTS[keep.id].dates.map((d) => colOf(dayOf(d))));
+    for (const c of own) for (const side of [c - 1, c + 1]) if (!own.has(side)) for (let l = 0; l < BODY; l++) if (l % 5 < 3) g.set(side, EDGE + TEMPLE + l, C.ivory, SILK, keep.id);
   }
   // borders, mirrored
   for (const up of [true, false]) {
@@ -938,27 +1013,33 @@ const canvas = $('#cloth'), stage = $('#stage'), reading = $('#reading'), piece 
 const sheet = new Sheet(canvas, 160, 44), ripple = new Ripple(150, 56);
 let grid = weaveAll(null), keep = null;
 let woven = DAYS - 1;             // the newest day on the loom
-let cam = null, camTo = null;     // first visible column, and where it is going; null follows the newest day
-let zoom = 1, zoomTo = 1, wipeAt = 0, playing = false, glide = null, demo = null;
+let cam = null, camTo = null;     // first visible column, and where it has to be; null follows the newest day
+let lag = 0, aimed = null;        // how far the camera still is from there; a new aim never makes it jump
+const REST = 0.965, SHOW = 0.72;  // where the newest thread stands across the width: normally, and while a new commit is shown
+let spot = REST, spotTo = REST, zoom = 1, zoomTo = 1;
+let wipe = null;                  // how many columns of the window already show the new choice of yarn
+let playing = null, glide = null, demo = null, cat = null;
 let hover = -1, cursor = -1, pointer = null, pull = { x: 0, y: 0, z: 0, at: [0, 0], vx: 0, vy: 0, vz: 0, held: false };
-let box = { pitch: 5, lane: 4, top: 0, cols: 380 };
+let box = { pitch: 5, lane: 4, all: 380, cols: 380 };
 sheet.load(grid);
 
-const front = () => colOf(woven) + 1 + (woven === DAYS - 1 ? extra.length : 0);
-const follow = () => clamp(front() - box.cols * 0.965, 0, COLS);
+const front = () => colOf(woven) + 1 + (guest ? 1 : 0);
+const follow = () => clamp(front() - box.cols * spot, 0, COLS);
+const travel = () => { aimed = null; }; // the camera starts from where it is, also when the newest day jumps
 
 function measure() {
   const w = canvas.clientWidth, h = canvas.clientHeight;
   sheet.resize(Math.max(1500, w * 1.05));
-  const cols = Math.min(385, w / (w < 700 ? 3.8 : 4.4));
-  box = { pitch: w / cols, cols: cols / zoom, lane: (h - 22) / LANES, w, h };
+  const all = Math.min(385, w / (w < 700 ? 3.8 : 4.4)), turned = box.w && Math.abs(box.w - w) > 1;
+  box = { pitch: w / all, all, cols: all / zoom, lane: Math.max((h - 36) / LANES, 1.3), w, h }; // on a very low screen the lower border hangs out of sight, else nobody can read the months
+  if (turned) { if (piece.hidden) lookAtYarn(); else aimAtPiece(); }
 }
 
 // Where every mesh point of the cloth is right now: long folds, a slow breeze, waves and the visitor's pull.
 function shape(t) {
   const { nx, ny, pos, cell, dark } = sheet, { w, h } = box, still = STILL.matches ? 3 : t;
   const pitch = box.pitch * zoom, lane = box.lane * zoom, pad = 0.07 * w;
-  const mid = zoom > 1 ? LANES / 2 : (h / 2 + 3) / lane;
+  const mid = LANES / 2 + ((h / 2 - 10) / box.lane - LANES / 2) / zoom ** 2; // the top hem hangs 10 pixels below the edge, so that no fold cuts off the woven months
   const l0 = Math.max(0, mid - (h / 2 + 70) / lane), l1 = Math.min(LANES, mid + (h / 2 + 70) / lane);
   const size = clamp(h / 620, 0.55, 1.15) * (w < 700 ? 0.75 : 1), wave = w < 700 ? 1.5 : 1;
   const gx = pull.at[0], gy = pull.at[1], reach = 2 * (Math.min(w, h) * 0.2) ** 2, moved = Math.abs(pull.x) + Math.abs(pull.y) + Math.abs(pull.z) > 0.3;
@@ -983,30 +1064,38 @@ function shape(t) {
 }
 
 function frame(dt, t) { // dt: true seconds since the last picture, so a slow computer skips pictures and not time
+  const still = STILL.matches, left = still ? 0 : Math.exp(-dt * 5); // the part of a distance that is left after this picture
+  zoom = zoomTo + (zoom - zoomTo) * left; if (Math.abs(zoom - zoomTo) < 0.002) zoom = zoomTo;
+  spot = spotTo + (spot - spotTo) * left; if (Math.abs(spot - spotTo) < 0.0005) spot = spotTo;
   measure();
-  const still = STILL.matches;
   // time
-  if (glide) { glide.t = still ? 1 : Math.min(1, glide.t + dt / glide.d); const e = glide.t < 0.5 ? 2 * glide.t ** 2 : 1 - 2 * (1 - glide.t) ** 2; woven = Math.round(glide.a + (glide.b - glide.a) * e); if (glide.t === 1) glide = null; showTime(); }
-  if (playing && !glide) { playing.at += dt * (DAYS / 17); woven = Math.min(DAYS - 1, Math.floor(playing.at)); showTime(); if (woven === DAYS - 1) stopPlay(); }
+  if (glide) {
+    glide.t = still ? 1 : Math.min(1, glide.t + dt / glide.d); const e = glide.t < 0.5 ? 2 * glide.t ** 2 : 1 - 2 * (1 - glide.t) ** 2;
+    woven = Math.round(glide.a + (glide.b - glide.a) * e); showTime();
+    if (glide.t === 1) { const { look } = glide; glide = null; settle(look); }
+  }
+  if (playing) { playing.at += dt * (DAYS / 17); woven = Math.min(DAYS - 1, Math.floor(playing.at)); if (woven === DAYS - 1) { stopPlay(); remember(); } showTime(); }
   // camera
-  zoom += (zoomTo - zoom) * (still ? 1 : 1 - Math.exp(-dt * 5)); if (Math.abs(zoom - zoomTo) < 0.002) zoom = zoomTo;
-  const goal = camTo === null ? follow() : camTo;
-  cam = cam === null || still || playing || (glide && camTo === null) || zoom !== zoomTo ? goal : cam + (goal - cam) * (1 - Math.exp(-dt * 5));
+  const aim = camTo ?? 'newest', goal = camTo ?? follow();
+  if (aim !== aimed) { lag = cam === null ? 0 : cam - goal; aimed = aim; }
+  lag *= left; if (Math.abs(lag) < 0.05) lag = 0; cam = goal + lag;
   // change of yarn, from left to right
-  if (sheet.u.wipe < 1e5) { sheet.u.wipe += (box.cols / 1.1) * dt; if (still || sheet.u.wipe > cam + box.cols + 30) sheet.u.wipe = 1e6; }
+  if (wipe !== null) { wipe += (box.cols / 1.1) * dt; if (still || wipe > box.cols + 30) wipe = null; }
+  sheet.u.wipe = wipe === null ? 1e6 : cam + wipe;
   // the visitor's pull springs back
   if (!pull.held) for (let left = Math.min(dt, 0.1); left > 0; left -= 0.017) for (const [a, v] of [['x', 'vx'], ['y', 'vy'], ['z', 'vz']]) { const dt = 0.017; pull[v] += (-pull[a] * 95 - pull[v] * 5.5) * dt; pull[a] += pull[v] * dt; if (Math.abs(pull[a]) + Math.abs(pull[v]) < 0.4) pull[a] = pull[v] = 0; }
   if (!still) ripple.run(dt);
   const lamp = sheet.u.lamp, to = pointer ? [pointer.x - box.w / 2, box.h / 2 - pointer.y] : [Math.sin(t * 0.31) * box.w * 0.36, Math.cos(t * 0.23) * box.h * 0.3];
   lamp[0] += (to[0] - lamp[0]) * Math.min(1, dt * 6); lamp[1] += (to[1] - lamp[1]) * Math.min(1, dt * 6);
-  sheet.u.front = front(); sheet.u.pick = demo ? demo.pick : 1e6;
-  shape(t);
+  sheet.u.front = front(); sheet.u.pick = 1e6;
+  if (sheet.seen) shape(t);
+  if (cat) cat.run(dt);
   if (demo) demo.run(dt);
-  if (flat) { const now = [woven, camTo, keep && JSON.stringify(keep), extra.length].join(); if (now !== flatNow) { flatNow = now; paintStill(); } }
   const mark = hover >= 0 ? hover : cursor; sheet.u.mark = mark >= 0 ? [[colOf(mark), 0, colOf(mark) + 1, LANES]] : [];
-  sheet.draw();
+  if (sheet.seen) sheet.draw();
+  if (flat) { const now = [woven, camTo, keep && JSON.stringify(keep), !!guest].join(); if (now !== flatNow) { flatNow = now; paintStill(); } }
   drawLength();
-  if (glide || playing || demo || pull.held || Math.abs(pull.x) + Math.abs(pull.y) > 3 || zoom !== zoomTo || Math.abs(goal - cam) > 0.05 || sheet.u.wipe < 1e5) return 2;
+  if (glide || playing || demo || cat || pull.held || Math.abs(pull.x) + Math.abs(pull.y) > 3 || zoom !== zoomTo || lag || wipe !== null) return 2;
   return ripple.live || pull.x || pull.y ? 1 : 0;
 }
 
@@ -1014,7 +1103,7 @@ function frame(dt, t) { // dt: true seconds since the last picture, so a slow co
 const input = $('#when'), lengthCanvas = $('#length'), yearsBox = $('#years');
 let lengthFor = '';
 function drawLength() { // the whole cloth on one strip
-  lengthCanvas.hidden = false; const w = lengthCanvas.clientWidth, key = [w, keep && JSON.stringify(keep), extra.length].join(); if (key === lengthFor || !w) return; lengthFor = key;
+  lengthCanvas.hidden = false; const w = lengthCanvas.clientWidth, key = [w, keep && JSON.stringify(keep)].join(); if (key === lengthFor || !w) return; lengthFor = key;
   const flat = new OffscreenCanvas(DAYS, LANES), fx = flat.getContext('2d'), img = fx.createImageData(DAYS, LANES);
   for (let l = 0; l < LANES; l++) for (let c = 0; c < DAYS; c++) { const p = (l * COLS + c + LEAD) * 4, q = (l * DAYS + c) * 4; img.data[q] = grid.px[p]; img.data[q + 1] = grid.px[p + 1]; img.data[q + 2] = grid.px[p + 2]; img.data[q + 3] = 255; }
   fx.putImageData(img, 0, 0);
@@ -1026,59 +1115,126 @@ function showTime() {
   $('#unwoven').style.transform = `scaleX(${1 - part})`;
   $('#shuttle').style.transform = `translateX(${part * lengthCanvas.clientWidth - 10}px)`;
   for (const b of yearsBox.children) b.setAttribute('aria-pressed', b.dataset.year === year);
+  put($('#play'), playing ? 'Stop weaving' : woven === DAYS - 1 ? 'Weave from ' + YEARS[0] : 'Go on weaving');
+  updateProof();
 }
-function goTo(day, seconds = 1.1) { stopPlay(); hideHint(); camTo = null; glide = { a: woven, b: day, t: 0, d: seconds }; ask(); }
-function stopPlay() { playing = false; $('#play').textContent = 'Weave from ' + YEARS[0]; }
-input.max = DAYS - 1; stopPlay();
+const stopPlay = () => { playing = null; };
+// Weave or unpick up to a day. look: at the end, show where the chosen yarn was used.
+function goTo(day) { stopPlay(); hideHint(); camTo = null; travel(); glide = { a: woven, b: day, t: 0, d: 1.1, look: true }; ask(); }
+function settle(look) { if (look) lookAtYarn(); remember(); ask(); }
+const showCloth = () => stage.scrollIntoView({ block: 'nearest' }); // whoever presses play gets to see it
+input.max = DAYS - 1;
 yearsBox.style.setProperty('--long', YEARS.map((y) => `minmax(56px, ${D.days.filter(([d]) => d.startsWith(y)).length}fr)`).join(' ')); // as long as the year is on the strip
 for (const year of YEARS) {
   const n = D.years[year], b = document.createElement('button'); b.type = 'button'; b.dataset.year = year; b.innerHTML = `<b>${year}</b><span class="small num">${num(n)}</span>`;
   b.setAttribute('aria-label', `${year}, ${count(n, 'contribution')}, ${num(D.priv[year] || 0)} of them private`);
-  b.onclick = () => { closePiece(); goTo(Math.min(DAYS - 1, dayOf(year + '-12-31'))); say(`${year}: ${count(n, 'contribution')}, ${num(D.priv[year] || 0)} private`); }; yearsBox.append(b);
+  b.onclick = () => { giveBack(true); goTo(Math.min(DAYS - 1, dayOf(year + '-12-31'))); say(`${year}: ${count(n, 'contribution')}, ${num(D.priv[year] || 0)} private`); }; yearsBox.append(b);
 }
-input.oninput = () => { stopPlay(); hideHint(); glide = null; camTo = null; closePiece(); woven = +input.value; showTime(); ask(); };
+input.oninput = () => { const day = +input.value; giveBack(true); stopPlay(); hideHint(); glide = null; camTo = null; travel(); woven = day; showTime(); ask(); };
+input.onchange = () => settle(true);
 $('#play').onclick = () => {
-  if (playing) return stopPlay();
-  closePiece(); hideHint(); camTo = null; glide = null;
-  if (STILL.matches) return goTo(woven === DAYS - 1 ? dayOf(YEARS[0] + '-12-31') : Math.min(DAYS - 1, woven + 365));
-  playing = { at: 0 }; $('#play').textContent = 'Stop weaving'; ask();
+  if (playing) { stopPlay(); showTime(); return remember(); }
+  const from = woven === DAYS - 1 ? 0 : woven; giveBack(true); hideHint(); showCloth();
+  if (STILL.matches) return goTo(from ? Math.min(DAYS - 1, from + 365) : dayOf(YEARS[0] + '-12-31'));
+  glide = null; camTo = null; aimed = 'newest'; lag = 0; playing = { at: from }; showTime(); ask();
 };
 
 // ================================================================ yarns, and the projects that prove them
 const spoolBox = $('#spools');
 function rethread(next) {
-  const same = JSON.stringify(next) === JSON.stringify(keep); if (same) return;
-  keep = next; grid = weaveAll(keep); sheet.load(grid); sheet.u.wipe = STILL.matches ? 1e6 : (cam ?? 0) - 12; ask();
+  const same = JSON.stringify(next) === JSON.stringify(keep); if (same && !guest) return;
+  keep = next; grid = weaveAll(keep); sheet.load(grid); wipe = same || STILL.matches ? null : -12; ask();
 }
-function lookAt(days, room = 0.5) { // move to the window that holds most of these days
-  if (woven < Math.max(...days)) { woven = DAYS - 1; stopPlay(); glide = null; showTime(); }
-  const cols = box.cols || 380; let best = -1, at = days[0];
-  for (const d of days) { const n = days.filter((x) => x >= d && x < d + cols * 0.8).length; if (n >= best) { best = n; at = d; } }
-  const inside = days.filter((x) => x >= at && x < at + cols * 0.8), mid = (inside[0] + inside[inside.length - 1]) / 2;
-  camTo = clamp(colOf(mid) - cols * room, 0, front() - cols * 0.965);
+function lookAt(days, room = 0.5, wide = 0.8) { // the first column of a window that holds most of these days. room: where their middle stands, wide: the part of the width they may take
+  const cols = box.all; let best = -1, at = days[0];
+  for (const d of days) { const n = days.filter((x) => x >= d && x < d + cols * wide).length; if (n >= best) { best = n; at = d; } }
+  const inside = days.filter((x) => x >= at && x < at + cols * wide), mid = (inside[0] + inside[inside.length - 1]) / 2;
+  return colOf(mid) + 0.5 - cols * room;
+}
+const until = (dates) => { let k = 0; while (k < dates.length && dayOf(dates[k]) <= woven) k++; return dates.slice(0, k); }; // what was there on the woven day
+function lookAtYarn() { // with a yarn picked: go to its days, or stay at the newest thread when that year has none
+  if (!chosen?.lang || demo || playing || !piece.hidden) return;
+  const all = PROJECTS.filter((p) => p.lang === chosen.lang).flatMap((p) => until(p.dates)), year = D.days[woven][0].slice(0, 4);
+  const days = (woven === DAYS - 1 ? all : all.filter((d) => d.startsWith(year))).map(dayOf).sort((a, b) => a - b);
+  camTo = days.length ? clamp(lookAt(days), 0, Math.max(0, front() - box.all * REST)) : null;
 }
 let chosen = null; // { lang } or { gold: true }
-function choose(next) {
-  closePiece(true); hideHint();
-  chosen = next && JSON.stringify(next) === JSON.stringify(chosen) ? null : next;
+const choose = (next) => pickYarn(next && JSON.stringify(next) === JSON.stringify(chosen) ? null : next); // the same spool again puts the yarn back
+function pickYarn(next) {
+  giveBack(true); hideHint(); hideReading(); chosen = next;
   for (const b of spoolBox.children) b.setAttribute('aria-pressed', !!chosen && b.dataset.lang === (chosen.gold ? 'gold' : slug(chosen.lang)));
   spoolBox.classList.toggle('picked', !!chosen);
-  rethread(chosen);
-  if (!chosen) { proof.hidden = true; camTo = null; say('All yarns are back'); return; }
-  if (chosen.gold) {
-    camTo = null;
-    proof.innerHTML = `<header class="label"><h2 id="proof-title">Private work: ${num(PRIVATE)} of ${num(TOTAL)} contributions</h2><button class="plain" type="button" data-clear>Show all yarns</button></header>
-      <ul class="patches" tabindex="0" aria-label="Private contributions for each year">${YEARS.map((y) => [y, D.priv[y] || 0]).map(([y, n]) => `<li class="year"><span><b class="num">${num(n)}</b><span class="small">private in ${y}</span></span></li>`).join('')}</ul>`;
-  } else {
-    const list = PROJECTS.filter((p) => p.lang === chosen.lang).sort((a, b) => b.n - a.n), name = chosen.lang;
-    lookAt(list.flatMap((p) => p.dates.map(dayOf)));
-    proof.innerHTML = `<header class="label"><h2 id="proof-title">${name === 'Other' ? 'Other languages' : esc(name)} in ${count(list.length, 'project')}</h2><a class="plain" href="cloth-skill.html#${slug(name)}">All ${esc(name)} work</a><button class="plain" type="button" data-clear>Show all yarns</button></header>
-      <ul class="patches">${list.map((p, k) => `<li style="animation-delay:${Math.min(k, 9) * 35}ms"><button type="button" data-open="${p.i}"><canvas></canvas><span><b>${wrapName(p.name)}</b><span class="small num">${count(p.n, 'commit')}, ${p.from.slice(0, 4)}${p.to.slice(0, 4) === p.from.slice(0, 4) ? '' : ' to ' + p.to.slice(0, 4)}</span></span></button></li>`).join('')}</ul>`;
-    proof.querySelectorAll('canvas').forEach((el, k) => paintWeave(el, swatchOf(list[k], 58, 24), 3, { across: true }));
-  }
-  proof.hidden = false;
-  say($('#proof-title').textContent);
+  rethread(chosen); makeProof();
+  if (!playing) { camTo = null; if (glide) glide.look = true; else lookAtYarn(); } // the years play on while a yarn is picked
+  remember(); ask();
+  say(chosen ? $('#proof-title').textContent : 'All yarns are back');
 }
+let cards = [], cardsShown = 0;
+const rowSize = new ResizeObserver(showSteps);
+function makeProof() {
+  proof.hidden = !chosen; cards = []; if (!chosen) return;
+  const list = chosen.gold ? [] : PROJECTS.filter((p) => p.lang === chosen.lang).sort((a, b) => b.n - a.n);
+  const step = (way, word) => `<button class="tag step" type="button" data-step="${way}" aria-label="${word}"><svg width="16" height="24" viewBox="0 0 16 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="${way < 0 ? 'M12 4 4 12l8 8' : 'M4 4l8 8-8 8'}"/></svg></button>`;
+  proof.innerHTML = `<header class="label"><h2 id="proof-title"></h2><p id="proof-note"></p>${chosen.gold ? '' : `<a class="plain" href="cloth-skill.html#${slug(chosen.lang)}">${chosen.lang === 'Other' ? 'See them all' : `All ${esc(chosen.lang)} work`}</a>`}<button class="plain" type="button" data-clear>Show all yarns</button></header>
+    <div class="row">${step(-1, 'Previous')}<ul class="patches${list.length > 9 ? ' many' : ''}">${chosen.gold
+    ? YEARS.map((y) => `<li class="year"><span><b class="num">${num(D.priv[y] || 0)}</b><span class="small">private in ${y}</span></span></li>`).join('')
+    : list.map((p, k) => `<li style="animation-delay:${Math.min(k, 9) * 35}ms"><button type="button" data-open="${p.i}"><canvas></canvas><span><b>${wrapName(p.name)}</b><span class="small num"></span></span></button></li>`).join('')}</ul>${step(1, 'Next')}</div>`;
+  proof.querySelectorAll('canvas').forEach((el, k) => paintWeave(el, swatchOf(list[k], 58, 24), 3, { across: true }));
+  const row = $('.patches', proof);
+  cards = chosen.gold ? YEARS.map((year, k) => ({ el: row.children[k], year })) : list.map((p, k) => ({ el: row.children[k], p, facts: $('.small', row.children[k]) }));
+  row.onscroll = showSteps; rowSize.disconnect(); rowSize.observe(row);
+  dragRow(row); updateProof();
+}
+function updateProof() { // the words and the patches follow the woven day
+  if (!cards.length) return;
+  const iso = D.days[woven][0], year = iso.slice(0, 4), newest = woven === DAYS - 1; let shown = 0, title = '', note = '';
+  if (chosen.gold) {
+    const upTo = (o) => YEARS.reduce((n, y) => n + (y <= year ? o[y] || 0 : 0), 0);
+    for (const c of cards) { c.el.hidden = c.year > year; shown += !c.el.hidden; }
+    title = `Private work${newest ? '' : ` until the end of ${year}`}: ${num(upTo(D.priv))} of ${num(upTo(D.years))} contributions`;
+  } else {
+    let fresh = false; // that year has commits in this yarn
+    for (const c of cards) {
+      const days = until(c.p.dates); c.el.hidden = !days.length; if (!days.length) continue;
+      const [from, to] = [days[0], days[days.length - 1]].map((d) => d.slice(0, 4)); shown++; if (days.some((d) => d.startsWith(year))) fresh = true;
+      put(c.facts, `${count(days.reduce((n, d) => n + c.p.by[d], 0), 'commit')}, ${from}${to === from ? '' : ' to ' + to}`);
+    }
+    const name = langName(chosen.lang), when = newest ? '' : ' until ' + (iso.endsWith('-12-31') ? year : monthYear(iso));
+    title = `${name}${when}: ${count(shown, 'project')}`;
+    if (!newest && !fresh && !playing) note = shown ? `Nothing new in ${year}` : `The first one began in ${monthYear(cards.map((c) => c.p.from).sort()[0])}`;
+  }
+  put($('#proof-title'), title); put($('#proof-note'), note);
+  if (shown !== cardsShown) { cardsShown = shown; showSteps(); }
+}
+function showSteps() { // the buttons at the ends of the row, only when there is more than fits
+  const row = $('.patches', proof), more = row.scrollWidth - row.clientWidth; row.classList.toggle('long', more > 4);
+  for (const b of proof.querySelectorAll('.step')) { b.style.visibility = more > 4 ? '' : 'hidden'; b.setAttribute('aria-disabled', b.dataset.step < 0 ? row.scrollLeft < 4 : row.scrollLeft > more - 4); }
+}
+function dragRow(row) { // a mouse can pull a row, like a finger does
+  let at = null;
+  row.onpointerdown = (e) => { if (e.pointerType === 'mouse' && e.button === 0 && row.scrollWidth > row.clientWidth + 4) at = { x: e.clientX, left: row.scrollLeft }; };
+  row.onpointermove = (e) => {
+    if (!(e.buttons & 1)) at = null; if (!at) return;
+    if (!row.classList.contains('drag') && Math.abs(e.clientX - at.x) > 6) { row.classList.add('drag'); row.setPointerCapture(e.pointerId); }
+    if (row.classList.contains('drag')) row.scrollLeft = at.left - (e.clientX - at.x);
+  };
+  row.onpointerup = row.onpointercancel = () => { at = null; setTimeout(() => row.classList.remove('drag')); }; // after the click, so that a pull does not open a project
+}
+dragRow(spoolBox);
+// The address keeps the choice, for the back button and for a link: #python, #2024 or #python-2024.
+function remember() { // the day is the one the visitor comes back to, also while a project lies on the cloth or a year is still being woven
+  const to = before ? before.woven : glide ? glide.b : woven, iso = D.days[to][0], day = to === DAYS - 1 ? '' : iso.endsWith('-12-31') ? iso.slice(0, 4) : iso;
+  const hash = [chosen && (chosen.gold ? 'private' : slug(chosen.lang)), day].filter(Boolean).join('-');
+  history.replaceState(null, '', hash ? '#' + hash : location.pathname + location.search);
+}
+function recall() {
+  const [, name, day] = location.hash.slice(1).match(/^(.*?)-?(\d{4}(?:-\d\d-\d\d)?)?$/) || [], lang = LANGS.find((l) => l.slug === name);
+  if (!day && !lang && name !== 'private') return; // nothing, or the address of the project list
+  stopPlay(); giveBack(true); glide = null; const to = day ? dayOf(day.length > 4 ? day : day + '-12-31') : DAYS - 1; woven = clamp(to || 0, 0, DAYS - 1);
+  pickYarn(lang ? { lang: lang.name } : name === 'private' ? { gold: true } : null); showTime();
+}
+addEventListener('hashchange', recall);
+addEventListener('click', (e) => { const a = e.target.closest('a[href]'); if (a && a.href !== location.href) remember(); }, true); // while the years play the address is behind: write it before a link leads away
 {
   const b = document.createElement('button'); b.type = 'button'; b.dataset.lang = 'gold'; b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', `Private work, ${count(PRIVATE, 'contribution')}`);
   b.innerHTML = `<canvas></canvas><span class="name">Private <span class="num">${num(PRIVATE)}</span></span>`; b.onclick = () => choose({ gold: true });
@@ -1086,40 +1242,51 @@ function choose(next) {
 }
 spools(spoolBox, (l) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.onclick = () => choose({ lang: l.name }); return b; });
 proof.onclick = (e) => {
-  const open = e.target.closest('[data-open]');
+  const open = e.target.closest('[data-open]'), step = e.target.closest('[data-step]'), row = $('.patches', proof);
+  if (row.classList.contains('drag')) return;
   if (open) openPiece(PROJECTS[open.dataset.open], open);
+  else if (step) row.scrollBy({ left: step.dataset.step * row.clientWidth * 0.85, behavior: STILL.matches ? 'auto' : 'smooth' });
   else if (e.target.closest('[data-clear]')) { const back = spoolBox.querySelector('[aria-pressed="true"]'); choose(null); back?.focus({ preventScroll: true }); }
 };
 
 // ================================================================ one project, opened on the cloth
-let opener = null;
+// A project or a new commit takes the cloth over for a while. "before" is what the visitor was looking at, giveBack() returns to it.
+let opener = null, before = null;
+function takeOver(next) {
+  hideHint(); hideReading(); stopPlay(); before ??= { woven: glide ? glide.b : woven, camTo }; glide = null; remember(); proof.hidden = true; rethread(next);
+}
+function giveBack(quiet = false) { // quiet: something else follows at once and takes care of the focus
+  if (!before) return;
+  if (demo) { demo.clear(); demo = guest = null; zoomTo = 1; spotTo = REST; }
+  const back = opener && opener.isConnected ? opener : canvas, closed = !piece.hidden; piece.hidden = true; opener = null;
+  rethread(chosen); proof.hidden = !chosen; camTo = before.camTo;
+  if (woven !== before.woven) glide = { a: woven, b: before.woven, t: 0, d: 0.8 };
+  before = null; showTime(); ask();
+  if (closed && !quiet) back.focus({ preventScroll: true });
+}
+let opened = null;
 function openPiece(p, from) {
-  hideHint(); hideReading(); stopPlay(); opener = from; proof.hidden = true;
-  rethread({ id: p.i }); lookAt(p.dates.map(dayOf), 0.5);
-  const langs = p.langs.length ? p.langs.join(', ') : 'Not detected';
+  giveBack(true); takeOver({ id: p.i }); opener = from; opened = p; if (woven < p.last) woven = DAYS - 1; showTime();
   piece.innerHTML = `<canvas aria-hidden="true"></canvas><div class="label">
     <h2 id="piece-title" tabindex="-1">${wrapName(p.name)}</h2>
     ${p.text ? `<p class="says">${esc(p.text)}</p>` : ''}
-    <dl class="facts"><dt>${p.langs.length > 1 ? 'Languages' : 'Language'}</dt><dd>${esc(langs)}</dd><dt>Commits</dt><dd class="num">${num(p.n)}</dd><dt>Lines added</dt><dd class="num">${num(p.add)}</dd>
-    <dt>First commit</dt><dd>${longDate(p.from)}</dd><dt>Last commit</dt><dd>${longDate(p.to)}</dd></dl>
+    <dl class="facts"><dt>${p.langs.length > 1 ? 'Languages' : 'Language'}</dt><dd>${esc(p.langs.join(', ') || langName('Other'))}</dd><dt>Commits</dt><dd class="num">${num(p.n)}</dd><dt>Lines added</dt><dd class="num">${num(p.add)}</dd>
+    ${p.from === p.to ? `<dt>Date</dt><dd>${longDate(p.from)}</dd>` : `<dt>First commit</dt><dd>${longDate(p.from)}</dd><dt>Last commit</dt><dd>${longDate(p.to)}</dd>`}</dl>
     <div class="links"><a class="tag" href="${p.page}">See its own cloth</a><a href="${p.repo}">Code</a>${p.url ? `<a href="${p.url}">Live site</a>` : ''}</div>
     <button class="plain shut" type="button">Close</button></div>`;
-  paintWeave($('canvas', piece), innerWidth > 720 ? swatchOf(p, 80, 84) : swatchOf(p, 112, 16), 5, { across: true, pinked: 9 });
-  piece.classList.toggle('right', canvas.clientWidth > 900 && colOf((p.first + p.last) / 2) - camTo < box.cols * 0.5);
-  if (canvas.clientWidth > 900) camTo = clamp(camTo + (piece.classList.contains('right') ? 0.22 : -0.22) * box.cols, 0, front() - box.cols * 0.9);
-  piece.hidden = false; $('#piece-title').focus({ preventScroll: true });
-  $('.shut', piece).onclick = () => closePiece();
+  paintWeave($('canvas', piece), swatchOf(p, 80, 84), 5, { across: true, pinked: 9 });
+  piece.hidden = false; aimAtPiece(); $('#piece-title').focus({ preventScroll: true });
+  $('.shut', piece).onclick = () => giveBack();
 }
-function closePiece(quiet = false) {
-  if (piece.hidden) return;
-  piece.hidden = true; rethread(chosen); camTo = null;
-  if (chosen) { proof.hidden = false; if (chosen.lang) lookAt(PROJECTS.filter((p) => p.lang === chosen.lang).flatMap((p) => p.dates.map(dayOf))); }
-  if (!quiet) { const back = opener && opener.isConnected ? opener : canvas; back.focus({ preventScroll: true }); }
-  opener = null; ask();
+function aimAtPiece() { // the label lies on one side, the project's own threads come to the middle of the free side
+  const days = opened.dates.map(dayOf), at = colOf(days[days.length >> 1]) - clamp(lookAt(days), 0, front() - box.all * REST);
+  piece.classList.toggle('right', at < box.all * 0.5);
+  const free = canvas.getBoundingClientRect(), label = piece.getBoundingClientRect(), left = label.left - free.left, right = free.right - label.right, room = Math.max(left, right);
+  camTo = room < 96 ? lookAt(days) : lookAt(days, (left > right ? left / 2 : box.w - right / 2) / box.w, (room / box.w) * 0.8); // on a phone they stay visible above the label
 }
 addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
-  if (!piece.hidden) closePiece(); else if (chosen) { const back = spoolBox.querySelector('[aria-pressed="true"]'); choose(null); back?.focus({ preventScroll: true }); } else { cursor = -1; hideReading(); ask(); }
+  if (before) giveBack(); else if (chosen) { const back = spoolBox.querySelector('[aria-pressed="true"]'); choose(null); back?.focus({ preventScroll: true }); } else { cursor = -1; hideReading(); ask(); }
 });
 
 // ================================================================ reading a day
@@ -1163,7 +1330,7 @@ canvas.addEventListener('pointermove', (e) => {
   if (e.pointerType === 'mouse') read(p);
 });
 function read(p) {
-  const h = piece.hidden && !demo ? hit(p.x, p.y) : null;
+  const h = before ? null : hit(p.x, p.y);
   canvas.classList.toggle('thread', !!(h && (h.project || byDay[h.day].projects.length)));
   if (!h) { hideReading(); ask(); return null; }
   hover = h.day; showReading(h.day, p.x, p.y, h.border ? h.project : null); ask(); return h;
@@ -1174,8 +1341,8 @@ const release = (e, click) => {
   if (!click) return;
   const p = local(e); hideHint();
   if (!STILL.matches) ripple.poke(p.x / box.w, p.y / box.h, -46, 4.5); // pluck
-  if (!piece.hidden) return closePiece();
-  let h = hit(p.x, p.y); if (!h || demo) return;
+  if (before) return giveBack();
+  let h = hit(p.x, p.y); if (!h) return;
   let to = h.project || (!h.border && byDay[h.day].projects[0]);
   if (!to && e.pointerType !== 'mouse' && !h.border) for (const k of [1, -1, 2, -2, 3, -3]) { const d = byDay[h.day + k]; if (d && d.projects.length && h.day + k <= woven) { to = d.projects[0]; break; } } // fingers are wider than threads
   if (to && keeps(chosen, to)) openPiece(to, canvas); else { hover = h.day; showReading(h.day, p.x, p.y); if (e.pointerType !== 'mouse') say(reading.innerText); ask(); }
@@ -1187,38 +1354,170 @@ canvas.addEventListener('keydown', (e) => {
   const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
   if (step) {
     e.preventDefault(); hideHint(); let d = cursor < 0 ? woven + 1 : cursor; do d += step; while (d >= 0 && d <= woven && !byDay[d].all);
-    if (d < 0 || d > woven) return; cursor = d; hover = -1; closePiece(true);
-    camTo = clamp(colOf(d) - box.cols * 0.6, 0, follow()); cam = STILL.matches ? camTo : cam; ask();
+    if (d < 0 || d > woven) return; giveBack(true); cursor = d; hover = -1;
+    camTo = clamp(colOf(d) - box.all * 0.6, 0, follow()); ask();
     const x = (colOf(d) - camTo) * box.pitch; showReading(d, x, box.h * 0.6); say(reading.innerText);
   } else if (e.key === 'Enter' && cursor >= 0 && byDay[cursor].projects.length) { const p = byDay[cursor].projects[0]; cursor = -1; openPiece(p, canvas); }
 });
 canvas.addEventListener('blur', () => { if (cursor >= 0) { cursor = -1; hideReading(); ask(); } });
 
-// ================================================================ demo: a new commit arrives
-const DEMO = LANGS.filter((l) => l.name !== 'Other').slice(0, 4).map((l) => PROJECTS.filter((p) => p.lang === l.name).pop()); // the newest project of each main language
-let demos = 0;
+// ================================================================ a new commit arrives
+const NEWEST = LANGS.filter((l) => l.name !== 'Other').slice(0, 4).map((l) => PROJECTS.filter((p) => p.lang === l.name).pop()); // the newest project of each main language
+const svg = (html) => { const el = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); el.innerHTML = html; el.ariaHidden = 'true'; return el; };
+let shows = 0;
 $('#demo').onclick = () => {
   if (demo) return;
-  closePiece(true); if (chosen) choose(null); stopPlay(); glide = null; hideHint(); hideReading(); woven = DAYS - 1; camTo = null; showTime();
-  if (extra.length >= SPARE - 4) extra = [];
-  const p = DEMO[demos++ % DEMO.length], note = `<b>6 new commits in ${esc(p.name)}</b><p>Each new day adds one thread to this edge. The site looks for new commits every hour.</p>`;
-  const button = $('#demo'); button.disabled = true;
-  const add = () => { extra.push({ date: 'demo', all: 6, open: 6, gold: 0, projects: [{ ...p, by: { demo: 6 } }] }); grid = weaveAll(null); sheet.load(grid); sheet.u.wipe = 1e6; };
-  const done = () => { demo = null; button.disabled = false; zoomTo = 1; hideReading(); shuttle.remove(); ask(); };
-  const shuttle = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  if (STILL.matches) { add(); reading.innerHTML = note; place(reading, box.w * 0.9, box.h * 0.5); say(reading.innerText); demo = { pick: 1e6, run() {} }; ask(); setTimeout(done, 5000); return; }
+  giveBack(true); showCloth();
+  const p = NEWEST[shows++ % NEWEST.length], note = $('#note'), button = $('#demo');
+  guest = { date: 'new', all: 1, open: 1, gold: 0, projects: [{ ...p, by: { new: 1 } }] };
+  takeOver(null); woven = DAYS - 1; camTo = null; travel(); showTime(); zoomTo = 3.4; spotTo = SHOW; button.setAttribute('aria-disabled', true);
+  note.innerHTML = `<b>1 new commit in ${esc(p.name)}</b><p>Each new day adds one thread to this edge. The site looks for new commits three times a day.</p>`;
+  const spool = spoolBox.querySelector(`[data-lang="${slug(p.lang)}"]`), year = yearsBox.lastElementChild;
+  const add = (n) => [[spool, LANGS.find((l) => l.name === p.lang).n], [year, D.years[year.dataset.year]]].forEach(([el, now]) => { const box = $('.num', el); box.textContent = num(now + n); box.classList.toggle('more', n > 0); });
+  spoolBox.scrollTo({ left: spool.offsetLeft - spoolBox.offsetLeft - spoolBox.clientWidth / 2 + spool.offsetWidth / 2, behavior: STILL.matches ? 'auto' : 'smooth' });
+  const shuttle = svg('<use href="#shuttle-shape"/>'), line = svg('<path/><path/>'); line.classList.add('newest');
   shuttle.setAttribute('viewBox', '0 0 20 60'); shuttle.setAttribute('width', '44'); shuttle.setAttribute('height', '132'); shuttle.style.cssText = 'position:absolute;left:0;top:0;z-index:2;pointer-events:none;transform:translateY(-200px)';
-  shuttle.innerHTML = '<use href="#shuttle-shape"/>'; stage.append(shuttle);
-  zoomTo = 2.6; let t = 0, beaten = false; add();
-  demo = { pick: 0, run(dt) {
-    t += dt; const go = clamp((t - 0.9) / 1.1, 0, 1), y = -140 + (box.h + 160) * go, lane = box.lane * zoom, x = (front() - 0.5 - cam) * box.pitch * zoom;
-    shuttle.style.transform = `translate(${x - 22}px, ${y}px)`;
-    this.pick = go >= 1 ? 1e6 : LANES / 2 + (y + 20 - box.h / 2) / lane;
-    if (go >= 1 && !beaten) { beaten = true; for (let k = 0; k <= 10; k++) ripple.poke(Math.min(0.97, x / box.w), k / 10, 26, 5); reading.innerHTML = note; place(reading, x - 20, box.h * 0.55); say(reading.innerText); }
-    if (t > 6.2) done();
-  } };
+  stage.append(line, shuttle);
+  let t = STILL.matches ? 2 : 0, landed = false, timer = STILL.matches && setTimeout(giveBack, 6000, true);
+  demo = {
+    clear() { clearTimeout(timer); shuttle.remove(); line.remove(); note.hidden = true; add(0); button.removeAttribute('aria-disabled'); },
+    run(dt) { // 0.9 s to come close, 1.1 s for the shuttle, time to read, then the thread is pulled out again
+      t += dt; if (t > 7.4) return giveBack(true);
+      const go = clamp((t - 0.9) / 1.1, 0, 1), out = clamp((t - 6.8) / 0.6, 0, 1), lane = box.lane * zoom, half = box.h / 2 / lane + 2, col = front(), x = sheet.where(col - 0.5, LANES / 2)[0], y = -140 + (box.h + 160) * go;
+      shuttle.style.transform = `translate(${x - 22}px, ${y}px)`;
+      if (go < 1) sheet.u.pick = LANES / 2 + (y + 20 - box.h / 2) / lane;
+      if (out) sheet.u.pick = LANES / 2 + half * (1 - 2 * out);
+      if (go === 1 && !landed) { landed = true; add(1); note.hidden = false; say(note.innerText); for (let k = 0; k <= 10; k++) ripple.poke(x / box.w, k / 10, 7, 5); }
+      if (out && !note.hidden) { note.hidden = true; add(0); }
+      const edge = (c) => Array.from({ length: 9 }, (_, k) => sheet.where(c, LANES / 2 + half * (k / 4 - 1)).map(Math.round).join());
+      const d = note.hidden || flat ? '' : `M${[...edge(col - 1), ...edge(col).reverse()].join('L')}Z`; for (const path of line.children) path.setAttribute('d', d);
+    },
+  };
   ask();
 };
+
+// ================================================================ the crazy moment: a cat finds the loose thread
+// The site around this page can ask for it. A cat cut from orange silk pulls the newest thread, the whole cloth
+// unravels into one enormous ball of yarn, the ball bounces off the wall, rolls over the cat and weaves everything again.
+function cutOut(cols, lanes, weave, outline) { // a piece of real weave in any shape, darker towards its edge and with a seam
+  const c = document.createElement('canvas'), g = new Grid(cols, lanes); weave(g); paintWeave(c, g, 4);
+  const x = c.getContext('2d'), path = new Path2D(outline), wine = C.wine.join(' ');
+  x.globalCompositeOperation = 'destination-in'; x.fill(path); x.globalCompositeOperation = 'source-atop';
+  for (const [w, a] of [[56, 0.1], [34, 0.12], [16, 0.2]]) { x.lineWidth = w; x.strokeStyle = `rgb(${wine} / ${a})`; x.stroke(path); }
+  x.lineWidth = 5; x.strokeStyle = `rgb(${wine})`; x.stroke(path);
+  return c;
+}
+const FUR = [255, 128, 22], STRIPE = [178, 58, 6];
+const catHead = () => cutOut(120, 100, (g) => { // 480 x 400
+  g.fill(0, 0, 120, 100, FUR, DAMASK);
+  const spot = (cx, cy, rx, ry, rgb, kind = SILK) => { for (let l = 0; l < 100; l++) for (let c = 0; c < 120; c++) if (((c + 0.5 - cx) / rx) ** 2 + ((l + 0.5 - cy) / ry) ** 2 < 1) g.set(c, l, rgb, kind); };
+  for (const [c, h] of [[60, 36], [49, 31], [71, 31]]) spot(c, 14, 3.4, h - 12, STRIPE);
+  for (const side of [-1, 1]) {
+    for (const [l, w] of [[58, 24], [69, 27], [80, 24]]) spot(60 + side * 62, l, w, 2.7, STRIPE);
+    for (let l = 8; l < 36; l++) for (let c = 0; c < (l - 8) * 0.42; c++) g.set(Math.round(60 + side * (45 - c + (l - 8) * 0.14)) , l, C.rani, SILK); // the inside of the ears
+    spot(60 + side * 11, 76, 15, 12, C.ivory);
+  }
+  spot(60, 88, 20, 12, C.ivory);
+}, 'M70 400C22 350 8 250 38 168L42 28Q46 2 72 18L166 84Q240 62 314 84L408 18Q434 2 438 28L442 168C472 250 458 350 410 400Z');
+const catPaw = () => cutOut(38, 150, (g) => { // 152 x 600
+  g.fill(0, 0, 38, 150, FUR, DAMASK);
+  for (let l = 48; l < 150; l += 15) for (let c = 0; c < 38; c++) { const h = 3 + Math.round(2 * Math.cos((c - 19) / 6)); g.fill(c, l - h, 1, h, STRIPE, SILK); }
+  for (let c = 0; c < 38; c++) g.fill(c, 0, 1, 34 + Math.round(2 * Math.sin(c * 0.9)), C.ivory, SILK);
+}, 'M26 600L30 170C4 150 0 104 8 62C16 18 48 4 76 4S136 18 144 62C152 104 148 150 122 170L126 600Z');
+function yarnBall(size) { // wound in bundles, each bundle lies on a slice of a globe
+  const c = document.createElement('canvas'), x = c.getContext('2d'), R = size / 2, w = R / 25; c.width = c.height = size; x.translate(R, R);
+  x.fillStyle = `rgb(${C.border.join()})`; x.beginPath(); x.arc(0, 0, R * 0.97, 0, 7); x.fill(); x.lineCap = 'round';
+  const colours = [C.rani, C.gold, C.rani, C.gold, C.rani, C.pale, ...LANGS.slice(0, 6).map((l) => YARN[l.name])];
+  for (let n = 0; n < 54; n++) {
+    const turn = n * 2.4, lean = 0.75 + ((n * 0.618) % 1) * 0.7, rgb = colours[n % colours.length], from = -0.62 + ((n * 0.367) % 1) * 1.05;
+    for (let k = 0; k < 9; k++) {
+      const d = from + k * 0.043, wide = Math.sqrt(Math.max(0, 1 - d * d)) * 0.97, line = new Path2D();
+      for (let i = 0; i <= 22; i++) { const a = (i / 22) * Math.PI, u = d * Math.sin(lean) - Math.sin(a) * wide * Math.cos(lean), v = Math.cos(a) * wide; line.lineTo(R * (u * Math.cos(turn) - v * Math.sin(turn)), R * (u * Math.sin(turn) + v * Math.cos(turn))); }
+      for (const [width, colour, dash] of [[w * 1.25, mix(rgb, C.wine, 0.62), []], [w, rgb, []], [w * 0.5, mix(rgb, C.ivory, 0.3), [w * 0.3, w * 0.75]]]) { x.setLineDash(dash); x.lineWidth = width; x.strokeStyle = `rgb(${colour.join()})`; x.stroke(line); }
+    }
+  }
+  return c;
+}
+function ballLight(size) { // stays where it is while the ball turns
+  const c = document.createElement('canvas'), x = c.getContext('2d'), R = size / 2; c.width = c.height = size;
+  const g = x.createRadialGradient(R * 0.62, R * 0.55, R * 0.1, R * 0.85, R * 0.8, R * 1.25);
+  g.addColorStop(0, `rgb(${C.ivory.join(' ')} / .34)`); g.addColorStop(0.35, `rgb(${C.ivory.join(' ')} / 0)`); g.addColorStop(0.55, `rgb(${C.wine.join(' ')} / 0)`); g.addColorStop(1, `rgb(${C.wine.join(' ')} / .72)`);
+  x.fillStyle = g; x.beginPath(); x.arc(R, R, R * 0.985, 0, 7); x.fill(); return c;
+}
+function letTheCatIn() {
+  giveBack(true); hideHint(); hideReading(); showCloth();
+  const loom = $('.loom'), canvas = document.createElement('canvas'), x = canvas.getContext('2d'), head = catHead(), paw = catPaw(), wine = `rgb(${C.wine.join()})`;
+  canvas.className = 'guest'; loom.append(canvas);
+  let W, H, floor, dots, unit, big, start, wall, catX, yarnTurns, shine;
+  const fit = () => { // before the first picture, and again when the window changes or the phone is turned during the show
+    const w = loom.clientWidth, h = stage.offsetHeight, bottom = stage.offsetTop + h; if (w === W && h === H && bottom === floor) return;
+    W = w; H = h; floor = bottom; dots = W < 700 ? Math.min(2, devicePixelRatio) : 1; unit = clamp(Math.min(H / 606, W / 900), 0.32, 1.1); big = Math.min(H * 0.64, W * 0.42);
+    start = W * REST; wall = big * 0.86; catX = W * (W < 700 ? 0.56 : 0.64);
+    canvas.width = W * dots; canvas.height = floor * dots; canvas.style.height = floor + 'px';
+    const side = Math.min(1100, Math.round(big * 2 * dots)); if (!yarnTurns || side > yarnTurns.width * 1.3) { yarnTurns = yarnBall(side); shine = ballLight(side); } // wound again only when the old ball would look soft
+  };
+  fit();
+  const PULL = 1.25, HIT = 2.95, BACK = 3.35, DONE = 4.9, OUT = 6; // seconds
+  const soft = (a, b, v) => { const u = clamp((v - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
+  let t = 0, turn = 0, ball = { x: start, r: 0 }, hopped = [];
+  const hop = (way) => { for (const el of spoolBox.children) { // the spools jump as the ball rolls past them
+    const at = el.getBoundingClientRect().left + el.offsetWidth / 2; if (hopped.includes(el) || (way < 0 ? ball.x > at : ball.x < at)) continue;
+    hopped.push(el); el.animate([{ transform: 'none' }, { transform: `translateY(${-34 * unit}px) rotate(${way * 14}deg)`, easing: 'ease-in' }, { transform: 'none' }, { transform: `translateY(${-9 * unit}px)` }, { transform: 'none' }], { duration: 520, easing: 'ease-out' });
+  } };
+  const bump = () => { for (const [el, y] of [[$('.bar'), -18], [spoolBox, 8], [$('.time'), 12]]) el.animate([{ transform: 'none' }, { transform: `translate(-16px, ${y}px) rotate(-.6deg)` }, { transform: 'translate(9px, 0) rotate(.3deg)' }, { transform: 'none' }], { duration: 480, easing: 'ease-out' }); };
+  const drawHead = (up, duck) => {
+    const w = 480 * unit, y = floor - 292 * unit * up + 210 * unit * duck, scared = duck > 0.2, dx = ball.x - catX, dy = floor - ball.r - y, far = Math.hypot(dx, dy) || 1;
+    x.save(); x.translate(catX, y); x.rotate(clamp(dx / W, -0.5, 0.5) * 0.22 * (1 - duck)); x.scale(unit, unit * (1 - 0.12 * duck)); x.drawImage(head, -240, 0);
+    const open = clamp(Math.min(Math.abs(t - 0.6), Math.abs(t - 5.2)) / 0.13, 0.06, 1), pupil = scared ? 9 : 10 + 24 * soft(0.7, 1.1, t); // it blinks twice
+    for (const ex of [-88, 88]) {
+      x.save(); x.translate(ex, 204); x.scale(1, open); x.beginPath(); x.ellipse(0, 0, 47, scared ? 50 : 43, 0, 0, 7); x.fillStyle = `rgb(${hex('--yarn-autohotkey').join()})`; x.fill(); x.lineWidth = 7; x.strokeStyle = wine; x.stroke(); x.clip();
+      const px = (dx / far) * 15, py = (dy / far) * 9; x.fillStyle = wine; x.beginPath(); x.ellipse(px, py, pupil, 34, 0, 0, 7); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(px - 9, py - 14, 9, 0, 7); x.arc(px + 9, py + 12, 4, 0, 7); x.fill(); x.restore();
+    }
+    x.lineCap = 'round'; x.lineJoin = 'round'; x.strokeStyle = wine; x.fillStyle = `rgb(${C.rani.join()})`; x.lineWidth = 5;
+    x.beginPath(); x.moveTo(-20, 254); x.quadraticCurveTo(0, 246, 20, 254); x.quadraticCurveTo(12, 276, 0, 278); x.quadraticCurveTo(-12, 276, -20, 254); x.fill(); x.stroke();
+    x.beginPath(); if (scared) x.ellipse(0, 312, 15, 20, 0, 0, 7); else { x.moveTo(-42, 292); x.quadraticCurveTo(-24, 318, 0, 278); x.quadraticCurveTo(24, 318, 42, 292); } x.stroke();
+    x.lineWidth = 3.5; for (const s of [-1, 1]) for (const k of [-1, 0, 1]) { x.beginPath(); x.moveTo(s * 98, 282 + k * 13); x.quadraticCurveTo(s * 190, 270 + k * 26, s * 285, 274 + k * 46 + 6 * Math.sin(t * 9 + k)); x.stroke(); }
+    if (t > BACK + 0.6 && !scared) { x.rotate(-0.12); x.drawImage(yarnTurns, -64, -50, 130, 130); x.drawImage(shine, -64, -50, 130, 130); x.lineWidth = 6; x.strokeStyle = `rgb(${C.rani.join()})`; x.beginPath(); x.moveTo(50, 40); x.bezierCurveTo(130, 20, 110, 130, 168, 104); x.stroke(); } // the end of the yarn stays on its head
+    x.restore();
+  };
+  const drawPaw = () => { // two pats at the edge, then the pull
+    const up = soft(0.55, 0.85, t) * (1 - soft(1.45, 1.8, t)), pat = 0.17 * Math.max(0, Math.sin((t - 0.85) * 15)) * (t > 0.85 && t < 1.27); if (up <= 0) return;
+    x.save(); x.translate(start - 118 * unit, floor + 40 * unit); x.rotate(0.24 - pat - 0.5 * soft(1.22, 1.5, t)); x.scale(unit, unit); x.drawImage(paw, -76, -(480 * up));
+    x.strokeStyle = wine; x.lineWidth = 6; x.lineCap = 'round'; for (const k of [-1, 0, 1]) { x.beginPath(); x.moveTo(k * 34, -480 * up + 14 + Math.abs(k) * 12); x.lineTo(k * 30, -480 * up + 62); x.stroke(); }
+    x.restore();
+  };
+  cat = { run(dt) {
+    const before = t; t += dt; if (t >= OUT) { canvas.remove(); cat = null; return; }
+    fit();
+    const at = (when) => before < when && t >= when, away = clamp((t - PULL) / (HIT - PULL), 0, 1) ** 1.8, home = soft(BACK, DONE, t), eaten = away * (1 - home), was = ball.x;
+    ball = { x: home ? wall + (W + 60 - wall) * home : start + (wall - start) * away, r: t > PULL ? Math.max(20 * unit, big * Math.sqrt(eaten)) : 0 }; turn += (ball.x - was) / Math.max(ball.r, 30 * unit);
+    if (at(0.95) || at(1.25)) { ripple.poke(0.95, 0.45, 40, 6); }
+    if (at(HIT)) { bump(); hopped = []; }
+    if (away > 0 && t < HIT) hop(-1); if (home > 0 && t < DONE) hop(1);
+    if (at(DONE)) for (const k of [0.2, 0.5, 0.8]) ripple.poke(k, 0.5, 26, 9);
+    const edge = home ? ball.x - ball.r * 0.2 : start - (start + W * 0.04) * away, woven_ = t > PULL && t < DONE ? cam + edge / (box.pitch * zoom) : 1e6;
+    sheet.u.front = Math.min(front(), woven_);
+    // draw
+    x.setTransform(dots, 0, 0, dots, 0, 0); x.clearRect(0, 0, W, floor);
+    if (flat && woven_ < front()) { x.fillStyle = `rgb(${C.blush.join()})`; x.fillRect(edge, stage.offsetTop, W, H); }
+    const near = Math.abs(ball.x - catX) / (ball.r + 190 * unit), duck = ball.r > 40 * unit ? 1 - soft(0.62, 1.1, near) : 0, up = soft(0, 0.55, t) * (1 - soft(5.4, 5.9, t));
+    drawHead(up, duck); drawPaw();
+    if (!ball.r) return;
+    const y = floor - ball.r, squash = t > HIT ? 0.2 * Math.exp((HIT - t) * 6) * Math.cos((t - HIT) * 17) : 0;
+    if (t < DONE) for (let k = 0; k < 16; k++) { // the threads between the cloth and the ball
+      const from = stage.offsetTop + H * (0.06 + 0.86 * (k / 15)), rgb = [C.rani, C.gold, C.rani, YARN[LANGS[(k >> 2) % LANGS.length].name]][k % 4], end = y + ball.r * (k / 7.5 - 1) * 0.8, bend = 34 * unit * Math.sin(t * 22 + k * 1.9);
+      x.lineWidth = 3.4 * unit + 1; x.strokeStyle = `rgb(${rgb.join()})`; x.beginPath(); x.moveTo(edge - 2, from); x.bezierCurveTo(edge + 40 * unit, from + bend, (edge + ball.x) / 2, end - bend, ball.x, end); x.stroke();
+    }
+    x.save(); x.translate(ball.x, floor); x.scale(1 - squash, 1 + squash); x.translate(0, -ball.r);
+    x.fillStyle = `rgb(${C.wine.join(' ')} / .3)`; x.beginPath(); x.ellipse(ball.r * 0.1, ball.r * 0.08, ball.r, ball.r * 0.96, 0, 0, 7); x.fill();
+    x.save(); x.rotate(turn); x.drawImage(yarnTurns, -ball.r, -ball.r, ball.r * 2, ball.r * 2); x.restore(); x.drawImage(shine, -ball.r, -ball.r, ball.r * 2, ball.r * 2); x.restore();
+  } };
+  ask();
+}
+addEventListener('message', (e) => {
+  if (e.source !== parent || e.data !== 'gitlife:crazy' || STILL.matches) return;
+  parent.postMessage('gitlife:wow', '*'); if (!cat) letTheCatIn();
+});
 
 // ================================================================ still picture, when there is no WebGL
 let flat = false, flatFrom = 0, flatNow = '';
@@ -1248,7 +1547,8 @@ new ResizeObserver(showTime).observe(lengthCanvas);
   el.setAttribute('aria-label', `${num(PRIVATE)} gold stitches for private contributions and ${num(TOTAL - PRIVATE)} pink stitches for public ones`);
   $('#private-title').textContent = PRIVATE * 2 > TOTAL ? 'Most of the cloth is private' : 'Part of the cloth is private';
   $('#private-text').textContent = `One stitch here is one contribution since ${monthYear(FIRST)}. I can show how much private work there is, but not what it is.`;
-  $('#legend').innerHTML = `<div><b class="num">${num(PRIVATE)}</b>private</div><div><b class="num">${num(TOTAL - PRIVATE)}</b>public</div>`;
+  const here = PROJECTS.reduce((n, p) => n + p.n, 0), rest = TOTAL - PRIVATE - here; // a few public contributions are not commits in these projects
+  $('#legend').innerHTML = `<div><b class="num">${num(PRIVATE)}</b>private</div><div><b class="num">${num(TOTAL - PRIVATE)}</b>public<p class="small">${count(here, 'commit')} in the projects below${rest > 0 ? `, and ${count(rest, 'other public contribution')}` : ''}</p></div>`;
 }
 {
   const big = PROJECTS.filter((p) => p.n >= 10).sort((a, b) => b.n - a.n);
@@ -1259,10 +1559,11 @@ new ResizeObserver(showTime).observe(lengthCanvas);
   $('#list').innerHTML = [...YEARS].reverse().map((y) => {
     const list = PROJECTS.filter((p) => p.from.startsWith(y)).reverse(); if (!list.length) return '';
     return `<h3>${y} <span class="num">${count(list.length, 'project')} started</span></h3><ul>${list.map((p) => `<li style="${yarn(p.lang)}"><a href="${p.page}">${wrapName(p.name)}</a><span class="n">${count(p.n, 'commit')}</span>${p.text ? `<p class="says">${esc(p.text)}</p>` : ''}
-      <div class="meta"><span>${p.lang === 'Other' ? 'No main language' : esc(p.lang)}, ${span(p)}</span><a href="${p.repo}">Code</a>${p.url ? `<a href="${p.url}">Live site</a>` : ''}</div></li>`).join('')}</ul>`;
+      <div class="meta"><span>${esc(langName(p.lang))}, ${span(p)}</span><a href="${p.repo}">Code</a>${p.url ? `<a href="${p.url}">Live site</a>` : ''}</div></li>`).join('')}</ul>`;
   }).join('');
 }
 
+showTime(); recall(); wipe = null;
 ask.start();
 setTimeout(() => { if (!STILL.matches && !sheet.quiet) { ripple.poke(0.3, 0.6, -40, 7); ask(); } }, 1200); // a first wave, on a computer that can carry it
 </script>
