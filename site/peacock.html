@@ -46,13 +46,13 @@
   #bird { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   #bird.wait { display: none; }
   h1 { position: absolute; left: var(--margin); top: var(--s6); z-index: 1; width: 270px; font-size: var(--t5); pointer-events: none; }
-  .words { position: absolute; right: var(--margin); top: var(--s6); z-index: 1; width: 232px; display: grid; gap: var(--s3); text-align: right; text-wrap: balance; pointer-events: none; }
+  .words { position: absolute; right: var(--margin); top: var(--s6); z-index: 1; width: 256px; display: grid; gap: var(--s3); text-align: right; text-wrap: balance; pointer-events: none; }
   .words .hint { font-weight: 700; }
   #count span { display: block; }
   #count { font-size: var(--t1); font-variant-numeric: tabular-nums; }
   .beside .words { visibility: hidden; }
   #plain { position: absolute; inset: auto var(--margin) var(--s6); font-weight: 700; text-align: center; }
-  #tag, #say { position: absolute; left: 0; top: 0; pointer-events: none; white-space: nowrap; }
+  #tag, #say { position: absolute; left: 0; top: 0; width: max-content; max-width: calc(100% - 2 * var(--s2)); pointer-events: none; text-wrap: balance; }
   #tag { padding: var(--s1) var(--s3); border: 2px solid var(--gold); border-radius: var(--round); background: var(--enamel-deep); font-size: var(--t1); font-weight: 700; }
   #say { padding: var(--s2) var(--s4); border-radius: var(--s5) var(--s5) var(--s5) var(--s1); background: var(--cream); color: var(--ink); font: 400 var(--t3)/1.2 var(--display); }
   #say.loud { padding: var(--s3) var(--s5); font-size: var(--t5); }
@@ -79,8 +79,11 @@
   /* what a skill proves, and what a feather tells */
   #proof, #panel { position: absolute; z-index: 2; left: var(--margin); top: var(--top); width: var(--column); max-height: calc(var(--scene, 600px) - var(--top) - var(--s3)); overflow: auto; overscroll-behavior: contain; padding: var(--s4); border: 2px solid var(--gold); border-radius: var(--round); background: linear-gradient(var(--enamel), var(--enamel-deep)); box-shadow: inset 0 0 0 3px var(--enamel-deep), 0 10px 24px var(--shade); scrollbar-color: var(--gold) var(--enamel-deep); }
   #proof h2, #panel h2 { font-size: var(--t4); }
-  #proof ul { margin-top: var(--s3); display: grid; grid-template-columns: repeat(auto-fit, minmax(156px, 1fr)); gap: 0 var(--s4); }
-  #proof li button { width: 100%; min-height: 44px; padding: var(--s1) 0; display: flex; align-items: center; justify-content: space-between; gap: var(--s2); border: 0; border-bottom: 1px solid var(--enamel-lit); background: none; font-size: var(--t1); font-weight: 700; line-height: 1.2; text-align: left; overflow-wrap: anywhere; }
+  #proof .heads, #proof ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 var(--s4); }
+  #proof .heads { margin-top: var(--s2); color: var(--sand); font-size: var(--t1); text-align: right; } /* says what the numbers count */
+  #proof .heads span + span { display: none; }
+  #proof li button { width: 100%; min-height: 44px; padding: var(--s1) 0; display: flex; align-items: center; justify-content: space-between; gap: var(--s2); border: 0; border-bottom: 1px solid var(--enamel-lit); background: none; font-size: var(--t1); font-weight: 700; line-height: 1.2; text-align: left; }
+  #proof li b { min-width: 0; font-weight: 700; overflow-wrap: break-word; }
   #proof li button:hover, #proof li button:focus-visible { color: var(--gold-lit); border-color: var(--gold); }
   #proof li button:focus-visible { outline-offset: -3px; }
   #proof li span { font-weight: 500; font-variant-numeric: tabular-nums; }
@@ -119,7 +122,7 @@
   footer p { display: flex; flex-wrap: wrap; gap: 0 var(--s5); }
   footer a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
 
-  @media (max-width: 1600px) { :root { --t5: 30px; --top: 144px; } h1, .words { top: var(--s5); } h1 { width: 230px; } .words { width: 240px; } .years .key { padding-inline: var(--s2); } .years [data-year] svg { width: 32px; height: 19px; } }
+  @media (max-width: 1600px) { :root { --t5: 30px; --top: 144px; } h1, .words { top: var(--s5); } h1 { width: 230px; } .words { width: 248px; } #count { justify-self: end; max-width: 160px; } .years .key { padding-inline: var(--s2); } .years [data-year] svg { width: 32px; height: 19px; } }
   @media (max-width: 1400px) and (min-width: 761px) { .years [data-year] { padding-inline: var(--s3); } .years [data-year] svg { display: none; } }
   @media (max-width: 1240px) { :root { --margin: 32px; --column: 344px; --t5: 32px; } .skills { justify-content: flex-start; } .skills .key { flex: 0 0 auto; } }
   @media (max-height: 760px) and (min-width: 761px) { :root { --t5: 26px; --top: 96px; } h1 { width: 240px; } }
@@ -129,9 +132,10 @@
     h1 { position: static; width: auto; padding: var(--s4) var(--margin) 0; }
     .scene { position: sticky; top: 0; z-index: 2; height: clamp(400px, 60svh, 560px); } /* stays in sight while the keys slide under it */
     .words { position: static; width: auto; padding: var(--s2) var(--margin) var(--s3); text-align: left; }
+    #count { justify-self: start; max-width: none; }
     .words .hint { display: none; }
     .ledge { padding-top: var(--s5); gap: var(--s5); }
-    .ledge .hint { display: block; }
+    .ledge .hint { display: block; text-wrap: balance; }
     .skills { flex-wrap: nowrap; margin: calc(-1 * var(--s6)) calc(-1 * var(--margin)) 0; padding: var(--s7) var(--margin) var(--s3); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding: var(--margin); }
     .skills .key { flex: none; scroll-snap-align: start; }
     .skills .key[aria-pressed="true"] canvas { transform: scale(1.2); }
@@ -141,23 +145,28 @@
     .years { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
     #play { grid-column: 1 / -1; width: auto; }
     .more .key { flex: 1 1 40%; padding-inline: var(--s2); }
-    #proof { position: static; width: auto; max-height: none; }
+    #say { max-width: min(300px, calc(100% - 2 * var(--s2))); }
+    #proof { position: static; z-index: auto; width: auto; max-height: none; }
     #panel { position: fixed; left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 72svh; border-width: 2px 0 0; border-radius: var(--s4) var(--s4) 0 0; }
     .beside .words { visibility: visible; }
     .all { padding-block: var(--s7); }
   }
   @media (min-width: 761px) { .ledge .hint { display: none; } }
+  @media (min-width: 761px) and (min-height: 521px) { #proof.two .heads, #proof.two ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } #proof.two .heads span + span { display: block; } }
   @media (max-height: 520px) and (orientation: landscape) { /* a phone on its side: bird left, keys right */
     :root { --margin: 16px; --t5: 26px; }
     .hero { display: grid; grid-template: auto auto 1fr / minmax(0, 1fr) 300px; height: auto; min-height: 100svh; }
     h1 { position: static; grid-area: 1 / 2; width: auto; padding: var(--s4) var(--margin) 0 var(--s4); }
     .words { position: static; grid-area: 2 / 2; width: auto; padding: var(--s2) var(--margin) var(--s3) var(--s4); text-align: left; }
+    #count { justify-self: start; max-width: none; }
     .scene { grid-area: 1 / 1 / 4 / 2; position: sticky; top: 0; height: 100svh; }
     .ledge { grid-area: 3 / 2; align-content: start; }
     .words .hint { display: none; } .ledge .hint { display: block; }
+    .skills { margin-top: var(--s4); }
     .years { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } #play { grid-column: 1 / -1; width: auto; }
     .group { width: 100%; } .more .key { flex: 1 1 100%; }
-    #proof { position: static; width: auto; max-height: none; }
+    #say { max-width: min(300px, calc(100% - 2 * var(--s2))); }
+    #proof { position: static; z-index: auto; width: auto; max-height: none; }
     #panel { position: fixed; left: 0; top: 0; bottom: 0; width: min(400px, 60vw); max-height: none; border-radius: 0; }
     .beside .words { visibility: visible; }
   }
@@ -170,7 +179,7 @@
   <section class="hero" id="hero" aria-label="The peacock">
     <h1>Sanjeev’s work, in full feather</h1>
     <div class="words">
-      <p class="hint">Drag the tail to close it. Drag it back to open the fan.</p>
+      <p class="hint"></p>
       <p id="count"></p>
     </div>
     <div class="scene" id="scene">
@@ -180,7 +189,7 @@
       <p id="say" role="status" hidden></p>
     </div>
     <div class="ledge">
-      <p class="hint">Swipe the tail to close it and to open the fan. Tap an eye to see the project.</p>
+      <p class="hint"></p>
       <div class="row skills" id="skills" role="group" aria-label="Skills"></div>
       <section id="proof" aria-label="Projects with this skill" hidden></section>
       <div class="row">
@@ -291,33 +300,48 @@
   })();
 
   /* Where the feathers stand. Around the fan: by date. Length and size: by commits. Then the eyes push each other
-     apart until every one can be seen. One plan for the end of each year, and one for a chosen skill. */
+     apart until every one can be seen: none over another, none behind the gold or the crest. If the fan is too small
+     for that, all eyes shrink a little. One plan for the end of each year, made when it is needed, and one for a skill. */
   const grownAt = (t) => { const p = (n) => Math.max(1, n) ** 0.3, a = p(G.at(G.first).total); return LAST < 2 ? 1 : clamp((p(totalAt(t)) - a) / (p(G.total) - a)); };
-  function spread(list, count) {
-    const big = (n) => Math.log(Math.max(1, n)) / Math.log(Math.max(2, most));
-    const spots = list.map((f, i) => {
-      const b = big(count(f)), crowd = clamp(list.length / 60, 0, 1);
-      const home = list.length > 1 ? (i / (list.length - 1)) * 1.94 - 0.97 : 0;
-      return { f, home, s: home, want: mix(0.66, 0.965, b ** 0.8) + (f.seed - 0.5) * 0.08, r: 0, w: mix(mix(0.27, 0.142, crowd), mix(0.36, 0.265, crowd), b) };
-    });
-    spots.forEach((q) => { q.r = q.want; });
-    for (let step = 0; step < 220; step++) {
-      for (const q of spots) { q.s += (q.home - q.s) * 0.06; q.r += (q.want - q.r) * 0.045; }
-      for (let i = 0; i < spots.length; i++) for (let j = i + 1; j < spots.length; j++) {
-        const a = spots[i], b = spots[j], mid = (a.r + b.r) / 2;
-        const dx = (b.s - a.s) * SPAN * mid * 1.1, dy = b.r - a.r, far = Math.hypot(dx, dy) || 1e-4, need = (a.w + b.w) * 0.385;
-        if (far >= need) continue;
-        const push = ((need - far) / far) * 0.32;
-        a.s -= (dx * push) / (SPAN * mid * 1.1); b.s += (dx * push) / (SPAN * mid * 1.1); a.r -= dy * push; b.r += dy * push;
+  const fanAt = (grown) => mix(0.56, 1, grown), sizeAt = (grown) => mix(0.8, 1, fanAt(grown)); // of the whole fan, and of one feather
+  const goldAt = (grown, wide) => mix(0.24, 0.5, grown) * mix(0.86, 1, clamp((wide - 0.56) / 0.6)); // how far the gold reaches; less in a narrow fan
+  const ovalOf = (wide) => (a) => 1 / Math.hypot(Math.sin(a) / wide, Math.cos(a));                  // the outline of the fan
+  function spread(list, count, grown, wide) {
+    const oval = ovalOf(wide), F = fanAt(grown), gold = goldAt(grown, wide), crowd = clamp(list.length / 60), head = { y: mix(0.2, 0.53, grown), w: mix(0.09, 0.135, grown), h: mix(0.07, 0.18, grown) };
+    const big = (f) => Math.log(Math.max(1, count(f))) / Math.log(Math.max(2, most)), width = (f) => mix(mix(0.27, 0.152, crowd), mix(0.36, 0.28, crowd), big(f)) * sizeAt(grown);
+    // even places around the fan: a wide fan has more room at its sides, a tall one at its top
+    const STEPS = 90, room = [0]; for (let i = 0; i < STEPS; i++) room.push(room[i] + oval(((i + 0.5) / STEPS * 2 - 1) * SPAN) ** 2);
+    const angleAt = (u) => { const goal = u * room[STEPS]; let i = 1; while (i < STEPS && room[i] < goal) i++; return ((i - 1 + (goal - room[i - 1]) / (room[i] - room[i - 1])) / STEPS * 2 - 1) * SPAN; };
+    const free = (room[STEPS] / STEPS) * SPAN * F * F * (0.9 - (gold + 0.02) ** 2) - head.w * head.h * 3, needed = list.reduce((a, f) => a + width(f) ** 2 * 0.375, 0) || 1;
+    for (let fit = clamp(Math.sqrt(Math.max(0.1, free) / needed) * 0.96); ; fit *= 0.95) {
+      const spots = list.map((f, i) => {
+        const a = angleAt(list.length > 1 ? 0.015 + (0.97 * i) / (list.length - 1) : 0.62), w = width(f) * fit, far = (mix(0.7, 1, big(f) ** 0.8) + (f.seed - 0.5) * 0.08) * F * oval(a) - w * 0.5;
+        return { f, w, homeX: Math.sin(a) * far, homeY: Math.cos(a) * far, x: Math.sin(a) * far, y: Math.cos(a) * far };
+      });
+      let worst = 0;                                   // the deepest overlap that is left
+      for (let step = 0; step < 200; step++) {
+        const pull = 0.06 * (1 - step / 200); worst = 0;
+        for (const q of spots) { q.x += (q.homeX - q.x) * pull; q.y += (q.homeY - q.y) * pull; }
+        for (let i = 0; i < spots.length; i++) for (let j = i + 1; j < spots.length; j++) {
+          const a = spots[i], b = spots[j], both = a.w + b.w, dx = b.x - a.x, dy = b.y - a.y; if (Math.abs(dx) > both * 0.375 || Math.abs(dy) > both * 0.375) continue;
+          const far = Math.hypot(dx, dy) || 1e-4, x = a.x + b.x, y = a.y + b.y, along = ((dx * x + dy * y) / far / (Math.hypot(x, y) || 1)) ** 2, need = both * mix(0.315, 0.375, along); // an eye is longer than wide
+          if (far >= need) continue;
+          const push = ((need - far) / far) * 0.5; a.x -= dx * push; a.y -= dy * push; b.x += dx * push; b.y += dy * push; worst = Math.max(worst, 1 - far / need);
+        }
+        for (const q of spots) {                       // not behind the crest, outside the gold, inside the rim
+          const near = Math.hypot(q.x / (head.w + q.w * 0.34), (q.y - head.y) / (head.h + q.w * 0.34)) || 1e-3; if (near < 1) { q.x /= near; q.y = head.y + (q.y - head.y) / near; }
+          const a = clamp(Math.atan2(q.x, q.y), -SPAN * 0.985, SPAN * 0.985), edge = oval(a) * F, low = gold * edge + q.w * 0.4 + 0.012, far = clamp(Math.hypot(q.x, q.y), low, Math.max(low, edge - q.w * 0.46));
+          q.x = Math.sin(a) * far; q.y = Math.cos(a) * far;
+        }
       }
-      for (const q of spots) { q.s = clamp(q.s, -1, 1); q.r = clamp(q.r, 0.56, 1); }
+      if (worst < 0.08 || fit < 0.4) return new Map(spots.map((q) => { const a = Math.atan2(q.x, q.y); return [q.f, { s: a / SPAN, r: (Math.hypot(q.x, q.y) + q.w * 0.54 - 0.03) / (oval(a) * F), w: q.w / sizeAt(grown) }]; }));
     }
-    return new Map(spots.map((q) => [q.f, { s: q.s, r: q.r, w: q.w }]));
   }
-  const plans = YEARS.map((y, k) => spread(feathers.filter((f) => f.born < k + 1), (f) => had(f, k + 1)));
+  let plans = [], plansFor = 0;                        // they hold for one shape of the fan
+  const yearPlan = (k, wide) => { if (Math.abs(wide - plansFor) > 0.01) { plans = []; plansFor = wide; } return (plans[k] ||= spread(feathers.filter((f) => f.born < k + 1), (f) => had(f, k + 1), grownAt(k + 1), wide)); };
   function skillPlan(lang) {
     const list = feathers.filter((f) => f.p.lang === lang), n = list.length;
-    return new Map(list.map((f, i) => [f, { s: n > 1 ? ((i / (n - 1)) * 2 - 1) * Math.min(0.94, n * 0.13) : 0, r: 1.03 - (n > 9 ? (i % 2) * 0.17 : 0), w: clamp(0.52 - n * 0.022, 0.25, 0.46) }]));
+    return new Map(list.map((f, i) => [f, { s: n > 1 ? ((i / (n - 1)) * 2 - 1) * Math.min(0.94, n * 0.13) : 0.2, r: 1.03 - (n > 9 ? (i % 2) * 0.17 : 0) + (i * 2 === n - 1 && n > 1 ? 0.04 : 0), w: clamp(0.52 - n * 0.022, 0.25, 0.46) }]));
   }
   /* ==== 2. The emblem in the middle of each eye ====
      Small line drawings of what a project is. The feather shader weaves them from barbs. Coordinates run from -1 to 1. */
@@ -595,15 +619,17 @@ void main() {
 }`;
 
   const SCALE_VS = `layout(location = 0) in vec2 at; layout(location = 1) in vec4 aScale;
-uniform vec4 uCam; uniform vec3 uFan; uniform vec2 uOval; uniform float uRow, uEdge, uTime, uShake, uGust; uniform vec2 uPointer;
+uniform vec4 uCam; uniform vec3 uFan; uniform vec2 uOval; uniform float uRow, uEdge, uTime, uShake, uGust, uTrain, uBend; uniform vec2 uPointer;
 out vec2 uv; out vec2 up; out float seed, gold, depth;
 const float SPAN = ${SPAN}, FLAT = ${FLAT}, GROW = ${GROW};
 void main() {
-  float r = pow(aScale.y, GROW) * uRow, a = mix(uFan.y + aScale.x * uFan.z, aScale.x * SPAN, uFan.x);
+  // closed, the gold lies in layers like a paper fan, so that its scales keep their size
+  float shut = 1. - uFan.x, layer = abs(fract(aScale.x * SPAN / uFan.z / 4. + .25) * 4. - 2.) - 1.;
+  float r = pow(aScale.y, GROW) * uRow, a = mix(uFan.y + layer * uFan.z, aScale.x * SPAN, uFan.x);
   a += uShake * .035 * sin(uTime * 46. + aScale.x * 40. + aScale.z * 6.) * r;
-  float o = inversesqrt(pow(sin(a) / uOval.x, 2.) + pow(cos(a) / uOval.y, 2.)), size = uRow * GROW * pow(aScale.y, GROW - 1.) / FLAT * o * (.96 + .12 * aScale.z);
+  float o = mix(uTrain, inversesqrt(pow(sin(a) / uOval.x, 2.) + pow(cos(a) / uOval.y, 2.)), uFan.x) * (1. - shut * .24 * layer * layer), size = uRow * GROW * pow(aScale.y, GROW - 1.) / FLAT * o * (.96 + .12 * aScale.z);
   size *= smoothstep(uEdge + .3, uEdge - .7, aScale.y);
-  vec2 dir = vec2(sin(a), cos(a)), p = dir * r * o, near = p - uPointer; float lift = exp(-dot(near, near) * 160.);
+  vec2 dir = vec2(sin(a), cos(a)), p = dir * r * o + vec2(dir.y, -dir.x) * uBend * r * r * o * o, near = p - uPointer; float lift = exp(-dot(near, near) * 160.);
   float lean = (aScale.z - .5) * .5 + uShake * .5 * sin(uTime * 52. + aScale.z * 20.) + lift * .5 * sin(aScale.z * 9.); vec2 d2 = vec2(sin(a + lean), cos(a + lean)), s2 = vec2(d2.y, -d2.x);
   p += d2 * (at.y - .42) * size * 1.95 * (1. + lift * .5) + s2 * (at.x - .5) * size * 1.34;
   if (uGust > 0.) { float g = uGust * (1.1 + aScale.z * 1.6); p += dir * g * 1.6 + vec2(sin(aScale.z * 50. + g * 3.) * .3, .35 * sin(aScale.z * 90.)) * g; }
@@ -915,24 +941,25 @@ void main() {
   /* ---- what the picture is about now ---- */
   const state = {
     t: LAST, goal: LAST, playing: false,               // time
-    open: 1, openV: 0, want: 1,                        // the fan
+    open: 1, openV: 0, want: 1, side: 1,               // the fan; side: where the closed tail lies, 1 = right, -1 = left
     lang: null, held: null, hover: null, chosen: null,
     pointer: [0.62, 0.5], near: [9, 9], over: false,  // where the pointer is, in units of the fan; "near" is where feathers feel it
     yaw: 0.959, pitch: 0, neck: [0.056, -0.005], energy: 0, clock: 0, blink: 0, nextBlink: 3, wave: -1, wink: null, pan: 0, zoom: 1, walk: 0,
     commit: -1, commitOn: null, stunt: -1, gust: 0, bare: 0, mouth: 0, wide: 0, hide: 0, blush: 0, puff: 0, wing: 0,
   };
-  let plan = null, view = { w: 1, h: 1 };
+  let plan = null, view = { w: 1, h: 1, wide: 1, oval: ovalOf(1), train: 1 };
   const small = matchMedia('(max-width: 760px)'), flatPhone = matchMedia('(max-height: 520px) and (orientation: landscape)');
 
   function frameScene({ w, h }) {                      // sizes that follow from the window
-    const ledge = small.matches || flatPhone.matches ? 26 : 34, U = Math.min(h * mix(0.742, 0.765, clamp((w / h - 2.1) / 0.3)), (w * 0.468) / 0.56), room = small.matches ? 0.49 : 0.42;
+    const ledge = small.matches || flatPhone.matches ? 26 : 34, U = Math.min(h * mix(0.742, 0.765, clamp((w / h - 2.1) / 0.3)), (w * 0.468) / 0.56), room = small.matches ? 0.48 : 0.42;
     const wide = clamp((w * room) / U, 0.56, 1.24);
-    view = { w, h, U, wide, x: w / 2, y: h - ledge - 0.2 * U, ledge };
+    const oval = ovalOf(wide); view = { w, h, U, wide, oval, train: Math.max(1, oval(CLOSED)), x: w / 2, y: h - ledge - 0.2 * U };
   }
   const camera = (pan = 0, zoom = 1) => { const { w, h, U, x, y } = view; return [(2 * U * zoom) / w, (2 * U * zoom) / h, (2 * (x - pan)) / w - 1, 1 - (2 * y) / h]; };
-  const oval = (a) => 1 / Math.hypot(Math.sin(a) / view.wide, Math.cos(a));
-  const CLOSED = 1.36, FOLD = 0.13;                    // the closed train lies to the right
-  const angleOf = (s, open) => mix(CLOSED + s * FOLD, s * SPAN, open);
+  const CLOSED = 1.34, FOLD = 0.16, GOLD_FOLD = 0.24, STOP = SPAN + 0.04; // the closed tail lies on one side (state.side); the open fan stops before it reaches the ledge
+  const angleOf = (s, open) => clamp(mix(state.side * CLOSED + s * FOLD, s * SPAN, open), -STOP, STOP);
+  const lengthAt = (a, s, open) => mix(view.train * (1 - 0.13 * s * s), view.oval(a), open); // the open fan fills the niche; the closed tail is long on every screen, with a round end
+  const sag = () => (1 - state.open) * 0.2 * state.side;                                    // how far the closed tail hangs down
 
   // The wall is painted larger than the window, so that the picture can step aside and back.
   const WALL = { w: 1.4, h: 1.38, left: 0.2, top: 0.3 };
@@ -949,16 +976,16 @@ void main() {
 
   /* ---- movement ---- */
   const spring = (o, key, speed, goal, stiff, damp, dt) => { o[speed] += ((goal - o[key]) * stiff - o[speed] * damp) * dt; o[key] += o[speed] * dt; };
+  const grownUp = (born, time) => clamp((state.t - born) / Math.min(time, Math.floor(born) + 1 - born)); // a new feather is full-grown at the end of its year at the latest
   function place(f) {                                  // where one feather belongs now
     if (plan) { const q = plan.get(f); if (q) return { ...q, up: true }; }
-    const k = Math.min(LAST - 1, Math.floor(state.t)), part = state.t - k, b = plans[k].get(f), a = k ? plans[k - 1].get(f) : null;
+    const k = Math.min(LAST - 1, Math.floor(state.t)), part = state.t - k, b = yearPlan(k, view.wide).get(f), a = k && part < 1 ? yearPlan(k - 1, view.wide).get(f) : null;
     if (!b) return null;
     const e = ease(part), q = a ? { s: mix(a.s, b.s, e), r: mix(a.r, b.r, e), w: mix(a.w, b.w, e) } : { ...b };
-    const age = clamp((state.t - f.born) / 0.14); if (state.t < LAST) { q.w *= ease(age); q.r *= mix(0.6, 1, ease(age)); }
+    const age = grownUp(f.born, 0.14); if (state.t < LAST) { q.w *= ease(age); q.r *= mix(0.6, 1, ease(age)); }
     return state.t >= f.born ? q : null;
   }
-  const fanSize = () => mix(0.56, 1, grownAt(state.t));
-  const baseEdge = () => mix(0.24, 0.55, grownAt(state.t));
+  const fanSize = () => fanAt(grownAt(state.t)), baseEdge = () => goldAt(grownAt(state.t), view.wide);
 
   function pose(dt, still) {
     const steps = still ? 1 : Math.min(5, Math.max(1, Math.ceil(dt / 0.02))), d = still ? 0 : dt / steps; let moving = false;
@@ -968,18 +995,19 @@ void main() {
       let r = q ? q.r : 0.3, w = q ? q.w : 0;
       f.dimGoal = 0;
       if (plan && !q?.up && q) { r = 0.4 + 0.26 * (q.r - 0.4); w *= 0.62; f.dimGoal = 1; }
-      if (lit) { r += 0.035; w *= 1.24; }
+      if (lit) { r += f === state.chosen ? 0.08 : 0.035; w *= f === state.chosen ? 1.6 : 1.24; } // the open project stands out most
       if (f === state.commitOn) { const k = Math.sin(clamp((state.commit - 0.55) / 1.6) * Math.PI); r += 0.11 * k; w *= 1 + 0.55 * k; }
-      let a = angleOf(s, state.open); const bendBase = -s * 0.05 + (1 - state.open) * 0.2;
-      const l = r * oval(a) * F; let lean = 0;
+      let a = angleOf(s, state.open); const bendBase = -s * 0.05 + sag();
+      const l = r * lengthAt(a, s, state.open) * F; let lean = 0;
       if (state.over && !lit) { const dx = state.near[0] - Math.sin(a) * l, dy = state.near[1] - Math.cos(a) * l, far = dx * dx + dy * dy; lean = Math.exp(-far * 14) * clamp((state.near[0] * Math.cos(a) - state.near[1] * Math.sin(a)) * 2.6, -0.34, 0.34); }
       const buzz = energy * 0.03 * Math.sin(clock * (34 + f.seed * 16) + f.i * 1.7);
-      f.goal = { a: a + lean * 0.16 + buzz * 0.4, l, w: w * mix(0.8, 1, F), b: bendBase + lean * 0.5 + buzz + 0.009 * Math.sin(clock * 1.3 + f.i * 0.4) };
+      f.goal = { a: a + lean * 0.16 + buzz * 0.4, l, w: w * sizeAt(grownAt(state.t)), b: bendBase + lean * 0.5 + buzz + 0.009 * Math.sin(clock * 1.3 + f.i * 0.4) };
       if (still) { if (!f.set || state.snap) { f.a = f.goal.a; f.l = f.goal.l; f.w = f.goal.w; f.b = f.goal.b; f.dim = f.dimGoal; f.av = f.lv = f.wv = f.bv = 0; f.set = true; } continue; }
     }
     state.snap = false;
     for (let n = 0; n < steps && d; n++) for (const f of feathers) {
       const g = f.goal, k = 90 + f.seed * 70; spring(f, 'a', 'av', g.a, k, 13, d); spring(f, 'l', 'lv', g.l, 110, 13, d); spring(f, 'w', 'wv', g.w, 130, 14, d); spring(f, 'b', 'bv', g.b - f.av * 0.05, 120, 9, d);
+      if (Math.abs(f.a) > STOP) { f.a = Math.sign(f.a) * STOP; f.av *= -0.3; } // the lowest feathers bounce, they do not hang over the ledge
     }
     for (const f of feathers) {
       if (!still) f.dim += (f.dimGoal - f.dim) * Math.min(1, dt * 7);
@@ -993,8 +1021,8 @@ void main() {
     const s = state; let moving = false; s.clock += dt;
     // time
     if (s.playing) { s.t = Math.min(LAST, s.t + (dt * LAST) / 12); moving = true; if (s.t >= LAST) { s.goal = LAST; setPlaying(false); } } else if (s.t !== s.goal) { const v = Math.max(0.9, Math.abs(s.goal - s.t) * 2.4) * dt; s.t = Math.abs(s.goal - s.t) <= v ? s.goal : s.t + Math.sign(s.goal - s.t) * v; moving = true; }
-    // the fan has weight: let go and it falls to one side
-    if (!s.held?.fan) { const goal = s.want, n = Math.min(5, Math.ceil(dt / 0.02)); for (let i = 0; i < n; i++) spring(s, 'open', 'openV', goal, goal ? 15 : 11, 4.6, dt / n); if (s.open < 0) { s.open = 0; if (s.openV < -0.25) s.energy = Math.max(s.energy, -s.openV * 0.7); s.openV *= -0.25; } } else { const v = (s.held.fan - s.open) * Math.min(1, dt * 11); s.openV = mix(s.openV, v / Math.max(dt, 0.008), 0.4); s.open += v; }
+    // the fan has weight: let go and it falls to one side, or swings open against its stop
+    if (s.held === null) { const goal = s.want, n = Math.min(5, Math.ceil(dt / 0.02)); for (let i = 0; i < n; i++) spring(s, 'open', 'openV', goal, goal ? 15 : 11, 4.6, dt / n); if (s.open < 0) { s.open = 0; if (s.openV < -0.25) s.energy = Math.max(s.energy, -s.openV * 0.7); s.openV *= -0.25; } if (s.open > 1.02) { s.open = 1.02; s.energy = Math.max(s.energy, s.openV * 0.6); s.openV *= -0.2; } } else { const v = (s.held - s.open) * Math.min(1, dt * 11); s.openV = mix(s.openV, v / Math.max(dt, 0.008), 0.4); s.open += v; }
     if (Math.abs(s.openV) > 0.01 || Math.abs(s.want - s.open) > 0.004) { moving = true; s.energy = Math.max(s.energy, Math.min(0.75, Math.abs(s.openV) * 0.42)); }
     // the head follows the pointer
     const F = fanSize(), headY = mix(0.2, 0.5, grownAt(s.t)); let look = [clamp((s.pointer[0] - s.neck[0]) * 1.7, -1.25, 1.25), clamp((s.pointer[1] - headY) * 0.9, -0.5, 0.45)], neck = [clamp(s.pointer[0] * 0.09, -0.075, 0.075), clamp((0.4 - s.pointer[1]) * 0.05, -0.02, 0.05)];
@@ -1046,8 +1074,8 @@ void main() {
     const plain = weeks.filter((w) => w <= s.t), down = plan ? 0.8 : 1;
     plain.forEach((w, i) => {
       const seed = (i * 0.618) % 1, at = plain.length > 1 ? (i / (plain.length - 1)) * 2 - 1 : 0, a = angleOf(at, s.open) + s.energy * 0.012 * Math.sin(s.clock * (38 + seed * 12) + i);
-      const young = ease((s.t - w) / 0.1 + (s.t >= LAST ? 1 : 0)), l = oval(a) * F * mix(0.7, 0.965 + 0.05 * seed, clamp(plain.length / 20)) * down * mix(0.4, 1, young), o = n++ * STEP;
-      poses.set([a, l, 0.088 * mix(1.5, 1, clamp(plain.length / 90)) * F, -at * 0.05 + (1 - s.open) * 0.2 - s.openV * 0.06 * (1 - at) + s.energy * 0.02 * Math.sin(s.clock * 41 + i * 2.1), 0, plan ? 0.55 : 0, 0, seed, 0.5, 0.62, 0.45, (seed - 0.5) * 0.4], o);
+      const young = ease(grownUp(w, 0.1)), l = lengthAt(a, at, s.open) * F * (1 - (1 - s.open) * 0.14 * seed) * mix(0.7, 0.965 + 0.05 * seed, clamp(plain.length / 20)) * down * mix(0.4, 1, young), o = n++ * STEP;
+      poses.set([a, l, 0.088 * mix(1.5, 1, clamp(plain.length / 90)) * F, -at * 0.05 + sag() - s.openV * 0.03 * (at * (SPAN - FOLD) - s.side * CLOSED) + s.energy * 0.02 * Math.sin(s.clock * 41 + i * 2.1), 0, plan ? 0.55 : 0, 0, seed, 0.5, 0.62, 0.45, (seed - 0.5) * 0.4], o);
       fly({ a, seed }, o, poses);
     });
     if (n) instances({ uFrom: [0.3, 1] }, 2, art.plume, common, n);
@@ -1057,7 +1085,7 @@ void main() {
     if (shown.length) { if (!shadowOnly) instances({ uFrom: [edge * 0.55, 0.72] }, 1, art.stem, common, shown.length); instances({}, 0, art.eyes, common, shown.length); }
     // the scales
     const count = totalAt(s.t), first = scales.count - count, rows = scales.rowsFor(count);
-    use(art.scale, { ...common, uFan: [s.open, CLOSED, FOLD], uOval: [view.wide, 1], uRow: (edge * F) / Math.max(rows, HOLE + 1) ** GROW * mix(1.1, 1, grownAt(s.t)), uEdge: rows, uTime: s.clock, uShake: s.energy, uGust: s.gust, uPointer: s.over ? s.near : [9, 9], uColour: art.scaleArt.maps[0], uAlong: art.scaleArt.maps[1], uDim: plan ? 1 : 0 });
+    use(art.scale, { ...common, uFan: [Math.min(1, s.open), s.side * CLOSED, GOLD_FOLD], uOval: [view.wide, 1], uTrain: view.train, uBend: (sag() * 1.1) / (view.train * F), uRow: (edge * F) / Math.max(rows, HOLE + 1) ** GROW * mix(1.1, 1, grownAt(s.t)), uEdge: rows, uTime: s.clock, uShake: s.energy, uGust: s.gust, uPointer: s.over ? s.near : [9, 9], uColour: art.scaleArt.maps[0], uAlong: art.scaleArt.maps[1], uDim: plan ? 1 : 0 });
     gl.bindVertexArray(art.small); gl.bindBuffer(gl.ARRAY_BUFFER, art.scales); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 16, first * 16); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
   }
   let head = null;
@@ -1107,9 +1135,10 @@ void main() {
   }
   const beside = () => !small.matches && !flatPhone.matches && (state.lang || !box.hidden);
   const freeWidth = () => view.w - parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--column')) - parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--margin')) - 16;
-  const zoomGoal = () => (state.bare ? 1.5 : beside() ? clamp(freeWidth() / (2 * view.wide * view.U * 1.04), 0.74, 1) : 1);
+  const folded = () => (state.held === null ? !state.want : state.open < 0.5), WING = 0.32;   // WING: what the bird needs on the other side of its closed tail
+  const zoomGoal = () => (state.bare ? 1.5 : beside() ? clamp(freeWidth() / (2 * view.wide * view.U * 1.04), 0.74, 1) : folded() ? Math.min(1, (view.w - 24) / ((view.train + WING) * view.U)) : 1);
   const panGoal = () => (beside() ? -(view.w - freeWidth() / 2 - view.x) : 0);
-  const walkGoal = () => (state.want || small.matches ? 0 : view.w * 0.15);   // a closed tail needs room on the right, so the bird steps to the left
+  const walkGoal = () => (folded() ? (state.side * (view.train - WING) * view.U * zoomGoal()) / 2 : 0);   // the closed tail needs room, so the bird steps to the other side
 
   function say(text, loud = false, seconds = 2.4) { sayBox.textContent = text; sayBox.hidden = !text; sayBox.classList.toggle('loud', loud); clearTimeout(sayEnd); if (text) sayEnd = setTimeout(() => { sayBox.hidden = true; }, seconds * 1000); }
   const onScreen = (x, y) => [view.x - state.pan - state.walk + x * view.U * state.zoom, view.y - y * view.U * state.zoom];
@@ -1123,32 +1152,43 @@ void main() {
   }
 
   /* ---- the pointer ---- */
-  const unit = (e) => { const b = canvas.getBoundingClientRect(); return [(e.clientX - b.left - view.x + state.pan + state.walk) / view.U / state.zoom, (view.y - e.clientY + b.top) / view.U / state.zoom]; };
+  const unit = (e, { pan, walk, zoom } = state) => { const b = canvas.getBoundingClientRect(); return [(e.clientX - b.left - view.x + pan + walk) / view.U / zoom, (view.y - e.clientY + b.top) / view.U / zoom]; };
   function under([x, y], reach = 1) {                  // what lies there: a feather, the bird, or the scales
     let best = null, near = 1;
     for (const f of feathers) { if (f.w < 0.012) continue; const [a, b] = eyeSpot(f, 0.43), d = Math.hypot(a - x, b - y) / Math.max(f.w * 0.42, (reach * 18) / view.U) + f.dim * 0.35 - (f === state.hover ? 0.4 : 0); if (d < near) { near = d; best = f; } }
     const g = grownAt(state.t), body = Math.hypot(x / mix(0.12, 0.15, g), (y - mix(-0.03, 0.03, g)) / mix(0.12, 0.17, g)) < 1 || (Math.abs(x) < 0.07 && y > 0 && y < mix(0.25, 0.58, g));
     if (body) return { bird: true };
     if (best) return { feather: best };
-    const r = Math.hypot(x, y), a = Math.atan2(x, y); if (Math.abs(a) < 1.8 && r < baseEdge() * fanSize() * oval(a) && state.open > 0.6) return { gold: true };
+    const r = Math.hypot(x, y), a = Math.atan2(x, y); if (Math.abs(a) < 1.8 && r < baseEdge() * fanSize() * view.oval(a) && state.open > 0.6) return { gold: true };
     return {};
   }
+  /* The hand on the tail. There is no wrong way: pull either half in, or the top down, and the fan folds to the side the
+     hand goes to. Pull the closed tail and it opens. Pulling an open fan further out only stretches it a little. */
+  const turnOf = ([x, y]) => Math.atan2(x, Math.max(0.12, y)), farOut = ([x, y]) => Math.hypot(x / view.wide, y);
+  function pulled(from, p, open) {
+    const a = turnOf(from), turn = turnOf(p) - a, inward = farOut(from) - farOut(p), dx = p[0] - from[0], dy = p[1] - from[1], round = dx * Math.cos(a) - dy * Math.sin(a);
+    if (open < 0.5) return clamp(open + Math.abs(turn) / 1.55);
+    if (state.open > 0.97) state.side = (Math.abs(round) > 0.35 * Math.hypot(dx, dy) ? round : dx) < 0 ? -1 : 1; // an open fan looks the same for both sides
+    const shut = Math.max((state.side * turn) / Math.max(1, Math.abs(state.side * CLOSED - a)) + Math.min(0, inward) * 0.4, inward);
+    return shut < 0 ? 1 + 0.02 * (1 - Math.exp(shut * 5)) : clamp(open - shut);
+  }
   let down = null;
-  scene.addEventListener('pointerdown', (e) => { if (e.button || !view.U) return; const p = unit(e); down = { x: e.clientX, y: e.clientY, a: Math.atan2(p[0], Math.max(0.12, p[1])), open: state.open, id: e.pointerId, drag: false }; });
+  scene.addEventListener('pointerdown', (e) => { if (e.button || !view.U) return; down = { x: e.clientX, y: e.clientY, from: unit(e), seen: { pan: state.pan, walk: state.walk, zoom: state.zoom }, open: state.open, id: e.pointerId, drag: false }; });
   scene.addEventListener('pointermove', (e) => {
     if (!view.U) return;                               // the picture has no size yet
+    if (!down && !state.over && !e.movementX && !e.movementY) return; // browsers send one such event after loading; nobody moved
     const p = unit(e), before = state.hover; state.pointer = p; state.near = p; state.over = state.stunt < 0;
     if (down && down.id === e.pointerId) {
-      const dx = e.clientX - down.x, dy = e.clientY - down.y;
-      if (!down.drag && Math.abs(dx) > 7 && Math.abs(dx) > Math.abs(dy) * 0.7) { down.drag = true; scene.setPointerCapture(e.pointerId); scene.classList.add('drag'); }
-      if (down.drag) { state.held = { fan: clamp(down.open - (Math.atan2(p[0], Math.max(0.12, p[1])) - down.a) / 1.55, 0.0001, 1.07) }; state.hover = null; if (!calm()) go(); return; }
+      const dx = e.clientX - down.x, dy = e.clientY - down.y; // a finger that moves up or down scrolls the page
+      if (!down.drag && (e.pointerType === 'touch' ? Math.abs(dx) > 7 && Math.abs(dx) > Math.abs(dy) * 0.7 : Math.hypot(dx, dy) > 7)) { down.drag = true; scene.setPointerCapture(e.pointerId); scene.classList.add('drag'); }
+      if (down.drag) { state.held = pulled(down.from, unit(e, down.seen), down.open); state.hover = null; if (!calm()) go(); return; }
     }
     if (e.pointerType === 'mouse') { const f = under(p).feather || null; if (f !== state.hover) { state.hover = f; state.wink = null; } scene.classList.toggle('on', !!(f || under(p).gold || under(p).bird)); clearTimeout(scene.wait); if (f) scene.wait = setTimeout(() => { if (state.hover !== f) return; state.wink = f; go(); setTimeout(() => { state.wink = null; go(); }, 260); }, 1300); }
     if (!calm() || state.hover !== before) go();
   });
   const letGo = (e) => {
     if (!down || down.id !== e.pointerId) return; const { drag, open } = down; down = null; scene.classList.remove('drag');
-    if (drag) { const at = state.held?.fan ?? state.open; state.held = null; state.want = at + state.openV * 0.12 > (open > 0.5 ? 0.72 : 0.28) ? 1 : 0; nameFold(); return go(); }
+    if (drag) { const at = state.held ?? state.open; state.held = null; state.want = at + state.openV * 0.12 > (open > 0.5 ? 0.72 : 0.28) ? 1 : 0; nameFold(); return go(); }
     if (e.type !== 'pointerup') return;
     const p = unit(e), hit = state.hover ? { feather: state.hover } : under(p, e.pointerType === 'mouse' ? 1 : 1.25); state.pointer = p;
     if (hit.feather) openProject(hit.feather.p.id); else if (hit.bird) poke(); else if (hit.gold) openPrivate(); else if (panel.isOpen) panel.close(); else { state.near = p; state.energy = Math.max(state.energy, 0.35); go(); }
@@ -1156,7 +1196,10 @@ void main() {
   scene.addEventListener('pointerup', letGo); scene.addEventListener('pointercancel', letGo);
   scene.addEventListener('pointerleave', () => { if (down?.drag) return; state.over = false; state.hover = null; scene.classList.remove('on'); go(); });
 
-  const nameFold = () => { $('#fold').textContent = state.want ? 'Close the tail' : 'Open the fan'; };
+  function nameFold() {                                // the key and the hint say what can be done now
+    $('#fold').textContent = state.want ? 'Close the tail' : 'Open the fan';
+    for (const p of document.querySelectorAll('.hint')) p.textContent = state.want ? `Pull the tail in to close it. ${G.touch.matches ? 'Tap' : 'Click'} an eye to see a project.` : 'Pull the closed tail across to open the fan again.';
+  }
   $('#fold').addEventListener('click', () => { state.want = state.want ? 0 : 1; state.openV += state.want ? 0.8 : -0.5; nameFold(); go(); });
 
   // The small secret: poke it three times and it is so scared that it becomes a chick again.
@@ -1171,7 +1214,7 @@ void main() {
   /* ---- time ---- */
   const playKey = $('#play'), icon = (d) => `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="${d}"/></svg>`;
   const yearKeys = YEARS.map((y, k) => {
-    const n = clamp(Math.round(plans[k].size ** 0.62), 3, 15), r = mix(9, 21, clamp(grownAt(k + 1))); // a small fan that grows like the bird
+    const n = clamp(Math.round(feathers.filter((f) => f.born < k + 1).length ** 0.62), 3, 15), r = mix(9, 21, clamp(grownAt(k + 1))); // a small fan that grows like the bird
     const ribs = Array.from({ length: n }, (_, i) => { const a = (i / (n - 1) - 0.5) * 3; return `<path d="M24 23L${(24 + Math.sin(a) * r).toFixed(1)} ${(23 - Math.cos(a) * r).toFixed(1)}"/><circle cx="${(24 + Math.sin(a) * r).toFixed(1)}" cy="${(23 - Math.cos(a) * r).toFixed(1)}" r="1.9"/>`; }).join('');
     const key = G.el('button', { className: 'key' }); key.dataset.year = y; key.innerHTML = `<svg width="48" height="28" viewBox="0 0 48 28" fill="currentColor" stroke="currentColor" stroke-width="1.2" aria-hidden="true">${ribs}</svg>${y}`;
     key.setAttribute('aria-label', `${y}: ${G.many(D.years[y], 'contribution')}`);
@@ -1181,7 +1224,7 @@ void main() {
   $('#years').append(...yearKeys);
   let shownYear = '';
   function showTime(t) {
-    const k = clamp(Math.ceil(t) - 1, 0, LAST - 1), n = totalAt(t), lines = [`${G.many(n, 'contribution')} by ${YEARS[k]}.`, `${G.num(scales.goldIn(n))} private, in gold.`], text = lines.join(' ');
+    const k = clamp(Math.ceil(t) - 1, 0, LAST - 1), n = totalAt(t), lines = [`${G.many(n, 'contribution')}${k ? `, ${G.first} to` : ' in'} ${YEARS[k]}.`, `${G.num(scales.goldIn(n))} private, in gold.`], text = lines.join(' ');
     if (text === shownYear) return; shownYear = text; $('#count').replaceChildren(...lines.map((x) => G.el('span', {}, `${x} `))); yearKeys.forEach((b, i) => b.setAttribute('aria-pressed', i === k));
     canvas.setAttribute('aria-label', `A peacock. Each eye in its tail is a public project, each gold scale is a piece of private work. ${text}`);
   }
@@ -1195,6 +1238,7 @@ void main() {
   playKey.addEventListener('click', () => setPlaying(!state.playing));
 
   /* ---- skills ---- */
+  const soft = (name) => name.split(/(?<=_)/).flatMap((part, i) => (i ? [G.el('wbr'), part] : [part])); // a long name may break after an underscore
   const skillKeys = G.langs.map((l) => {
     const picture = G.el('canvas', { width: 80, height: 100 }), key = G.el('button', { className: 'key' }, picture, l.name === 'Other' ? 'Other files' : l.name); picture.setAttribute('aria-hidden', 'true');
     key.dataset.lang = l.name; key.setAttribute('aria-pressed', 'false'); key.addEventListener('click', () => chooseSkill(state.lang === l.name ? null : l.name)); return key;
@@ -1207,8 +1251,9 @@ void main() {
     if (name) {
       if (state.playing) setPlaying(false); panel.close(false); state.goal = LAST; showTime(LAST); state.want = 1; nameFold(); state.energy = Math.max(state.energy, 0.5);
       const l = G.langs.find((x) => x.name === name), list = [...l.projects].sort((a, b) => b.n - a.n);
-      proof.replaceChildren(G.el('h2', {}, `${name === 'Other' ? 'Other files' : name}: ${G.many(list.length, 'project')}`), G.el('ul', {}, ...list.map((p) => {
-        const b = G.el('button', {}, p.name, G.el('span', {}, G.num(p.n))), f = byProject[p.id], point = (on) => () => { state.hover = on ? f : null; go(); };
+      const heads = G.el('p', { className: 'heads' }, G.el('span', {}, 'commits'), G.el('span', {}, 'commits')); heads.setAttribute('aria-hidden', 'true'); proof.classList.toggle('two', list.length > 7);
+      proof.replaceChildren(G.el('h2', {}, `${name === 'Other' ? 'Other files' : name}: ${G.many(list.length, 'project')}`), heads, G.el('ul', {}, ...list.map((p) => {
+        const b = G.el('button', {}, G.el('b', {}, ...soft(p.name)), G.el('span', {}, G.num(p.n))), f = byProject[p.id], point = (on) => () => { state.hover = on ? f : null; go(); };
         b.setAttribute('aria-label', `${p.name}, ${G.many(p.n, 'commit')}`); b.addEventListener('click', () => openProject(p.id, b)); b.addEventListener('pointerenter', point(true)); b.addEventListener('pointerleave', point(false)); return G.el('li', {}, b);
       }))); proof.scrollTop = 0;
     }
@@ -1228,7 +1273,7 @@ void main() {
     if (state.lang && state.lang !== p.lang) chooseSkill(null);
     state.chosen = f; state.hover = null; state.want = 1; nameFold(); state.energy = Math.max(state.energy, 0.3);
     const picture = art && G.el('canvas', { width: 256, height: 320 }); if (picture) { picture.setAttribute('aria-hidden', 'true'); feathersInto([[f, picture]]); }
-    showPanel(from, G.el('div', { className: 'top' }, picture, G.el('div', {}, G.el('h2', {}, p.name), G.el('p', { className: 'lang' }, p.lang === 'Other' ? 'Other files' : p.lang))),
+    showPanel(from, G.el('div', { className: 'top' }, picture, G.el('div', {}, G.el('h2', {}, ...soft(p.name)), G.el('p', { className: 'lang' }, p.lang === 'Other' ? 'Other files' : p.lang))),
       p.text && G.el('p', {}, p.text), G.el('p', { className: 'facts' }, `${G.many(p.n, 'commit')}, ${p.from === p.to ? G.date(p.from) : `${G.date(p.from)} to ${G.date(p.to)}`}`),
       G.el('p', { className: 'links' }, p.live && G.el('a', { className: 'key', href: p.live }, `Open ${p.name}`), G.el('a', { className: 'key', href: p.repo }, 'See the code')));
     if (addressId() !== id) history.replaceState(null, '', `#${encodeURIComponent(id)}`);
@@ -1245,7 +1290,7 @@ void main() {
   /* ---- one new commit: a scale flies in, lands, and the whole bird shakes with pride ---- */
   const newest = feathers.reduce((a, b) => (b.p.to >= a.p.to ? b : a));
   function commitSpot() {
-    const u = clamp(state.commit / 0.55), a = -0.2, r = baseEdge() * fanSize() * oval(a) * 0.98, to = [Math.sin(a) * r, Math.cos(a) * r], from = [-1.15 * view.wide, 0.92], e = u * u * (3 - 2 * u);
+    const u = clamp(state.commit / 0.55), a = -0.2, r = baseEdge() * fanSize() * view.oval(a) * 0.98, to = [Math.sin(a) * r, Math.cos(a) * r], from = [-1.15 * view.wide, 0.92], e = u * u * (3 - 2 * u);
     return [mix(from[0], to[0], e), mix(from[1], to[1], e) + Math.sin(u * Math.PI) * 0.16];
   }
   function drawCommit(common) {
@@ -1270,7 +1315,7 @@ void main() {
     feathersInto(G.langs.map((l, i) => [byProject[[...l.projects].sort((a, b) => b.n - a.n)[0].id], skillKeys[i].querySelector('canvas')]));
     stage.start();
   } else $('#plain').hidden = false;                    // no 3D: the keys, the panel and the list still tell everything
-  showTime(LAST); setPlaying(false);
+  showTime(LAST); setPlaying(false); nameFold();
   G.list($('#list')); G.footer($('#footer')); fromAddress();
   if (!gl) G.ready();
 }

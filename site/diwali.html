@@ -68,8 +68,8 @@ button, a { touch-action: pan-y; }
   min-height: max(100svh, 720px); overflow: clip; background: var(--night); touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: crosshair;
 }
 #sky, #cord { position: absolute; left: 0; width: 100%; pointer-events: none; }
-#sky { top: 0; height: 100%; }
-.quay { grid-area: quay; }
+#sky { top: 0; height: 100%; object-position: 0 0; }
+.quay { grid-area: quay; position: relative; }                          /* above the canvas, so a held finger can stop the page */
 
 .sign { grid-area: sign; position: relative; display: grid; gap: var(--s2); align-content: start; pointer-events: none; }
 h1 { font-size: var(--t-title); line-height: 1.1; }
@@ -127,32 +127,37 @@ h1 { font-size: var(--t-title); line-height: 1.1; }
 .dog { grid-column: -3 / -1; grid-row: var(--last, 1); position: relative; pointer-events: auto; }
 .dog canvas { position: absolute; right: 0; bottom: 0; width: 88px; height: 56px; }
 
-/* ---- the chosen skill: a paper tag under each firework ---- */
+/* ---- the chosen skill: a paper tag under each firework, its place comes from the script ---- */
 .open { grid-area: open; position: relative; display: grid; min-height: 0; padding-bottom: calc(var(--water, 96px) + 8px); pointer-events: none; }
-#proof { display: grid; grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr)); gap: var(--s1) var(--s2); }
-#proof li { display: grid; align-items: end; justify-items: center; min-width: 0; }
+#proof { position: relative; }
+#proof li { position: absolute; translate: -50% 0; width: max-content; max-width: var(--tag, 100%); }
+#proof .count { display: none; }
 #proof button { min-height: 44px; min-width: 44px; max-width: 100%; display: grid; place-content: center; pointer-events: auto; color: var(--ink); }
 #proof .tie { white-space: normal; overflow-wrap: anywhere; padding-block: var(--s1); }
 #tag { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; color: var(--ink); max-width: 280px; }
+#tag small { display: block; font-weight: 500; }
 
 /* ---- the panel: the printed label of a cracker box ---- */
 #panel {
-  position: absolute; right: 0; top: 50%; translate: 0 -50%; z-index: 3; width: min(680px, 100%); padding: var(--s6); color: var(--ink); cursor: auto; pointer-events: auto; user-select: text; -webkit-user-select: text;
-  display: grid; grid-template-columns: 196px minmax(0, 1fr); gap: var(--s5); align-items: center;
-  background: repeating-conic-gradient(from 0deg at var(--rays, 130px 50%), var(--paper) 0 7.5deg, var(--paper-light) 7.5deg 15deg); border: 6px solid var(--red); outline: 3px solid var(--gold); outline-offset: -14px;
+  position: absolute; right: 0; top: 0; z-index: 3; width: min(620px, 100%); padding: var(--s5); color: var(--ink); cursor: auto; pointer-events: auto; user-select: text; -webkit-user-select: text;
+  display: grid; grid-template-columns: 152px minmax(0, 1fr); gap: var(--s5); align-items: center;
+  background: repeating-conic-gradient(from 0deg at var(--rays, 100px 50%), var(--paper) 0 7.5deg, var(--paper-light) 7.5deg 15deg); border: 6px solid var(--red); outline: 3px solid var(--gold); outline-offset: -14px;
 }
+#panel.left { right: auto; left: 0; }
 #panel:focus { box-shadow: none; }
-#panel .medal { position: relative; width: 196px; height: 196px; border-radius: 50%; background: radial-gradient(circle, transparent 57%, var(--paper) 57.6% 61%, transparent 61.6%), repeating-conic-gradient(from 0deg, var(--red) 0 7.5deg, var(--gold) 7.5deg 15deg); }
-#panel .medal canvas { position: absolute; inset: 14px; width: 168px; height: 168px; border-radius: 50%; }
+#panel .medal { position: relative; width: 152px; height: 152px; border-radius: 50%; background: radial-gradient(circle, transparent 57%, var(--paper) 57.6% 61%, transparent 61.6%), repeating-conic-gradient(from 0deg, var(--red) 0 7.5deg, var(--gold) 7.5deg 15deg); }
+#panel .medal canvas { position: absolute; inset: 11px; width: 130px; height: 130px; border-radius: 50%; }
 #panel h2 { font-size: 34px; padding-right: var(--s7); color: var(--red); }
 #panel p { margin-top: var(--s2); }
-#panel dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--s4); margin: var(--s3) 0 var(--s4); }
+#panel dl { display: grid; grid-template-columns: auto auto auto minmax(0, 1fr); gap: 0 var(--s3); margin: var(--s3) 0 var(--s4); }
+#panel dt:nth-of-type(even) { margin-left: var(--s2); }
 #panel dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
-#panel table { border-collapse: collapse; margin-top: var(--s3); font-variant-numeric: tabular-nums; }
-#panel th, #panel td { padding: 0 var(--s5) 0 0; text-align: right; }
-#panel th:first-child { text-align: left; }
+#panel table { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); margin-top: var(--s3); font-variant-numeric: tabular-nums; }      /* each year is a column */
+#panel tr { display: grid; }
+#panel th, #panel td { padding: 0; text-align: right; }
+#panel tr:first-child th { text-align: left; }
 #panel .links { display: flex; flex-wrap: wrap; gap: var(--s3); }
-#panel .links a { display: grid; place-content: center; min-height: 44px; padding: 0 var(--s4); background: var(--red); color: var(--paper-light); font-weight: 700; text-decoration: none; }
+#panel .links a { display: grid; place-content: center; min-height: 44px; padding: 0 var(--s3); background: var(--red); color: var(--paper-light); font-weight: 700; text-decoration: none; }
 #panel .links a:hover { background: var(--pink); }
 #panel .links a:active { translate: 0 1px; }
 #panel :focus-visible { outline-color: var(--ink); box-shadow: 0 0 0 3px var(--paper-light); }
@@ -180,57 +185,82 @@ h1 { font-size: var(--t-title); line-height: 1.1; }
 footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2) var(--s6); padding: var(--s5) var(--edge) var(--s6); background: var(--night-2); color: var(--cream); }
 footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5); color: var(--cream); font-weight: 700; text-decoration-color: var(--gold); text-underline-offset: 4px; }
 
-/* ---- narrow laptops and tablets: rockets in two rows, below the quay ---- */
+/* ---- narrow laptops: rockets in two rows, below the quay ---- */
 @media (max-width: 1279px) {
+  .night { grid-template: "sign years" auto "open open" minmax(340px, 1fr) "quay quay" 44px "rockets rockets" auto "lamps lamps" auto / 390px minmax(0, 1fr); }
+  .years { gap: var(--s1); }
+  .lantern { width: 80px; height: 116px; }
+  .lantern .face { height: 60px; font-size: 13px; }
   .rockets { flex-wrap: wrap; justify-content: center; gap: var(--s3) var(--s1); margin-top: 0; padding-block: var(--s2) var(--s4); }
   .rocket:not(.extra) { flex: 1 0 88px; max-width: 128px; }
-}
-@media (max-width: 899px) and (min-width: 640px) {
-  .night { grid-template: "years" auto "sign" auto "open" minmax(460px, 1fr) "quay" 44px "rockets" auto "lamps" auto / minmax(0, 1fr); gap: var(--s3); }
-  .years { justify-content: space-between; gap: 0; }
-  #status { min-height: 3em; }
-  #panel { grid-template-columns: minmax(0, 1fr); }
+  #panel { width: min(440px, 100%); grid-template-columns: minmax(0, 1fr); --rays: 100% 0; }     /* the firework itself stands next to it */
   #panel .medal { display: none; }
 }
-/* ---- phone: title and sky first, then lanterns, rockets, lamps ---- */
+/* ---- small screens: the skills are one row that slides sideways right under the sky, the names of a skill stand below it ---- */
+@media (max-width: 1023px), (max-height: 540px) {
+  .open, .rockets { display: contents; }
+  #skills { grid-area: skills; position: relative; display: flex; gap: var(--s1); margin: 0 calc(-1 * var(--edge)); padding: var(--s4) var(--edge) var(--s2); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; pointer-events: auto; }
+  #skills, #skills .rocket { touch-action: pan-x pan-y; }
+  .rocket:not(.extra) { flex: 0 0 auto; min-width: 72px; max-width: none; }
+  .rocket canvas { width: 48px; height: 75px; }
+  .rocket .fly, .rocket .glass { left: calc(50% - 24px); }
+  .rocket::before { height: 76px; }
+  .rocket[aria-pressed="true"] .fly { transform: translateY(-14px); }
+  .extra { grid-area: extras; justify-self: start; margin-bottom: var(--s4); }
+  #demo { justify-self: end; }
+  .tie { padding-inline: var(--s2); font-size: 13px; }
+  #proof { grid-area: proof; display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 0 var(--s2); margin: 0 calc(-1 * var(--edge)); padding: 0 var(--edge); pointer-events: none; }
+  #proof li { position: static; translate: none; width: auto; max-width: none; display: grid; justify-items: center; }
+  #proof:not(:empty) { padding-block: var(--s2) var(--s3); margin-bottom: var(--s4); background: linear-gradient(rgb(16 5 34 / 0), rgb(16 5 34 / 0.72) 12px calc(100% - 12px), rgb(16 5 34 / 0)); }
+  #proof .count { display: block; grid-column: 1 / -1; text-align: center; line-height: 28px; }
+  #panel { position: fixed; }
+}
+@media (max-width: 1023px) and (pointer: fine), (max-height: 540px) and (pointer: fine) { #skills { scrollbar-width: thin; scrollbar-color: var(--gold) transparent; } }
+/* ---- phone: title and sky first, then the fuse, the skills, the lanterns and the lamps ---- */
 @media (max-width: 639px) {
-  .night { grid: "sign" auto "open" 440px "quay" 44px "go" auto "years" auto "rockets" auto "lamps" auto / minmax(0, 1fr); padding-block: var(--s4) var(--s5); min-height: 0; }
+  .night { grid: "sign" auto "hint" 46px "open" clamp(430px, 100svh - 276px, 640px) "quay" 44px "go" auto "skills" auto "proof" auto "extras" auto "years" auto "lamps" auto / minmax(0, 1fr); padding-block: var(--s4) var(--s5); min-height: 0; }
   .sign { display: contents; }
-  .sign h1 { grid-area: sign; position: relative; padding-bottom: 88px; }
-  #status { grid-area: sign; position: relative; align-self: end; min-height: 4.5em; line-height: 1.35; }
-  .go { grid-area: go; position: relative; margin: var(--s3) 0 0; }
+  .sign h1 { grid-area: sign; position: relative; padding-bottom: var(--s1); }
+  #status { grid-area: hint; position: relative; min-height: 0; line-height: 1.35; }
+  .go { grid-area: go; position: relative; margin: var(--s1) 0 0; }
   .go .main { flex: 1; }
-  .years { justify-content: space-between; gap: 0; margin-top: var(--s4); padding-top: var(--s2); }
+  .years { justify-content: space-between; gap: 0; margin-bottom: var(--s4); padding-top: var(--s2); }
   .lantern { flex: 0 1 52px; min-width: 44px; height: 92px; }
   .lantern .face { top: 8px; height: 46px; font-size: 13px; }
   .lantern b { font-size: 15px; }
   .lantern .long { display: none; }
-  .rockets { padding-block: var(--s4) var(--s5); gap: var(--s4) var(--s1); }
-  .rocket:not(.extra) { flex: 0 0 calc((100% - 3 * var(--s1)) / 4); }
-  .extra { flex: 0 0 calc((100% - var(--s1)) / 2); }
-  .tie { padding-inline: var(--s2); font-size: 13px; }
-  #panel { position: fixed; inset: auto var(--s2) var(--s2); translate: none; width: auto; max-height: 86svh; overflow: auto; grid-template-columns: minmax(0, 1fr); gap: var(--s3); padding: var(--s5); justify-items: start; --rays: 94px 94px; }
-  #panel .medal { width: 140px; height: 140px; }
-  #panel .medal canvas { inset: 10px; width: 120px; height: 120px; }
+  #panel { inset: auto var(--s2) var(--s2); width: auto; max-height: 86svh; overflow: auto; grid-template-columns: minmax(0, 1fr); gap: var(--s3); padding: var(--s5); --rays: 100% 0; }
+  #panel dl { grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--s4); }
+  #panel dt:nth-of-type(even) { margin-left: 0; }
+  #panel table { font-size: var(--t-small); column-gap: var(--s2); }
   .g-group ul { row-gap: var(--s4); }
 }
-/* ---- small screens: the names of a skill take the place of the lamps ---- */
-@media (max-width: 639px), (max-height: 540px) {
-  .open { display: contents; }
-  #proof { position: relative; grid-area: lamps; z-index: 1; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); row-gap: 0; align-content: start; pointer-events: none; }
-  .choosing .lamps { visibility: hidden; }
+/* ---- tablets and phones on their side: as on a wide screen, the bottles stand on the quay ---- */
+@media (min-width: 640px) and (max-width: 1023px), (min-width: 640px) and (max-height: 540px) {
+  #skills { margin: -91px 0 0 calc(-1 * var(--edge)); padding-right: 0; }
+  .extra { margin: -75px 0 var(--s2); }
+  .years { justify-content: space-around; gap: 0; }
 }
-/* ---- a phone on its side: the sky fills the first screen ---- */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .night { grid: "years years" auto "sign ." auto "open open" minmax(460px, 1fr) "quay quay" 44px "skills extras" auto "proof proof" auto "lamps lamps" auto / minmax(0, 1fr) 232px; gap: 0 var(--s4); }
+  .sign { width: 400px; margin-top: var(--s3); }
+  #status { min-height: 3em; }
+  #panel { inset: auto var(--edge) var(--edge) auto; }
+  #panel.left { inset: auto auto var(--edge) var(--edge); }
+}
+/* ---- a phone on its side: sky, skills and the single commit in the first screen ---- */
 @media (max-height: 540px) and (min-width: 640px) {
-  .night { grid: "sign years" auto "open open" 150px "quay quay" 44px "rockets rockets" auto "lamps lamps" auto / 320px minmax(0, 1fr); min-height: 0; gap: 0 var(--s4); padding-top: var(--s3); }
-  .years { justify-content: flex-end; gap: var(--s1); }
+  :root { --t-title: 32px; }
+  .night { grid: "sign ." auto "open open" 130px "quay quay" 44px "skills extras" auto "proof proof" auto "years years" auto "lamps lamps" auto / minmax(0, 1fr) 232px; min-height: 0; padding-top: var(--s3); }
+  .sign { width: 340px; margin-top: 0; }
+  .years { margin: var(--s4) 0; }
   .lantern { width: 60px; height: 104px; }
   .lantern .face { height: 52px; font-size: 13px; }
   .lantern b { font-size: 18px; }
   .lantern .long { display: none; }
-  #status { min-height: 4.5em; }
-  :root { --t-title: 32px; }
-  #panel { position: fixed; inset: var(--s3) var(--edge) auto auto; translate: none; width: min(560px, 80%); max-height: calc(100svh - 24px); overflow: auto; }
+  #status { min-height: 46px; line-height: 1.35; }
+  #panel { inset: var(--s3) var(--edge) auto auto; width: min(440px, 80%); max-height: calc(100svh - 24px); overflow: auto; }
+  #panel.left { inset: var(--s3) auto auto var(--edge); }
 }
 @media (prefers-reduced-motion: reduce) {
   .lantern, .lantern canvas + canvas, .rocket .fly { transition: none; }
@@ -289,7 +319,8 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
     skills = $('#skills'),
     lampBox = $('#lamps'),
     phone = matchMedia('(max-width: 639px)'),
-    tight = matchMedia('(max-width: 639px), (max-height: 540px)');          // the steps are below the first screen
+    side = matchMedia('(max-height: 540px) and (min-width: 640px)'),          // a phone on its side
+    tight = matchMedia('(max-width: 1023px), (max-height: 540px)');         // the sky fills the first screen, the names of a skill stand below it
   const { sin, cos, PI, max, min, hypot, floor, ceil, round, random, sqrt, abs, exp } = Math;
   const TAU = PI * 2;
   const clamp = (v, lo = 0, hi = 1) => max(lo, min(hi, v));
@@ -320,6 +351,7 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
   /* ================= figures: what a firework draws in the sky =================
      Paths in a box from -50 to 50. Every spark draws one piece of the line, so one commit can still draw a whole picture. */
   const dot = (x, y, r = 3) => `M${x + r} ${y} A${r} ${r} 0 1 1 ${x - r} ${y} A${r} ${r} 0 1 1 ${x + r} ${y}`;
+  const ring = (x, y, r) => `L${x + r} ${y} A${r} ${r} 0 1 1 ${x - r} ${y} A${r} ${r} 0 1 1 ${x + r} ${y}`;   // a circle inside a longer line
   const FIGURES = {
     privacyglass: `M-46 -10 H-8 Q-8 22 -27 22 Q-46 22 -46 -10 M8 -10 H46 Q46 22 27 22 Q8 22 8 -10 M-8 -6 Q0 -14 8 -6`,
     'emergent-world': `${dot(0, 0, 27)} M-47 17 A50 12 -20 0 0 47 -17 M-47 17 C-58 8 -44 -6 -26 -9 M47 -17 C56 -26 40 -26 22 -20 ${dot(-34, -36, 5)} ${dot(36, 34, 4)}`,
@@ -353,6 +385,17 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
     'go-video-downloader': `M-16 -42 H16 V-8 H36 L0 24 L-36 -8 H-16 V-42 M-38 42 H38`,
     diabetes_predict_api: `M0 -48 C18 -16 32 -2 32 16 A32 32 0 0 1 -32 16 C-32 -2 -18 -16 0 -48 M-17 16 A17 17 0 0 0 0 33`,
     PlantDiseaseClassification: `M-36 36 C-46 -20 0 -44 44 -42 C46 4 16 42 -36 36 M-48 48 L24 -22 M-14 14 L-12 -14`,
+    'mango-chat-client': `M-46 -36 H46 V20 H0 L-24 44 V20 H-46 V-36 ${dot(-21, -8, 5)} ${dot(0, -8, 5)} ${dot(21, -8, 5)}`,
+    Threads: `M20 -34 L-20 -25 L20 -15 L-20 -5 L20 5 L-20 15 L20 25 L-20 34 M-30 -48 H30 V-34 H-30 V-48 M-30 34 H30 V48 H-30 V34 M20 5 C56 6 24 38 54 44`,
+    LMS: `M0 -34 L52 -10 L0 14 L-52 -10 L0 -34 M-28 4 V26 C-14 42 14 42 28 26 V4 M44 -12 V26 ${dot(44, 31, 5)}`,
+    'Patient-Management-System': `M-34 -38 H34 V48 H-34 V-38 M-24 10 H-12 L-3 -14 L7 30 L13 10 H25 M-12 -48 H12 V-32 H-12 V-48`,
+    terminal_error_sound: `M-48 -15 H-30 L-8 -36 V36 L-30 15 H-48 V-15 M8 -15 C17 -7 17 7 8 15 M21 -28 C38 -12 38 12 21 28 M34 -41 C60 -16 60 16 34 41`,
+    BankManagementSystem: `M-44 -16 L0 -46 L44 -16 H-44 V-8 H-34 V28 H-24 V-8 H-5 V28 H5 V-8 H24 V28 H34 V-8 H44 V-16 M-46 28 H46 V40 H-46 V28`,
+    'mail-service': `M-46 -32 H46 V32 H-46 V-32 M-46 -32 L0 10 L46 -32 M-46 32 L-14 -2 M46 32 L14 -2`,
+    SuperMarketBilling: `M-50 -38 H-35 L-20 16 H30 L43 -20 H-30 M-12 38 ${ring(-12, 34, 7)} ${ring(24, 34, 7)}`,
+    GraphicalPassword: `M-34 40 ${ring(-34, 34, 7)} L-34 -34 ${ring(-34, -34, 7)} L0 0 ${ring(0, 0, 7)} L34 -34 ${ring(34, -34, 7)} L34 34 ${ring(34, 34, 7)} ${dot(0, 34, 4)}`,
+    SnakeLadder: `M-34 48 V-48 V-32 H-6 V-48 V48 V32 H-34 V11 H-6 V-10 H-34 M14 46 C50 40 6 8 30 -4 C54 -18 18 -34 38 -48`,
+    'notion-clone': `M-38 46 V-36 H-26 V-48 V-36 H-9 V-48 V-36 H9 V-48 V-36 H26 V-48 V-36 H38 V46 H-38 M-22 -8 C-16 -20 -12 2 -5 -8 C2 -20 6 2 12 -8 C16 -16 20 -6 24 -8`,
     Listenit: `M-8 30 A12 10 0 1 1 -32 30 A12 10 0 1 1 -8 30 V-42 C14 -40 34 -24 18 0`,
   };
   const bone = FIGURES.fetchnow;
@@ -385,12 +428,66 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
 
   /* ================= shells: the real thing a rocket carries. One stroke = one commit. =================
      A stroke is { pts, a, b (colours at its start and end), w, dim, lit (brightness at start and end) }. Size 1 = the radius. */
-  const KINDS = ['peony', 'willow', 'whirl', 'saturn', 'palm', 'crown', 'rose', 'star'];
+  /* Projects without a figure: the place in these lists picks the shape and the tip, so no two are alike. */
+  const FEW = 14, plain = G.projects.filter((p) => !FIGURES[p.id]);
+  const little = plain.filter((p) => p.n < FEW).map((p) => p.id), large = plain.filter((p) => p.n >= FEW).map((p) => p.id);
+  const BIG = ['rose', 'star', 'crown', 'whirl', 'saturn', 'willow', 'peony'];
+  const SMALL = ['fan', 'hoops', 'curls', 'twist', 'petals', 'wheel', 'hooks', 'bolts'];
+  const TIPS = ['ball', 'star', 'willow', 'pearls', 'cross', 'pinwheel', 'crown'];
   const arm = (angle, from, to, bend, droop, n = 14) => Array.from({ length: n }, (_, i) => {
     const s = i / (n - 1), r = mix(from, to, s), t = angle + bend * s * s;
     return [cos(t) * r, sin(t) * r + droop * s * s * to];
   });
   const polar = (n, f) => lineOf(Array.from({ length: n + 1 }, (_, i) => { const t = (i / n) * TAU, r = f(t); return [cos(t) * r, sin(t) * r]; }));
+
+  /* What opens at the end of a long spark: short lines [points, 1 = the lighter colour], centre 0 0, size 1. They are glitter and not counted. */
+  function blossom(tip, r) {
+    const lines = [], line = (t, from, to, light, bend = 0, fall = 0) => lines.push([[from, (from + to) / 2, to].map((d, i) => [cos(t + bend * i) * d, sin(t + bend * i) * d + fall * i * i]), light]);
+    const turn = r() * TAU;
+    if (tip === 'ball') for (let i = 0; i < 30; i++) { const d = sqrt((i + 1) / 30) * (0.9 + r() * 0.2); line(i * 2.39996, d * 0.25, d, i % 2); }
+    else if (tip === 'star') for (let i = 0; i < 10; i++) line(turn + (i / 10) * TAU, 0.08, i % 2 ? 0.45 : 1.05, i % 2);
+    else if (tip === 'willow') for (let i = 0; i < 18; i++) line(-PI / 2 + (i / 17 - 0.5) * 5, 0.1, 0.5 + r() * 0.2, i % 3 ? 1 : 0, 0, 0.17);
+    else if (tip === 'pearls') for (let i = 0; i < 27; i++) { const outer = i < 17; line(turn + (outer ? i / 17 : i / 10) * TAU, outer ? 0.93 : 0.46, outer ? 1 : 0.52, outer ? 1 : 0); }
+    else if (tip === 'cross') for (let i = 0; i < 4; i++) { const t = turn + (i * PI) / 2, x = cos(t) * 0.58, y = sin(t) * 0.58; line(t, 0.05, 0.58, 0); for (const k of [-0.9, 0, 0.9]) lines.push([[[x, y], [x + cos(t + k) * 0.46, y + sin(t + k) * 0.46]], 1]); }
+    else if (tip === 'pinwheel') for (let i = 0; i < 13; i++) line(turn + (i / 13) * TAU, 0.12, 1, i % 2, 0.55);
+    else for (let i = 0; i < 22; i++) line(turn + (i / 22) * TAU, i % 2 ? 0.5 : 0.7, i % 2 ? 0.78 : 1.08, i % 2);
+    return lines;
+  }
+  /* A firework of few commits: every commit is one long spark with a flower at its end. Answers [x, y, size] of the flowers. */
+  function posy(kind, n, r, [body, tip, second], out) {
+    const hand = r() < 0.5 ? 1 : -1, turn = r() * TAU, long = (i) => (i % 2 ? 0.76 : 1) * mix(0.9, 1.08, r()), size = n === 1 ? 0.52 : n < 4 ? 0.42 : n < 7 ? 0.32 : 0.23, ends = [];
+    const curve = (count, f) => Array.from({ length: count + 1 }, (_, i) => f(i / count));
+    for (let i = 0; i < n; i++) {
+      const mid = i - (n - 1) / 2, t = turn + (i / n) * TAU;
+      let pts, end;
+      if (kind === 'fan') pts = arm(-PI / 2 + (n === 1 ? hand * 0.35 : mid * min(0.8, 2.5 / n)), 0.02, 1.25 * long(i), n === 1 ? -hand * 0.5 : mid * 0.12, 0.1, 16);
+      else if (kind === 'wheel') pts = arm(t, 0.06, (n === 1 ? 1.3 : 0.85) * long(i), hand * (n < 3 ? 1.3 : 0.6), 0, 18);
+      else if (kind === 'hooks') { const vx = n === 1 ? hand * 0.8 : (mid / (n - 1)) * 2.1; pts = curve(20, (s) => [vx * s * mix(0.85, 1.1, s), 0.9 - 3.4 * s + (2.5 + (i % 2) * 0.4) * s * s]); }
+      else if (kind === 'twist') pts = curve(34, (s) => [sin((i / n) * TAU + s * 7.5 * hand) * mix(0.1, n === 1 ? 0.34 : 0.5, s), 0.95 - s * (n === 1 ? 1.7 : 1.45) - (i % 2) * s * 0.28]);
+      else if (kind === 'bolts') { const a = n === 1 ? -PI / 2 + hand * 0.3 : t; pts = curve(6, (s) => { const d = mix(0.05, long(i), s), side = s === 0 || s === 1 ? 0 : (round(s * 6) % 2 ? 0.17 : -0.17); return [cos(a) * d - sin(a) * side, sin(a) * d + cos(a) * side]; }); }
+      else if (kind === 'petals') { const a = n < 3 ? -PI / 2 + (n === 1 ? 0 : mid * 1.5) : t, wide = min(0.4, 1.35 / n); pts = curve(30, (s) => { const d = sin(s * PI) ** 0.8, side = sin(s * TAU) * wide; return [cos(a) * d - sin(a) * side, sin(a) * d + cos(a) * side]; }); end = [cos(a) * 0.52, sin(a) * 0.52]; }
+      else if (kind === 'hoops') { const R = n === 1 ? 0.8 : n < 4 ? 0.56 : 0.42, d = n === 1 ? 0 : n < 4 ? 0.44 : 0.62; end = [cos(t) * d, sin(t) * d]; pts = curve(34, (s) => [end[0] + cos(t + s * 6.1) * R, end[1] + sin(t + s * 6.1) * R]); }
+      else {                                                          // big calligraphic curls: an arm that runs out and curls in at its end
+        const from = -PI / 2 + (n % 2 ? 0.35 : 0) + (turn / TAU - 0.5) * 0.9 + (i / n) * TAU;
+        pts = curve(34, (s) => {
+          const far = 0.62 * sin(min(1, s * 1.7) * PI * 0.5), c = max(0, s - 0.42) / 0.58, a = from + hand * s * 0.55, rc = 0.3 * (1 - c * 0.72), b = a - hand * (PI / 2) + hand * c * 4.4;
+          return [cos(a) * far + (c && (cos(b) - cos(b - hand * c * 4.4)) * rc), sin(a) * far + (c && (sin(b) - sin(b - hand * c * 4.4)) * rc)];
+        });
+      }
+      out.push({ pts, a: kind === 'fan' || kind === 'hooks' ? GOLD : body, b: i % 2 ? second : tip, w: 1.6, dim: 0.4, lit: 1.25 });
+      ends.push([...(end || pts.at(-1)), size * (kind === 'curls' ? 0.45 : kind === 'petals' ? 0.5 : 1)]);
+    }
+    return ends;
+  }
+  /* Moves and scales strokes and flowers so that they fill the circle of size 1. */
+  function fill(strokes, puffs) {
+    const xs = [], ys = [];
+    for (const k of strokes) for (const [x, y] of k.pts) { xs.push(x); ys.push(y); }
+    for (const [x, y, d] of puffs) { xs.push(x - d, x + d); ys.push(y - d, y + d); }
+    const cx = (min(...xs) + max(...xs)) / 2, cy = (min(...ys) + max(...ys)) / 2, k = 1.02 / max(...xs.map((x) => x - cx), ...ys.map((y) => y - cy));
+    for (const s of strokes) s.pts = s.pts.map(([x, y]) => [(x - cx) * k, (y - cy) * k]);
+    return puffs.map(([x, y, d]) => [(x - cx) * k, (y - cy) * k, d * k]);
+  }
 
   function radial(kind, n, r, [body, tip, second], out) {
     const put = (pts, a, b, w, dim, lit) => out.push({ pts, a, b, w, dim, lit });
@@ -402,28 +499,6 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
         put(arm(t, 0.04 * size, reach, (r() - 0.5) * 0.06, droop), a, b, w * mix(1.2, 0.85, flat), 0.06, mix(0.7, 1.2, flat));
       }
     };
-    if (n <= 6 ? r() < 0.62 : n < 14 && r() < 0.6) {                  // few commits: a bunch of long stems, and each one opens at its end
-      const open = n < 4 ? 0.46 : n < 7 ? 0.36 : 0.27, turn = n === 1 ? -PI / 2 : n === 2 ? -PI / 2 - 0.62 : -PI / 2, gap = n === 1 ? 0 : n === 2 ? 1.24 : TAU / n;
-      return Array.from({ length: n }, (_, i) => {
-        const pts = n < 3 ? arm(turn + i * gap, 0.02, n === 1 ? 1.24 : 1.1, (r() - 0.5) * 0.5, 0.12, 16).map(([x, y]) => [x, y + 0.6]) : arm(turn + i * gap, 0.03, n < 7 ? 0.66 : i % 2 ? 0.5 : 0.78, 0.2, 0.03, 12);
-        put(pts, GOLD, tip, 1.5, 0.35, 1.2);
-        return [...pts.at(-1), open];
-      });
-    }
-    if (n <= 6) {                                                     // or big calligraphic curls
-      const turn = -PI / 2 + (n % 2 ? 0.35 : 0) + (r() - 0.5) * 0.7, hand = r() < 0.5 ? 1 : -1;
-      for (let i = 0; i < n; i++) {
-        const t = turn + (i / n) * TAU, pts = [];
-        for (let k = 0; k <= 34; k++) {                               // an arm that runs out and curls in at its end
-          const s = k / 34, out = 0.62 * sin(min(1, s * 1.7) * PI * 0.5), c = max(0, s - 0.42) / 0.58, a2 = t + hand * (s * 0.55);
-          const rc = 0.3 * (1 - c * 0.72), a3 = a2 - hand * (PI / 2) + hand * c * 4.4;
-          const base = [cos(a2) * out, sin(a2) * out];
-          pts.push(c ? [base[0] + (cos(a3) - cos(a3 - hand * c * 4.4)) * rc, base[1] + (sin(a3) - sin(a3 - hand * c * 4.4)) * rc] : base);
-        }
-        put(pts, body, i % 2 ? second : tip, 1.8, 0.4, 1.3);
-      }
-      return;
-    }
     if (kind === 'willow') for (let i = 0; i < n; i++) { const t = -PI / 2 + ((i + 0.5) / n - 0.5) * TAU * 0.86 + (r() - 0.5) * 0.1, far = mix(0.62, 0.86, r()); put(arm(t, 0.04, far, 0, mix(0.45, 0.8, r()), 18), tip, body, 0.95, 0.25, 0.9); }
     else if (kind === 'palm') for (let i = 0; i < n; i++) { const t = (i / n) * TAU + (r() - 0.5) * 0.12; put(arm(t, 0.04, i % 2 ? 0.94 : 0.62, 0, 0.16, 16), body, i % 2 ? tip : second, 1.9, 0.16, 1.15); }
     else if (kind === 'whirl') for (let i = 0; i < n; i++) put(arm((i / n) * TAU + (r() - 0.5) * 0.05, 0.02, (i % 3 ? 0.95 : 0.6) * mix(0.9, 1.06, r()), 1.15, 0.05, 18), i % 3 ? body : second, tip, 1.25, 0.15, 1.1);
@@ -458,8 +533,13 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
       const ring = n >= 14 ? round(n * 0.5) : 0, size = ring ? 0.62 : 0.82;
       share(lines, n - ring).forEach((pts) => strokes.push({ pts: pts.map(([x, y]) => [x * size, y * size]), a: body, b: tip, w: n < 8 ? 1.55 : 1.4, dim: 0.5, lit: 1.25 }));
       for (let i = 0; i < ring; i++) { const t = (i / ring) * TAU + r() * 0.1; strokes.push({ pts: arm(t, 0.72, mix(0.94, 1.08, r()), 0, 0.05, 6), a: other || body, b: tip, w: 1.15, dim: 0.12, lit: 1.2, ring: true }); }
-    } else puffs = radial(id === mainId ? 'crown' : n < 14 ? ['rose', 'star', 'palm'][G.hash(id) % 3] : KINDS[G.hash(id) % KINDS.length], n, r, colours, strokes) || [];
-    return { id, n, strokes, body, tip, figure: !!lines, curls: !lines && n <= 6, puffs };
+    } else {
+      const small = n < FEW, ids = small ? little : large, at = ids.includes(id) ? ids.indexOf(id) : G.hash(id) % 56;
+      if (small) puffs = fill(strokes, posy(n > 6 && at % 2 ? 'wheel' : SMALL[at % SMALL.length], n, r, colours, strokes));
+      else radial(id === mainId ? 'crown' : BIG[at % BIG.length], n, r, colours, strokes);
+      if (small) puffs = puffs.map(([x, y, size]) => ({ x, y, size, lines: blossom(TIPS[at % TIPS.length], r) }));
+    }
+    return { id, n, strokes, body, tip, figure: !!lines, small: !lines && n < FEW, puffs };
   }
   const mainId = [...G.projects].sort((a, b) => b.n - a.n)[0].id;       // the biggest one is always the full crown
 
@@ -499,7 +579,7 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
   /* The mesh of a shell: its counted strokes, then glitter that is only there for beauty. */
   function meshOf(sh) {
     if (sh.mesh) return sh.mesh;
-    const r = G.random('glitter' + sh.id + sh.n), m = new Mesh(sh.strokes.reduce((a, k) => a + k.pts.length * 6 + 6, 0) + 6400);
+    const r = G.random('glitter' + sh.id + sh.n), m = new Mesh(sh.strokes.reduce((a, k) => a + k.pts.length * 6 + 6, 0) + (sh.small ? 3600 + sh.puffs.length * 440 : 6400));
     for (const k of sh.strokes) {
       const drawn = sh.figure && !k.ring;
       m.ribbon(k.pts, k.w * (drawn ? 1.3 : 1), k.w * (drawn ? 1.9 : 2.9), k.a, k.b, k.dim * (drawn ? 0.75 : 1), k.lit * (drawn ? 0.6 : 1), -(drawn ? 0.9 : 0.45) - r() * 0.1);
@@ -512,8 +592,8 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
       const gx = x + (r() - 0.5) * 0.16, gy = y + (r() - 0.4) * 0.12 + fall;
       m.streak(gx, gy - 0.02 - fall * 0.2, gx, gy, 1.6 + r() * 1.6, c, 0.9 + r() * 0.9, 0.1 + r() * 0.9, 0.55 + r() * 0.45);
     }
-    if (sh.figure || sh.curls) {
-      /* A figure opens from its middle, so every point of the line drags a short tail behind it. Curls rain sparks instead. */
+    if (sh.figure || sh.small) {
+      /* A figure opens from its middle, so every point of the line drags a short tail behind it. Long sparks rain gold instead. */
       for (const k of sh.strokes) {
         if (k.ring) continue;
         let left = 0;
@@ -527,10 +607,10 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
           else m.ribbon([[x, y], [x + (r() - 0.5) * 0.05, y + long * 0.9]], 1.9, 1, r() < 0.4 ? GOLD : k.a, GOLD, 0.6, 0);
         }
       }
-      for (const [x, y, size] of sh.puffs) for (let i = 0; i < 30; i++) {         // the head of a spark breaks open into a small flower
-        const t = i * 2.39996, d = size * sqrt((i + 1) / 30) * (0.9 + r() * 0.2), px = x + cos(t) * d, py = y + sin(t) * d + 0.02;
-        m.ribbon([[x + cos(t) * d * 0.25, y + sin(t) * d * 0.25], [px, py]], 1, 2, i % 2 ? sh.body : sh.tip, sh.tip, 0.25, 0.95);
-        m.streak(px, py, px, py, 2.4, sh.tip, 1.1, 0.1 + r() * 0.7, 0.9);
+      for (const { x, y, size, lines } of sh.puffs) for (const [pts, light] of lines) {     // the head of a spark breaks open into a small flower
+        const p = pts.map(([px, py]) => [x + px * size, y + py * size]);
+        m.ribbon(p, 1, 2, light ? sh.tip : sh.body, sh.tip, 0.25, 0.95);
+        m.streak(...p.at(-1), ...p.at(-1), 2.4, sh.tip, 1.1, 0.1 + r() * 0.7, 0.9);
       }
       if (sh.n < 14 && !sh.puffs.length) for (let i = 0; i < 46; i++) { const t = i * 2.39996, d = 0.86 + r() * 0.2, l = 0.03 + r() * 0.06; m.streak(cos(t) * (d - l), sin(t) * (d - l), cos(t) * d, sin(t) * d + 0.02, 1.5 + r(), i % 3 ? sh.tip : sh.body, 0.75 + r() * 0.6, 0.1 + r() * 0.8, 0.9); }
     } else m.streak(0, 0, 0, 0, 9, sh.tip, 0.9, 0, 0.02);
@@ -557,12 +637,13 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
     }`];
   /* Fountains: one ribbon for each private contribution, flying by itself in the shader. */
   const FOUNTAIN = [`#version 300 es
-    layout(location=0) in vec4 a; layout(location=1) in vec4 b;       // a: fountain, side angle, speed, phase   b: s, u, life, seed
+    layout(location=0) in vec4 a; layout(location=1) in vec4 b;       // a: number of the spark, side angle, speed, phase   b: s, u, life, seed
     uniform vec2 view, ground; uniform float jets, high, time, thick, spread, glow;
     out vec3 c; out vec2 q;
     vec2 fly(float t, float life) {
-      float k = t / life, up = a.z * high * (.80 + .28 * sin(a.x * 2.4 + .5)) * (1. - pow(1. - 1.62 * k, 2.)) ;
-      return vec2(ground.x + (a.x + .5) / jets * spread + a.y * high * (.20 * k + .34 * k * k), ground.y - up);
+      float jet = a.x - jets * floor((a.x + .5) / jets);              // the sparks take turns, so every fountain gets the same share
+      float k = t / life, up = a.z * high * (.80 + .28 * sin(jet * 2.4 + .5)) * (1. - pow(1. - 1.62 * k, 2.)) ;
+      return vec2(ground.x + (jet + .5) / jets * spread + a.y * high * (.20 * k + .34 * k * k), ground.y - up);
     }
     void main() {
       float life = b.z, t = fract(time / life + a.w) * life, trail = .085 * life, t0 = max(0., t - (1. - b.x) * trail);
@@ -695,8 +776,8 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
     liveChip = buffers(dynamic, gl.DYNAMIC_DRAW);
     const n = G.private, r = G.random('gold'), v = new Float32Array(n * 6 * 8), i = new Uint32Array(n * 12);
     for (let k = 0, o = 0, j = 0; k < n; k++) {
-      const jet = floor(k / PER_JET), side = (r() + r() + r() - 1.5) * 1.35, speed = mix(0.5, 1.12, sqrt(r())) * (1 - 0.18 * side * side), phase = r(), life = mix(1.5, 2.3, r()), seed = r();
-      for (let q = 0; q < 3; q++) for (let u = -1; u < 2; u += 2) for (const f of [jet, side, speed, phase, q / 2, u, life, seed]) v[o++] = f;
+      const side = (r() + r() + r() - 1.5) * 1.35, speed = mix(0.5, 1.12, sqrt(r())) * (1 - 0.18 * side * side), phase = r(), life = mix(1.5, 2.3, r()), seed = r();
+      for (let q = 0; q < 3; q++) for (let u = -1; u < 2; u += 2) for (const f of [k, side, speed, phase, q / 2, u, life, seed]) v[o++] = f;
       for (const q of [0, 2]) for (const e of [0, 1, 2, 2, 1, 3]) i[j++] = k * 6 + q + e;
     }
     const chip = { vao: gl.createVertexArray() };
@@ -946,13 +1027,13 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
         c.beginPath(); for (let j = from; j <= to; j++) c.lineTo(s.pts[j][0] * R, s.pts[j][1] * R); c.stroke();
       }
     }
-    for (const [px, py, size] of sh.puffs) for (let i = 0; i < 30; i++) { const t = i * 2.39996, d = size * sqrt((i + 1) / 30); c.strokeStyle = css(i % 2 ? sh.body : sh.tip, 0.8); c.lineWidth = 1.5 * k; c.beginPath(); c.moveTo((px + cos(t) * d * 0.3) * R, (py + sin(t) * d * 0.3) * R); c.lineTo((px + cos(t) * d) * R, (py + sin(t) * d) * R); c.stroke(); }
+    for (const f of sh.puffs) for (const [pts, light] of f.lines) { c.strokeStyle = css(light ? sh.tip : sh.body, 0.8); c.lineWidth = 1.5 * k; c.beginPath(); for (const [px, py] of pts) c.lineTo((f.x + px * f.size) * R, (f.y + py * f.size) * R); c.stroke(); }
     for (let i = 0; i < 26 + sh.n; i++) { const s = sh.strokes[floor(r() * sh.strokes.length)], p = s.pts[floor(sqrt(r()) * (s.pts.length - 1))]; c.fillStyle = css(s.b, 0.4 + r() * 0.5); c.fillRect((p[0] + (r() - 0.5) * 0.14) * R, (p[1] + r() * r() * 0.2) * R, 1.3 * k + 0.4, 1.3 * k + 0.4); }
     c.restore();
   }
 
   /* ================= the plan of the picture ================= */
-  const PER_JET = 240;                                                 // one fountain throws this many private sparks
+  const jetsOf = (sparks) => max(1, round(sparks / (phone.matches ? 480 : 240)));      // golden fountains; they share the private sparks evenly
   const geo = { w: 0, h: 0 };
   const order = G.projects;                                            // oldest first, on the cord and on the steps
   const lamps = order.map((p, i) => G.el('button', { className: 'lamp', type: 'button', tabIndex: i ? -1 : 0, ariaLabel: `${p.name}, ${G.many(p.n, 'commit')}` }));
@@ -969,41 +1050,53 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
   function measure() {
     const quay = rect($('#quay')), title = rect($('#title')), text = rect(status), go = rect($('.go')), box = rect(lampBox);
     Object.assign(geo, { w: night.clientWidth, h: night.clientHeight, bank: quay.y, quay: quay.h });
-    geo.water = clamp(geo.bank * 0.19, 56, 128); geo.sea = geo.bank - geo.water; geo.fine = clamp(sqrt((geo.w * geo.sea) / 640000), 0.72, 1); night.style.setProperty('--water', geo.water + 'px');
-    geo.high = min(230, geo.sea * (phone.matches ? 0.27 : 0.37)); geo.city = clamp(geo.sea * 0.24, 64, 132);
+    geo.water = clamp(geo.bank * (phone.matches ? 0.14 : 0.19), 56, 128); geo.sea = geo.bank - geo.water; geo.fine = clamp(sqrt((geo.w * geo.sea) / 640000), 0.72, 1); night.style.setProperty('--water', geo.water + 'px');
+    geo.high = min(230, geo.w * 0.19, geo.sea * (phone.matches ? 0.14 : side.matches ? 0.24 : 0.34)); geo.city = clamp(geo.sea * (phone.matches ? 0.16 : 0.24), 64, 132);
     const end = max(text.y + text.h, go.y < geo.sea ? go.y + go.h : 0);
-    geo.sign = { x: title.x, y: title.y, w: max(title.w * (phone.matches ? 1 : 0.86), min(text.w, 390)), h: end - title.y };
+    geo.sign = { x: title.x, y: title.y, text: text.y, w: phone.matches || side.matches ? title.w : max(title.w * 0.86, min(text.w, 390)), h: end - title.y };
     const years = rect($('#years')), first = rect($('#play'));
     geo.years = years.y < geo.sea ? { x: first.x, y: 0, w: geo.w - first.x, h: first.y + first.h } : null;
     geo.lamps = lamps.map((b) => { const q = rect(b); return { x: q.x + q.w / 2, y: q.y + q.h / 2 }; });
     const highs = round(box.h / 44);
     geo.rows = Array.from({ length: highs }, (_, i) => box.y + i * 44);
-    geo.ledges = [...new Set([...document.querySelectorAll('.rocket')].map((b) => round(rect(b).y + 122)))].filter((y) => y > geo.bank + geo.quay + 40 && y < box.y - 20);
+    geo.ledges = [...new Set([...document.querySelectorAll('.rocket')].map((b) => { const q = rect(b.querySelector('canvas')); return round(q.y + q.h + 22); }))].filter((y) => y > geo.bank + geo.quay + 40 && y < box.y - 20);
     geo.lamps.forEach((l, i) => { l.k = mix(0.94, 1.1, highs > 1 ? (l.y - box.y) / box.h : 1); l.lang = order[i].lang; });
   }
 
-  /* Places for a set of fireworks: the biggest first, each where it has most room, never over the title. */
-  function arrange(list, seed = 0) {
-    const r = G.random('sky' + seed), small = phone.matches, { w, sea, sign, years } = geo;
-    const x0 = 6, x1 = w - 6, y0 = small ? sign.y + sign.h + 4 : 8, y1 = sea - geo.high * 0.36;
-    const free = (x1 - x0) * (y1 - y0) - (small ? 0 : sign.w * sign.h + (years ? years.w * years.h * 0.6 : 0));
-    const raw = list.map((l) => 36 + 13.5 * sqrt(l.n)), area = raw.reduce((a, v) => a + PI * v * v, 0);
-    const k = min(sqrt((free * (small ? 1.6 : 1.25)) / area), 2.2), top = min(w * 0.36, (y1 - y0) * 0.44);
+  /* Places for a set of fireworks: the biggest first, each where it has most room, never over the title.
+     On a phone small projects are smaller and quieter, nothing stands in the fountains. At the end all push each other apart. */
+  function arrange(list, seed = 0, { top: y0 = phone.matches ? geo.sign.y + geo.sign.h + 6 : 8, foot: y1 = geo.sea - geo.high * (phone.matches || side.matches ? 0.95 : 0.5) } = {}) {
+    const r = G.random('sky' + seed), small = phone.matches || side.matches, { w, sign, years } = geo, x0 = side.matches ? sign.x + sign.w + 12 : 6, x1 = w - 6;
+    const inSky = !small && y0 < sign.y + sign.h;                      // the title and the lanterns are in the way
+    const free = (x1 - x0) * (y1 - y0) - (inSky ? sign.w * sign.h + (years ? years.w * years.h * 0.6 : 0) : 0);
+    const raw = list.map((l) => (small ? 15 + 16 * sqrt(l.n) : 36 + 13.5 * sqrt(l.n))), area = raw.reduce((a, v) => a + PI * v * v, 0);
+    const k = min(sqrt((free * (small ? 1.02 : 1.25)) / area), 2.2), most = min((x1 - x0) * (small ? 0.3 : 0.36), (y1 - y0) * 0.44);
     const gap = (q, x, y) => hypot(max(q.x - x, 0, x - q.x - q.w), max(q.y - y, 0, y - q.y - q.h));
-    const items = list.map((l, i) => ({ ...l, R: min(top, raw[i] * k) })).sort((a, b) => b.R - a.R), done = [];
+    const blocked = (x, y, R) => inSky && (gap(sign, x, y) < R * 0.93 + 14 || (!!years && gap(years, x, y) < R * 0.45));
+    const move = (it, dx, dy) => {
+      const x = clamp(it.x + dx, x0 + it.R * (small ? 0.97 : 0.85), x1 - it.R * (small ? 0.97 : 0.85)), y = clamp(it.y + dy, y0 + it.R * 0.95, max(y0 + it.R * 0.95, y1 - it.R * (small ? 0.95 : 0.45)));
+      if (!blocked(x, y, it.R)) { it.x = x; it.y = y; }
+    };
+    const items = list.map((l, i) => ({ ...l, R: min(most, raw[i] * k), faint: small && !chosenLang && list.length > 30 ? clamp(0.42 + l.n * 0.07, 0, 1) : 1 })).sort((a, b) => b.R - a.R), done = [];
     for (const it of items) {
       let best = -1e9;
-      const e = it.R * (small ? 0.62 : 0.8);
+      const e = it.R * (small ? 0.97 : 0.8);
       for (let t = 0; t < 260; t++) {
-        const x = mix(x0 + e, x1 - e, r()), y = mix(y0 + e, max(y0 + e, y1 - it.R * 0.45), r());
-        if (!small && gap(sign, x, y) < it.R * 0.93 + 14) continue;
-        if (!small && years && gap(years, x, y) < it.R * 0.22) continue;
-        let score = done.length ? 1e9 : -abs(x - w * 0.56) - abs(y - sea * 0.42);
+        const x = mix(x0 + e, x1 - e, r()), high = y0 + it.R * 0.95, y = mix(high, max(high, y1 - it.R * (small ? 0.85 : 0.45)), r());
+        if (blocked(x, y, it.R)) continue;
+        let score = done.length ? 1e9 : -abs(x - w * 0.56) - abs(y - geo.sea * 0.42);
         for (const d of done) score = min(score, (hypot(d.x - x, d.y - y) - d.R * 0.86 - it.R * 0.86) / (30 + it.R));
         if (score > best) { best = score; it.x = x; it.y = y; }
       }
-      it.x ??= w * 0.6; it.y ??= sea * 0.5;
+      it.x ??= w * 0.6; it.y ??= geo.sea * 0.5;
       done.push(it);
+    }
+    for (let round = 0; round < 90; round++) for (let i = 0; i < items.length; i++) {
+      const a = items[i];
+      for (let j = i + 1; j < items.length; j++) {
+        const b = items[j], dx = b.x - a.x, dy = b.y - a.y, d = hypot(dx, dy) || 1, push = ((a.R + b.R) * (small ? 0.96 : 0.9) - d) * 0.5, part = a.R / (a.R + b.R);
+        if (push > 0) { move(a, (-dx / d) * push * (1 - part), (-dy / d) * push * (1 - part)); move(b, (dx / d) * push * part, (dy / d) * push * part); }
+      }
     }
     return items;
   }
@@ -1047,26 +1140,47 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
     if (show) { clearTimeout(show.timer); show = null; $('#play').setAttribute('aria-pressed', 'false'); $('#play').ariaLabel = 'Play the years'; $('#play .long').textContent = 'Play years'; }
     paintCord();
   }
-  const sentence = () => `Every spark is one piece of work: ${G.num(G.total)} since ${G.first}. ` + (G.touch.matches ? 'Tap a firework to see the project. Swipe sideways to draw with a sparkler.' : 'Click a firework to see the project. Drag in the sky to draw with a sparkler.');
+  /* One hint at a time: after each run of the fuse the next one. */
+  let hint = 0;
+  const sentence = () => [
+    `Every spark is one piece of work: ${G.num(G.total)} since ${G.first}. ${G.touch.matches ? 'Tap a firework, or swipe to draw.' : 'Click a firework to see the project. Drag in the sky to draw with a sparkler.'}`,
+    G.touch.matches ? 'Touch the cord anywhere: the flame starts there.' : 'Drag up from a clay lamp to aim its rocket.',
+    G.touch.matches ? 'Hold the cord, then drag up to aim a rocket.' : 'Click the cord anywhere: the flame starts there.',
+  ][hint];
 
   function marks() {                                                    // which lantern, rocket and lamps are on
     document.querySelectorAll('[data-year]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.year === (show ? show.year : chosenYear))));
     document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === chosenLang)));
     const on = new Set(current.map((it) => it.p));
     geo.lamps?.forEach((l, i) => { l.on = on.has(order[i]); });
-    night.classList.toggle('choosing', !!chosenLang);
-    if (geo.w && bare !== (tight.matches && !!chosenLang)) paintSteps();
+  }
+  /* On a small screen the names push the lanterns and lamps down. Until the picture is painted again it keeps its size and only its foot is cut or left open. */
+  function setProof(...items) {
+    const before = night.offsetHeight;
+    proof.replaceChildren(...items);
+    sky.style.objectFit = night.offsetHeight > before ? 'contain' : 'cover';
+  }
+  /* The buttons can stand far below the sky. Bring the sky and its sentence back into the window, then act. */
+  let trip = 0;
+  function toSky(act = () => {}, want = tight.matches ? geo.sign.text - 8 : 0, least = min(want, geo.bank - innerHeight)) {
+    clearTimeout(trip);
+    const start = night.getBoundingClientRect().top + scrollY, now = scrollY - start;
+    if (now >= least - 8 && now <= want + 8) { act(); return; }
+    let last = NaN, looks = 0;
+    const look = () => { if (abs(scrollY - start - want) < 2 || (scrollY === last && looks > 3) || ++looks > 16) act(); else { last = scrollY; trip = setTimeout(look, 70); } };
+    scrollTo({ top: start + want, behavior: G.calm.matches ? 'instant' : 'smooth' });
+    look();
   }
   function home(over = 1.2, from) {                                     // everything back in the sky
-    stopAll(); chosenLang = null; chosenYear = null; proof.replaceChildren(); gold.to = 1; setSky(null);
+    stopAll(); chosenLang = null; chosenYear = null; setProof(); gold.to = 1; setSky(null);
     current = arrange(all(), seed); clearSky(); marks(); say(sentence()); send(current, over, from);
   }
   function chooseYear(y) {
     if (y === chosenYear) return home();
-    stopAll(); card.close(false); chosenLang = null; chosenYear = y; proof.replaceChildren(); gold.to = 1; gold.power = 0.3; setSky(y);
+    stopAll(); card.close(false); chosenLang = null; chosenYear = y; setProof(); gold.to = 1; gold.power = 0.3; setSky(y);
     current = arrange(inYear(y), y); clearSky(); marks();
     say(`${y}: ${G.many(D.years[y], 'spark')}. ${G.num(D.priv[y])} of them are golden: private work.`);
-    send(current, 1);
+    toSky(() => send(current, 1));
   }
 
   /* ---- a skill ---- */
@@ -1074,21 +1188,40 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
     if (name === chosenLang) return home();
     stopAll(); card.close(false); chosenLang = name; chosenYear = null; gold.to = 0.32; setSky(null);
     const lang = G.langs.find((l) => l.name === name), list = byName(name);
-    proof.replaceChildren(...list.map((p) => { const b = G.el('button', { type: 'button' }, G.el('span', { className: 'tie' }, ...p.name.split(/(?<=[_-])/).flatMap((part, i) => (i ? [G.el('wbr'), part] : [part])))); b.onclick = () => openProject(p.id, b); b.onpointerenter = b.onfocus = () => heat(p); b.onpointerleave = b.onblur = () => heat(null); return G.el('li', {}, b); }));
+    const count = `${G.many(list.length, 'project')}, ${G.many(lang.commits, 'commit')}`;
+    setProof(G.el('li', { className: 'count' }, `${count}. ${G.touch.matches ? 'Tap' : 'Click'} a name.`), ...list.map((p) => { const b = G.el('button', { type: 'button' }, G.el('span', { className: 'tie' }, ...p.name.split(/(?<=[_-])/).flatMap((part, i) => (i ? [G.el('wbr'), part] : [part])))); b.onclick = () => openProject(p.id, b); b.onpointerenter = b.onfocus = () => heat(p); b.onpointerleave = b.onblur = () => heat(null); return G.el('li', {}, b); }));
     current = skillPlaces(name); clearSky(); marks();
-    say(`${name === 'Other' ? 'Other files' : name}: ${G.many(list.length, 'project')}, ${G.many(lang.commits, 'commit')}. ${G.touch.matches ? 'Tap' : 'Click'} a name to read more.`);
-    const b = document.querySelector(`[data-lang="${CSS.escape(name)}"]`), q = rect(b), from = { x: q.x + q.w / 2, y: tight.matches ? geo.bank + 20 : q.y + 10 };
-    send(current, min(1.6, 0.35 + list.length * 0.08), () => from);
+    say(`${name === 'Other' ? 'Other files' : name}: ${count}. ${G.touch.matches ? 'Tap' : 'Click'} a name to read more.`);
+    const from = () => { const q = rect(document.querySelector(`[data-lang="${CSS.escape(name)}"]`)); return { x: q.x + q.w / 2, y: q.y + 10 }; };
+    const go = () => send(current, min(1.6, 0.35 + list.length * 0.08), from);
+    if (tight.matches) toSky(go, skillView(), skillView()); else toSky(go);
   }
   const byName = (name) => [...G.langs.find((l) => l.name === name).projects].sort((a, b) => b.n - a.n);
+  /* Small screens: the top edge of a window that shows sky, skill and the first rows of names together. */
+  const skillView = () => { const q = rect(proof); return max(geo.sign.text - 8, min(q.y + min(q.h, innerHeight < 540 ? 88 : 136) - innerHeight, geo.sea * 0.62)); };
+  /* Rows like bricks, every firework over the gap of the row below. Takes the number of rows that gives the biggest fireworks which stay
+     under the buttons and beside each other. */
   function skillPlaces(name) {
-    const list = byName(name);
-    if (tight.matches) return arrange(list.map((p) => ({ p, n: p.n })), 'skill');
-    const box = rect(proof), n = list.length, high = geo.sea - box.y - 8, most = list[0].n;
-    let cols = 1, best = 0;
-    for (let c = 1; c <= n; c++) { const v = min(box.w / c / 1.3, high / ceil(n / c)); if (v > best) { best = v; cols = c; } }
-    proof.style.setProperty('--cols', cols);
-    return list.map((p, i) => { const q = rect(proof.children[i]); return { p, n: p.n, x: q.x + q.w / 2, y: q.y + q.h / 2 - 16, R: min(170, q.w * 0.62, q.h * 0.78) * (0.62 + 0.38 * sqrt(p.n / most)) }; });
+    const list = byName(name).map((p) => ({ p, n: p.n }));
+    if (tight.matches) return arrange(list, 'skill', { top: (side.matches ? skillView() : max(geo.sign.y + geo.sign.h, skillView())) + 6, foot: geo.sea - 32 });
+    const box = rect(proof), n = list.length, top = box.y + 12, high = geo.sea - 8 - top, tie = 34;
+    let best = { R: 0 };
+    for (let rows = 1; rows <= min(n, 5); rows++) {
+      const cols = ceil(n / rows), wide = box.w / (cols + (rows > 1 ? 0.5 : 0));
+      for (let R = min(150, wide * 0.47, (high - tie) / 2); R > best.R; R -= 1) {
+        const step = rows > 1 ? (high - tie - 2 * R) / (rows - 1) : 0;
+        if (rows > 1 && (hypot(wide / 2, step) < 1.92 * R || (rows > 2 && step < R + tie / 2))) continue;
+        best = { R, cols, wide, step, rows };
+        break;
+      }
+    }
+    const { R, cols, wide, step, rows } = best, left = box.x + (box.w - wide * (cols + (rows > 1 ? 0.5 : 0))) / 2, spare = rows > 1 ? 0 : (high - tie - 2 * R) / 2;
+    proof.style.setProperty('--tag', `${floor(wide - 8)}px`);
+    return list.map((l, i) => {
+      const row = floor(i / cols), x = left + wide * ((i % cols) + 0.5 + (row % 2 ? 0.5 : 0)), y = top + spare + R + step * row, own = R * (0.6 + 0.4 * sqrt(l.n / list[0].n));
+      Object.assign(proof.children[i + 1].style, { left: `${x - box.x}px`, top: `${y + R - 6 - box.y}px` });
+      return { ...l, x, y: y + (R - own) * 0.7, R: own, faint: 1 };
+    });
   }
 
   /* ---- the fuse ---- */
@@ -1098,7 +1231,7 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
     if (show || beast) home(0);
     tasks = []; seed++; card.close(false);
     if (!own) { current = arrange(all(), seed); say(`The flame runs from ${G.first} to today and lights every rocket on its way.`); }
-    clearSky();
+    clearSky(); toSky();
     if (calm()) { send(current, 0); return; }
     burn = { l: x, r: x, left: new Set(current), wait: 0 };
     sound.hiss(true); wake();
@@ -1108,7 +1241,7 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
     burn.l -= v * dt; burn.r += v * dt;
     for (const it of burn.left) { const i = order.indexOf(it.p), x = cordX(i); if (x > burn.l && x < burn.r) { burn.left.delete(it); fire(it, { from: { x, y: cordY(x) } }); } }
     for (const [x, dir] of [[burn.l, 1], [burn.r, -1]]) if (x > 0 && x < geo.w) { throwBits(x, cordY(x), 150 * dt, { speed: 130, colour: [1, 0.8, 0.4], life: 0.35, w: 1.5, g: 160, dir: dir > 0 ? 0 : PI, open: 2.6 }); }
-    if (burn.l <= 0 && burn.r >= geo.w) { burn.wait += dt; sound.hiss(false); if (burn.wait > 1.5) { burn = null; regrow = 0; if (!chosenLang && !chosenYear) say(sentence()); } }
+    if (burn.l <= 0 && burn.r >= geo.w) { burn.wait += dt; sound.hiss(false); if (burn.wait > 1.5) { burn = null; regrow = 0; if (!chosenLang && !chosenYear) { hint = (hint + 1) % 3; say(sentence()); } } }
     paintCord();
   }
   const ink = cord.getContext('2d');
@@ -1171,9 +1304,10 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
   /* ---- the show: every year sends up as many sparks as it had contributions ---- */
   function playYears() {
     if (show) return home();
-    stopAll(); card.close(false); chosenLang = null; chosenYear = null; proof.replaceChildren(); clearSky(); gold.to = 1;
+    stopAll(); card.close(false); chosenLang = null; chosenYear = null; setProof(); clearSky(); gold.to = 1;
     show = { t: 0, i: -1, year: null, slot: clamp(12.6 / G.years.length, 1.5, 2.7) };
     $('#play').setAttribute('aria-pressed', 'true'); $('#play').ariaLabel = 'Stop the show'; $('#play .long').textContent = 'Stop';
+    toSky();
     if (calm()) stillShow(); else { nextYear(); wake(); }
   }
   function nextYear() {
@@ -1203,10 +1337,11 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
     if (calm()) f.then();
     wake();
   }
-  function label(what, x, y) {                                           // a small paper tag with a project or a few words
+  function label(what, x, y, more) {                                     // a small paper tag with a project or a few words
     tag.hidden = !what;
     if (!what) return;
-    tag.textContent = typeof what === 'string' ? what : `${what.name}, ${G.many(what.n, 'commit')}`;
+    tag.replaceChildren(typeof what === 'string' ? what : `${what.name}, ${G.many(what.n, 'commit')}`);
+    if (more) { tag.append(G.el('small', {}, more)); y -= 16; }
     tag.style.transform = `translate(${clamp(x - tag.offsetWidth / 2, 8, geo.w - tag.offsetWidth - 8)}px, ${y}px)`;
   }
   function heat(p) { if (hot === p) return; hot = p; if (!p) label(null); wake(); }
@@ -1217,11 +1352,11 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
     if (show || beast || burn || chosenLang || chosenYear) { home(0.6); if (!calm()) return later(1.6, oneCommit); }
     const it = current.find((i) => i.p === newest), old = shell(newest), white = [1, 0.95, 0.8];
     const more = { ...old, n: old.n + 1, mesh: null, chip: null, strokes: [...old.strokes, { pts: arm(-PI / 2 + 0.35, 0.1, 1.5, 0, 0.05, 16), a: GOLD, b: white, w: 3, dim: 0.5, lit: 2.2 }] };
-    const q = rect($('#demo')), f = fire({ ...it, R: max(it.R, 74) }, { from: { x: q.x + q.w / 2, y: tight.matches ? geo.bank + 16 : q.y + 24 }, rise: 1.5, sh: more });
+    const q = rect($('#demo')), f = fire({ ...it, R: max(it.R, 74) }, { from: { x: q.x + q.w / 2, y: q.y + 24 }, rise: 1.5, sh: more });
     f.own = true;
     say(`One commit, one more spark. ${newest.name} would grow from ${newest.n} to ${newest.n + 1}.`);
     const back = () => { if (current.includes(it)) { fire(it, { from: lampAt(newest) }); say(sentence()); wake(); } };
-    if (calm()) setTimeout(() => { back(); stage.redraw(); }, 5000); else later(7, back);
+    if (calm()) setTimeout(() => { back(); stage.redraw(); }, 5000); else { duskTo = 0.3; later(4.6, () => { duskTo = 1; }); later(7, back); }   // the others step back for a moment
     wake(); if (calm()) stage.redraw();
   }
 
@@ -1279,7 +1414,7 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
     stopAll(); card.close(false); clearSky(); heat(null); coatPoints();
     if (items) current = items;
     beast = { t: 0, x: -1.2, step: 0, sent: false, called: false }; duskTo = 0.1;
-    say('Somebody very big heard the noise.');
+    say('Somebody very big heard the noise.'); toSky();
     wake();
   }
   const beastScale = () => min(geo.sea * 0.0074, geo.w * 0.0078);
@@ -1333,7 +1468,7 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
   function drawLive(m, time) {
     m.clear();
     for (const s of stars) { const x = s.x * geo.w, high = s.y * geo.sea * 0.9, q = geo.sign, end = q.y + q.h + 8, y = x < q.x + q.w + 8 && high < end ? end + (high / end) * (geo.sea * 0.85 - end) : high, p = 0.5 + 0.35 * sin(time * (1 + s.seed * 2) + s.hue * 60), c = [1, 0.96, 0.88 + s.hue * 0.12], l = s.w * 2.6; m.streak(x - l, y, x + l, y, 0.85, c, p * 0.9); m.streak(x, y - l, x, y + l, 0.85, c, p * 0.9); }
-    geo.lamps.forEach((l, i) => { if (!l.on || bare) return; const big = hot === order[i] ? 1.6 : 1; flame(m, l.x + 16.6 * l.k, l.y - 5 * l.k, 12 * l.k * big, l.k * big, i * 0.37); });
+    geo.lamps.forEach((l, i) => { if (!l.on) return; const big = hot === order[i] ? 1.6 : 1; flame(m, l.x + 16.6 * l.k, l.y - 5 * l.k, 12 * l.k * big, l.k * big, i * 0.37); });
     for (const s of still) {
       const x = s.x * geo.w, y = geo.sea + s.y * geo.water, k = 0.5 + s.y * 0.65;
       flame(m, x, y, 10 * k, k, s.k);
@@ -1343,7 +1478,7 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
     for (const b of bits) { const k = 1 - b.age / b.life, l = 0.022; m.streak(b.x - b.vx * l, b.y - b.vy * l, b.x, b.y, b.w * (0.6 + 0.6 * k), b.c, 1.5 * k); }
     for (const f of fires) if (f.age < f.rise) { const t = f.age / f.rise, a = flight(f, max(0, t - 0.09)), b = flight(f, t), q = flight(f, max(0, t - 0.025)); m.streak(...a, ...b, 2.2, GOLD, 1.1); m.streak(...q, ...b, 3, [1, 0.95, 0.8], 1.8); }
     if (burn) for (const x of [burn.l, burn.r]) if (x > 0 && x < geo.w) { const y = cordY(x), r = 0.8 + 0.4 * random(); m.streak(x, y, x, y, 30 * r, [1, 0.55, 0.15], 0.5); m.streak(x, y, x, y, 9 * r, [1, 0.9, 0.6], 2); }
-    if (chosenLang) { const q = rect(document.querySelector(`[data-lang="${CSS.escape(chosenLang)}"]`)), x = q.x + q.w / 2 + 12, y = q.y + 48; for (let i = 0; i < 22; i++) { const t = i * 2.4 + time * 3, d = 7 + ((i * 7.3 + time * 60) % 17); m.streak(x + cos(t) * d * 0.4, y + sin(t) * d * 0.4, x + cos(t) * d, y + sin(t) * d, 1.3, [1, 0.8, 0.4], 1.2); } }
+    if (chosenLang) { const q = rect(document.querySelector(`[data-lang="${CSS.escape(chosenLang)}"]`)), k = tight.matches ? 0.75 : 1, x = q.x + q.w / 2 + 12 * k, y = q.y + 48 * k; for (let i = 0; i < 22; i++) { const t = i * 2.4 + time * 3, d = 7 + ((i * 7.3 + time * 60) % 17); m.streak(x + cos(t) * d * 0.4, y + sin(t) * d * 0.4, x + cos(t) * d, y + sin(t) * d, 1.3, [1, 0.8, 0.4], 1.2); } }
     if (drawing) {
       const k = drawing.done ? 1 - ease(0.2, 0.7, drawing.age) : 1, p = drawing.pts, n = p.length;
       if (n > 1) m.ribbon(p, 2.6, 3.4, [1, 0.78, 0.36], [1, 0.95, 0.8], 1.3 * k, 1.8 * k);
@@ -1368,11 +1503,11 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
       if (a < 0) continue;
       const from = f.slow ? 1.75 : 1.3, end = 2.9, gone = f.gone, chip = onChip(f.sh), R = f.it.R;
       const fade = gone ? max(0, 1 - gone / 0.7) : f.hold ? 1 : 1 - ease(from, end, a), drop = gone || (f.hold ? 0 : max(0, a - from + 1));
-      use(light, { place: [f.it.x, f.it.y], size: R * (1 - exp(-a * 3.6)), thick: clamp(R / 78, 0.75, 1.5) * geo.fine, tail: f.hold ? (gone ? gone * 1.2 - 0.25 : -0.3) : ease(from - 0.5, end + 0.2, a) * 1.1 - 0.25, power: f.glow * fade * (1 + 2.2 * exp(-a * 5)) * (f.own || !f.hold ? 1 : dusk) * (beast && f.hold && !gone ? 0.9 : 1), fall: calm() ? 0 : drop * drop * 30 });
+      use(light, { place: [f.it.x, f.it.y], size: R * (1 - exp(-a * 3.6)), thick: clamp(R / 78, 0.75, 1.5) * geo.fine, tail: f.hold ? (gone ? gone * 1.2 - 0.25 : -0.3) : ease(from - 0.5, end + 0.2, a) * 1.1 - 0.25, power: f.glow * (hot === f.it.p ? 1 : f.it.faint ?? 1) * fade * (1 + 2.2 * exp(-a * 5)) * (f.own || !f.hold ? 1 : dusk) * (beast && f.hold && !gone ? 0.9 : 1), fall: calm() ? 0 : drop * drop * 30 });
       gl.bindVertexArray(chip.vao); gl.drawElements(gl.TRIANGLES, chip.n, gl.UNSIGNED_INT, 0);
     }
     if (gold.n) {                                                       // the golden fountains: exactly one ribbon for each private contribution
-      const jets = ceil(gold.n / PER_JET);
+      const jets = jetsOf(gold.n);
       use(P.fountain, { view, time, ground: [jets === 1 ? w * 0.3 : 0, geo.sea - 3], spread: jets === 1 ? w * 0.4 : w, jets, high: geo.high * gold.power, glow: mix(0.35, 1, dusk), thick: clamp(geo.high / 120, 1.15, 1.7) * geo.fine });
       gl.bindVertexArray(fountainChip.vao); gl.drawElements(gl.TRIANGLES, gold.n * 12, gl.UNSIGNED_INT, 0);
     }
@@ -1400,20 +1535,21 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
   }
 
   /* ---- the stage ---- */
-  let bare = false;                                                     // on a small screen the names of a skill take the place of the lamps
   function paintSteps() {
-    bare = tight.matches && !!chosenLang;
-    art.shore = paintShore(geo.w, geo.h - geo.bank, geo.quay, geo.rows.map((y) => y - geo.bank), bare ? [] : geo.lamps.map((l) => ({ ...l, y: l.y - geo.bank })), geo.ledges.map((y) => y - geo.bank));
+    art.shore = paintShore(geo.w, geo.h - geo.bank, geo.quay, geo.rows.map((y) => y - geo.bank), geo.lamps.map((l) => ({ ...l, y: l.y - geo.bank })), geo.ledges.map((y) => y - geo.bank));
     if (gl) picture(T.shore, art.shore);
   }
   function layout() {                                                   // measure the page, then paint what belongs to these sizes
     setLampGrid(); measure();
-    art.city = paintCity(geo.w, geo.city);
-    if (gl) picture(T.city, art.city);
+    if (art.size !== geo.w + geo.city / 1000) {                         // the far bank stays the same when only the steps grow
+      art.size = geo.w + geo.city / 1000; art.city = paintCity(geo.w, geo.city);
+      if (gl) picture(T.city, art.city);
+    }
     paintSteps(); paintCord(); paintRope();
     const fresh = chosenLang ? skillPlaces(chosenLang) : show || chosenYear ? arrange(inYear(show ? show.year : chosenYear), show ? show.year : chosenYear) : arrange(all(), seed);
     if (current.length) for (const it of current) Object.assign(it, fresh.find((f) => f.p === it.p)); else { current = fresh; settled(); }
     marks();
+    if (card.isOpen) placeCard(current.find((it) => it.p === hot));
   }
   let tired = 2, dressed = false;                                       // a slow computer rests at once and shows the sharp still picture
   let stepping = false;                                                 // the loop already runs: a second wake would start a second loop
@@ -1506,27 +1642,42 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
   const box = $('#panel');
   const card = G.panel(box, { onclose: () => { heat(null); if (location.hash) history.replaceState(null, '', location.pathname + location.search); } });
   const closer = () => { const b = button({ className: 'close', ariaLabel: 'Close' }); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4L20 20M20 4L4 20"/></svg>'; b.onclick = () => card.close(); return b; };
-  const medal = (draw) => { const c = board(168, 168); c.fillStyle = '#120d3c'; c.fillRect(0, 0, 168, 168); draw(c); return G.el('div', { className: 'medal' }, c.canvas); };
+  const medal = (draw) => { const c = board(130, 130); c.fillStyle = '#120d3c'; c.fillRect(0, 0, 130, 130); draw(c); return G.el('div', { className: 'medal' }, c.canvas); };
   const away = (text, href) => G.el('a', { href, target: '_blank', rel: 'noopener' }, text);
+  /* The label stands on the side away from its firework and above the bottles. Where the two still touch, the firework makes room. */
+  function placeCard(it) {
+    box.classList.remove('left');
+    if (!tight.matches) { const area = rect($('#open')), lift = matchMedia('(min-width: 1280px)').matches ? 80 : 12; box.style.top = `${max(0, (area.h - lift - box.offsetHeight) / 2)}px`; } else box.style.top = '';
+    if (!it) return;
+    let q = rect(box);
+    if (phone.matches) { const room = q.y - 8; if (it.y + it.R > room && room - it.R * 1.9 > geo.sign.y + geo.sign.h) it.y = room - it.R * 0.95; return; }
+    if (it.x - (geo.w - q.x) > q.x - it.x) { box.classList.add('left'); q = rect(box); }
+    if (chosenLang || it.y + it.R < q.y || it.y - it.R > q.y + q.h) return;
+    const right = it.x > q.x + q.w / 2, edge = it.R + 12;
+    it.x = clamp(right ? max(it.x, q.x + q.w + edge) : min(it.x, q.x - edge), it.R * 0.7, geo.w - it.R * 0.7);
+  }
   function openProject(id, opener) {
     const p = G.byId[id];
     if (!p) return;
     if (show || beast || !current.some((it) => it.p === p)) home(0.5);
-    const facts = [['Language', p.lang === 'Other' ? 'Other files' : p.lang], ['Commits', G.num(p.n)], ['First', G.date(p.from)], ['Last', G.date(p.to)]];
-    box.replaceChildren(medal((c) => paintShell(c, shell(p), 84, 84, 66)), G.el('div', {}, G.el('h2', { id: 'panel-name' }, p.name), p.text && G.el('p', {}, p.text), G.el('dl', {}, ...facts.flatMap(([k, v]) => [G.el('dt', {}, k), G.el('dd', {}, v)])), G.el('div', { className: 'links' }, p.live && away(`Open ${p.name}`, p.live), away('Code on GitHub', p.repo))), closer());
+    const facts = [['Language', p.lang === 'Other' ? 'Other files' : p.lang], ['Commits', G.num(p.n)], ['First', G.date(p.from, 'short')], ['Last', G.date(p.to, 'short')]];
+    box.replaceChildren(medal((c) => paintShell(c, shell(p), 65, 65, 52)), G.el('div', {}, G.el('h2', { id: 'panel-name' }, p.name), p.text && G.el('p', {}, p.text), G.el('dl', {}, ...facts.flatMap(([k, v]) => [G.el('dt', {}, k), G.el('dd', {}, v)])), G.el('div', { className: 'links' }, p.live && away(`Open ${p.name}`, p.live), away('Code on GitHub', p.repo))), closer());
     card.open(opener);
     if (location.hash.slice(1) !== id) history.replaceState(null, '', `#${id}`);
     hot = p;
     const it = current.find((i) => i.p === p);
+    if (geo.w) placeCard(it);
     if (it && geo.w && !burn && !tasks.length) fire(it, { from: chosenLang ? { x: it.x, y: geo.bank + 10 } : lampAt(p) });
     label(null); wake(); if (calm()) stage.redraw();
   }
   $('#private').onclick = (e) => {
-    const jets = ceil(G.private / PER_JET);
-    box.replaceChildren(medal((c) => { c.translate(84, 150); c.scale(1.5, 1.5); c.drawImage(potArt(), -32, -94, 64, 100); }), G.el('div', {}, G.el('h2', { id: 'panel-name' }, 'Private work'),
-      G.el('p', {}, `${G.num(G.private)} of ${G.num(G.total)} pieces of work are private. Each one is a golden spark in the ${jets} fountains. You see how many, never what.`),
-      G.el('table', {}, G.el('tr', {}, ...['Year', 'All', 'Private'].map((t) => G.el('th', { scope: 'col' }, t))), ...G.years.map((y) => G.el('tr', {}, G.el('th', { scope: 'row' }, String(y)), G.el('td', {}, G.num(D.years[y])), G.el('td', {}, G.num(D.priv[y])))))), closer());
-    card.open(e.currentTarget);
+    if (show || beast || chosenYear || chosenLang) home(0.5);           // the text counts the fountains of all years
+    const jets = jetsOf(G.private);
+    box.replaceChildren(medal((c) => { c.translate(65, 116); c.scale(1.15, 1.15); c.drawImage(potArt(), -32, -94, 64, 100); }), G.el('div', {}, G.el('h2', { id: 'panel-name' }, 'Private work'),
+      G.el('p', {}, `${G.num(G.private)} of ${G.num(G.total)} pieces of work are private. Each one is a golden spark in the ${jets} fountains on the other shore. You see how many, never what.`),
+      G.el('table', { role: 'table' }, ...[['Year', 'All', 'Private'], ...G.years.map((y) => [y, G.num(D.years[y]), G.num(D.priv[y])])].map((row, y) => G.el('tr', { role: 'row' }, ...row.map((text, i) => G.el(y && i ? 'td' : 'th', { role: !y ? 'columnheader' : i ? 'cell' : 'rowheader' }, String(text))))))), closer());
+    card.open(e.currentTarget); placeCard();
+    if (phone.matches) { const above = geo.sea + 30 - rect(box).y - night.getBoundingClientRect().top; toSky(undefined, above, above); }      // the fountains stay in view above the label
     gold.power = 0.35; wake();
   };
   const fromAddress = () => { const id = decodeURIComponent(location.hash.slice(1)); if (G.byId[id]) openProject(id); };
@@ -1534,26 +1685,28 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
   /* ---- buttons ---- */
   $('#light').onclick = () => { lightFuse(0); };
   $('#play').onclick = playYears;
-  $('#demo').onclick = () => { card.close(false); oneCommit(); };
+  $('#demo').onclick = () => { card.close(false); toSky(oneCommit); };
   $('#sound').onclick = (e) => { sound.set(!sound.on); e.currentTarget.textContent = sound.on ? 'Sound is on' : 'Sound is off'; e.currentTarget.setAttribute('aria-pressed', String(sound.on)); };
   addEventListener('pointerup', () => sound.wake());
   let barks = 0;
   dog.onclick = () => {
     dog.replaceChildren(dogArt(true)); setTimeout(() => dog.replaceChildren(dogArt(false)), 3200);
-    sound.bark();
-    const lines = linesOf(bone), sh = make(`bone${barks++}`, 26, [[1, 0.86, 0.6], WHITE], bone, PINK, lines), q = rect(dog);
-    const f = fire({ p: null, x: clamp(geo.w * 0.72, 100, geo.w - 100), y: geo.sea * 0.42, R: min(geo.sea * 0.42, geo.w * 0.4) }, { from: { x: q.x + q.w - 60, y: tight.matches ? geo.bank + 16 : q.y }, hold: false, sh });
-    f.own = true; f.slow = true;
-    if (!calm()) { duskTo = 0.16; later(2.4, () => { duskTo = 1; }); }
-    say('The dog asked for this one.'); wake();
+    sound.bark(); toSky(boneRocket);
   };
+  function boneRocket() {
+    const lines = linesOf(bone), sh = make(`bone${barks++}`, 26, [[1, 0.86, 0.6], WHITE], bone, PINK, lines), q = rect(dog);
+    const f = fire({ p: null, x: geo.w * (phone.matches ? 0.5 : 0.72), y: geo.sea * 0.42, R: min(geo.sea * 0.42, geo.w * 0.4) }, { from: { x: q.x + q.w - 60, y: tight.matches ? geo.bank + 16 : q.y }, hold: false, sh });
+    f.own = true; f.slow = true;
+    if (!calm()) { duskTo = 0.16; later(3.4, () => { duskTo = 1; }); }
+    say('The dog asked for this one.'); wake();
+  }
   lampBox.addEventListener('keydown', (e) => {
     const i = lamps.indexOf(e.target), cols = +lampBox.style.getPropertyValue('--cols'), to = { ArrowRight: i + 1, ArrowLeft: i - 1, ArrowDown: i + cols, ArrowUp: i - cols, Home: 0, End: lamps.length - 1 }[e.key];
     if (i < 0 || !lamps[to]) return;
     e.preventDefault(); lamps[i].tabIndex = -1; lamps[to].tabIndex = 0; lamps[to].focus();
   });
   lamps.forEach((b, i) => {
-    const p = order[i], near = () => { heat(p); label(p, geo.lamps[i].x, geo.lamps[i].y - 58); }, off = () => { if (!card.isOpen) heat(null); label(null); };
+    const p = order[i], near = () => { heat(p); label(p, geo.lamps[i].x, geo.lamps[i].y - 58, 'Drag up to aim'); }, off = () => { if (!card.isOpen) heat(null); label(null); };
     b.onclick = () => openProject(p.id, b);
     b.onpointerenter = (e) => { if (e.pointerType === 'mouse') near(); };
     b.onfocus = () => { if (b.matches(':focus-visible')) near(); };
@@ -1571,7 +1724,11 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
     if (e.button || (!lamp && e.target.closest('button, a, #panel'))) return;
     const [x, y] = place(e);
     press = { id: e.pointerId, x, y, lamp, sky: y < geo.bank };
+    if (e.pointerType === 'touch' && onCord(x, y)) { const own = press; setTimeout(() => { if (press !== own || aim) return; own.held = true; label('Drag up to aim', x, geo.bank - 40); }, 260); }
   });
+  /* A finger that rests on the cord first holds the page, so it can pull a rocket up into the sky. */
+  for (const e of [$('#quay'), skills]) e.addEventListener('touchmove', (t) => { if (t.cancelable && press?.held) t.preventDefault(); }, { passive: false });
+  skills.addEventListener('scroll', () => wake(), { passive: true });
   night.addEventListener('pointermove', (e) => {
     const [x, y] = place(e), free = !e.target.closest('button, a, #panel') && y < geo.bank + geo.quay;
     Object.assign(hand, { x, y, still: 0, away: !free && !drawing && !aim });
@@ -1594,6 +1751,7 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
     if (!press || e.pointerId !== press.id) return;
     const { x, y } = press, was = press;
     press = null;
+    if (was.held) label(null);
     if (e.type === 'pointercancel') { drawing = null; aim = null; duskTo = 1; wake(); return; }
     if (drawing) { noClick(); finishDrawing(); wake(); return; }
     if (aim) { noClick(); const { from, p } = aim; aim = null; duskTo = 1; const [tx, ty] = place(e); if (ty < geo.sea) toss(tx, ty, from, p); wake(); return; }
@@ -1628,7 +1786,7 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
 
   /* ---- begin ---- */
   setSky(null); say(sentence()); setLampGrid();
-  if (gl) { chipUp(); sky.addEventListener('webglcontextrestored', () => { T.layers = null; chipUp(); geo.w = 0; layout(); layers(sky.width, sky.height); stage.redraw(); }); }
+  if (gl) { chipUp(); sky.addEventListener('webglcontextrestored', () => { T.layers = null; chipUp(); geo.w = art.size = 0; layout(); layers(sky.width, sky.height); stage.redraw(); }); }
   stage.start();
   addEventListener('hashchange', fromAddress);
   fromAddress();
