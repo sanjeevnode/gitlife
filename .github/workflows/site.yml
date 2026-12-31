@@ -7,7 +7,7 @@ on:
     branches: [main]
   schedule:
     # 7:53, 14:53 and 21:53 in India
-    - cron: '23 2,9,16 * * *'
+    - cron: '27 2,9,16 * * *'
   workflow_dispatch:
 
 permissions:
