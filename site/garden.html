@@ -63,7 +63,7 @@ canvas { display: block; }
 .skip:focus { top: var(--s-16); }
 
 /* ---------- The garden, first screen ---------- */
-.garden { position: relative; height: 100svh; min-height: 640px; overflow: clip; isolation: isolate; background: linear-gradient(var(--color-sky-deep), var(--color-sky) 72%, var(--color-soil) 72%, var(--color-soil-deep)); user-select: none; -webkit-user-select: none; }
+.garden { position: relative; height: 100svh; min-height: 640px; overflow: clip; isolation: isolate; background: linear-gradient(var(--color-sky) 72%, var(--color-soil) 72%); user-select: none; -webkit-user-select: none; }
 #scene { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: default; }
 #scene:focus-visible { outline-offset: -6px; }
 #scene.on-flower { cursor: pointer; } #scene.on-sun { cursor: ew-resize; } #scene.pulling { cursor: grabbing; }
@@ -96,13 +96,13 @@ canvas { display: block; }
 .sun { position: absolute; left: 0; top: -46px; width: 44px; height: 44px; margin-left: -22px; touch-action: none; cursor: ew-resize; border-radius: 50%; }
 .sun::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: radial-gradient(circle at 36% 30%, var(--color-milk), var(--color-sun) 58%); box-shadow: 0 0 0 2px var(--color-milk), 0 var(--s-4) var(--s-12) var(--color-shade); transition: transform .12s var(--ease-out); }
 .sun:hover::before, .sun:focus-visible::before { transform: scale(1.12); } .sun:active::before { transform: scale(1.22); }
-.sun output { position: absolute; left: 50%; bottom: calc(100% + var(--s-8)); transform: translateX(-50%); white-space: nowrap; font-size: var(--text-1); font-weight: 600; padding: var(--s-4) var(--s-8); border-radius: var(--radius); background: var(--color-milk); color: var(--color-ink); opacity: 0; }
-.sun.show output { opacity: 1; } .sun.right output { left: auto; right: 0; transform: none; }
+.sun output { position: absolute; left: 50%; bottom: calc(100% + var(--s-8)); transform: translateX(-50%); white-space: nowrap; font-size: var(--text-1); font-weight: 600; padding: var(--s-4) var(--s-8); border-radius: var(--radius); background: var(--color-milk); color: var(--color-ink); display: none; }
+.sun.show output { display: block; } .sun.right output { left: auto; right: 0; transform: none; }
 
 .shelf { display: flex; align-items: flex-end; gap: var(--s-32); margin-top: var(--s-32); }
 .packets { flex: 1; min-width: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 104px); justify-content: space-between; gap: var(--s-8); }
 .packet { position: relative; height: 128px; text-align: left; color: var(--color-ink); transition: transform .22s var(--ease-out); filter: drop-shadow(0 3px 5px var(--color-shade)); }
-.packet-paper { position: absolute; inset: 0; background: var(--tint); display: grid; grid-template-rows: 12px 1fr auto; -webkit-mask: linear-gradient(#000 0 0) 0 5px / 100% calc(100% - 5px) no-repeat, conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 0 0 / 8px 5.5px repeat-x; mask: linear-gradient(#000 0 0) 0 5px / 100% calc(100% - 5px) no-repeat, conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 0 0 / 8px 5.5px repeat-x; }
+.packet-paper { position: absolute; inset: 0; background: var(--tint); display: grid; grid-template-rows: 12px 1fr auto; -webkit-mask: linear-gradient(var(--color-ink) 0 0) 0 5px / 100% calc(100% - 5px) no-repeat, conic-gradient(from 135deg at top, transparent, var(--color-ink) 1deg 89deg, transparent 90deg) 0 0 / 8px 5.5px repeat-x; mask: linear-gradient(var(--color-ink) 0 0) 0 5px / 100% calc(100% - 5px) no-repeat, conic-gradient(from 135deg at top, transparent, var(--color-ink) 1deg 89deg, transparent 90deg) 0 0 / 8px 5.5px repeat-x; }
 .packet-pic { grid-row: 2; margin: 0 var(--s-4); background: var(--color-sky); overflow: hidden; display: grid; place-items: center; min-height: 0; }
 .packet-pic canvas { width: 76px; height: 76px; margin: -4px; }
 .packet-text { grid-row: 3; padding: var(--s-4) var(--s-8) var(--s-8); font-size: var(--text-1); line-height: 1.25; }
@@ -120,7 +120,7 @@ canvas { display: block; }
 
 /* the back of a packet: the proof for one skill */
 .proof { position: absolute; z-index: 4; left: var(--edge); top: var(--s-32); width: 632px; max-height: calc(100% - 320px); display: flex; flex-direction: column; background: var(--tint); color: var(--color-ink); padding: var(--s-16) var(--s-24) var(--s-16); box-shadow: 0 var(--s-8) var(--s-32) var(--color-shade); }
-.proof::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 6px; background: conic-gradient(from 135deg at top, #0000, var(--tint) 1deg 89deg, #0000 90deg) 0 0 / 8px 6px repeat-x; }
+.proof::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 6px; background: conic-gradient(from 135deg at top, transparent, var(--tint) 1deg 89deg, transparent 90deg) 0 0 / 8px 6px repeat-x; }
 .proof header { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--s-16); }
 .proof h2 { font-size: var(--text-4); }
 .proof header p { font-size: var(--text-2); }
@@ -148,6 +148,7 @@ canvas { display: block; }
 .button { min-height: 44px; display: inline-flex; align-items: center; padding: 0 var(--s-16); border-radius: var(--radius); border: 2px solid var(--color-ink); font-weight: 600; font-size: var(--text-1); text-decoration: none; }
 .button.main { background: var(--color-ink); color: var(--color-milk); }
 .button:hover { text-decoration: underline 2px; } .button:active { transform: translateY(1px); }
+.reading .intro, .reading .proof { visibility: hidden; }   /* on small screens the plate takes their place */
 .thread { position: absolute; z-index: 4; left: 0; top: 0; height: 2px; background: var(--color-milk); transform-origin: 0 50%; pointer-events: none; }
 
 /* ---------- Below the garden ---------- */
@@ -180,7 +181,7 @@ canvas { display: block; }
 .few .family:first-child { margin-right: var(--s-16); }
 .few .family ul { grid-template-columns: minmax(0, 1fr); margin-top: var(--s-16); row-gap: var(--s-8); }
 
-footer { background: var(--color-sky-deep); padding: var(--s-48) var(--edge); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s-16) var(--s-48); }
+footer { background: var(--color-sky-deep); color: var(--color-milk); padding: var(--s-48) var(--edge); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s-16) var(--s-48); }
 footer ul { display: flex; flex-wrap: wrap; gap: var(--s-8) var(--s-32); }
 footer a { min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; }
 
@@ -193,7 +194,7 @@ footer a { min-height: 44px; display: inline-flex; align-items: center; font-wei
   .few { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: var(--s-48); } .few .family:first-child { margin-right: 0; }
 }
 @media (max-width: 1199px) {
-  .year.widest em { display: none; }
+  .year.widest em { display: none; } .year { column-gap: var(--s-8); }
   .packets { grid-auto-columns: 96px; justify-content: start; gap: var(--s-8); overflow-x: auto; overscroll-behavior-x: contain; padding: var(--s-16) var(--edge) var(--s-4); margin: calc(-1 * var(--s-16)) calc(-1 * var(--edge)) calc(-1 * var(--s-4)); scrollbar-width: none; scroll-padding: var(--edge); }
   .packets::-webkit-scrollbar { display: none; }
   .shelf { flex-direction: column; align-items: stretch; gap: var(--s-12); }
@@ -210,7 +211,9 @@ footer a { min-height: 44px; display: inline-flex; align-items: center; font-wei
   .shelf { margin-top: var(--s-16); }
   .packet { height: 112px; }
   .proof { left: var(--s-16); right: var(--s-16); width: auto; top: var(--s-16); padding: var(--s-12) var(--s-16); }
-  .proof ul { grid-template-columns: none; grid-template-rows: repeat(3, 44px); grid-auto-flow: column; grid-auto-columns: 132px; overflow-x: auto; overflow-y: hidden; }
+  .proof ul { grid-template-columns: none; grid-template-rows: repeat(3, 44px); grid-auto-flow: column; grid-auto-columns: 224px; overflow-x: auto; overflow-y: hidden; }
+  .proof ul.short { grid-auto-columns: minmax(0, 1fr); }
+  .years { margin-right: var(--s-8); }
   .plate { width: auto; left: var(--s-16) !important; right: var(--s-16); top: var(--s-16) !important; }
   .plate canvas { height: 160px; }
   .thread { display: none; }
@@ -779,6 +782,8 @@ const view = { W: 0, H: 0, band: 0, S: 60, GW: 28, vw: 28, yb: -3, pan: 0, panTo
 let beds = [], knots = [], rail = [], railEnd = 0, laid = '';
 const groundAt = (x, z) => (.16 * Math.sin(x * .42 + 1) + .1 * Math.sin(x * 1.1 + z * .5)) * ease((2.4 - z) / 3.9);
 
+// The text block in the upper left corner: the title, or the open packet. Labels keep clear of it.
+function measureBlock() { const b = picked === null ? $('intro') : $('proof'); view.block = [b.offsetLeft + b.offsetWidth, b.offsetTop + b.offsetHeight]; }
 function layout() {
   const v = view, box = garden.getBoundingClientRect(); v.W = garden.clientWidth; v.H = garden.clientHeight; if (!v.W) return;
   const soil = $('soil').getBoundingClientRect(), intro = $('intro').getBoundingClientRect(), years = $('years').getBoundingClientRect();
@@ -786,7 +791,7 @@ function layout() {
   const region = v.H - v.band, introB = intro.bottom - box.top + 16;
   v.S = v.wide ? region / 10 : Math.max(30, (region - introB + 32) / 9.4);
   v.vw = v.W / v.S; v.GW = v.wide ? v.vw : Math.max(24, v.vw); v.yb = -v.band / v.S;
-  const key = [v.W, v.H, v.band, introB, intro.right, years.left, years.right].map(Math.round).join(); if (key === laid) return; laid = key;
+  measureBlock(); const key = [v.W, v.H, v.band, introB, intro.right, years.left, years.right].map(Math.round).join(); if (key === laid) return; laid = key;
   // A year gets more ground when more grows in it, but always enough for its label. On phones the ground is wider than the screen, so the year buttons share the row evenly.
   let x = v.wide ? (years.left - box.left) / v.S : .9; const total = v.wide ? years.width / v.S : v.GW - 1.8, least = Math.min(v.wide ? 104 / v.S : 2, total / YEARS.length);
   const crowd = YEARS.map((y) => Math.pow(plants.filter((p) => yearOf(p.day) === y).length, .75)), spare = total - least * YEARS.length, all = crowd.reduce((a, b) => a + b, 0) || 1;
@@ -838,6 +843,8 @@ function layout() {
     const dz = a.z - b.z, need = .55 * Math.max(a.r, b.r) + .25; if (Math.abs(dz) >= need) continue;
     const push = (need - Math.abs(dz)) * .3 * (dz === 0 ? 1 : Math.sign(dz)); a.z = clamp(a.z + push, -8, 2.4); b.z = clamp(b.z - push, -8, 2.4);
   }
+  // Near flowers look further out than they stand: keep them inside the picture at both ends.
+  for (const h of heads) { const room = (v.vw / 2 - h.r * 1.08) * (1 - h.z / v.dist); h.hx = clamp(h.hx, v.vw / 2 - room, v.GW - v.vw / 2 + room); }
   for (const h of heads) {
     const p = h.plant; h.bx = p.x; h.bz = p.z; h.lean = clamp((h.hx - p.x) * .35, -.6, .6);
     const k = Math.sin(h.i * 12.9898) * 43758.5453, q = k - Math.floor(k), k2 = Math.sin(h.i * 78.233) * 12543.123, q2 = k2 - Math.floor(k2);
@@ -871,7 +878,7 @@ function stop() { if (player.on) { player.on = false; playIcon(); $('sun').class
 function playIcon() { $('play-icon').setAttribute('d', player.on ? 'M3 2h4v12H3zM9 2h4v12H9z' : 'M4 2l10 6-10 6z'); $('play').setAttribute('aria-label', player.on ? 'Pause' : 'Play the years'); }
 
 /* ---------- Drawing ---------- */
-let gl = null, prog, depthProg, skyProg, U = {}, UD = {}, US = {}, vao = {}, buf = {}, headTex, shadowTex, noiseTex, shadowFbo, small = null, growData, growDirty = true;
+let gl = null, prog, depthProg, skyProg, U = {}, UD = {}, US = {}, vao = {}, headTex, shadowTex, noiseTex, shadowFbo, small = null, growData, growDirty = true;
 const SHADOW = [2048, 1024], table = new Float32Array(heads.length * 24);
 const lin = (hex) => [1, 3, 5].map((i) => Math.pow(parseInt(hex.slice(i, i + 2), 16) / 255, 2.2));
 const COLOR = { sky: lin('#1440e0'), soil: lin('#7d1046'), hill: lin('#c21d6a'), sunA: lin('#ffb27a'), sunB: lin('#ff4a1c') };
@@ -947,7 +954,7 @@ function drawMesh(name, u, from = 0, count = vao[name].n) {
   gl.drawElementsInstanced(gl.TRIANGLES, m.count, gl.UNSIGNED_SHORT, 0, count);
   if (from) for (let i = 0; i < 3; i++) gl.vertexAttribPointer(1 + i, 4, gl.FLOAT, false, 48, i * 16);
 }
-let clock = 0, frameNo = 0, lightDir = norm([.5, .7, .6]), lightVP = null;
+let clock = 0, frameNo = 0, lightVP = null;
 const PARTS = ['petal', 'sepal', 'scale', 'dome', 'leaf', 'stem'];
 
 function upload() {
@@ -959,7 +966,7 @@ function drawScene(sharp) {   // sharp = one still picture at full quality
   const v = view, w = canvas.width, h = canvas.height, l = v.pan, r = l + v.vw, t = v.yb + v.H / v.S;
   upload();
   if (growDirty) { petals.forEach((q, i) => { growData[i] = q.g; }); gl.bindBuffer(gl.ARRAY_BUFFER, vao.petal.gb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, growData); growDirty = false; }
-  const f = (sunX - l) / v.vw; lightDir = norm([mix(-.72, .55, f), .74, .62]);
+  const f = (sunX - l) / v.vw, lightDir = norm([mix(-.72, .55, f), .74, .62]);
   const lite = quality.level > 1 && !sharp, k = lite ? 'Lite' : '';
   if (!lightVP || calm() || sharp || frameNo % [2, 3, 6, 12][quality.level] === 0) {
     lightVP = sunCamera(lightDir, [(l + r) / 2, 4.4, -2], v.vw / 2 + 2.5, 8.2, 26);
@@ -1083,11 +1090,11 @@ function pluck(h, hold) {
 /* ---------- The loop ----------
    It runs only while something moves and the garden is on screen. Slow frames lower the quality within half a second;
    when everything rests, one sharp picture is drawn and the loop stops. */
-const quality = { level: matchMedia('(pointer: coarse)').matches ? 1 : 0, steps: [1, .75, .55, .36], sum: 0, n: 0, skip: 3, good: false };
+const quality = { level: 0, steps: [1, .75, .55, .36], sum: 0, n: 0, skip: 3, good: false };
 let visible = true, raf = 0, last = 0, lastAct = 0, moving = true, sharpTimer = 0;
 const resting = () => quality.level === 3 || performance.now() - lastAct > 20000;   // no more wind of its own
 function resizeCanvas(full) {
-  const most = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(2.6e6 / (view.W * view.H))), d = (full ? Math.min(most, quality.level === 3 ? 1 : 2) : most * quality.steps[quality.level]), w = Math.round(view.W * d), h = Math.round(view.H * d);
+  const most = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(2.6e6 / (view.W * view.H))), least = Math.min(most, Math.sqrt(1.6e5 / (view.W * view.H))), d = full ? (quality.level === 3 ? Math.min(most, 1) : most) : Math.max(least, most * quality.steps[quality.level]), w = Math.round(view.W * d), h = Math.round(view.H * d);
   if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
 }
 function wake() {
@@ -1157,12 +1164,15 @@ canvas.addEventListener('pointermove', (e) => {
   } else { const h = hit(x, y); setHover(h); canvas.classList.toggle('on-flower', !!h); canvas.classList.toggle('on-sun', !h && onSun(x, y)); }
   if (!calm()) wake();
 });
+let tapped = null;
 function release(e) {
   const d = ptr.down; ptr.down = null; if (!d) return; canvas.classList.remove('pulling'); if (d.held) d.held.held = false;
   if (d.sun) $('sun').classList.remove('show');
-  if (e.type === 'pointerup' && d.moved <= 8 && !d.sun) { if (d.h) openPlate(d.h.plant, canvas); else if (!$('plate').hidden) closePlate(); }
+  tapped = e.type === 'pointerup' && d.moved <= 8 && !d.sun ? d : null;
   if (d.touch) { ptr.x = ptr.y = -999; setHover(null); }
 }
+// Opening waits for the click itself: a plate that opens under a finger too early would receive the tap.
+canvas.addEventListener('click', () => { const d = tapped; tapped = null; if (d?.h) openPlate(d.h.plant, canvas); else if (d) closePlate(); });
 canvas.addEventListener('pointerup', release); canvas.addEventListener('pointercancel', release);
 canvas.addEventListener('pointerleave', () => { if (!ptr.down) { ptr.x = ptr.y = -999; setHover(null); } });
 
@@ -1173,7 +1183,12 @@ function showTag() {
   tagBox = null; const p = h.plant; tag.replaceChildren(Object.assign(document.createElement('b'), { textContent: demo ? 'Demo: one new commit' : p.bud ? 'Private work' : nameOf(p.p) }), demo ? demo.text : p.bud ? `${plural(p.n, 'contribution')} in ${p.year}` : `${plural(p.p.n, 'commit')}, ${p.p.lang === 'Other' ? 'no main language' : p.p.lang}`);
 }
 function follow() {      // keeps the label and the ring on their flower
-  const h = demo ? demo.head : hover ?? reader; if (h && !tag.hidden) { tagBox ??= [tag.offsetWidth, tag.offsetHeight]; const [w, th] = tagBox, y = h.py - h.pr - 12 - th; tag.style.transform = `translate(${clamp(h.px - w / 2, 16, view.W - w - 16)}px, ${y < 16 ? Math.min(h.py + h.pr + 12, view.H - view.band - th - 32) : y}px)`; }
+  const h = demo ? demo.head : hover ?? reader;
+  if (h && !tag.hidden) {
+    tagBox ??= [tag.offsetWidth, tag.offsetHeight];
+    const [w, tall] = tagBox, x = clamp(h.px - w / 2, 16, view.W - w - 16), above = h.py - h.pr - 12 - tall, top = x < view.block[0] + 8 ? view.block[1] + 8 : 16;
+    tag.style.transform = `translate(${x}px, ${above > top ? above : Math.min(h.py + h.pr + 12, view.H - view.band - tall - 32)}px)`;
+  }
   if (reader && !ring.hidden) { const r = Math.max(reader.pr + 6, 24); ring.style.width = ring.style.height = r * 2 + 'px'; ring.style.transform = `translate(${reader.px - r}px, ${reader.py - r}px)`; }
   if (focus) drawThread();
 }
@@ -1214,14 +1229,14 @@ function openPlate(plant, from) {
     const y = clamp(best.py - h / 2, 24, view.H - view.band - h - 32), clear = block.offsetLeft + block.offsetWidth + 24;
     if (y < block.offsetTop + block.offsetHeight + 16 && x < clear && clear + w < view.W - 8) x = clear; plate.style.left = clamp(x, edge, view.W - w - edge) + 'px'; plate.style.top = y + 'px';
   }
-  if (!view.wide) $('intro').style.visibility = 'hidden';
+  garden.classList.toggle('reading', !view.wide);
   focus.head = best; focus.box = [plate.offsetLeft, plate.offsetTop, plate.offsetWidth, plate.offsetHeight]; $('thread').hidden = !wide; showTag(); $('plate-close').focus({ preventScroll: true }); wake();
 }
 function drawThread() {
   const h = focus.head, [l, top, w, tall] = focus.box, r = l + w, x = h.px < l ? l : r, y = clamp(h.py, top + 24, top + tall - 24), a = Math.atan2(h.py - y, h.px - x), d = Math.hypot(h.px - x, h.py - y) - h.pr * .8;
   $('thread').style.transform = `translate(${x}px, ${y}px) rotate(${a}rad)`; $('thread').style.width = Math.max(0, h.px > l && h.px < r ? 0 : d) + 'px';
 }
-function closePlate() { if ($('plate').hidden) return; $('plate').hidden = $('thread').hidden = true; focus = null; if (picked === null) $('intro').style.visibility = ''; const to = opener?.isConnected && opener.checkVisibility() ? opener : canvas; opener = null; to.focus({ preventScroll: true }); showTag(); wake(); }
+function closePlate() { if ($('plate').hidden) return; $('plate').hidden = $('thread').hidden = true; focus = null; garden.classList.remove('reading'); const to = opener?.isConnected && opener.checkVisibility() ? opener : canvas; opener = null; to.focus({ preventScroll: true }); showTag(); wake(); }
 $('plate-close').addEventListener('click', closePlate);
 document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (!$('plate').hidden) closePlate(); else if (picked !== null) pick(null, true); });
 
@@ -1247,7 +1262,7 @@ function pick(id, byHand) {
   if (id === null) { if (byHand && !$('packets').contains(document.activeElement)) old?.focus({ preventScroll: true }); }
   else { fillProof(); duckUnder(); $('proof').style.setProperty('--tint', looks[id].tint); $('proof-list').scrollTop = $('proof-list').scrollLeft = 0;
     if (!view.wide) { const mine = heads.filter((h) => h.on && h.fam === id); if (mine.length) { let at = 0, most = -1; for (const h of mine) { const c = mine.filter((q) => Math.abs(q.hx - h.hx) < view.vw * .42).length; if (c > most) { most = c; at = h.hx; } } view.panTo = clamp(at - view.vw / 2, 0, view.GW - view.vw); } } }
-  updatePackets(); wake();
+  measureBlock(); updatePackets(); wake();
 }
 function duckUnder() {   // chosen flowers that stand behind the open packet bow until they show below it
   const b = $('proof'), right = (b.offsetLeft + b.offsetWidth + 8) / view.S, top = (view.H - b.offsetTop - b.offsetHeight - 16) / view.S + view.yb;
@@ -1263,7 +1278,7 @@ function fillProof() {
     title($('proof-name'), g.lang); $('proof-sum').textContent = list.length ? `${plural(list.length, 'project')}, ${plural(n, 'commit')}` : `No flower yet in ${monthText(day)}`;
     items = list.sort((a, b) => b.p.n - a.p.n).map((p) => [nameOf(p.p), p.p.n, p]);
   }
-  const key = picked + ':' + items.length; if ($('proof-list').dataset.key === key) return; $('proof-list').dataset.key = key;
+  const key = picked + ':' + items.length; if ($('proof-list').dataset.key === key) return; $('proof-list').dataset.key = key; $('proof-list').classList.toggle('short', picked === GOLD || items.length < 4);
   $('proof-list').replaceChildren(...items.map(([name, n, plant]) => { const li = document.createElement('li'), b = document.createElement('button'), s = document.createElement('span'), i = document.createElement('i'); b.type = 'button'; breakable(s, name); i.textContent = n; b.append(s, i); b.setAttribute('aria-label', picked === GOLD ? `${name}: ${n} private` : `${name}, ${plural(n, 'commit')}`);
     b.addEventListener('click', () => openPlate(plant, b)); b.addEventListener('pointerenter', () => setHover(plant.heads[0])); b.addEventListener('pointerleave', () => setHover(null)); li.append(b); return li; }));
 }
@@ -1328,11 +1343,18 @@ if (ok && !calm()) setSun(xOfDay(START));
 for (const h of heads) h.g = h.on ? 1 : 0;
 petals.forEach((q) => { q.g = q.want; });
 if (ok) {
-  settle(.016); paint(calm());
+  settle(.016); if (!calm()) quality.level = 3; paint(calm());   // the first picture is light, so that a slow computer is not blocked while the page opens
   const bestOf = (id) => heads.filter((h) => h.fam === id).sort((a, b) => b.n - a.n)[0];
   const jobs = packets.map(({ id, b }) => () => portrait(bestOf(id), b.querySelector('canvas'))); let begun = false;
   const work = () => { if (busy()) return setTimeout(work, 20); const job = jobs.shift(); if (job) job(); if (jobs.length) setTimeout(work, 12); else if (!begun) { begun = true; if (!calm() && day === START && picked === null && !focus) play(sunX, 2600); else wake(); } };
-  setTimeout(work, 30);
+  // The second light picture is timed and decides how fine the drawing starts.
+  let from = 0;
+  const probe = () => {
+    if (busy()) return setTimeout(probe, 3);
+    if (!from) { from = performance.now(); paint(); return setTimeout(probe, 3); }
+    const ms = performance.now() - from, touch = matchMedia('(pointer: coarse)').matches ? 1 : 0; quality.level = ms < 16 ? touch : ms < 32 ? 1 : ms < 64 ? 2 : 3; if (quality.level < 3 && !raf) paint(); work();
+  };
+  if (calm()) setTimeout(work, 30); else setTimeout(probe, 3);
   // pictures further down are drawn when they come near
   const near = new IntersectionObserver((list) => list.forEach((e) => { if (!e.isIntersecting) return; near.unobserve(e.target); const c = e.target; jobs.push(() => { portrait(bestOf(+(c.dataset.family ?? GOLD)), c, c.id === 'gold-pic'); if (!raf) wake(); }); if (jobs.length === 1 && begun) setTimeout(work, 12); }), { rootMargin: '500px' });
   document.querySelectorAll('.family canvas, #gold-pic').forEach((c) => near.observe(c));

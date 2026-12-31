@@ -102,14 +102,18 @@
   @media (max-width: 1099px) {
     :root { --margin: 24px; --gap: 24px; --left: 100%; }
     .shelf { margin-inline: calc(var(--margin) * -1); }
-    .shelf-row, .shelf.cut .shelf-row { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 92px; overflow-x: auto; overflow-y: clip; overscroll-behavior-x: contain; scrollbar-width: none; padding: var(--s3) var(--margin) 0; }
-    .shelf-row::before { inset: 64px auto 0 0; width: max(100%, calc(var(--n) * 92px + 2 * var(--margin))); border-radius: 0; box-shadow: none; }
+    /* the row scrolls sideways, the board behind it stays */
+    .shelf-row, .shelf.cut .shelf-row { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(92px, max-content); overflow-x: auto; overflow-y: clip; overscroll-behavior-x: contain; scrollbar-width: none; padding: var(--s3) var(--margin) 0;
+      background: linear-gradient(var(--plum-line), var(--plum-key) 5px, var(--plum) 12px, var(--plum)) 0 64px / 100% calc(100% - 64px) no-repeat; }
+    .shelf-row::before { display: none; }
+    .shelf.cut .shelf-name { max-width: none; }
+    .shelf.cut li { min-width: auto; }
     .shelf-row::-webkit-scrollbar { display: none; }
   }
   @media (max-width: 599px), (max-width: 1099px) and (max-height: 500px) { :root { --margin: 16px; --t4: 26px; --t5: 48px; } .foot p { margin-left: 0; } }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
   .play { position: relative; height: 100svh; min-height: 700px; overflow: clip; display: grid; padding: var(--s5) var(--margin) 0; column-gap: var(--gap);
-    grid-template: "intro shelf" auto "room room" minmax(0, 1fr) "bay years" 96px / var(--left) minmax(0, 1fr);
+    grid-template: "intro shelf" auto "acts ." auto "room room" minmax(0, 1fr) "bay years" 96px / var(--left) minmax(0, 1fr);
     background: radial-gradient(120% 90% at 30% 0%, #b9f04a 0%, var(--ground) 46%, var(--ground-deep) 100%); }
   .play > * { position: relative; z-index: 2; }
   .stage { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
@@ -119,7 +123,7 @@
   .intro h1 { margin-top: var(--s4); }
   .intro .sum { margin-top: var(--s1); }
   .intro .how { margin-top: var(--s4); font-weight: 700; }
-  .intro .button { margin-top: var(--s5); }
+  .acts { grid-area: acts; justify-self: start; margin-top: var(--s5); }
   .play .shelf { grid-area: shelf; align-self: start; }
   .bay { grid-area: bay; display: grid; place-items: center; color: var(--white); pointer-events: none; }
   .blocks { grid-area: years; display: grid; grid-template-columns: repeat(var(--years), minmax(0, 1fr)); gap: var(--s3); color: var(--white); pointer-events: none; }
@@ -147,7 +151,7 @@
   .line:hover .picture { transform: rotate(-12deg) scale(1.12); }
 
   @media (max-width: 1099px) {
-    .play { padding: var(--s3) var(--margin) 0; grid-template: "intro" auto "shelf" auto "room" minmax(0, 1fr) "years" 88px / minmax(0, 1fr); }
+    .play { padding: var(--s3) var(--margin) 0; grid-template: "intro" auto "acts" auto "shelf" auto "room" minmax(0, 1fr) "years" 88px / minmax(0, 1fr); }
     .play .shelf { margin-top: var(--s4); }
     .bay { display: none; }
     .blocks { gap: var(--s2); }
@@ -156,14 +160,16 @@
     .track { min-height: 64px; }
   }
   @media (max-width: 599px), (max-width: 1099px) and (max-height: 500px) {
-    .play { padding-top: 0; min-height: 720px; grid-template: "intro" auto "room" minmax(0, 1fr) "years" 64px "shelf" auto / minmax(0, 1fr); }
-    .play .shelf { background: var(--ground); margin-top: 0; padding-bottom: var(--s4); }
-    .intro h1 { margin-top: 0; } .intro .how { margin-top: var(--s2); } .intro .button { margin-top: var(--s3); }
+    .play { padding-top: 0; min-height: 720px; grid-template: "intro" auto "room" minmax(0, 1fr) "years" 64px "shelf" auto "acts" auto / minmax(0, 1fr); }
+    .play .shelf { background: var(--ground); margin-top: 0; }
+    .play::after { content: ""; grid-area: acts; margin-inline: calc(var(--margin) * -1); background: var(--ground); z-index: 1; }
+    .play .acts { justify-self: stretch; margin: var(--s3) 0 var(--s4); }
+    .intro h1 { margin-top: 0; } .intro .how { margin-top: var(--s2); }
     .menu { gap: 0 var(--s4); justify-content: space-between; }
     .blocks { gap: var(--s1); } .blocks b { font-size: var(--t2); }
   }
   /* a phone on its side */
-  @media (max-width: 1099px) and (max-height: 500px) { .play { height: auto; min-height: 0; grid-template-rows: auto 330px 64px auto; } }
+  @media (max-width: 1099px) and (max-height: 500px) { .play { height: auto; min-height: 0; grid-template-rows: auto 330px 64px auto auto; } }
 </style>
 </head>
 <body>
@@ -177,8 +183,8 @@
     <h1 id="lang"></h1>
     <p class="sum" id="sum"></p>
     <p class="how" id="how">Throw the ball at the stacks. Click a toy to open it.</p>
-    <button class="button" type="button" id="again">Stack them again</button>
   </div>
+  <button class="button acts" type="button" id="again">Stack them again</button>
   <section class="shelf" id="shelf" aria-label="Choose a language"></section>
   <p class="bay" id="bay" aria-hidden="true">Throw this ball</p>
   <ol class="blocks num" id="blocks"></ol>
@@ -756,7 +762,7 @@ function picture(toy, px, { D = 0.62, a = -0.12, ground = '--ground', named = fa
   if (!P.ok) return out;
   P.size(px, px, dpr); P.dpr = dpr;
   P.ground = rgb(cssVar(ground)); P.shadowColor = rgb(cssVar('--shade'));
-  const t = { ...toy, named, rgb: null, x: px / 2, y: px / 2, a, size: px * Math.min(D, 0.46 / (shapeOf(toy.shape).reach * shapeOf(toy.shape).unit)) };
+  const t = { ...toy, named, rgb: null, x: px / 2, y: px / 2, a, size: px * Math.min(D, 0.41 / (shapeOf(toy.shape).reach * shapeOf(toy.shape).unit)) };
   P.begin();
   if (shadow) { P.shadow(t, px * 0.05, px * 0.09, px * 0.1, 0.42); }
   P.toy(t);
@@ -770,7 +776,7 @@ const M = window.Matter;               // undefined when the library could not l
 class Stage {
   // hooks: { draw(painter, stage), tap(toy), tip(toy) -> text, tick(stage) }
   constructor(canvas, hooks) {
-    Object.assign(this, { canvas, hooks, toys: [], walls: [], drag: null, over: null, focus: null, w: 1, h: 1, light: [0, 0], wantLight: [0, 0], queue: [], time: 0, ms: 0, visible: true, still: REDUCED || !M });
+    Object.assign(this, { canvas, hooks, toys: [], walls: [], drag: null, over: null, focus: null, w: 1, h: 1, light: [0, 0], wantLight: [0, 0], queue: [], time: 0, ms: 0, visible: true, fast: 0, still: REDUCED || !M });
     this.painter = new Painter(canvas);
     if (M) {
       this.engine = M.Engine.create({ enableSleeping: true, positionIterations: 10, velocityIterations: 8 });
@@ -787,7 +793,7 @@ class Stage {
   resize() {
     const b = this.canvas.parentElement.getBoundingClientRect();
     this.w = Math.round(b.width); this.h = Math.round(b.height);
-    this.dpr = Math.min(devicePixelRatio || 1, 1.5); this.quality ??= TOUCH ? 0.7 : 1;
+    this.dpr = Math.min(devicePixelRatio || 1, 1.5); this.quality ??= 0.6;
     if (this.painter.ok) { this.painter.dpr = this.dpr; this.painter.size(this.w, this.h, this.dpr); }
   }
   /* walls: { x, y, w, h } from the top left. Toys rest on them. */
@@ -906,9 +912,11 @@ class Stage {
     if (!this.visible || document.hidden) return;
     const t0 = performance.now(), tick = 1000 / 60;
     // On a slow graphics card, draw with fewer pixels while things move. The resting picture is always sharp.
+    // It starts low and goes up only when an action has ended and all of it was fast.
     const real = this.last ? now - this.last : 0;
     this.slow = real > 30 ? (this.slow || 0) + real : Math.max(0, (this.slow || 0) - real * 2);
-    if (this.slow > 130 && this.quality > 0.34) { this.quality = Math.max(0.33, this.quality * (real > 70 ? 0.55 : 0.75)); this.slow = 0; }
+    if (this.slow > 130 && this.quality > 0.34) { this.quality = Math.max(0.33, this.quality * (real > 70 ? 0.55 : 0.75)); this.slow = 0; this.fast = -1; }
+    else if (real && this.fast >= 0) this.fast++;
     this.lag = Math.min((this.lag || 0) + (this.last ? now - this.last : tick), 140); this.last = now;
     let steps = 0;
     while (this.lag >= tick - 0.5 && steps < 8) { if (!this.still || this.toys.some((t) => t.move)) this.step(tick); this.lag -= tick; steps++; }
@@ -920,6 +928,7 @@ class Stage {
     if (this.painter.ok) { this.painter.size(this.w, this.h, this.dpr * (moving ? this.quality : 1)); this.painter.light = this.light; if (this.hooks.draw(this.painter, this)) moving = true; }
     this.placeTip();
     this.ms = this.ms * 0.95 + (performance.now() - t0) * 0.05;
+    if (!moving) { if (this.fast > 40 && this.quality < 1) this.quality = Math.min(1, this.quality * 1.35); this.fast = 0; }
     if (moving) this.raf = requestAnimationFrame((t) => this.frame(t));
   }
   /* Drawing order: wall shadows, the bars, then every toy with its own near shadow. */
@@ -928,14 +937,14 @@ class Stage {
     const list = [...this.toys].sort((a, b) => (a === this.drag?.toy || a.move ? 1 : 0) - (b === this.drag?.toy || b.move ? 1 : 0));
     const D = (t) => t.look * (1 + (t.pulse ? 0.3 * t.pulse * Math.abs(Math.sin(this.time * 0.012)) : 0));
     // The reflections in the steel are a small picture. On a slow computer it is made again only now and then.
-    const lean = this.quality < 0.7; this.shots = (this.shots || 0) + 1;
+    const lean = this.quality < 0.5 && P.scale < this.dpr; this.shots = (this.shots || 0) + 1;
     if (list.some((t) => t.kind === 'steel') && (!lean || !P.sceneTex || this.shots % 6 === 0)) P.mirror(() => { back?.(P, true); for (const t of list) if (t.kind !== 'steel') { const plain = t.plain; t.plain = true; P.toy(t, t.x, t.y, D(t)); t.plain = plain; } });
     else P.begin();
     for (const t of list) P.shadow(t, 10 + t.look * 0.03, 16 + t.look * 0.05, 14 + t.look * 0.12, 0.34, t.x, t.y, D(t));
     back?.(P);
     for (const t of list) {
       if (t === this.focus) P.outline(t, 5, cssVar('--ink'));
-      P.shadow(t, 2 + t.look * 0.012, 4 + t.look * 0.03, 5 + t.look * 0.05, 0.42, t.x, t.y, D(t));
+      if (!lean) P.shadow(t, 2 + t.look * 0.012, 4 + t.look * 0.03, 5 + t.look * 0.05, 0.42, t.x, t.y, D(t));
       P.toy(t, t.x, t.y, D(t));
     }
     front?.(P);
@@ -1111,7 +1120,7 @@ function write() {
   const from = monthYear(first.from), to = monthYear(last.to);
   $('#sum').textContent = `${plural(projects.length, 'project')}, ${plural(L.commits, 'commit')}, ${from === to ? from : `${from} to ${to}`}.`;
   markShelf($('#shelf'), L.slug);
-  blocksRoot.replaceChildren(...YEARS.map((y) => { const n = projects.filter((p) => +p.from.slice(0, 4) === y).length; return el('li', {}, el('b', {}, String(y)), el('span', {}, isPhone() ? (n ? `${n} new` : 'none') : n ? `${n} new ${n === 1 ? 'project' : 'projects'}` : 'no new project')); }));
+  blocksRoot.replaceChildren(...YEARS.map((y) => { const n = projects.filter((p) => +p.from.slice(0, 4) === y).length; return el('li', {}, el('b', {}, String(y)), el('span', {}, innerWidth < 1100 ? (n ? `${n} new` : 'none') : n ? `${n} new ${n === 1 ? 'project' : 'projects'}` : 'no new project')); }));
   $('#time-title').textContent = projects.length === 1 ? 'When it was made' : `${projects.length} projects, one after another`;
   const f = FAMILY[L.lang];
   // A date becomes a place under the blocks: one equal column for each year, with the same gaps.
@@ -1170,8 +1179,8 @@ let plan = [];
 function measure() {
   stage.resize();
   const { w, h } = stage, blocks = $$('li', blocksRoot).map((n) => place(n, play)), wide = w >= 1100, phone = isPhone();
-  const intro = place($('.intro'), play), shelf = place($('#shelf'), play), roof = wide ? shelf.y + shelf.h + 40 : phone ? intro.y + intro.h + 20 : shelf.y + shelf.h + 24;
-  const words = intro.y + intro.h + 16;
+  const intro = place($('.intro'), play), again = place($('#again'), play), shelf = place($('#shelf'), play), roof = wide ? shelf.y + shelf.h + 40 : phone ? intro.y + intro.h + 20 : shelf.y + shelf.h + 24;
+  const words = (wide && again.h ? again.y + again.h : intro.y + intro.h) + 16;
   stage.setRoof(wide ? { split: shelf.x - 24, left: words, right: shelf.y + shelf.h } : phone ? { right: words, softRight: 28 } : { right: shelf.y + shelf.h });
   const size = phone ? 52 : wide ? 128 : 84, floor = blocks[0].y;
   geo = { blocks, wide, phone, size, floor, bay: wide ? place($('#bay'), play) : null, cap: 0 };

@@ -151,6 +151,7 @@ h1[tabindex]:focus { outline: none; }
   .days { order: 3; padding-right: 0; } .hand { order: 4; grid-template-columns: 1fr 1fr; align-items: end; }
   .doors { order: 5; padding-block: var(--s8) var(--s24); } .facts { order: 6; } .veins { order: 7; padding-top: var(--s24); } .kin { order: 8; padding-top: var(--s24); }
 }
+@media (max-width: 1100px) and (max-height: 500px) { .bath { height: 78svh; min-height: 260px; } }
 @media (max-width: 560px) {
   .bath .hint { left: var(--s16); max-width: calc(100% - 2 * var(--s16)); }
   .turn { grid-template-columns: minmax(0, 1fr); gap: var(--s16); padding-top: var(--s64); }
@@ -203,7 +204,7 @@ h1[tabindex]:focus { outline: none; }
     <li><a class="go" href="https://sanjeevnode.in" target="_blank" rel="noopener">sanjeevnode.in</a></li>
     <li><a class="go" href="https://github.com/sanjeevnode" target="_blank" rel="noopener">github.com/sanjeevnode</a></li>
   </ul>
-  <p>Updated 31 December 2026</p>
+  <p id="updated"></p>
 </div></footer>
 <noscript><p style="padding:24px">This page needs JavaScript. All projects are at <a href="https://github.com/sanjeevnode">github.com/sanjeevnode</a>.</p></noscript>
 
@@ -292,8 +293,7 @@ class Sheet {
       }
       this.polys.push({
         p, n, x0: gx - rr, y0: gy - rr, x1: gx + rr, y1: gy + rr, dirty: true,
-        key: ink.key, sub: ink.sub, col: g.col, tone: g.tone || 0, priv: !!g.priv,
-        lev: g.lev === undefined ? 0.5 : g.lev, drop: id, water: !!g.water, base: !!g.base,
+        key: ink.key, sub: ink.sub, col: g.col, tone: g.tone || 0, priv: !!g.priv, drop: id, water: !!g.water, base: !!g.base,
       });
       this.count += n;
     });
@@ -775,6 +775,10 @@ const LOOK = {
   water: [0.945, 0.968, 0.975], pearlColour: 0.55,
   pearl: [[0.09, 0.10, 0.36], [0.04, 0.42, 0.49], [0.55, 0.80, 0.80], [0.97, 0.90, 0.93]],
 };
+/* A language that is not in the list yet takes the next spare colour. */
+const SPARE = ['#ff7a1a', '#00c2a8', '#3d8bff', '#c2410c', '#7a4dff', '#0f7b8a', '#e0457b'];
+for (const p of D.projects) INKS[p.lang] ??= SPARE[(Object.keys(INKS).length - 12 + SPARE.length) % SPARE.length];
+
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
 const towards = (c, d, t) => c.map((x, i) => mixN(x, d[i], t));
 const WHITE = [1, 1, 1];
@@ -786,7 +790,7 @@ const PARTNERS = {
   Go: ['#7fe0e6', '#026b8c'], Kotlin: ['#cdb0ff', '#5a2bd0'], HTML: ['#fff69a', '#ffa800'], Other: ['#7b838d', '#0b0c10'],
 };
 function shadesOf(lang) {
-  const c = rgb(INKS[lang]), [light, deep] = PARTNERS[lang].map(rgb);
+  const c = rgb(INKS[lang]), [light, deep] = PARTNERS[lang]?.map(rgb) || [towards(c, WHITE, 0.45), c.map((x) => x * x * 0.8)];
   return [c, light, deep, towards(c, light, 0.4)];
 }
 const SHADES = Object.fromEntries(Object.keys(INKS).map((k) => [k, shadesOf(k)]));
@@ -807,14 +811,17 @@ const textOf = (p) => (ABOUT[p.id] || [])[1] || '';
 const liveOf = (p) => (ABOUT[p.id] || [])[2] || '';
 const repoOf = (p) => 'https://github.com/sanjeevnode/' + p.id;
 const projectPage = (p) => 'marble-project.html#' + p.id;
-const slugOf = (lang) => lang.toLowerCase().replaceAll('+', 'p').replace(/[^a-z0-9.-]/g, '');
+const slugOf = (lang) => lang.toLowerCase().replaceAll('+', 'p').replaceAll('#', 'sharp').replace(/[^a-z0-9.-]/g, '');
 const skillPage = (lang) => 'marble-skill.html#' + slugOf(lang);
 const langName = (lang) => (lang === 'Other' ? 'No main language' : lang);
 const byId = Object.fromEntries(D.projects.map((p) => [p.id, p]));
 const LANGS = Object.keys(INKS).map((lang) => {
   const list = D.projects.filter((p) => p.lang === lang);
   return { lang, list, n: list.reduce((a, p) => a + p.n, 0), first: list.map((p) => p.from).sort()[0] };
-}).sort((a, b) => b.n - a.n);
+}).filter((g) => g.list.length).sort((a, b) => b.n - a.n);
+
+/* The last line of every page comes from the data. */
+$('#updated').textContent = 'Updated ' + longDate(D.updated);
 
 /* Build an element: el('p', { class: 'x' }, 'text', child) */
 function el(tag, attrs = {}, ...kids) {
@@ -947,7 +954,7 @@ function projectStory(p) {
   return out;
 }
 function projectRings(op) {
-  const r = seeded(op.seed), c = SHADES[op.lang], rings = [{ k: 1, base: true, col: c[0], lev: 0.7 }];
+  const r = seeded(op.seed), c = SHADES[op.lang], rings = [{ k: 1, base: true, col: c[0] }];
   const off = () => (r() - 0.5) * 0.7, veins = op.veins.map((l) => rgb(VEINS[l] || '#8a8f98'));
   let k = 1;
   if (op.few) {                          // a big drop: many bands, some wide, some as thin as a hair
@@ -955,14 +962,14 @@ function projectRings(op) {
       const thin = r() < 0.45, pick = i % 5;
       k *= 1 - (thin ? 0.018 + r() * 0.03 : 0.06 + r() * 0.09);
       const col = pick === 1 && veins.length ? veins[Math.floor(i / 5) % veins.length] : [c[2], WHITE, c[1], c[0], c[3]][pick];
-      rings.push({ k, col, lev: 0.3 + r() * 0.45, ox: off() * 0.8, oy: off() * 0.8 });
+      rings.push({ k, col, ox: off() * 0.8, oy: off() * 0.8 });
     }
     return rings;
   }
   for (let i = 0; i < 3; i++) {
     const v = i < veins.length ? veins[i] : i === 2 ? WHITE : c[1 + (i % 2)];
-    k *= 0.80 + r() * 0.12; rings.push({ k, col: v, lev: 0.35, ox: off(), oy: off() });
-    k *= i < veins.length ? 0.90 : 0.94; rings.push({ k, col: c[[0, 2, 0][i]], lev: 0.7 });
+    k *= 0.80 + r() * 0.12; rings.push({ k, col: v, ox: off(), oy: off() });
+    k *= i < veins.length ? 0.90 : 0.94; rings.push({ k, col: c[[0, 2, 0][i]] });
   }
   return rings;
 }
@@ -981,7 +988,8 @@ class Bath {
     this.growing = []; this.strokes = []; this.ripples = []; this.path = [];
     this.want = () => 1; this.focus = {}; this.nextId = 1;
     this.lamp = [0.72, 0.26]; this.lampTo = [0.72, 0.26];
-    this.slowBy = 0; this.late = 0; this.rest = 1; this.time = 3; this.calm = 0; this.stay = 0; this.last = 0; this.dent = 0;
+    this.slowBy = matchMedia('(pointer: coarse)').matches ? 1 : 0; this.late = 0;   // phones start lighter
+     this.rest = 1; this.time = 3; this.calm = 0; this.stay = 0; this.last = 0; this.dent = 0;
     this.fit();
     this.listen();
     this.frame = this.frame.bind(this);
@@ -1006,7 +1014,7 @@ class Bath {
     if (n === this.level) return;
     this.level = n; this.inkDirty = true;
     const full = Math.min(1.5, devicePixelRatio || 1);
-    this.printer.size(this.W, this.H, [full, Math.min(full, 0.8), 0.55, 0.36][n], n ? 0 : 4);
+    this.printer.size(this.W, this.H, full * [1, 0.72, 0.5, 0.34][n], n ? 0 : 4);
   }
   /* ms = true time since the last frame. Called only while something moves. */
   judge(ms) {
@@ -1027,7 +1035,7 @@ class Bath {
     const id = this.nextId++, at = op.x !== undefined ? { x: op.x, y: op.y } : this.spot(sheet, op);
     const r = Math.sqrt(this.radius2(op.n)), halo = op.halo === false ? 0 : 2.2 * Math.max(0.6, sheet.scale), R = r + halo;
     const rings = this.rings(op).map((g) => ({ ...g, k: g.k * r / R }));
-    if (halo) rings.unshift({ k: 1, water: true, col: WHITE, lev: 0.2 });
+    if (halo) rings.unshift({ k: 1, water: true, col: WHITE });
     const ink = { key: op.key, sub: op.sub, rings };
     if (op.key[1] === ':') sheet.marks[op.key] = { ...at };
     if (!grow) { sheet.push(at.x, at.y, R * R); sheet.lay(at.x, at.y, R, ink, id); return; }
@@ -1148,7 +1156,7 @@ class Bath {
     const good = (o) => o && !o.priv && o.key !== 'you';
     const first = this.sheet.hit(x, y);
     if (!wide || good(first)) return first;
-    for (const r of [7, 13]) for (let a = 0; a < 8; a++) {
+    for (const r of [5, 9]) for (let a = 0; a < 8; a++) {
       const o = this.sheet.hit(x + Math.cos(a * TAU / 8) * r, y + Math.sin(a * TAU / 8) * r);
       if (good(o)) return o;
     }
@@ -1312,7 +1320,7 @@ class Bath {
    THE PAGE OF ONE PROJECT
 ------------------------------------------------------------------- */
 const tag = $('#tag'), hint = $('#hint'), line = $('#line');
-const FIRST = 'sanjeevnode.github.io', finger = matchMedia('(pointer: coarse)').matches;
+const FIRST = byId['sanjeevnode.github.io'] ? 'sanjeevnode.github.io' : LANGS[0].list[0].id, finger = matchMedia('(pointer: coarse)').matches;
 let p, days, bath = null, places = [];
 const idFromHash = () => { let h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch { /* a broken link: show the first one */ } return byId[h] ? h : FIRST; };
 
@@ -1357,7 +1365,7 @@ function others() {
 function drawLine() {
   const W = line.clientWidth, base = 56, c = SHADES[p.lang], top = Math.max(...Object.values(p.by));
   const lone = days.length === 1;            // one day: show where it sits in all the years
-  const start = lone ? '2022-10-01' : days[0], stop = lone ? '2026-12-31' : days.at(-1), day0 = Date.parse(start), span = Date.parse(stop) - day0, k = Math.min(11, 34 / Math.sqrt(top)), pad = 40;
+  const start = lone ? D.days[0][0].slice(0, 8) + '01' : days[0], stop = lone ? D.days.at(-1)[0] : days.at(-1), day0 = Date.parse(start), span = Date.parse(stop) - day0, k = Math.min(11, 34 / Math.sqrt(top)), pad = 40;
   places = days.map((d) => pad + (W - pad * 2) * (Date.parse(d) - day0) / span);
   let s = `<path d="M0 ${base}H${W}" stroke="${cssOf(c[2])}" stroke-width="3"/>`;
   // Month names only where they have room.

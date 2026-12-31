@@ -4,10 +4,13 @@
 <meta charset="utf-8">
 <title>One project, woven</title>
 <meta name="claude:search" content="One public project by Sanjeev, shown as a hanging piece of cloth. Each row is a day with commits and each flower is one commit.">
+<meta name="description" content="One public project by Sanjeev, shown as a hanging piece of cloth. Each row is a day with commits and each flower is one commit.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%23e5096c' d='M0 0h8v8H0z'/%3E%3Cpath stroke='%23ffc93c' stroke-dasharray='2 2' d='M0 1h8M1 3h8M0 5h8M1 7h8'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <style>
+/* Hallmark · custom · idea: "a work history you can touch, woven one thread a day" · vibe: "rani pink silk, gold brocade, festival loud, calm around it" · paper: blush · accent: rani pink · face: Anek Latin · hero: the cloth itself, edge to edge */
+/* Hallmark · pre-emit critique: P5 H4 E4 S5 R4 V5 · weakest: E, the first weave read as thin lines; the flowers were filled in and the folds made deeper */
 /* Letters: Anek Latin, drawn by the Ek Type studio in India. */
 @font-face {
   font-family: "Anek Latin"; font-weight: 100 800; font-display: swap;
@@ -38,6 +41,7 @@
   --yarn-kotlin: #c79bff;
   --yarn-html: #ffb59c;
   --yarn-other: #8f9a97;
+  --yarn-spare-1: #2b3f6b; --yarn-spare-2: #9be7b0; --yarn-spare-3: #b5653b; --yarn-spare-4: #0b8f8f; /* for languages that arrive later */
   --font-body: "Anek Latin", "Mukta", "Segoe UI", sans-serif;
   /* five sizes, two weights, one spacing scale */
   --text-s: 14px; --text-m: 17px; --text-l: 22px; --text-xl: 32px; --text-xxl: 48px;
@@ -46,6 +50,7 @@
   --edge: var(--space-7);
 }
 @media (max-width: 1100px) { :root { --edge: var(--space-5); } }
+@media (max-height: 500px) { :root { --text-xxl: 32px; --text-xl: 22px; } } /* a phone held sideways */
 @media (max-width: 600px) { :root { --edge: var(--space-4); --text-xxl: 32px; --text-xl: 22px; } }
 
 * { box-sizing: border-box; }
@@ -78,7 +83,7 @@ canvas, svg { display: block; }
 .tag::after { content: ""; position: absolute; inset: 4px; border: 1.5px dashed var(--color-gold-pale); pointer-events: none; opacity: .75; }
 .tag:hover { background: var(--color-rani-deep); }
 .tag:active { transform: translateY(2px); }
-.tag:disabled { opacity: .5; cursor: default; background: var(--color-wine); }
+.tag:disabled { background: var(--color-blush-deep); color: var(--color-rani-deep); cursor: default; transform: none; }
 
 /* the bar that every page shares */
 .bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-6); padding: var(--space-3) var(--edge); }
@@ -122,6 +127,7 @@ canvas, svg { display: block; }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
 .back { min-height: 44px; display: inline-flex; align-items: center; }
+@media (max-height: 500px) { .bar { padding-block: var(--space-1); } }
 
 .top { display: grid; grid-template-columns: minmax(360px, 5fr) minmax(0, 13fr); grid-template-rows: auto minmax(0, 1fr); min-height: 100svh; }
 .top .bar { grid-column: 1 / -1; }
@@ -172,7 +178,7 @@ canvas, svg { display: block; }
   .words { display: contents; }
   .words > * { margin-left: var(--edge); margin-right: var(--edge); }
   .words h1 { order: 1; margin-top: var(--space-2); font-size: var(--text-xxl); }
-  .stage { order: 2; height: 62svh; min-height: 360px; margin-top: var(--space-3); }
+  .stage { order: 2; height: 62svh; min-height: min(360px, 88svh); margin-top: var(--space-3); }
   .words .says, .words .facts, .words .links, .words .turn { order: 3; margin-top: var(--space-5); }
   .words .turn { align-self: auto; margin-bottom: var(--space-7); }
 }
@@ -195,7 +201,7 @@ canvas, svg { display: block; }
   </header>
   <main class="words" id="words"></main>
   <div class="stage" id="stage">
-    <canvas id="still" hidden></canvas>
+    <canvas id="still" aria-hidden="true" hidden></canvas>
     <div class="rod"></div>
     <canvas id="cloth" tabindex="0" role="application" aria-label="The project’s cloth. Use the up and down arrow keys to read one commit day after another."></canvas>
     <ol class="dates" id="dates" aria-hidden="true"></ol>
@@ -207,13 +213,13 @@ canvas, svg { display: block; }
 <section class="when">
   <h2 id="when-title"></h2>
   <p id="when-text"></p>
-  <div class="ribbon"><canvas id="ribbon" role="img" aria-label="Four years on one ribbon, with this project’s commit days marked"></canvas><ol id="ribbon-years" aria-hidden="true"></ol></div>
+  <div class="ribbon"><canvas id="ribbon" role="img" aria-label="All days on one ribbon, with this project’s commit days marked"></canvas><ol id="ribbon-years" aria-hidden="true"></ol></div>
   <ol class="days" id="days"></ol>
 </section>
 <nav class="next" id="next" aria-label="Previous and next project"></nav>
 <footer class="foot">
   <div><a href="https://sanjeevnode.in">sanjeevnode.in</a><a href="https://github.com/sanjeevnode">github.com/sanjeevnode</a></div>
-  <p>Updated 31 December 2026</p>
+  <p class="updated"></p>
 </footer>
 <script src="data.js"></script>
 <script src="about.js"></script>
@@ -224,18 +230,18 @@ const $ = (s, el = document) => el.querySelector(s);
 const START = Date.parse(D.days[0][0] + 'T00:00Z');
 const dayOf = (iso) => Math.round((Date.parse(iso + 'T00:00Z') - START) / 864e5);
 const slug = (s) => s.toLowerCase().replace(/\+/g, 'p').replace(/[^a-z0-9._-]/g, '-');
+const DAYS = D.days.length, FIRST = D.days[0][0], YEARS = Object.keys(D.years).sort();
 const PROJECTS = D.projects.map((p, i) => {
   const about = ABOUT[p.id] || [p.id, ''];
-  return { ...p, i, name: about[0], text: about[1], url: about[2] || '', repo: 'https://github.com/sanjeevnode/' + p.id,
+  return { ...p, i, lang: p.lang || 'Other', langs: p.langs || [], name: about[0], text: about[1], url: about[2] || '', repo: 'https://github.com/sanjeevnode/' + p.id,
     page: 'cloth-project.html#' + p.id, dates: Object.keys(p.by).sort(), first: dayOf(p.from), last: dayOf(p.to) };
 });
 const LANGS = Object.entries(PROJECTS.reduce((all, p) => ({ ...all, [p.lang]: (all[p.lang] || 0) + p.n }), {}))
   .sort((a, b) => (a[0] === 'Other') - (b[0] === 'Other') || b[1] - a[1]).map(([name, n]) => ({ name, n, slug: slug(name) }));
-const TOTAL = Object.values(D.years).reduce((a, b) => a + b, 0);
-const PRIVATE = Object.values(D.priv).reduce((a, b) => a + b, 0);
 
 const num = (n) => n.toLocaleString('en-US');
 const count = (n, one, many = one + 's') => num(n) + ' ' + (n === 1 ? one : many);
+const monthYear = (iso) => new Date(iso + 'T00:00Z').toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 const longDate = (iso) => new Date(iso + 'T00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const span = (p) => { // "6 to 10 December 2026", without saying the same month or year twice
   const [a, b] = [longDate(p.from), longDate(p.to)], x = a.split(' '), y = b.split(' ');
@@ -250,7 +256,15 @@ const STILL = matchMedia('(prefers-reduced-motion: reduce)');
 const css = getComputedStyle(document.documentElement);
 const hex = (token) => { const v = css.getPropertyValue(token).trim(); return [1, 3, 5].map((k) => parseInt(v.slice(k, k + 2), 16)); };
 const C = { rani: hex('--color-rani'), deep: hex('--color-rani-deep'), blush: hex('--color-blush'), wine: hex('--color-wine'), border: hex('--color-border'), ivory: hex('--color-ivory'), gold: hex('--color-gold'), pale: hex('--color-gold-pale') };
-const YARN = Object.fromEntries(LANGS.map((l) => [l.name, hex('--yarn-' + l.slug)]));
+const spares = [1, 2, 3, 4];
+const YARN = Object.fromEntries(LANGS.map((l) => {
+  const token = '--yarn-' + l.slug; // a language that has no colour of its own yet takes a spare one
+  if (!css.getPropertyValue(token).trim()) {
+    const k = seed(l.name) % 4, pick = spares.splice(k % (spares.length || 1), 1)[0] || k + 1; // the name decides, two new ones never share while spares last
+    document.documentElement.style.setProperty(token, css.getPropertyValue('--yarn-spare-' + pick));
+  }
+  return [l.name, hex(token)];
+}));
 const mix = (a, b, t) => a.map((v, k) => Math.round(v + (b[k] - v) * t));
 const light = (c) => (c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11) / 255;
 const yarn = (lang) => `--yarn:var(--yarn-${slug(lang)})`;
@@ -277,7 +291,6 @@ const FONT = {};
 ('A01110100011000111111100011000110001|B11110100011000111110100011000111110|C01111100001000010000100001000001111|D11110100011000110001100011000111110|E11111100001000011110100001000011111|F11111100001000011110100001000010000|G01111100001000010011100011000101111|H10001100011000111111100011000110001|I11111001000010000100001000010011111|J00111000100001000010000101001001100|K10001100101010011000101001001010001|L10000100001000010000100001000011111|M10001110111010110101100011000110001|N10001110011010110011100011000110001|O01110100011000110001100011000101110|P11110100011000111110100001000010000|Q01110100011000110001101011001001101|R11110100011000111110101001001010001|S01111100001000001110000010000111110|T11111001000010000100001000010000100|U10001100011000110001100011000101110|V10001100011000110001010100101000100|W10001100011000110101101011101110001|X10001010100010000100001000101010001|Y10001010100010000100001000010000100|Z11111000010001000100010001000011111|' +
 '001110100111010110101110011000101110|100100011000010000100001000010001110|201110100010000100110010001000011111|311110000010000101110000010000111110|400010001100101010010111110001000010|511111100001111000001000011000101110|601110100001000011110100011000101110|711111000010001000100010000100001000|801110100011000101110100011000101110|901110100011000101111000010000101110|-00000000000000011111000000000000000|_00000000000000000000000000000011111|.00000000000000000000000000110001100')
   .split('|').forEach((g) => { FONT[g[0]] = g.slice(1); });
-const wordWidth = (word, scale = 1) => (word.length * 6 - 1) * scale;
 function weaveWord(grid, word, col, lane, rgb, scale = 1, owner = -1) {
   [...word.toUpperCase()].forEach((ch, n) => {
     const g = FONT[ch]; if (!g) return;
@@ -388,22 +401,6 @@ function paintWeave(canvas, grid, cell, { col = 0, cols = grid.cols, lane = 0, l
     ctx.fill(); ctx.globalCompositeOperation = 'source-over';
   }
 }
-function paintSpool(canvas, rgb, n, most, metal = false) { // more commits, more yarn on the spool
-  const W = 64, H = 44, k = 2, fat = 9 + 19 * Math.sqrt(n / most);
-  canvas.width = W * k; canvas.height = H * k; canvas.style.width = W + 'px'; canvas.style.height = H + 'px'; canvas.ariaHidden = 'true';
-  const x = canvas.getContext('2d'); x.scale(k, k);
-  const tone = (t, c = rgb) => `rgb(${(t < 0 ? mix(c, C.wine, -t) : mix(c, C.ivory, t)).join()})`;
-  const body = x.createLinearGradient(32 - fat, 0, 32 + fat, 0);
-  for (const [at, t] of [[0, -0.25], [0.2, 0.05], [0.36, metal ? 0.75 : 0.42], [0.5, 0.05], [0.78, -0.05], [1, -0.36]]) body.addColorStop(at, tone(t));
-  x.fillStyle = body; x.beginPath(); x.moveTo(32 - fat * 0.84, 7); x.quadraticCurveTo(32 - fat * 1.08, 22, 32 - fat * 0.84, 37); x.lineTo(32 + fat * 0.84, 37); x.quadraticCurveTo(32 + fat * 1.08, 22, 32 + fat * 0.84, 7); x.fill();
-  x.save(); x.clip(); x.lineWidth = 0.8;
-  for (let y = -6; y < 52; y += 2) { x.strokeStyle = `rgb(${C.wine.join(' ')} / .3)`; x.beginPath(); x.moveTo(2, y); x.quadraticCurveTo(32, y + 5, 62, y + 1.5); x.stroke(); }
-  x.lineWidth = 0.7; for (let y = -6; y < 52; y += 6) { x.strokeStyle = `rgb(${C.ivory.join(' ')} / .45)`; x.beginPath(); x.moveTo(2, y + 7); x.quadraticCurveTo(32, y + 5, 62, y - 3); x.stroke(); }
-  x.restore();
-  const wood = x.createLinearGradient(14, 0, 50, 0); for (const [at, t] of [[0, -0.35], [0.3, 0.45], [1, -0.45]]) wood.addColorStop(at, tone(t, [214, 128, 66]));
-  x.fillStyle = wood; for (const y of [1, 36]) { x.beginPath(); x.roundRect(18, y, 28, 7, 2); x.fill(); }
-}
-
 // ================================================================ WebGL: draws one bent sheet of a Grid
 const VERT = `#version 300 es
 in vec3 aPos; in vec3 aNor; in vec2 aCell; in float aDark;
@@ -425,7 +422,7 @@ uniform float uFront;   // columns right of this are bare warp
 uniform float uPick;    // how far down the newest thread has gone, in lanes
 uniform vec4 uMark[3];  // marked spots: first column, first lane, last column, last lane
 uniform float uAcross;  // 1 when the pattern threads run left to right
-uniform float uShadow;
+uniform float uShadow; uniform float uLoose;
 uniform float uEye;
 uniform vec3 uLamp;     // a small light that follows the pointer
 uniform vec3 uBack; uniform vec3 uWarp;
@@ -436,6 +433,7 @@ void main() {
   if (uShadow > 0.0) { color = vec4(0.45, 0.02, 0.27, uShadow); return; }
   vec2 c = vCell, fw = max(fwidth(c), vec2(1e-4));
   vec2 cell = floor(c), f = c - cell;
+  float edge = uLoose > 0.5 ? 1.0 : clamp(min(c.y, uSize.y - c.y) / fw.y, 0.0, 1.0); // a smooth hem without costly multisampling
   vec3 N = normalize(vNor);
   if (!gl_FrontFacing) N = -N;
   vec3 L = normalize(vec3(-0.55, 0.6, 0.6));
@@ -447,7 +445,7 @@ void main() {
     float thread = 1.0 - smoothstep(0.26 - soft * 0.5, 0.26 + soft * 0.5, d);
     vec3 back = uBack * (0.72 + 0.28 * smoothstep(0.0, 10.0, c.x - uFront + 1.0)) * (0.8 + 0.25 * vDark);
     vec3 w = uWarp * (0.55 + 0.55 * max(body, 0.0)) * (1.15 - d * 1.5);
-    color = vec4(mix(back, w, thread), 1.0);
+    color = vec4(mix(back, w, thread), edge);
     return;
   }
 
@@ -509,18 +507,18 @@ void main() {
   for (int m = 0; m < 3; m++) if (all(greaterThanEqual(cell, uMark[m].xy)) && all(lessThan(cell, uMark[m].zw))) col = mix(col, vec3(1.0, 0.95, 0.85), 0.42);
   col += vec3(1.0, 0.75, 0.5) * 0.7 * exp(-abs(c.x - uWipe) * 0.55);
   col = col / (1.0 + max(max(col.r, col.g), col.b) * 0.16) * 1.12;
-  color = vec4(pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2)), 1.0);
+  color = vec4(pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2)), edge);
 }`;
 
 class Sheet {
   // nx, ny: squares of the mesh. A page writes .pos and .cell, then calls normals() and draw().
-  constructor(canvas, nx, ny, { across = false, back = C.blush, warp = C.rani, shadow = 0, drop = [26, -30, -60] } = {}) {
-    this.canvas = canvas; this.nx = nx; this.ny = ny; this.look = { across, back, warp, shadow, drop };
+  constructor(canvas, nx, ny, { across = false, back = C.blush, warp = C.rani, shadow = 0, drop = [26, -30, -60], loose = false } = {}) { // loose: a cloth that can fold over itself
+    this.canvas = canvas; this.nx = nx; this.ny = ny; this.look = { across, back, warp, shadow, drop, loose };
     const n = (nx + 1) * (ny + 1);
     this.pos = new Float32Array(n * 3); this.nor = new Float32Array(n * 3); this.cell = new Float32Array(n * 2); this.dark = new Float32Array(n).fill(1); this.scr = new Float32Array(n * 2);
     this.u = { wipe: 1e6, front: 1e6, pick: 1e6, mark: [], lamp: [0, 0, 260] };
-    this.size = [1, 1]; this.eye = 2000; this.scale = 1; this.threads = [1, 1];
-    const gl = this.gl = canvas.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: false });
+    this.size = [1, 1]; this.eye = 2000; this.scale = matchMedia('(pointer: coarse)').matches ? 0.75 : 1; this.threads = [1, 1];
+    const gl = this.gl = canvas.getContext('webgl2', { antialias: loose, alpha: true, premultipliedAlpha: false });
     if (!gl) return;
     canvas.addEventListener('webglcontextlost', () => this.onlost?.());
     const prog = gl.createProgram();
@@ -563,7 +561,7 @@ class Sheet {
   }
   resize(eye) {
     const w = this.canvas.clientWidth, h = this.canvas.clientHeight;
-    const dpr = +new URLSearchParams(location.search).get('dpr') /* for tests */ || Math.min(devicePixelRatio || 1, 1.5) * (this.sharp ? 1 : this.scale);
+    const dpr = Math.min(devicePixelRatio || 1, 1.5) * (this.sharp ? 1 : this.scale);
     this.size = [w, h]; this.eye = eye;
     const cw = Math.max(1, Math.round(w * dpr)), ch = Math.max(1, Math.round(h * dpr));
     if (this.canvas.width !== cw || this.canvas.height !== ch) { this.canvas.width = cw; this.canvas.height = ch; }
@@ -588,7 +586,7 @@ class Sheet {
     gl.uniform1i(l.uOld, 0); gl.uniform1i(l.uNew, 1);
     gl.uniform2f(l.uHalf, this.size[0] / 2, this.size[1] / 2); gl.uniform1f(l.uEye, this.eye); gl.uniform2f(l.uSize, ...this.threads);
     gl.uniform1f(l.uWipe, u.wipe); gl.uniform1f(l.uFront, u.front); gl.uniform1f(l.uPick, u.pick); gl.uniform4fv(l['uMark[0]'], Object.assign(new Float32Array(12).fill(-9), u.mark.flat()));
-    gl.uniform1f(l.uAcross, +look.across); gl.uniform3f(l.uLamp, ...u.lamp); gl.uniform3f(l.uBack, ...rgb(look.back)); gl.uniform3f(l.uWarp, ...rgb(look.warp));
+    gl.uniform1f(l.uAcross, +look.across); gl.uniform1f(l.uLoose, +look.loose); gl.uniform3f(l.uLamp, ...u.lamp); gl.uniform3f(l.uBack, ...rgb(look.back)); gl.uniform3f(l.uWarp, ...rgb(look.warp));
     if (look.shadow) { // the same sheet once more, flat and dark on the wall
       gl.uniform1f(l.uShadow, look.shadow); gl.uniform3f(l.uShift, ...look.drop);
       gl.disable(gl.DEPTH_TEST); gl.drawElements(gl.TRIANGLES, this.count, gl.UNSIGNED_SHORT, 0); gl.enable(gl.DEPTH_TEST);
@@ -629,89 +627,55 @@ class Sheet {
   }
 }
 
-// ================================================================ waves that run through a sheet
-class Ripple {
-  constructor(w, h) { this.w = w; this.h = h; this.a = new Float32Array(w * h); this.b = new Float32Array(w * h); this.live = false; this.time = 0; }
-  poke(x, y, amount, radius) { // x, y from 0 to 1; radius in cells
-    const { w, h } = this, cx = x * (w - 1), cy = y * (h - 1); this.live = true;
-    for (let j = Math.max(1, (cy - radius * 2) | 0); j < Math.min(h - 1, cy + radius * 2 + 1); j++) for (let i = Math.max(1, (cx - radius * 2) | 0); i < Math.min(w - 1, cx + radius * 2 + 1); i++)
-      this.a[j * w + i] += amount * Math.exp(-((i - cx) ** 2 + (j - cy) ** 2) / (radius * radius));
-  }
-  run(dt) { this.time = Math.min(this.time + dt, 0.051); while (this.time > 0) { this.step(); this.time -= 1 / 60; } }
-  step() {
-    if (!this.live) return;
-    const { w, h, a, b } = this; let most = 0;
-    for (let j = 1; j < h - 1; j++) for (let k = j * w + 1, e = k + w - 2; k < e; k++) {
-      const v = a[k], next = (v + (v - b[k]) * 0.988 + 0.235 * (a[k - 1] + a[k + 1] + a[k - w] + a[k + w] - 4 * v)) * 0.997;
-      b[k] = next; if (next > most) most = next; else if (-next > most) most = -next;
-    }
-    for (let i = 0; i < w; i++) { b[i] = b[i + w]; b[(h - 1) * w + i] = b[(h - 2) * w + i]; }
-    for (let j = 0; j < h; j++) { b[j * w] = b[j * w + 1]; b[j * w + w - 1] = b[j * w + w - 2]; }
-    this.a = b; this.b = a;
-    if (most < 0.2) { a.fill(0); b.fill(0); this.live = false; }
-  }
-  at(x, y) {
-    if (!this.live) return 0;
-    const w = this.w, fx = clamp(x, 0, 1) * (w - 1.001), fy = clamp(y, 0, 1) * (this.h - 1.001), i = fx | 0, j = fy | 0, u = fx - i, v = fy - j, k = j * w + i, a = this.a;
-    return (a[k] * (1 - u) + a[k + 1] * u) * (1 - v) + (a[k + w] * (1 - u) + a[k + w + 1] * u) * v;
-  }
-}
-
 // ================================================================ one drawing loop that never holds the page up
 // frame(dt, wind) gets the true seconds since the last picture, and its own clock for the breeze. It returns
 // true while something other than the breeze moves. Slow pictures get fewer pixels within half a second. When
 // nobody touches the page the breeze dies down and the loop stops.
 function animate(sheet, frame) {
-  let seen = true, id = 0, last = 0, drawn = 0, lost = 0, calm = 0, raises = 1, asked = true, wind = 0, breeze = 1, touched = performance.now(), odd = false;
+  let id = 0, seen = true, asked = true, moving = false, wind = 0, breeze = 1;
+  let last = 0, drawn = 0, lost = 0, calm = 0, second = true, odd = false; // times in milliseconds
+  let started = performance.now(), touched = started;
   const tick = (now) => {
     id = 0; const gap = last ? now - last : 16; last = now;
     if (gap > 30) { lost += Math.min(gap, 400); calm = 0; } else { lost = Math.max(0, lost - gap * 2); calm += gap; }
-    if (lost > 260 && now - touched0 > 500 && sheet.scale > 0.34) { sheet.scale = Math.max(0.34, sheet.scale * 0.72); lost = 0; }
-    const slow = sheet.scale < 0.6, rest = now - touched > (slow ? 2500 : 20000);
-    const busy = asked || moving; odd = !odd;
-    if (!busy && odd && gap < 24) return go(); // the breeze alone needs only every second picture
-    if (calm > 5000 && !moving && raises && sheet.scale < 1) { raises--; // one second chance, in case the page was only busy starting
-      calm = 0; sheet.scale = Math.min(1, sheet.scale / 0.72); }
-    const dt = Math.min(0.5, drawn ? (now - drawn) / 1000 : 0.016); drawn = now; asked = false;
-    breeze = clamp(breeze + (rest ? -dt / 2 : dt * 2), 0, 1); wind += Math.min(dt, 0.1) * breeze;
+    if (lost > 260 && now - started > 500 && sheet.scale > 0.34) { sheet.scale = Math.max(0.34, sheet.scale * 0.72); lost = 0; }
+    if (calm > 5000 && !moving && second && sheet.scale < 0.75) { second = false; calm = 0; sheet.scale /= 0.72; } // one second chance, in case the page was only busy starting
+    odd = !odd; if (!asked && !moving && odd && gap < 24) return go(); // the breeze alone needs only every second picture
+    const dt = Math.min(0.5, drawn ? (now - drawn) / 1000 : 0.016), tired = now - touched > (sheet.scale < 0.6 ? 1500 : 6000);
+    drawn = now; asked = false;
+    breeze = clamp(breeze + (tired ? -dt / 2 : dt * 2), 0, 1); wind += Math.min(dt, 0.1) * breeze;
     moving = frame(dt, wind);
-    if (!moving && !breeze && sheet.scale < 1) { sheet.sharp = true; frame(0, wind); sheet.sharp = false; last = drawn = 0; } // at rest, even a slow computer gets the sharp picture
+    if (!moving && !breeze && sheet.scale < 1) { sheet.sharp = true; frame(0, wind); sheet.sharp = false; } // at rest, even a slow computer gets the sharp picture
     go();
   };
-  let moving = false, touched0 = performance.now();
-  const go = () => { if (!id && seen && !document.hidden && (asked || (!STILL.matches && (moving || breeze > 0)))) id = requestAnimationFrame(tick); else if (!id) last = drawn = 0; };
+  const go = () => {
+    if (id) return;
+    if (seen && !document.hidden && (asked || (!STILL.matches && (moving || breeze > 0)))) id = requestAnimationFrame(tick); else last = drawn = 0;
+  };
   const ask = () => { touched = performance.now(); asked = true; if (!STILL.matches) breeze = Math.max(breeze, 0.01); go(); };
-  new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; last = drawn = 0; if (seen) ask(); }).observe(sheet.canvas);
-  document.addEventListener('visibilitychange', () => { last = drawn = 0; ask(); });
-  for (const type of ['pointermove', 'pointerdown', 'keydown']) sheet.canvas.addEventListener(type, ask);
-  new ResizeObserver(() => { touched0 = performance.now(); ask(); }).observe(sheet.canvas);
+  new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; if (seen) ask(); }).observe(sheet.canvas);
+  new ResizeObserver(() => { started = performance.now(); ask(); }).observe(sheet.canvas);
+  document.addEventListener('visibilitychange', ask);
   STILL.addEventListener('change', ask);
+  for (const type of ['pointermove', 'pointerdown', 'keydown']) sheet.canvas.addEventListener(type, ask);
   ask();
   return ask; // call it whenever something changed
 }
 
-// ================================================================ shared pieces of page
-function spools(box, make) { // one spool for each language
-  const most = Math.max(...LANGS.map((l) => l.n));
-  for (const l of LANGS) {
-    const el = make(l); el.dataset.lang = l.slug;
-    el.innerHTML = `<canvas></canvas><span class="name">${esc(l.name)} <span class="num">${l.n}</span></span>`;
-    el.setAttribute('aria-label', `${l.name}, ${count(l.n, 'public commit')}`);
-    paintSpool($('canvas', el), YARN[l.name], l.n, most); box.append(el);
-  }
-}
 const wrapName = (s) => esc(s).replace(/([_.-])(?=\w)/g, '$1<wbr>'); // long repo names may break after a hyphen
+
+for (const el of document.querySelectorAll('.updated')) el.textContent = 'Updated ' + longDate(D.updated);
 
 // ================================================================ which project
 const canvas = $('#cloth'), reading = $('#reading'), stage = $('#stage');
 const NX = 58, NY = 32; // squares of the hanging cloth that the physics moves
-const sheet = new Sheet(canvas, NX * 2, NY * 2, { across: true, shadow: 0.3 });
+const sheet = new Sheet(canvas, NX * 2, NY * 2, { across: true, shadow: 0.3, loose: true });
 let p = null, look = null, grid = null, plan = null, area = { top: 0, lanes: 1 }, marked = -1;
 const say = (s) => { $('#say').textContent = s; };
 
 function open() {
-  let id = 'sanjeevnode.github.io'; try { id = decodeURIComponent(location.hash.slice(1)) || id; } catch { /* a broken hash shows the default project */ }
-  p = PROJECTS.find((x) => x.id === id) || PROJECTS.find((x) => x.id === 'sanjeevnode.github.io'); look = coloursOf(p);
+  const id = location.hash.slice(1);
+  p = PROJECTS.find((x) => x.id === id) || PROJECTS.find((x) => x.id === 'sanjeevnode.github.io') || PROJECTS[0]; look = coloursOf(p);
   const before = PROJECTS[(p.i + PROJECTS.length - 1) % PROJECTS.length], after = PROJECTS[(p.i + 1) % PROJECTS.length];
   document.title = p.name + ', woven'; marked = -1; reading.hidden = true;
   $('#nav-skill').href = 'cloth-skill.html#' + slug(p.lang);
@@ -723,7 +687,7 @@ function open() {
     <p class="turn"><a href="${before.page}">Previous: ${esc(before.name)}</a><a href="${after.page}">Next: ${esc(after.name)}</a></p>`;
   const days = p.dates.length;
   $('#when-title').textContent = p.n === 1 ? 'One commit, on one day' : `${count(p.n, 'commit')} on ${count(days, 'day')}`;
-  $('#when-text').textContent = days === 1 ? 'The whole project was pushed on a single day. The ribbon shows where that day sits in four years of work.' : 'The ribbon is four years of my work. The coloured threads are the days with a commit in this project.';
+  $('#when-text').textContent = days === 1 ? `The whole project was pushed on a single day. The ribbon shows that day among all my work since ${monthYear(FIRST)}.` : `The ribbon is all my work since ${monthYear(FIRST)}. The coloured threads are the days with a commit in this project.`;
   $('#days').innerHTML = p.dates.map((d) => `<li><span>${longDate(d)}</span><span class="num">${count(p.by[d], 'commit')}</span></li>`).join('');
   $('#next').innerHTML = [[before, 'Previous project'], [after, 'Next project']].map(([x, word]) => `<a href="${x.page}"><canvas></canvas><span>${word}<strong>${wrapName(x.name)}</strong></span></a>`).join('');
   [before, after].forEach((x, k) => paintWeave($('#next').children[k].firstChild, swatchOf(x, 80, 60), 5, { across: true, pinked: 9 }));
@@ -741,11 +705,12 @@ function measure() {
   box = { w, h, small, full: small ? 1.09 : 1.2, left: rod + (small ? 8 : 16), cw: w - rod - (small ? 24 : 72), ch: Math.min(h - 44 - (small ? 60 : 72), 900) };
   return changed;
 }
+const wordWidth = (word, scale) => (word.length * 6 - 1) * scale;
 function weave() {
   measure();
-  const cell = box.small ? 3.6 : 5, cols = Math.max(60, Math.round((box.cw * box.full) / cell)), lanes = Math.max(60, Math.round(box.ch / cell));
+  const short = box.h < 420, cell = box.small || short ? 3.6 : 5, cols = Math.max(60, Math.round((box.cw * box.full) / cell)), lanes = Math.max(60, Math.round(box.ch / cell));
   grid = new Grid(cols, lanes);
-  const name = p.name, big = wordWidth(name, 2) < cols - 16 ? 2 : 1, band = 7 * big + 8, foot = 10;
+  const name = p.name, big = !short && wordWidth(name, 2) < cols - 16 ? 2 : 1, band = 7 * big + 8, foot = 10;
   grid.fill(0, 0, cols, lanes, look.ground);
   grid.fill(0, 0, cols, band, look.edge); grid.fill(0, lanes - foot, cols, foot, look.edge);
   for (const l of [1, band - 2, lanes - foot + 1, lanes - 2]) grid.fill(0, l, cols, 1, look.trim, SILK);
@@ -815,16 +780,16 @@ function shape() { // twice as many drawn points as moved points, on a smooth cu
   sheet.normals();
 }
 
-let clock = 0;
+let clock = 0, free = 0; // free: seconds since a hand last touched the cloth
 function frame(dt, t) {
   if (measure()) { weave(); hang(); ribbon(); }
-  if (!STILL.matches) { clock = Math.min(clock + dt, 0.051); while (clock > 0) { step(t); clock -= 1 / 60; } }
+  if (!STILL.matches) { free = held ? 0 : free + dt; clock = Math.min(clock + dt, 0.051); while (clock > 0) { step(t, free > 4 ? 0.95 : 0.988); clock -= 1 / 60; } }
   const lamp = sheet.u.lamp, to = pointer ? [pointer.x - box.w / 2, box.h / 2 - pointer.y] : [Math.sin(t * 0.4) * box.w * 0.3, Math.cos(t * 0.3) * box.h * 0.3];
   lamp[0] += (to[0] - lamp[0]) * Math.min(1, dt * 6); lamp[1] += (to[1] - lamp[1]) * Math.min(1, dt * 6);
   sheet.u.mark = marked >= 0 ? plan.days[marked].runs.slice(0, 3).map((r) => [r.x0, r.y0, r.x1, r.y1]) : [];
   shape(); sheet.draw();
   let most = 0; for (let k = 0; k < total * 3; k += 7) most = Math.max(most, Math.abs(now[k] - old[k]));
-  return !!held || most > 0.12;
+  return !!held || (most > 0.12 && free < 8);
 }
 
 // ================================================================ dates beside the cloth, and the day under the pointer
@@ -859,6 +824,7 @@ canvas.addEventListener('pointerdown', (e) => {
 canvas.addEventListener('pointermove', (e) => {
   const q = local(e), was = pointer || q; pointer = q;
   if (down) { down.moved = Math.max(down.moved, Math.hypot(q.x - down.x, q.y - down.y)); if (held) { held.x = q.x - box.w / 2; held.y = box.h / 2 - q.y; } if (down.moved > 6) { show(-1); $('#hint').classList.add('gone'); } return; }
+  free = 0;
   if (!STILL.matches) { // a passing pointer blows the cloth back
     const vx = q.x - was.x, vy = was.y - q.y, speed = Math.min(40, Math.hypot(vx, vy)), x = q.x - box.w / 2, y = box.h / 2 - q.y;
     for (let k = 0; k < total; k++) { const d = ((now[k * 3] - x) ** 2 + (now[k * 3 + 1] - y) ** 2) / 9000; if (d < 4 && !fixed[k]) { const f = Math.exp(-d) * 0.045; now[k * 3] += clamp(vx, -40, 40) * f; now[k * 3 + 1] += clamp(vy, -40, 40) * f; now[k * 3 + 2] -= speed * f * 1.6; } }
@@ -879,18 +845,16 @@ canvas.addEventListener('keydown', (e) => {
 });
 canvas.addEventListener('blur', () => { show(-1); ask(); });
 
-// ================================================================ four years on one ribbon
+// ================================================================ all days on one ribbon
 function ribbon() {
   const el = $('#ribbon'), w = el.clientWidth; if (!w) return;
-  const cols = Math.round(w / 4), lanes = 18, g = new Grid(cols, lanes), x = (day) => Math.round((day / D.days.length) * (cols - 3));
+  const cols = Math.round(w / 4), lanes = 18, g = new Grid(cols, lanes), x = (day) => Math.round((day / DAYS) * (cols - 3));
   g.fill(0, 0, cols, lanes, C.ivory); for (const l of [0, 2, lanes - 3, lanes - 1]) g.fill(0, l, cols, 1, C.rani, SILK);
   const own = light(look.ground) > 0.85 ? C.border : look.ground;
   p.dates.forEach((d) => g.fill(x(dayOf(d)), 4, 2, lanes - 8, own, SILK));
   paintWeave(el, g, 4);
-  $('#ribbon-years').innerHTML = Object.keys(D.years).map((y) => {
-    const at = x(Math.max(0, dayOf(y + '-01-01'))) / cols;
-    return y === '2022' && w < 900 ? '' : `<li style="left:${100 * at}%">${y}</li>`; // 2022 is only eleven weeks long, too short for a label on a phone
-  }).join('');
+  const at = YEARS.map((y) => (x(Math.max(0, dayOf(y + '-01-01'))) / cols) * w);
+  $('#ribbon-years').innerHTML = YEARS.map((y, k) => (at[k + 1] - at[k] < 44 ? '' : `<li style="left:${Math.min(at[k], w - 40)}px">${y}</li>`)).join(''); // no label where the year is too short for one
 }
 
 const ask = animate(sheet, frame);

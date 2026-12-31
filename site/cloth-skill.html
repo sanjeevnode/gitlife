@@ -4,10 +4,13 @@
 <meta charset="utf-8">
 <title>Pleats by language</title>
 <meta name="claude:search" content="All public projects by Sanjeev in one programming language, sewn into one pleated cloth. Pull the pleats open to see each project.">
+<meta name="description" content="All public projects by Sanjeev in one programming language, sewn into one pleated cloth. Pull the pleats open to see each project.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%23e5096c' d='M0 0h8v8H0z'/%3E%3Cpath stroke='%23ffc93c' stroke-dasharray='2 2' d='M0 1h8M1 3h8M0 5h8M1 7h8'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <style>
+/* Hallmark · custom · idea: "a work history you can touch, woven one thread a day" · vibe: "rani pink silk, gold brocade, festival loud, calm around it" · paper: blush · accent: rani pink · face: Anek Latin · hero: the cloth itself, edge to edge */
+/* Hallmark · pre-emit critique: P5 H4 E4 S5 R4 V5 · weakest: E, the first weave read as thin lines; the flowers were filled in and the folds made deeper */
 /* Letters: Anek Latin, drawn by the Ek Type studio in India. */
 @font-face {
   font-family: "Anek Latin"; font-weight: 100 800; font-display: swap;
@@ -38,6 +41,7 @@
   --yarn-kotlin: #c79bff;
   --yarn-html: #ffb59c;
   --yarn-other: #8f9a97;
+  --yarn-spare-1: #2b3f6b; --yarn-spare-2: #9be7b0; --yarn-spare-3: #b5653b; --yarn-spare-4: #0b8f8f; /* for languages that arrive later */
   --font-body: "Anek Latin", "Mukta", "Segoe UI", sans-serif;
   /* five sizes, two weights, one spacing scale */
   --text-s: 14px; --text-m: 17px; --text-l: 22px; --text-xl: 32px; --text-xxl: 48px;
@@ -46,6 +50,7 @@
   --edge: var(--space-7);
 }
 @media (max-width: 1100px) { :root { --edge: var(--space-5); } }
+@media (max-height: 500px) { :root { --text-xxl: 32px; --text-xl: 22px; } } /* a phone held sideways */
 @media (max-width: 600px) { :root { --edge: var(--space-4); --text-xxl: 32px; --text-xl: 22px; } }
 
 * { box-sizing: border-box; }
@@ -78,7 +83,7 @@ canvas, svg { display: block; }
 .tag::after { content: ""; position: absolute; inset: 4px; border: 1.5px dashed var(--color-gold-pale); pointer-events: none; opacity: .75; }
 .tag:hover { background: var(--color-rani-deep); }
 .tag:active { transform: translateY(2px); }
-.tag:disabled { opacity: .5; cursor: default; background: var(--color-wine); }
+.tag:disabled { background: var(--color-blush-deep); color: var(--color-rani-deep); cursor: default; transform: none; }
 
 /* the bar that every page shares */
 .bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-6); padding: var(--space-3) var(--edge); }
@@ -122,6 +127,7 @@ canvas, svg { display: block; }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
 .back { min-height: 44px; display: inline-flex; align-items: center; }
+@media (max-height: 500px) { .bar { padding-block: var(--space-1); } }
 
 .top { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto; min-height: 100svh; }
 .head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-6); padding: var(--space-3) var(--edge) var(--space-5); }
@@ -140,7 +146,7 @@ canvas, svg { display: block; }
 .top .spools { padding-bottom: var(--space-5); }
 
 .years { padding: var(--space-9) var(--edge); }
-.columns { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-6); margin-top: var(--space-6); }
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(256px, 1fr)); gap: var(--space-6); margin-top: var(--space-6); }
 .columns h3 { padding-bottom: var(--space-2); border-bottom: 2px dashed var(--color-rani); }
 .columns ol { margin-top: var(--space-2); }
 .columns li { display: grid; grid-template-columns: minmax(0, 1fr) max-content; column-gap: var(--space-4); }
@@ -157,7 +163,6 @@ canvas, svg { display: block; }
 @media (max-width: 1100px) {
   .open { grid-template-columns: 1fr; gap: var(--space-3); min-height: 256px; align-content: start; }
   .links { justify-content: flex-start; }
-  .columns { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 720px) {
   .bar { padding-block: var(--space-2); } .bar > :first-child { display: none; }
@@ -179,7 +184,7 @@ canvas, svg { display: block; }
   </header>
   <div class="head"><h1 id="title" tabindex="-1"></h1><p id="how"></p></div>
   <main class="stage" id="stage">
-    <canvas id="still" hidden></canvas>
+    <canvas id="still" aria-hidden="true" hidden></canvas>
     <canvas id="cloth" tabindex="0" role="slider" aria-label="Open pleat" aria-valuemin="1"></canvas>
     <div class="reading label" id="reading" hidden></div>
   </main>
@@ -190,7 +195,7 @@ canvas, svg { display: block; }
 <section class="also" id="also"></section>
 <footer class="foot">
   <div><a href="https://sanjeevnode.in">sanjeevnode.in</a><a href="https://github.com/sanjeevnode">github.com/sanjeevnode</a></div>
-  <p>Updated 31 December 2026</p>
+  <p class="updated"></p>
 </footer>
 <script src="data.js"></script>
 <script src="about.js"></script>
@@ -201,15 +206,14 @@ const $ = (s, el = document) => el.querySelector(s);
 const START = Date.parse(D.days[0][0] + 'T00:00Z');
 const dayOf = (iso) => Math.round((Date.parse(iso + 'T00:00Z') - START) / 864e5);
 const slug = (s) => s.toLowerCase().replace(/\+/g, 'p').replace(/[^a-z0-9._-]/g, '-');
+const DAYS = D.days.length, FIRST = D.days[0][0], YEARS = Object.keys(D.years).sort();
 const PROJECTS = D.projects.map((p, i) => {
   const about = ABOUT[p.id] || [p.id, ''];
-  return { ...p, i, name: about[0], text: about[1], url: about[2] || '', repo: 'https://github.com/sanjeevnode/' + p.id,
+  return { ...p, i, lang: p.lang || 'Other', langs: p.langs || [], name: about[0], text: about[1], url: about[2] || '', repo: 'https://github.com/sanjeevnode/' + p.id,
     page: 'cloth-project.html#' + p.id, dates: Object.keys(p.by).sort(), first: dayOf(p.from), last: dayOf(p.to) };
 });
 const LANGS = Object.entries(PROJECTS.reduce((all, p) => ({ ...all, [p.lang]: (all[p.lang] || 0) + p.n }), {}))
   .sort((a, b) => (a[0] === 'Other') - (b[0] === 'Other') || b[1] - a[1]).map(([name, n]) => ({ name, n, slug: slug(name) }));
-const TOTAL = Object.values(D.years).reduce((a, b) => a + b, 0);
-const PRIVATE = Object.values(D.priv).reduce((a, b) => a + b, 0);
 
 const num = (n) => n.toLocaleString('en-US');
 const count = (n, one, many = one + 's') => num(n) + ' ' + (n === 1 ? one : many);
@@ -227,7 +231,15 @@ const STILL = matchMedia('(prefers-reduced-motion: reduce)');
 const css = getComputedStyle(document.documentElement);
 const hex = (token) => { const v = css.getPropertyValue(token).trim(); return [1, 3, 5].map((k) => parseInt(v.slice(k, k + 2), 16)); };
 const C = { rani: hex('--color-rani'), deep: hex('--color-rani-deep'), blush: hex('--color-blush'), wine: hex('--color-wine'), border: hex('--color-border'), ivory: hex('--color-ivory'), gold: hex('--color-gold'), pale: hex('--color-gold-pale') };
-const YARN = Object.fromEntries(LANGS.map((l) => [l.name, hex('--yarn-' + l.slug)]));
+const spares = [1, 2, 3, 4];
+const YARN = Object.fromEntries(LANGS.map((l) => {
+  const token = '--yarn-' + l.slug; // a language that has no colour of its own yet takes a spare one
+  if (!css.getPropertyValue(token).trim()) {
+    const k = seed(l.name) % 4, pick = spares.splice(k % (spares.length || 1), 1)[0] || k + 1; // the name decides, two new ones never share while spares last
+    document.documentElement.style.setProperty(token, css.getPropertyValue('--yarn-spare-' + pick));
+  }
+  return [l.name, hex(token)];
+}));
 const mix = (a, b, t) => a.map((v, k) => Math.round(v + (b[k] - v) * t));
 const light = (c) => (c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11) / 255;
 const yarn = (lang) => `--yarn:var(--yarn-${slug(lang)})`;
@@ -254,7 +266,6 @@ const FONT = {};
 ('A01110100011000111111100011000110001|B11110100011000111110100011000111110|C01111100001000010000100001000001111|D11110100011000110001100011000111110|E11111100001000011110100001000011111|F11111100001000011110100001000010000|G01111100001000010011100011000101111|H10001100011000111111100011000110001|I11111001000010000100001000010011111|J00111000100001000010000101001001100|K10001100101010011000101001001010001|L10000100001000010000100001000011111|M10001110111010110101100011000110001|N10001110011010110011100011000110001|O01110100011000110001100011000101110|P11110100011000111110100001000010000|Q01110100011000110001101011001001101|R11110100011000111110101001001010001|S01111100001000001110000010000111110|T11111001000010000100001000010000100|U10001100011000110001100011000101110|V10001100011000110001010100101000100|W10001100011000110101101011101110001|X10001010100010000100001000101010001|Y10001010100010000100001000010000100|Z11111000010001000100010001000011111|' +
 '001110100111010110101110011000101110|100100011000010000100001000010001110|201110100010000100110010001000011111|311110000010000101110000010000111110|400010001100101010010111110001000010|511111100001111000001000011000101110|601110100001000011110100011000101110|711111000010001000100010000100001000|801110100011000101110100011000101110|901110100011000101111000010000101110|-00000000000000011111000000000000000|_00000000000000000000000000000011111|.00000000000000000000000000110001100')
   .split('|').forEach((g) => { FONT[g[0]] = g.slice(1); });
-const wordWidth = (word, scale = 1) => (word.length * 6 - 1) * scale;
 function weaveWord(grid, word, col, lane, rgb, scale = 1, owner = -1) {
   [...word.toUpperCase()].forEach((ch, n) => {
     const g = FONT[ch]; if (!g) return;
@@ -328,13 +339,6 @@ function weaveFlowers(grid, p, look, col, width, lane, lanes, owner = null) { //
 function triangles(grid, lane, down, rgb, size = 6, from = 0, to = grid.cols) { // the "temple" edge of south Indian saris
   for (let c = from; c < to; c++) { const h = size - Math.abs(((c - from) % (size * 2)) - size + 0.5) - 0.5; for (let k = 0; k < h; k++) grid.set(c, down ? lane + k : lane - k, rgb, SILK); }
 }
-function swatchOf(p, cols = 64, lanes = 48) { // a small cutting of the project's own cloth
-  const g = new Grid(cols, lanes), look = coloursOf(p);
-  g.fill(0, 0, cols, lanes, look.ground);
-  weaveFlowers(g, p, look, 4, cols - 8, 4, lanes - 8, p.i);
-  return g;
-}
-
 // ================================================================ a flat picture of a weave (cuttings, spools, no WebGL)
 function paintWeave(canvas, grid, cell, { col = 0, cols = grid.cols, lane = 0, lanes = grid.lanes, across = false, pinked = 0 } = {}) {
   const w = cols * cell, h = lanes * cell;
@@ -402,7 +406,7 @@ uniform float uFront;   // columns right of this are bare warp
 uniform float uPick;    // how far down the newest thread has gone, in lanes
 uniform vec4 uMark[3];  // marked spots: first column, first lane, last column, last lane
 uniform float uAcross;  // 1 when the pattern threads run left to right
-uniform float uShadow;
+uniform float uShadow; uniform float uLoose;
 uniform float uEye;
 uniform vec3 uLamp;     // a small light that follows the pointer
 uniform vec3 uBack; uniform vec3 uWarp;
@@ -413,6 +417,7 @@ void main() {
   if (uShadow > 0.0) { color = vec4(0.45, 0.02, 0.27, uShadow); return; }
   vec2 c = vCell, fw = max(fwidth(c), vec2(1e-4));
   vec2 cell = floor(c), f = c - cell;
+  float edge = uLoose > 0.5 ? 1.0 : clamp(min(c.y, uSize.y - c.y) / fw.y, 0.0, 1.0); // a smooth hem without costly multisampling
   vec3 N = normalize(vNor);
   if (!gl_FrontFacing) N = -N;
   vec3 L = normalize(vec3(-0.55, 0.6, 0.6));
@@ -424,7 +429,7 @@ void main() {
     float thread = 1.0 - smoothstep(0.26 - soft * 0.5, 0.26 + soft * 0.5, d);
     vec3 back = uBack * (0.72 + 0.28 * smoothstep(0.0, 10.0, c.x - uFront + 1.0)) * (0.8 + 0.25 * vDark);
     vec3 w = uWarp * (0.55 + 0.55 * max(body, 0.0)) * (1.15 - d * 1.5);
-    color = vec4(mix(back, w, thread), 1.0);
+    color = vec4(mix(back, w, thread), edge);
     return;
   }
 
@@ -486,18 +491,18 @@ void main() {
   for (int m = 0; m < 3; m++) if (all(greaterThanEqual(cell, uMark[m].xy)) && all(lessThan(cell, uMark[m].zw))) col = mix(col, vec3(1.0, 0.95, 0.85), 0.42);
   col += vec3(1.0, 0.75, 0.5) * 0.7 * exp(-abs(c.x - uWipe) * 0.55);
   col = col / (1.0 + max(max(col.r, col.g), col.b) * 0.16) * 1.12;
-  color = vec4(pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2)), 1.0);
+  color = vec4(pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2)), edge);
 }`;
 
 class Sheet {
   // nx, ny: squares of the mesh. A page writes .pos and .cell, then calls normals() and draw().
-  constructor(canvas, nx, ny, { across = false, back = C.blush, warp = C.rani, shadow = 0, drop = [26, -30, -60] } = {}) {
-    this.canvas = canvas; this.nx = nx; this.ny = ny; this.look = { across, back, warp, shadow, drop };
+  constructor(canvas, nx, ny, { across = false, back = C.blush, warp = C.rani, shadow = 0, drop = [26, -30, -60], loose = false } = {}) { // loose: a cloth that can fold over itself
+    this.canvas = canvas; this.nx = nx; this.ny = ny; this.look = { across, back, warp, shadow, drop, loose };
     const n = (nx + 1) * (ny + 1);
     this.pos = new Float32Array(n * 3); this.nor = new Float32Array(n * 3); this.cell = new Float32Array(n * 2); this.dark = new Float32Array(n).fill(1); this.scr = new Float32Array(n * 2);
     this.u = { wipe: 1e6, front: 1e6, pick: 1e6, mark: [], lamp: [0, 0, 260] };
-    this.size = [1, 1]; this.eye = 2000; this.scale = 1; this.threads = [1, 1];
-    const gl = this.gl = canvas.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: false });
+    this.size = [1, 1]; this.eye = 2000; this.scale = matchMedia('(pointer: coarse)').matches ? 0.75 : 1; this.threads = [1, 1];
+    const gl = this.gl = canvas.getContext('webgl2', { antialias: loose, alpha: true, premultipliedAlpha: false });
     if (!gl) return;
     canvas.addEventListener('webglcontextlost', () => this.onlost?.());
     const prog = gl.createProgram();
@@ -540,7 +545,7 @@ class Sheet {
   }
   resize(eye) {
     const w = this.canvas.clientWidth, h = this.canvas.clientHeight;
-    const dpr = +new URLSearchParams(location.search).get('dpr') /* for tests */ || Math.min(devicePixelRatio || 1, 1.5) * (this.sharp ? 1 : this.scale);
+    const dpr = Math.min(devicePixelRatio || 1, 1.5) * (this.sharp ? 1 : this.scale);
     this.size = [w, h]; this.eye = eye;
     const cw = Math.max(1, Math.round(w * dpr)), ch = Math.max(1, Math.round(h * dpr));
     if (this.canvas.width !== cw || this.canvas.height !== ch) { this.canvas.width = cw; this.canvas.height = ch; }
@@ -565,7 +570,7 @@ class Sheet {
     gl.uniform1i(l.uOld, 0); gl.uniform1i(l.uNew, 1);
     gl.uniform2f(l.uHalf, this.size[0] / 2, this.size[1] / 2); gl.uniform1f(l.uEye, this.eye); gl.uniform2f(l.uSize, ...this.threads);
     gl.uniform1f(l.uWipe, u.wipe); gl.uniform1f(l.uFront, u.front); gl.uniform1f(l.uPick, u.pick); gl.uniform4fv(l['uMark[0]'], Object.assign(new Float32Array(12).fill(-9), u.mark.flat()));
-    gl.uniform1f(l.uAcross, +look.across); gl.uniform3f(l.uLamp, ...u.lamp); gl.uniform3f(l.uBack, ...rgb(look.back)); gl.uniform3f(l.uWarp, ...rgb(look.warp));
+    gl.uniform1f(l.uAcross, +look.across); gl.uniform1f(l.uLoose, +look.loose); gl.uniform3f(l.uLamp, ...u.lamp); gl.uniform3f(l.uBack, ...rgb(look.back)); gl.uniform3f(l.uWarp, ...rgb(look.warp));
     if (look.shadow) { // the same sheet once more, flat and dark on the wall
       gl.uniform1f(l.uShadow, look.shadow); gl.uniform3f(l.uShift, ...look.drop);
       gl.disable(gl.DEPTH_TEST); gl.drawElements(gl.TRIANGLES, this.count, gl.UNSIGNED_SHORT, 0); gl.enable(gl.DEPTH_TEST);
@@ -639,30 +644,32 @@ class Ripple {
 // true while something other than the breeze moves. Slow pictures get fewer pixels within half a second. When
 // nobody touches the page the breeze dies down and the loop stops.
 function animate(sheet, frame) {
-  let seen = true, id = 0, last = 0, drawn = 0, lost = 0, calm = 0, raises = 1, asked = true, wind = 0, breeze = 1, touched = performance.now(), odd = false;
+  let id = 0, seen = true, asked = true, moving = false, wind = 0, breeze = 1;
+  let last = 0, drawn = 0, lost = 0, calm = 0, second = true, odd = false; // times in milliseconds
+  let started = performance.now(), touched = started;
   const tick = (now) => {
     id = 0; const gap = last ? now - last : 16; last = now;
     if (gap > 30) { lost += Math.min(gap, 400); calm = 0; } else { lost = Math.max(0, lost - gap * 2); calm += gap; }
-    if (lost > 260 && now - touched0 > 500 && sheet.scale > 0.34) { sheet.scale = Math.max(0.34, sheet.scale * 0.72); lost = 0; }
-    const slow = sheet.scale < 0.6, rest = now - touched > (slow ? 2500 : 20000);
-    const busy = asked || moving; odd = !odd;
-    if (!busy && odd && gap < 24) return go(); // the breeze alone needs only every second picture
-    if (calm > 5000 && !moving && raises && sheet.scale < 1) { raises--; // one second chance, in case the page was only busy starting
-      calm = 0; sheet.scale = Math.min(1, sheet.scale / 0.72); }
-    const dt = Math.min(0.5, drawn ? (now - drawn) / 1000 : 0.016); drawn = now; asked = false;
-    breeze = clamp(breeze + (rest ? -dt / 2 : dt * 2), 0, 1); wind += Math.min(dt, 0.1) * breeze;
+    if (lost > 260 && now - started > 500 && sheet.scale > 0.34) { sheet.scale = Math.max(0.34, sheet.scale * 0.72); lost = 0; }
+    if (calm > 5000 && !moving && second && sheet.scale < 0.75) { second = false; calm = 0; sheet.scale /= 0.72; } // one second chance, in case the page was only busy starting
+    odd = !odd; if (!asked && !moving && odd && gap < 24) return go(); // the breeze alone needs only every second picture
+    const dt = Math.min(0.5, drawn ? (now - drawn) / 1000 : 0.016), tired = now - touched > (sheet.scale < 0.6 ? 1500 : 6000);
+    drawn = now; asked = false;
+    breeze = clamp(breeze + (tired ? -dt / 2 : dt * 2), 0, 1); wind += Math.min(dt, 0.1) * breeze;
     moving = frame(dt, wind);
-    if (!moving && !breeze && sheet.scale < 1) { sheet.sharp = true; frame(0, wind); sheet.sharp = false; last = drawn = 0; } // at rest, even a slow computer gets the sharp picture
+    if (!moving && !breeze && sheet.scale < 1) { sheet.sharp = true; frame(0, wind); sheet.sharp = false; } // at rest, even a slow computer gets the sharp picture
     go();
   };
-  let moving = false, touched0 = performance.now();
-  const go = () => { if (!id && seen && !document.hidden && (asked || (!STILL.matches && (moving || breeze > 0)))) id = requestAnimationFrame(tick); else if (!id) last = drawn = 0; };
+  const go = () => {
+    if (id) return;
+    if (seen && !document.hidden && (asked || (!STILL.matches && (moving || breeze > 0)))) id = requestAnimationFrame(tick); else last = drawn = 0;
+  };
   const ask = () => { touched = performance.now(); asked = true; if (!STILL.matches) breeze = Math.max(breeze, 0.01); go(); };
-  new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; last = drawn = 0; if (seen) ask(); }).observe(sheet.canvas);
-  document.addEventListener('visibilitychange', () => { last = drawn = 0; ask(); });
-  for (const type of ['pointermove', 'pointerdown', 'keydown']) sheet.canvas.addEventListener(type, ask);
-  new ResizeObserver(() => { touched0 = performance.now(); ask(); }).observe(sheet.canvas);
+  new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; if (seen) ask(); }).observe(sheet.canvas);
+  new ResizeObserver(() => { started = performance.now(); ask(); }).observe(sheet.canvas);
+  document.addEventListener('visibilitychange', ask);
   STILL.addEventListener('change', ask);
+  for (const type of ['pointermove', 'pointerdown', 'keydown']) sheet.canvas.addEventListener(type, ask);
   ask();
   return ask; // call it whenever something changed
 }
@@ -679,6 +686,8 @@ function spools(box, make) { // one spool for each language
 }
 const wrapName = (s) => esc(s).replace(/([_.-])(?=\w)/g, '$1<wbr>'); // long repo names may break after a hyphen
 
+for (const el of document.querySelectorAll('.updated')) el.textContent = 'Updated ' + longDate(D.updated);
+
 // ================================================================ which language
 const canvas = $('#cloth'), reading = $('#reading');
 const sheet = new Sheet(canvas, 640, 28, { across: true }), ripple = new Ripple(150, 40);
@@ -689,7 +698,7 @@ spools($('#spools'), (l) => { const a = document.createElement('a'); a.href = 'c
 
 function open() {
   const want = location.hash.slice(1).toLowerCase();
-  lang = LANGS.find((l) => l.slug === want) || LANGS.find((l) => l.name === 'TypeScript');
+  lang = LANGS.find((l) => l.slug === want) || LANGS[0];
   list = PROJECTS.filter((p) => p.lang === lang.name); // oldest first: time runs from left to right
   const other = lang.name === 'Other', name = other ? 'other languages' : lang.name;
   document.title = lang.name + ', pleated';
@@ -697,7 +706,7 @@ function open() {
   $('#how').textContent = list.length > 1 ? 'Drag along the cloth to open the pleats. Oldest project on the left.' : 'Drag along the cloth to open the pleats. Every flower is one commit.';
   for (const a of $('#spools').children) if (a.dataset.lang === lang.slug) { a.setAttribute('aria-current', 'page'); const b = $('#spools'); b.scrollLeft = a.offsetLeft - b.offsetLeft - b.clientWidth / 2 + a.offsetWidth / 2; } else a.removeAttribute('aria-current');
   $('#years-title').textContent = list.length > 1 ? `When each ${other ? 'one' : lang.name + ' project'} began` : `When the ${other ? 'project' : lang.name + ' project'} began`;
-  $('#columns').innerHTML = Object.keys(D.years).map((y) => {
+  $('#columns').innerHTML = YEARS.map((y) => {
     const own = list.filter((p) => p.from.startsWith(y));
     return `<div${own.length ? '' : ' class="empty"'}><h3>${y}</h3>${own.length ? `<ol>${own.map((p) => `<li><a href="${p.page}">${wrapName(p.name)}</a><span class="n">${count(p.n, 'commit')}</span>${p.text ? `<p class="says">${esc(p.text)}</p>` : ''}</li>`).join('')}</ol>` : `<p class="none">None started</p>`}</div>`;
   }).join('');
@@ -721,7 +730,7 @@ function pick(k, jump = false) { // open one project's panel
 let CELL = 5; // pixels for one thread; finer on a phone
 function measure() {
   const w = canvas.clientWidth, h = canvas.clientHeight, changed = w !== box.w || h !== box.h;
-  sheet.resize(Math.max(1300, w * 1.1)); box = { w, h }; CELL = w < 700 ? 3.2 : 5; return changed;
+  sheet.resize(Math.max(1300, w * 1.1)); box = { w, h }; CELL = w < 700 || h < 320 ? 3.2 : 5; return changed;
 }
 function weave() {
   measure();

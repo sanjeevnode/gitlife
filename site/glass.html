@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Work in glass</title>
 <meta name="claude:search" content="A large kaleidoscope of coloured glass on a lemon yellow ground, where every piece is one of Sanjeev's public projects and gold leaf is private work. Visitors turn the glass, pick a language, turn the outer ring through the years and hold one piece up to the light.">
+<meta name="description" content="Sanjeev’s public projects and private work as one kaleidoscope of coloured glass that you can turn, open and play with.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;700&family=Unbounded:wght@700&display=swap">
@@ -22,6 +23,11 @@
   --color-pane: rgb(255 254 246 / .86);
   --color-pane-hover: #fffef8;
   --color-shade: rgb(92 58 0 / .34);
+  --color-ink-hover: #38217a;
+  --color-foot: rgb(33 16 74 / .14);
+  --color-rule: rgb(33 16 74 / .22);
+  --color-glint: rgb(255 255 255 / .22);
+  --ease: cubic-bezier(.2, .7, .2, 1);
   --font-display: "Unbounded", "Arial Black", sans-serif;
   --font-body: "Figtree", "Segoe UI", sans-serif;
   --text-s: 0.875rem;
@@ -55,12 +61,13 @@ button { font: inherit; color: inherit; }
 
 /* Buttons are small panes of clear glass. The main one is dark. */
 .btn { min-height: 44px; padding: 0 var(--s16); border: 0; border-radius: var(--radius); background: var(--color-pane); color: var(--color-ink); font-size: var(--text-s); font-weight: 700; line-height: 1.2; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: var(--s8); white-space: nowrap;
-  box-shadow: inset 0 0 0 1px var(--color-sheet), inset 0 -3px 0 rgb(33 16 74 / .14), 0 2px 6px var(--color-shade); transition: transform .15s, background-color .15s; }
+  box-shadow: inset 0 0 0 1px var(--color-sheet), inset 0 -3px 0 var(--color-foot), 0 2px 6px var(--color-shade); transition: transform .15s var(--ease), background-color .15s var(--ease); }
 .btn:hover { background: var(--color-pane-hover); transform: translateY(-1px); }
-.btn:active, .btn[aria-pressed=true]:not(.main) { transform: translateY(1px); }
-.btn.main { background: var(--color-ink); color: var(--color-sheet); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .22), 0 2px 6px var(--color-shade); }
-.btn.main:hover { background: #38217a; }
+.btn:active { transform: translateY(1px); }
+.btn.main { background: var(--color-ink); color: var(--color-sheet); box-shadow: inset 0 0 0 1px var(--color-glint), 0 2px 6px var(--color-shade); }
+.btn.main:hover { background: var(--color-ink-hover); }
 .btn.icon { width: 44px; padding: 0; }
+.btn:disabled { opacity: .55; cursor: default; transform: none; }
 .acts { display: flex; flex-wrap: wrap; gap: var(--s8); }
 
 /* ---------------- first screen */
@@ -83,7 +90,9 @@ button { font: inherit; color: inherit; }
 .chip svg { display: none; }
 .chip[aria-pressed=true] { padding: 0; }
 .chip[aria-pressed=true] svg { display: block; flex: none; }
+/* No graphics card: the words, the languages, the years and the list still work. */
 .flat .chip { background: var(--glass); }
+.flat :is(#openBtn, #demoBtn, #playBtn) { display: none; }
 
 #years, #names { position: absolute; inset: 0; pointer-events: none; overflow: clip; }
 #years span { position: absolute; left: 0; top: 0; font: 700 var(--text-s)/1 var(--font-display); transition: opacity .2s; }
@@ -94,7 +103,7 @@ button { font: inherit; color: inherit; }
 #years { transition: opacity .2s; }
 .holding #years { opacity: 0; }
 .proof h2 { font-size: var(--text-m); }
-.proof li + li { border-top: 1px solid rgb(33 16 74 / .22); }
+.proof li + li { border-top: 1px solid var(--color-rule); }
 .proof li button { width: 100%; min-height: 44px; padding: 0; border: 0; background: none; display: flex; align-items: center; justify-content: space-between; gap: var(--s16); text-align: left; cursor: pointer; }
 .proof li button:hover b { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .2em; }
 .proof li b { font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -112,9 +121,10 @@ button { font: inherit; color: inherit; }
 #held { position: absolute; left: 0; top: 0; z-index: 4; width: var(--held-w, 440px); display: grid; gap: var(--s16); color: var(--on); opacity: 0; transition: opacity .2s; outline: none; }
 #held.on { opacity: 1; }
 #held h2 { padding-right: var(--s48); font-size: var(--text-l); }
-#held p { max-width: 44ch; }
+#held p { max-width: 46ch; }
 #held dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s4) var(--s16); font-size: var(--text-m); }
-#held dt { font-size: var(--text-s); align-self: center; }
+#held dt { font-size: var(--text-s); align-self: baseline; }
+#held dd { align-self: baseline; }
 #held dd { font-weight: 700; font-variant-numeric: tabular-nums; }
 #held :focus-visible { outline-color: var(--on); }
 #heldClose { position: absolute; right: 0; top: calc(var(--s8) * -1); }
@@ -142,7 +152,7 @@ button { font: inherit; color: inherit; }
   #hero > :is(.intro, .readout, .acts, .chips, .proof) { width: var(--left); }
   .readout { margin-top: var(--s12); gap: var(--s8); }
   #hero > .acts { margin-top: var(--s8); }
-  .holding #years { opacity: 0; }
+  .holding :is(.intro, .readout, #dial), .holding > :is(.acts, .chips, .proof) { visibility: hidden; }
   #held { gap: var(--s12); }
   #held dl { grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr); }
 }
@@ -153,7 +163,7 @@ button { font: inherit; color: inherit; }
 .head p { max-width: 56ch; text-wrap: pretty; }
 #minis { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: var(--s48) var(--s32); }
 #minis button { width: 100%; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; display: grid; gap: var(--s16); }
-#minis canvas { width: 100%; aspect-ratio: 1; border-radius: 50%; display: block; background: var(--color-sheet); box-shadow: 0 0 0 6px var(--color-pane), 0 10px 24px var(--color-shade); transition: transform .3s cubic-bezier(.2, .7, .2, 1); }
+#minis canvas { width: 100%; aspect-ratio: 1; border-radius: 50%; display: block; background: var(--color-sheet); box-shadow: 0 0 0 6px var(--color-pane), 0 10px 24px var(--color-shade); transition: transform .3s var(--ease); }
 #minis button:hover canvas { transform: rotate(18deg); }
 #minis strong { display: block; font: 700 var(--text-l)/1.2 var(--font-display); }
 #minis span { display: block; }
@@ -162,11 +172,12 @@ button { font: inherit; color: inherit; }
 #all { background: var(--color-sheet); padding: var(--s96) var(--edge) var(--s96); }
 #list { columns: 4 340px; column-gap: var(--s64); }
 #list section { break-inside: auto; margin-bottom: var(--s48); }
-#list h3 { font-size: var(--text-m); font-weight: 700; display: flex; justify-content: space-between; gap: var(--s16); padding-bottom: var(--s8); border-bottom: 2px solid var(--color-ink); break-after: avoid; }
-#list h3 span { font-weight: 400; font-size: var(--text-s); align-self: end; font-variant-numeric: tabular-nums; }
+#list header { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s16); padding-bottom: var(--s8); border-bottom: 2px solid var(--color-ink); break-after: avoid; }
+#list h3 { margin: 0; font-size: var(--text-m); font-weight: 700; }
+#list header span { font-size: var(--text-s); font-variant-numeric: tabular-nums; }
 #list li { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; column-gap: var(--s12); align-items: start; padding: var(--s12) 0; border-bottom: 1px solid var(--color-line); break-inside: avoid; }
 #list li > button { width: 56px; height: 56px; padding: 0; border: 0; background: none; cursor: pointer; }
-#list li canvas { width: 56px; height: 56px; display: block; transition: transform .2s; }
+#list li canvas { width: 56px; height: 56px; display: block; transition: transform .2s var(--ease); }
 #list li > button:hover canvas { transform: rotate(-12deg) scale(1.08); }
 #list .name { font-weight: 700; display: inline-block; padding: var(--s8) 0; margin: calc(var(--s8) * -1) 0; overflow-wrap: anywhere; min-height: 44px; min-width: 44px; }
 #list .n { font-variant-numeric: tabular-nums; text-align: right; }
@@ -200,7 +211,7 @@ footer a { font-weight: 700; display: inline-flex; align-items: center; min-heig
   <div id="stage" tabindex="0" role="application" aria-label="The glass window. Left and right arrows turn it. Up and down arrows pick a piece. Enter opens the piece."></div>
 
   <div class="intro">
-    <h1>Sanjeev's code, cut in glass</h1>
+    <h1>Sanjeev’s code, cut in glass</h1>
     <p id="hint"></p>
   </div>
 
@@ -211,6 +222,7 @@ footer a { font-weight: 700; display: inline-flex; align-items: center; min-heig
   <div class="readout">
     <div aria-live="polite">
       <p><strong id="count"></strong> <span id="countText"></span></p>
+      <p class="small" id="inYear"></p>
       <p class="small" id="goldText"></p>
     </div>
     <button type="button" class="btn" id="playBtn">Play the years</button>
@@ -281,7 +293,7 @@ const GLASS = {
   Go:         { tint: [0.08, 0.84, 0.90], cut: 'round', face: 5 },
   Kotlin:     { tint: [1.00, 0.55, 0.60], cut: 'kite', face: 5 },
   HTML:       { tint: [0.82, 0.58, 1.00], cut: 'square', face: 1 },
-  Other:      { tint: [0.60, 0.68, 0.72], cut: 'shard', face: 0 },
+  Other:      { tint: [0.74, 0.88, 0.92], cut: 'shard', face: 0 },
 };
 const GOLD = [1.0, 0.74, 0.2];
 const YEARS = Object.keys(D.years).map(Number).sort();
@@ -929,7 +941,10 @@ $('updated').textContent = `Updated ${longDate(D.updated)}`;
 $('dial').setAttribute('aria-valuemin', YEARS[0]); $('dial').setAttribute('aria-valuemax', YEARS[NOW]);
 $('growthText').textContent = `${num(totals.all)} contributions since ${monthOf(D.days[0][0])}. ${num(totals.priv)} of them went into private work. That is the gold leaf: you see how much, never what.`;
 
-for (const { lang, first } of [...LANGS, { lang: PRIVATE, first: YEARS.find((y) => D.priv[y]) }]) {
+// Along the rim the short names lie near the year, where the words at the left need the room.
+const kinds = [...LANGS, { lang: PRIVATE, first: YEARS.find((y) => D.priv[y]) }], upper = Math.ceil(kinds.length / 2);
+const byLength = (a, b) => a.lang.length - b.lang.length;
+for (const { lang, first } of [...kinds.slice(0, upper).sort(byLength).reverse(), ...kinds.slice(upper).sort(byLength)]) {
   const el = make('button', { type: 'button', className: 'chip' }, make('span', { textContent: lang }));
   el.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>');
   el.setAttribute('aria-pressed', 'false');
@@ -948,9 +963,10 @@ function layout() {
   S.wide = matchMedia('(min-width: 1100px) and (min-aspect-ratio: 5/4)').matches;   // laptop: chips along the rim
   S.side = !S.wide && matchMedia('(max-height: 560px) and (min-aspect-ratio: 5/4)').matches;   // phone held sideways: window at the right
   const w = hero.clientWidth; let h;
-  for (const c of chips) if (!c.fixed) c.el.style.width = '';
-  for (const c of chips) if (!c.fixed) { c.fixed = Math.ceil(c.el.offsetWidth); }
-  for (const c of chips) c.el.style.width = c.fixed + 'px';     // the cross of a chosen chip must not make it wider
+  const loose = chips.filter((c) => !c.fixed);                   // measured once: the cross of a chosen chip must not make it wider
+  for (const c of loose) c.el.style.width = '';
+  for (const c of loose) c.fixed = Math.ceil(c.el.offsetWidth);
+  for (const c of loose) c.el.style.width = c.fixed + 'px';
   const pad = parseFloat(getComputedStyle($('growth')).paddingLeft);
   if (S.wide) {
     h = hero.clientHeight;
@@ -958,19 +974,19 @@ function layout() {
     const arc = (y) => S.cx - Math.sqrt(Math.max(0, S.Ro * S.Ro - (y - S.cy) * (y - S.cy)));   // left side of the ring at this height
     // the chips lie along the rim, half above the year and half below it
     const half = Math.ceil(chips.length / 2), top = pad - 8, room = S.cy - 44 - top, step = room / half, zigzag = step < 47;
-        chips.forEach((c, i) => {
+    chips.forEach((c, i) => {
       const up = i < half, k = up ? i : i - half, y = up ? top + step * (k + 0.5) : S.cy + 44 + step * (k + 0.5);
-      c.w = c.el.offsetWidth; c.hx = arc(y) - 6 - c.w / 2 + Math.min(0, c.dx) - (zigzag && k % 2 ? 112 : 0); c.hy = y;
+      c.w = c.fixed; c.hx = arc(y) - 6 - c.w / 2 + Math.min(0, c.dx) - (zigzag && k % 2 ? 112 : 0); c.hy = y;
       c.el.style.transform = `translate(${Math.round(c.hx - c.w / 2)}px, ${Math.round(c.hy - 22)}px)`;
     });
     // free width at the left, between two heights
     const free = (y0, y1) => { let x = Math.min(arc(y0), arc(y1)) - 24; for (const c of chips) if (c.hy + 30 > y0 && c.hy - 30 < y1) x = Math.min(x, c.hx - c.w / 2 - 24); return Math.floor(x - pad); };
     const set = (k, v) => hero.style.setProperty(k, v);
-    set('--cy', S.cy + 'px'); set('--w-top', Math.min(400, free(pad, pad + 180)) + 'px'); set('--w-mid', Math.floor(S.cx - S.Ro - 64 - pad) + 'px');
+    set('--cy', S.cy + 'px'); set('--w-top', Math.min(400, free(pad, pad + 180)) + 'px'); set('--w-mid', Math.max(230, free(S.cy - 62, S.cy + 62)) + 'px');
     set('--w-low', Math.min(480, free(h - pad - 44, h - pad)) + 'px'); set('--acts-h', $('openBtn').parentElement.offsetHeight + 'px');
     const actsTop = h - pad - $('openBtn').parentElement.offsetHeight;
-    set('--w-proof', Math.min(360, free(S.cy + 76, h - pad - 60)) + 'px');
-    S.rows = clamp(Math.floor((actsTop - 24 - (S.cy + 52) - 48 - 44) / 45), 1, 8);
+    set('--w-proof', Math.min(360, free(S.cy + 88, h - pad - 60)) + 'px');
+    S.rows = clamp(Math.floor((actsTop - 24 - (S.cy + 64) - 48 - 44) / 45), 1, 8);
   } else if (S.side) {
     S.Ro = Math.min(0.30 * w, 0.62 * innerHeight); S.cx = w - S.Ro * 0.93; S.cy = innerHeight / 2; S.mark = Math.PI; S.sign = 1; S.rows = 6;
     hero.style.setProperty('--left', Math.floor(S.cx - S.Ro - pad - 56) + 'px');
@@ -1008,8 +1024,9 @@ function yearWords() {
   S.shownYear = y;
   $('dial').setAttribute('aria-valuenow', y); $('dial').setAttribute('aria-valuetext', `${y}, ${plural(D.years[y], 'contribution')}`);
   $('dialYear').textContent = y; $('count').textContent = num(sum(past, (v) => D.years[v]));
-  $('countText').textContent = i === NOW ? 'contributions so far' : `contributions by the end of ${y}`;
-  $('goldText').textContent = `${num(D.years[y])} of them in ${y}. Gold leaf is private work: ${num(sum(past, (v) => D.priv[v]))}.`;
+  $('countText').textContent = i === NOW ? 'contributions so far' : `contributions up to ${y}`;
+  $('inYear').textContent = `${num(D.years[y])} of them in ${y}`;
+  $('goldText').textContent = `${num(sum(past, (v) => D.priv[v]))} private, shown as gold leaf`;
   for (const c of chips) { c.off = c.first > y; c.el.title = c.off ? `First used in ${c.first}` : ''; }
 }
 function goYear(i, stop = true) { if (stop) setPlaying(false); S.yearTo = clamp(i, 0, NOW); if (still.matches) { S.year = S.yearTo; chamber.setTime(S.year, true); chamber.settle(120); yearWords(); } wake(); }
@@ -1028,7 +1045,7 @@ $('dial').addEventListener('keydown', (e) => {
 // ---------------------------------------------------------------- picking one kind of glass
 function pick(lang) {
   S.lang = lang;
-  if (lang) { const c = chips.find((c) => c.lang === lang); if (c.off) goYear(YEARS.indexOf(c.first)); }
+  if (lang) { const c = chips.find((c) => c.lang === lang); if (c.first > YEARS[Math.round(S.yearTo)]) goYear(YEARS.indexOf(c.first)); }
   for (const c of chips) c.el.setAttribute('aria-pressed', c.lang === lang);
   for (const p of chamber.pieces) p.litTo = !lang || (lang === PRIVATE ? p.gold : p.lang === lang) ? 1 : 0;
   const box = $('proof'); box.hidden = !lang;
@@ -1049,7 +1066,7 @@ function pick(lang) {
         b.addEventListener('pointerenter', () => setOver(pieceOf(p))); b.addEventListener('pointerleave', () => setOver(null));
         ul.append(make('li', {}, b));
       }
-      $('proofMore').textContent = list.length > S.rows ? `All ${list.length} in the list below` : 'Find them in the list below'; $('proofMore').href = '#in-' + slug(lang);
+      $('proofMore').textContent = list.length > S.rows ? `All ${list.length} in the list below` : list.length > 1 ? 'See them in the list below' : 'See it in the list below'; $('proofMore').href = '#in-' + slug(lang);
     }
   }
   if (!S.wide) layout();
@@ -1247,10 +1264,10 @@ function say(text) { const e = $('say'); e.textContent = text; e.classList.add('
 $('demoBtn').addEventListener('click', () => {
   if (S.drop) return; closeHeld(); if (S.lang) pick(null); goYear(NOW);
   const p = pieceOf(recent[turnOf++ % recent.length]), to = toScreen(p, S.cx - S.Rg * 0.2, S.cy - S.Rg * 0.5);
-  S.drop = { p, t: 0, to }; if (still.matches) land(); wake();
+  S.drop = { p, t: 0, to }; $('demoBtn').disabled = true; if (still.matches) land(); wake();
 });
 function land() {
-  const { p } = S.drop; S.drop = null; p.extra = (p.extra || 0) + 1; p.want = sizeOf(p.project.n + p.extra) * 1.06; p.pulse = still.matches ? 0 : 2.4;
+  const { p } = S.drop; S.drop = null; $('demoBtn').disabled = false; p.extra = (p.extra || 0) + 1; p.want = sizeOf(p.project.n + p.extra) * 1.06; p.pulse = still.matches ? 0 : 2.4;
   for (const q of chamber.pieces) { const dx = q.x - p.x, dy = q.y - p.y, l = Math.hypot(dx, dy) + 0.05, k = 0.55 * Math.exp(-l * 2.6); q.vx += dx / l * k; q.vy += dy / l * k; q.va += (q.seed - 0.5) * k * 14; }
   if (still.matches) chamber.settle(60);
   say(`Demo: one new commit to ${nameOf(p.project)}. Its piece grew a little and pushed the others. The real numbers did not change.`);
@@ -1330,7 +1347,7 @@ function tick(dt, now) {
     const x = c.hx, y = c.hy - (c.hot ? 2 : 0);
     if (Math.abs(c.lit - l) + Math.abs(c.glow - g) > 0.01) busy = true;
     c.lit += (l - c.lit) * soft; c.glow += (g - c.glow) * soft; c.x = x; c.y = y;
-    const on = l ? '' : 'var(--color-ink)'; if (c.ink !== on) { c.ink = on; c.el.style.color = on; }
+    const on = l || !painter ? '' : 'var(--color-ink)'; if (c.ink !== on) { c.ink = on; c.el.style.color = on; }
   }
   if (S.seenTo && !calm && !slow()) { S.seen[0] += (S.seenTo[0] - S.seen[0]) * soft; S.seen[1] += (S.seenTo[1] - S.seen[1]) * soft; if (Math.abs(S.seenTo[0] - S.seen[0]) + Math.abs(S.seenTo[1] - S.seen[1]) > 0.01) busy = true; }
   if (S.held) { S.held.t = clamp(S.held.t + S.held.dir * dt / 0.5, 0, 1); if (S.held.t < 1) busy = true; if (S.held.t > 0.8 && S.held.dir > 0) $('held').classList.add('on'); if (S.held.t <= 0 && S.held.dir < 0) S.held = null; }
@@ -1406,8 +1423,8 @@ for (const { lang, list } of rowsOf) {
     if (about && about[2]) mid.append(make('a', { className: 'live', href: about[2], textContent: 'Open the live site' }));
     ul.append(make('li', {}, b, mid, make('div', { className: 'n' }, make('b', { textContent: num(p.n) }), make('span', { textContent: p.n === 1 ? 'commit' : 'commits' }))));
   }
-  const sec = make('section', { id: 'in-' + slug(lang) }, make('h3', { textContent: lang === 'Other' ? 'No main language' : lang }), ul);
-  sec.firstChild.append(make('span', { textContent: plural(list.length, 'project') })); $('list').append(sec);
+  const sec = make('section', { id: 'in-' + slug(lang) }, make('header', {}, make('h3', { textContent: lang === 'Other' ? 'No main language' : lang }), make('span', { textContent: plural(list.length, 'project') })), ul);
+  $('list').append(sec);
 }
 function drawIcons() {
   const cell = Math.round(56 * Math.min(devicePixelRatio || 1, 2)), cols = 9, w = cell * cols, h = cell * Math.ceil(icons.length / cols), t = painter.target('icons', w, h, 1), gl = painter.gl;

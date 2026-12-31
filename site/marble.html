@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Sanjeev's paint bath</title>
-<meta name="claude:search" content="Four years of a software engineer's commits shown as marbled ink that you can stir, comb and drop into. Pearl, red, blue and yellow ink fills the first screen, with torn white paper for the title, tools, skills and years, and a list of 68 public projects below.">
+<meta name="claude:search" content="The commits of a software engineer shown as marbled ink that you can stir, comb and drop into. Pearl, red, blue and yellow ink fills the first screen, with torn white paper for the title, tools, skills and years, and a list of all public projects below.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -105,7 +105,7 @@ h1[tabindex]:focus { outline: none; }
 
 /* ---- First screen: the bath fills it, torn pieces of paper lie on its rim ---- */
 .first { position: relative; display: grid; min-height: max(100svh, 820px); padding: var(--s32) var(--edge); gap: var(--s24);
-  grid-template: "shelf plate . stick" auto "shelf . . stick" 1fr "shelf bench . stick" auto / 208px minmax(0, 500px) minmax(0, 1fr) 184px; }
+  grid-template: "shelf plate . stick" auto "shelf . . stick" 1fr "shelf bench . stick" auto / 208px minmax(0, 488px) minmax(0, 1fr) 184px; }
 .first .bath { position: absolute; inset: 0; }
 .paper { position: relative; box-shadow: var(--shade); }
 .paper > :not(.torn) { position: relative; }
@@ -150,12 +150,13 @@ h1[tabindex]:focus { outline: none; }
 .years button[aria-pressed=true] b { font-weight: 700; }
 
 /* A project opens as a notebook bound in its own marbled paper. A skill opens as a proof sheet. */
-.slip { position: absolute; z-index: 2; right: calc(var(--edge) + 184px + var(--s24)); top: var(--s32); height: min(600px, 100% - 2 * var(--s32)); width: 432px; background: var(--paper); box-shadow: var(--shade); border-radius: var(--round); overflow: clip; display: flex; flex-direction: column; }
+.slip { position: absolute; z-index: 2; right: calc(var(--edge) + 184px + var(--s24)); top: var(--s32); height: min(600px, 100% - 2 * var(--s32)); width: 416px; background: var(--paper); box-shadow: var(--shade); border-radius: var(--round); overflow: clip; display: flex; flex-direction: column; }
 .slip:focus { outline: none; }
-.slip > canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; cursor: auto; }
+.slip > canvas { background: var(--tint);  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; cursor: auto; }
 .slip .spine { position: absolute; left: 0; top: 0; bottom: 0; width: 24px; background: var(--tint, var(--ink)); box-shadow: inset -4px 0 6px -3px rgb(0 0 0 / .45); }
 .label { position: relative; background: var(--paper); overflow: auto; overscroll-behavior: contain; border-radius: var(--round); }
 .book .label { margin: auto var(--s24) var(--s24) var(--s48); padding: var(--s8) var(--s24) var(--s16); }
+.slip.proof { height: auto; max-height: min(600px, 100% - 2 * var(--s32)); }
 .proof > canvas { height: 64px; }
 .proof .label { margin-top: 64px; padding: var(--s8) var(--s24) var(--s16); flex: 1; min-height: 0; border-radius: 0; }
 .label .top { display: flex; align-items: start; justify-content: space-between; gap: var(--s16); }
@@ -174,7 +175,7 @@ h1[tabindex]:focus { outline: none; }
 .rows .t { overflow-wrap: anywhere; line-height: 1.3; }
 .rows .num { flex: none; }
 
-.slip.mid { right: calc(var(--edge) + 184px + 432px + 2 * var(--s24)); }
+.slip.mid { right: calc(var(--edge) + 184px + 416px + 2 * var(--s24)); }
 .tag { z-index: 3; }
 
 /* A drop on its way down (demo and the drop tool). */
@@ -184,7 +185,7 @@ h1[tabindex]:focus { outline: none; }
 .part { display: grid; grid-template-columns: var(--left) minmax(0, 1fr); column-gap: var(--between); padding: var(--s96) var(--edge) 0; }
 .part > header { display: grid; gap: var(--s12); align-content: start; }
 .pulls { background: var(--wash); padding-block: var(--s64); }
-.sheets { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s24); }
+.sheets { display: grid; grid-template-columns: repeat(var(--count, 5), minmax(0, 1fr)); gap: var(--s24); }
 .sheets canvas, .lifted canvas { display: block; width: 100%; height: auto; background: var(--paper); box-shadow: var(--shade); }
 .sheets figcaption { display: flex; justify-content: space-between; padding-top: var(--s12); }
 .lifted { display: grid; gap: var(--s48); }
@@ -233,9 +234,18 @@ h1[tabindex]:focus { outline: none; }
   .index { display: none; }
   .sheets { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+@media (max-width: 1100px) {
+  .slip, .slip.mid { right: var(--edge); top: var(--s24); height: calc(100% - 2 * var(--s24)); }
+  .slip.proof { max-height: calc(100% - 2 * var(--s24)); }
+}
 @media (max-width: 760px) {
   .slip, .slip.mid { position: fixed; left: var(--edge); right: var(--edge); top: auto; bottom: var(--s16); width: auto; height: auto; max-height: 68svh; }
-  .slip.proof { height: 60svh; }
+  .slip.proof { max-height: 60svh; }
+}
+@media (max-width: 1100px) and (max-height: 500px) {      /* a phone on its side */
+  .first .bath { height: 84svh; min-height: 280px; }
+  .slip, .slip.mid { position: fixed; left: auto; right: var(--s12); top: var(--s12); bottom: var(--s12); width: 400px; height: auto; max-height: none; }
+  .book .label { margin-top: var(--s32); }
 }
 @media (max-width: 560px) {
   .plate { padding: var(--s24) var(--s24) var(--s12); }
@@ -266,7 +276,7 @@ h1[tabindex]:focus { outline: none; }
     <aside class="slip" id="slip" tabindex="-1" hidden></aside>
   </div>
   <header class="paper plate">
-    <h1>Four years of Sanjeev’s commits, dropped as ink</h1>
+    <h1 id="title">Sanjeev’s commits, dropped as ink</h1>
     <p id="hint">Drag to stir the ink. Click a colour to open its project.</p>
     <nav aria-label="Pages"><ul>
       <li><a href="marble.html" aria-current="page">Bath</a></li>
@@ -299,7 +309,7 @@ h1[tabindex]:focus { outline: none; }
 <section class="part pulls" id="prints" aria-labelledby="h-prints">
   <header>
     <h2 id="h-prints">A print for each year</h2>
-    <p>Paper laid on the bath on the last day of each year. The number is every contribution in that year. The pearl ink is private work.</p>
+    <p>Paper laid on the bath at the end of each year, and today. The number is every contribution in that year. The pearl ink is private work.</p>
   </header>
   <div>
     <div class="lifted" id="lifted"></div>
@@ -309,7 +319,7 @@ h1[tabindex]:focus { outline: none; }
 
 <section class="part" id="projects" aria-labelledby="h-projects">
   <header>
-    <h2 id="h-projects">All 68 public projects</h2>
+    <h2 id="h-projects">All public projects</h2>
     <p>Sorted by main language. A name opens the page of that project.</p>
     <ul class="index" id="index"></ul>
   </header>
@@ -321,7 +331,7 @@ h1[tabindex]:focus { outline: none; }
     <li><a class="go" href="https://sanjeevnode.in" target="_blank" rel="noopener">sanjeevnode.in</a></li>
     <li><a class="go" href="https://github.com/sanjeevnode" target="_blank" rel="noopener">github.com/sanjeevnode</a></li>
   </ul>
-  <p>Updated 31 December 2026</p>
+  <p id="updated"></p>
 </div></footer>
 <noscript><p style="padding:24px">This page needs JavaScript. All projects are at <a href="https://github.com/sanjeevnode">github.com/sanjeevnode</a>.</p></noscript>
 
@@ -410,8 +420,7 @@ class Sheet {
       }
       this.polys.push({
         p, n, x0: gx - rr, y0: gy - rr, x1: gx + rr, y1: gy + rr, dirty: true,
-        key: ink.key, sub: ink.sub, col: g.col, tone: g.tone || 0, priv: !!g.priv,
-        lev: g.lev === undefined ? 0.5 : g.lev, drop: id, water: !!g.water, base: !!g.base,
+        key: ink.key, sub: ink.sub, col: g.col, tone: g.tone || 0, priv: !!g.priv, drop: id, water: !!g.water, base: !!g.base,
       });
       this.count += n;
     });
@@ -893,6 +902,10 @@ const LOOK = {
   water: [0.945, 0.968, 0.975], pearlColour: 0.55,
   pearl: [[0.09, 0.10, 0.36], [0.04, 0.42, 0.49], [0.55, 0.80, 0.80], [0.97, 0.90, 0.93]],
 };
+/* A language that is not in the list yet takes the next spare colour. */
+const SPARE = ['#ff7a1a', '#00c2a8', '#3d8bff', '#c2410c', '#7a4dff', '#0f7b8a', '#e0457b'];
+for (const p of D.projects) INKS[p.lang] ??= SPARE[(Object.keys(INKS).length - 12 + SPARE.length) % SPARE.length];
+
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
 const towards = (c, d, t) => c.map((x, i) => mixN(x, d[i], t));
 const WHITE = [1, 1, 1];
@@ -904,7 +917,7 @@ const PARTNERS = {
   Go: ['#7fe0e6', '#026b8c'], Kotlin: ['#cdb0ff', '#5a2bd0'], HTML: ['#fff69a', '#ffa800'], Other: ['#7b838d', '#0b0c10'],
 };
 function shadesOf(lang) {
-  const c = rgb(INKS[lang]), [light, deep] = PARTNERS[lang].map(rgb);
+  const c = rgb(INKS[lang]), [light, deep] = PARTNERS[lang]?.map(rgb) || [towards(c, WHITE, 0.45), c.map((x) => x * x * 0.8)];
   return [c, light, deep, towards(c, light, 0.4)];
 }
 const SHADES = Object.fromEntries(Object.keys(INKS).map((k) => [k, shadesOf(k)]));
@@ -925,14 +938,17 @@ const textOf = (p) => (ABOUT[p.id] || [])[1] || '';
 const liveOf = (p) => (ABOUT[p.id] || [])[2] || '';
 const repoOf = (p) => 'https://github.com/sanjeevnode/' + p.id;
 const projectPage = (p) => 'marble-project.html#' + p.id;
-const slugOf = (lang) => lang.toLowerCase().replaceAll('+', 'p').replace(/[^a-z0-9.-]/g, '');
+const slugOf = (lang) => lang.toLowerCase().replaceAll('+', 'p').replaceAll('#', 'sharp').replace(/[^a-z0-9.-]/g, '');
 const skillPage = (lang) => 'marble-skill.html#' + slugOf(lang);
 const langName = (lang) => (lang === 'Other' ? 'No main language' : lang);
 const byId = Object.fromEntries(D.projects.map((p) => [p.id, p]));
 const LANGS = Object.keys(INKS).map((lang) => {
   const list = D.projects.filter((p) => p.lang === lang);
   return { lang, list, n: list.reduce((a, p) => a + p.n, 0), first: list.map((p) => p.from).sort()[0] };
-}).sort((a, b) => b.n - a.n);
+}).filter((g) => g.list.length).sort((a, b) => b.n - a.n);
+
+/* The last line of every page comes from the data. */
+$('#updated').textContent = 'Updated ' + longDate(D.updated);
 
 /* Build an element: el('p', { class: 'x' }, 'text', child) */
 function el(tag, attrs = {}, ...kids) {
@@ -1028,8 +1044,9 @@ const LAST = D.days.length - 1;
 const YEARS = Object.keys(D.years);
 const TOTAL = Object.values(D.years).reduce((a, b) => a + b, 0);
 const PRIVATE = Object.values(D.priv).reduce((a, b) => a + b, 0);
+const privateIn = (y) => D.priv[y] || 0;
 
-function homeStory(pick = 38) {
+function homeStory(pick = 1) {
   const rnd = seeded(2022 + pick), ops = [];
 
   // Public projects. Commits close in time fall as one drop.
@@ -1048,11 +1065,13 @@ function homeStory(pick = 38) {
   });
 
   // Private work: only amounts. The yearly totals are exact, the days give the rhythm.
-  const size = { 2022: 5, 2023: 8, 2024: 22, 2025: 33, 2026: 42 };
   let k = 0;
   for (const y of YEARS) {
-    const days = D.days.map((d, i) => [i, d[0].startsWith(y) ? Math.max(0, d[1] - d[2]) : 0]).filter((d) => d[1]);
-    const sum = days.reduce((a, d) => a + d[1], 0), parts = Math.max(1, Math.round(D.priv[y] / size[y]));
+    const n = privateIn(y), inYear = D.days.map((d, i) => [i, d[0].startsWith(y) ? Math.max(0, d[1] - d[2]) : -1]).filter((d) => d[1] >= 0);
+    if (!n || !inYear.length) continue;
+    const busy = inYear.filter((d) => d[1]), days = busy.length ? busy : [[inYear.at(-1)[0], 1]];
+    const size = 5 + 37 * Math.min(1, n / 2600) ** 0.35;       // a busy year gets bigger drops, not hundreds more
+    const sum = days.reduce((a, d) => a + d[1], 0), parts = Math.max(1, Math.round(n / size));
     const cuts = [];                       // uneven drops: some small, some big
     for (let j = 0, at = 0; j < parts; j++) { const w = 0.35 + 1.9 * rnd() * rnd(); cuts.push(at += w); }
     const whole = cuts[parts - 1];
@@ -1062,7 +1081,7 @@ function homeStory(pick = 38) {
       while (j < parts && acc >= (cuts[j] / whole) * 0.985) {
         const share = (cuts[j] - (j ? cuts[j - 1] : 0)) / whole;
         j++; k++;
-        ops.push({ type: 'drop', day: i, n: D.priv[y] * share, key: 'priv', sub: y, u: 0.03 + 0.94 * halton(k + 11 + pick, 2), v: 0.05 + 0.9 * halton(k + 11 + pick, 5) });
+        ops.push({ type: 'drop', day: i, n: n * share, key: 'priv', sub: y, u: 0.03 + 0.94 * halton(k + 11 + pick, 2), v: 0.05 + 0.9 * halton(k + 11 + pick, 5) });
       }
     }
   }
@@ -1097,19 +1116,19 @@ function ringsFor(op) {
   const r = seeded(op.seed), rings = [];
   const off = () => (r() - 0.5) * 0.5;      // inner rings sit a little off centre
   if (op.key === 'priv') {
-    rings.push({ k: 1, base: true, priv: true, tone: op.tone, lev: 0.25 });
+    rings.push({ k: 1, base: true, priv: true, tone: op.tone });
     const n = op.n < 18 ? 1 : 2 + Math.floor(r() * 2);
     let k = 1;
     for (let i = 1; i <= n; i++) {
       k *= 0.55 + r() * 0.34;
-      rings.push({ k, priv: true, tone: (op.tone + (i % 2 ? 0.45 : 0.08) + r() * 0.14) % 1, lev: i % 2 ? 0.55 : 0.3, ox: off(), oy: off() });
+      rings.push({ k, priv: true, tone: (op.tone + (i % 2 ? 0.45 : 0.08) + r() * 0.14) % 1, ox: off(), oy: off() });
     }
     return rings;
   }
   const c = SHADES[op.lang];
-  rings.push({ k: 1, base: true, col: c[0], lev: 0.7 });
-  if (op.n >= 4) rings.push({ k: 0.74, col: c[1], lev: 0.5, ox: off(), oy: off() }, { k: 0.64, col: c[0], lev: 0.72, ox: off(), oy: off() });
-  if (op.n >= 9) rings.push({ k: 0.34, col: c[2], lev: 0.6, ox: off(), oy: off() });
+  rings.push({ k: 1, base: true, col: c[0] });
+  if (op.n >= 4) rings.push({ k: 0.74, col: c[1], ox: off(), oy: off() }, { k: 0.64, col: c[0], ox: off(), oy: off() });
+  if (op.n >= 9) rings.push({ k: 0.34, col: c[2], ox: off(), oy: off() });
   return rings;
 }
 
@@ -1159,7 +1178,7 @@ function projectStory(p) {
   return out;
 }
 function projectRings(op) {
-  const r = seeded(op.seed), c = SHADES[op.lang], rings = [{ k: 1, base: true, col: c[0], lev: 0.7 }];
+  const r = seeded(op.seed), c = SHADES[op.lang], rings = [{ k: 1, base: true, col: c[0] }];
   const off = () => (r() - 0.5) * 0.7, veins = op.veins.map((l) => rgb(VEINS[l] || '#8a8f98'));
   let k = 1;
   if (op.few) {                          // a big drop: many bands, some wide, some as thin as a hair
@@ -1167,14 +1186,14 @@ function projectRings(op) {
       const thin = r() < 0.45, pick = i % 5;
       k *= 1 - (thin ? 0.018 + r() * 0.03 : 0.06 + r() * 0.09);
       const col = pick === 1 && veins.length ? veins[Math.floor(i / 5) % veins.length] : [c[2], WHITE, c[1], c[0], c[3]][pick];
-      rings.push({ k, col, lev: 0.3 + r() * 0.45, ox: off() * 0.8, oy: off() * 0.8 });
+      rings.push({ k, col, ox: off() * 0.8, oy: off() * 0.8 });
     }
     return rings;
   }
   for (let i = 0; i < 3; i++) {
     const v = i < veins.length ? veins[i] : i === 2 ? WHITE : c[1 + (i % 2)];
-    k *= 0.80 + r() * 0.12; rings.push({ k, col: v, lev: 0.35, ox: off(), oy: off() });
-    k *= i < veins.length ? 0.90 : 0.94; rings.push({ k, col: c[[0, 2, 0][i]], lev: 0.7 });
+    k *= 0.80 + r() * 0.12; rings.push({ k, col: v, ox: off(), oy: off() });
+    k *= i < veins.length ? 0.90 : 0.94; rings.push({ k, col: c[[0, 2, 0][i]] });
   }
   return rings;
 }
@@ -1193,7 +1212,8 @@ class Bath {
     this.growing = []; this.strokes = []; this.ripples = []; this.path = [];
     this.want = () => 1; this.focus = {}; this.nextId = 1;
     this.lamp = [0.72, 0.26]; this.lampTo = [0.72, 0.26];
-    this.slowBy = 0; this.late = 0; this.rest = 1; this.time = 3; this.calm = 0; this.stay = 0; this.last = 0; this.dent = 0;
+    this.slowBy = matchMedia('(pointer: coarse)').matches ? 1 : 0; this.late = 0;   // phones start lighter
+     this.rest = 1; this.time = 3; this.calm = 0; this.stay = 0; this.last = 0; this.dent = 0;
     this.fit();
     this.listen();
     this.frame = this.frame.bind(this);
@@ -1218,7 +1238,7 @@ class Bath {
     if (n === this.level) return;
     this.level = n; this.inkDirty = true;
     const full = Math.min(1.5, devicePixelRatio || 1);
-    this.printer.size(this.W, this.H, [full, Math.min(full, 0.8), 0.55, 0.36][n], n ? 0 : 4);
+    this.printer.size(this.W, this.H, full * [1, 0.72, 0.5, 0.34][n], n ? 0 : 4);
   }
   /* ms = true time since the last frame. Called only while something moves. */
   judge(ms) {
@@ -1239,7 +1259,7 @@ class Bath {
     const id = this.nextId++, at = op.x !== undefined ? { x: op.x, y: op.y } : this.spot(sheet, op);
     const r = Math.sqrt(this.radius2(op.n)), halo = op.halo === false ? 0 : 2.2 * Math.max(0.6, sheet.scale), R = r + halo;
     const rings = this.rings(op).map((g) => ({ ...g, k: g.k * r / R }));
-    if (halo) rings.unshift({ k: 1, water: true, col: WHITE, lev: 0.2 });
+    if (halo) rings.unshift({ k: 1, water: true, col: WHITE });
     const ink = { key: op.key, sub: op.sub, rings };
     if (op.key[1] === ':') sheet.marks[op.key] = { ...at };
     if (!grow) { sheet.push(at.x, at.y, R * R); sheet.lay(at.x, at.y, R, ink, id); return; }
@@ -1360,7 +1380,7 @@ class Bath {
     const good = (o) => o && !o.priv && o.key !== 'you';
     const first = this.sheet.hit(x, y);
     if (!wide || good(first)) return first;
-    for (const r of [7, 13]) for (let a = 0; a < 8; a++) {
+    for (const r of [5, 9]) for (let a = 0; a < 8; a++) {
       const o = this.sheet.hit(x + Math.cos(a * TAU / 8) * r, y + Math.sin(a * TAU / 8) * r);
       if (good(o)) return o;
     }
@@ -1525,7 +1545,14 @@ class Bath {
 ------------------------------------------------------------------- */
 $$('.paper').forEach((x, i) => tear(x, 40 + i));
 const bathBox = $('#bath'), slip = $('#slip'), tag = $('#tag'), hint = $('#hint');
-let lang = null, project = null, opener = null, bath = null;
+const small = matchMedia('(max-width: 760px)');
+let lang = null, project = null, opener = null, bath = null, cameFrom = null;
+
+const span = Math.floor((Date.parse(D.updated) - Date.parse(D.days[0][0])) / 31557600000);
+const COUNTS = ['', '', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+if (COUNTS[span]) $('#title').textContent = `${COUNTS[span]} years of Sanjeev’s commits, dropped as ink`;
+$('#h-projects').textContent = `All ${D.projects.length} public projects`;
+$('#sheets').style.setProperty('--count', Math.min(6, YEARS.length));
 
 /* ---- Text first: if the drawing ever fails, the list still works ---- */
 for (const g of LANGS) {
@@ -1587,6 +1614,7 @@ function showSlip(kind, title, colour, story, rings, parts, back) {
     back ? el('button', { class: 'go back', onclick: () => shut() }, 'Back to ' + back) : null,
     el('div', { class: 'top' }, el('h2', { id: 'slip-h' }, title),
       el('button', { class: 'shut', 'aria-label': 'Close', onclick: () => shut(true) }, cross())), ...parts));
+  if (slip.hidden && small.matches) { cameFrom = scrollY; scrollTo(0, 0); }    // on a phone: show the ink that answers
   slip.hidden = false; tag.hidden = true;
   slip.focus({ preventScroll: true });
   if (bath) { const b = art.getBoundingClientRect(); Bath.sample(story, b.width, b.height, art, rings, spotFor, 1.35); }
@@ -1638,7 +1666,7 @@ function openPrivate(from) {
   story.total = story.reduce((a, o) => a + (o.n || 0), 0);
   showSlip('book', 'Private work', '#0a2c3c', story, ringsFor, [
     el('p', { class: 'say' }, `${num(PRIVATE)} of ${num(TOTAL)} contributions are in private repositories. This page shows how much, never what.`),
-    el('dl', { class: 'facts' }, ...YEARS.flatMap((y) => fact(y, `${num(D.priv[y])} of ${num(D.years[y])}`))),
+    el('dl', { class: 'facts' }, ...YEARS.flatMap((y) => fact(y, `${num(privateIn(y))} of ${num(D.years[y])}`))),
   ]);
 }
 function openSkill(l, from) {
@@ -1662,6 +1690,7 @@ function skillPaper(g) {
 }
 function closeSlip() {
   slip.hidden = true; project = null; lang = null; paintState();
+  if (cameFrom !== null) { scrollTo(0, cameFrom); cameFrom = null; }
   const o = opener; opener = null;
   if (o && o.isConnected) o.focus({ preventScroll: true });
 }
@@ -1681,8 +1710,9 @@ const sums = (() => {
   for (const y of YEARS) {
     const days = D.days.filter((d) => d[0].startsWith(y)), sa = days.reduce((s, d) => s + d[1], 0), sb = days.reduce((s, d) => s + Math.max(0, d[1] - d[2]), 0);
     let ca = 0, cb = 0;
-    for (const d of days) { ca += d[1]; cb += Math.max(0, d[1] - d[2]); all.push(Math.round(a + D.years[y] * ca / sa)); priv.push(Math.round(b + D.priv[y] * cb / sb)); }
-    a += D.years[y]; b += D.priv[y];
+    for (const d of days) { ca += d[1]; cb += Math.max(0, d[1] - d[2]); all.push(Math.round(a + D.years[y] * ca / (sa || 1))); priv.push(Math.round(b + privateIn(y) * cb / (sb || 1))); }
+    a += D.years[y]; b += privateIn(y);
+    if (days.length) { all[all.length - 1] = a; priv[priv.length - 1] = b; }     // the end of a year is always exact
   }
   return { all, priv };
 })();
@@ -1695,7 +1725,7 @@ let share = [];                                   // how much of the stick each 
 const yearStart = (i) => (i ? yearEnd[YEARS[i - 1]] + 1 : 0);
 function toStick(day) {                           // day -> 0..1 along the stick
   let p = 0;
-  for (let i = 0; i < YEARS.length; i++) { const a = yearStart(i), n = yearEnd[YEARS[i]] - a; if (day <= a + n) return p + share[i] * Math.max(0, day - a) / n; p += share[i]; }
+  for (let i = 0; i < YEARS.length; i++) { const a = yearStart(i), n = yearEnd[YEARS[i]] - a; if (day <= a + n) return p + share[i] * Math.max(0, day - a) / Math.max(1, n); p += share[i]; }
   return 1;
 }
 function toDay(q) {
@@ -1704,8 +1734,10 @@ function toDay(q) {
 for (const y of YEARS) $('#years').append(el('button', { 'data-y': y, 'aria-pressed': 'false', onclick: () => { bath.stop(); bath.goTo(yearEnd[y], false); } }, el('b', {}, y), el('span', { class: 'num' }, num(D.years[y]))));
 function drawStick() {
   const box = $('#soak'), tall = upright.matches, L = tall ? box.clientHeight : box.clientWidth, T = tall ? box.clientWidth : box.clientHeight;
-  const first = tall ? Math.max(48 / L, 0.05) : 0.2;
-  share = YEARS.map((y, i) => (i ? (1 - first) / (YEARS.length - 1) : first));
+  // Upright: as long as the year really was, but never too short for a finger. Flat: all the same width.
+  const natural = YEARS.map((y, i) => (tall ? (yearEnd[y] - yearStart(i) + 1) / D.days.length : 1 / YEARS.length)), least = tall ? 48 / L : 0;
+  const free = natural.reduce((a, v) => a + (v > least ? v : 0), 0), taken = natural.filter((v) => v <= least).length * least;
+  share = natural.map((v) => (v > least ? v / free * (1 - taken) : least));
   $$('#years button').forEach((b, i) => { b.style.flex = `0 0 ${share[i] * 100}%`; });
   const weeks = [];
   D.days.forEach((d, i) => { const w = Math.floor(i / 7); weeks[w] = (weeks[w] || 0) + d[1]; });
@@ -1774,7 +1806,7 @@ try {
 
 function describe(o) {
   if (o.key === 'you') return ['Your own drop', 'Not a commit'];
-  if (o.priv) return [`Private work, ${o.sub}`, `${num(D.priv[o.sub])} of ${num(D.years[o.sub])} contributions`];
+  if (o.priv) return [`Private work, ${o.sub}`, `${num(privateIn(o.sub))} of ${num(D.years[o.sub])} contributions`];
   const p = byId[o.key.slice(2)];
   return p && [nameOf(p), `${p.lang === 'Other' ? '' : p.lang + ', '}${many(p.n, 'commit')}`];
 }
@@ -1809,12 +1841,12 @@ if (bath) {
   $('#play').addEventListener('click', () => { if (!slip.hidden) { opener = null; closeSlip(); } bath.play(pace); });
 
   // Demo of a new commit: one drop, drawn large, in the ink of a recent project.
-  const recent = ['autoflow', 'myblog', 'privacyglass', 'sanjeevnode.github.io', 'emergent-world'];
+  const recent = [...D.projects].sort((a, b) => b.to.localeCompare(a.to)).slice(0, 5);
   let turn = 0;
   $('#commit').addEventListener('click', () => {
     if (!slip.hidden) { opener = null; closeSlip(); }
     if (bath.day < LAST) bath.goTo(LAST, false);
-    const p = byId[recent[turn++ % recent.length]];
+    const p = recent[turn++ % recent.length];
     const at = [[0.5, 0.55], [0.4, 0.5], [0.64, 0.6], [0.56, 0.42], [0.7, 0.4]][turn % 5], x = at[0] * bath.W, y = at[1] * bath.H;
     fall(bathBox, x, y, INKS[p.lang], () => {
       bath.land(bath.sheet, { x, y, n: 34, key: 'p:' + p.id, lang: p.lang, seed: 500 + turn, ms: 1100, splash: 1.3 }, !calmMotion.matches);
@@ -1853,7 +1885,7 @@ if (bath) {
       t += dt;
       if (bath.down || bath.playing || bath.tool !== 'stir' || !slip.hidden || t > 1.9) { bath.auto = null; bath.hideNeedle(); return null; }
       if (t < 0) return null;
-      const u = t / 1.9, e = u * u * (3 - 2 * u), p = { x: bath.W * (0.44 + 0.26 * e), y: bath.H * (0.70 - 0.42 * Math.sin(e * 3.0)) };
+      const u = t / 1.9, e = u * u * (3 - 2 * u), p = { x: bath.W * (0.44 + 0.2 * e), y: bath.H * (0.70 - 0.2 * Math.sin(e * 3.0)) };
       bath.showNeedle(p, 'mouse'); return p;
     };
     bath.wake();
