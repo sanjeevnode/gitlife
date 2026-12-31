@@ -2505,7 +2505,7 @@ void main() { float a = col.a * (1. - smoothstep(.55, 1.5, abs(side))); o = vec4
     hover = k;
     guestUntil = clock + 3.5;
     if (G.calm.matches) rest();
-    say(`Demo: ${k.p.name} grows from ${G.num(k.p.n + k.extra - 1)} to ${G.many(k.p.n + k.extra, 'commit')}. Real commits show up here within the hour.`);
+    say(`${k.p.name} grows from ${G.num(k.p.n + k.extra - 1)} to ${G.many(k.p.n + k.extra, 'commit')}. Real commits show up here within the hour.`);
   }
 
   /* ---- the name of the kite under the pointer ---- */

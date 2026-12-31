@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sanjeev’s drawing wheels</title>
+<script src="links.js"></script>
+<meta name="claude:search" content="A playable drawing machine of clear toothed wheels on pale ice blue paper, where every public GitHub project of Sanjeev is a rosette in coloured ball pen and private work is a wide gold band of fine loops. Visitors turn the wheel by hand, pick a pen by language and watch the drawing grow year by year.">
+<meta name="description" content="Sanjeev’s GitHub work drawn by toothed wheels and ball pens: turn the wheel, pick a pen, and open any project.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gantari:wght@500;700&family=Krona+One&display=swap" rel="stylesheet">
+<style>
+/* Hallmark · v2.0.0 · genre: playful · theme: custom · idea: "every project has its own signature, drawn by a wheel you turn with your own hand" · vibe: "clear plastic, wet ball pen, fine gold, a toy that works" · paper #deedf5 · accent #d3204f · display Krona One · body Gantari · hero: the machine itself in the middle of the finished drawing · nav: none, a row of ball pens and toothed years · footer: one line on the paper · colour posture: full palette, light/grotesk-wide/chromatic, the owner asked for ice blue paper */
+/* Hallmark · pre-emit critique: P5 H4 E4 S5 R4 V5 · weakest: H, the gold band is as loud as the machine; the machine keeps the middle and the only solid colour */
+/* Hallmark · waive 23 · the whole ground is ice blue · the owner fixed this ground colour for the drawing wheels */
+:root {
+  color-scheme: light;
+  --paper: #deedf5; --paper-lift: #f3f9fc; --paper-low: #c6dce8; --line: #9dbccd;
+  --ink: #122a4a; --ink-soft: #3d5672;
+  --punch: #d3204f; --punch-deep: #a81139; --white: #ffffff;
+  --gold: #e9b52d; --gold-lift: #ffe08a; --gold-deep: #7a5200;
+  --brass: #c69a45; --brass-lift: #f6e0a4; --brass-deep: #7c5716;
+  --clear: rgb(255 255 255 / .82); --shade: rgb(18 42 74 / .22); --shine: rgb(255 255 255 / .7); --dusk: rgb(0 0 30 / .4);
+  --display: "Krona One", "Eurostile Extended", "Arial Black", sans-serif;
+  --body: "Gantari", "Segoe UI", system-ui, sans-serif;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px; --s9: 96px;
+  --t-small: 14px; --t-body: 17px; --t-mid: 20px; --t-big: 28px;
+  --rim: 16px; --band: clamp(56px, min(11.5svh, 5.8vw), 104px); --edge: 48px;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { overflow-x: clip; }
+body { background: var(--paper); color: var(--ink); font: 500 var(--t-body)/1.5 var(--body); -webkit-text-size-adjust: 100%; }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.2; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+a { color: var(--ink); text-underline-offset: 3px; }
+a:hover { color: var(--punch-deep); }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
+
+/* ---- the scene ---- */
+.scene { position: relative; height: 100svh; min-height: 700px; max-height: 1180px; display: grid; grid-template: auto 1fr auto / minmax(0, 1fr) auto minmax(0, 1fr); }
+#sheet { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
+.title, .hand { position: relative; pointer-events: none; }
+.title > *, .hand > * { pointer-events: auto; }
+.title, .hand, #private { transition: opacity .3s; }
+.scene.wow :is(.title, .hand, #private, #cue) { opacity: .08; }
+.title { grid-area: 1 / 1; place-self: start; width: min(336px, 20.5vw); margin: calc(var(--rim) + var(--band) + var(--s5)) 0 0 calc(var(--rim) + var(--band) + var(--s5)); }
+.title h1 { font-size: var(--t-big); }
+.title p { margin-top: var(--s3); }
+.hand { grid-area: 1 / 3; place-self: start end; width: min(336px, 21.5vw); margin: calc(var(--rim) + var(--band) + var(--s5)) calc(var(--rim) + var(--band) + var(--s4)) 0 0; display: grid; gap: var(--s3); }
+.hand h2 { font-size: var(--t-mid); }
+#say { min-height: 42px; font-size: var(--t-small); margin-top: calc(-1 * var(--s1)); }
+#dial { position: absolute; pointer-events: none; }
+#field { display: none; }
+#tip { position: absolute; left: 0; top: 0; z-index: 3; padding: var(--s1) var(--s3); background: var(--ink); color: var(--white); border-radius: 6px; font-size: var(--t-small); white-space: nowrap; pointer-events: none; }
+#cue { position: absolute; left: 0; top: 0; padding: var(--s1) var(--s3); border-radius: 16px; background: var(--ink); color: var(--white); font-weight: 700; font-size: var(--t-small); white-space: nowrap; pointer-events: none; }
+#spot { position: absolute; left: 0; top: 0; border: 2px solid var(--ink); border-radius: 50%; pointer-events: none; }
+
+/* ---- buttons: plates of clear plastic, cut like a rack at the lower edge ---- */
+.plate { --face: var(--clear); --side: var(--line); position: relative; min-height: 44px; padding: 0 var(--s4); background: var(--face); border-radius: 6px 6px 0 0; font-weight: 700; font-size: var(--t-body); line-height: 1.2; box-shadow: inset 0 2px 0 var(--white); margin-bottom: 8px; }
+.plate::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 6px; background: repeating-linear-gradient(90deg, var(--side) 0 7px, transparent 7px 12px); }
+.plate:hover { --face: var(--white); --side: var(--ink-soft); }
+.plate:active { transform: translateY(2px); }
+.plate[aria-pressed="true"] { --face: var(--ink); --side: var(--ink); color: var(--white); box-shadow: none; }
+.plate:disabled { opacity: .5; cursor: default; }
+.plate.main { --face: var(--punch); --side: var(--punch-deep); color: var(--white); box-shadow: none; }
+.plate.main:hover, .plate.main[aria-pressed="true"] { --face: var(--punch-deep); }
+.plate.gold { --face: linear-gradient(105deg, var(--gold) 0 30%, var(--gold-lift) 42% 50%, var(--gold) 64%); --side: var(--gold-deep); color: var(--ink); }
+.plate.gold:hover { --face: var(--gold-lift); }
+.row { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.low > .row { flex: none; }
+.step { display: flex; align-items: center; background: var(--clear); border-radius: 6px; }
+.step span { min-width: 60px; text-align: center; font-weight: 700; font-size: var(--t-small); font-variant-numeric: tabular-nums; }
+.step button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 6px; }
+.step button:hover { background: var(--paper-low); }
+.step svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+#play { min-width: 142px; }
+#run { min-width: 140px; }
+#sound { min-width: 126px; }
+#private { position: absolute; right: calc(var(--rim) + var(--band) + var(--s6)); top: calc(var(--rim) + var(--band) / 2 - 24px); box-shadow: 0 6px 14px var(--shade), inset 0 2px 0 var(--gold-lift); }
+
+/* ---- the tray: pens, years, proof ---- */
+.tray { grid-area: 3 / 1 / 4 / 4; position: relative; padding: var(--s2) var(--edge) var(--s4); display: grid; gap: var(--s3); }
+.pens { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s2); }
+.pen { position: relative; flex: 1 1 auto; max-width: 168px; height: 44px; padding: 0 28px 0 32px; display: grid; place-items: center start; font-weight: 700; font-size: var(--t-small); white-space: nowrap; transition: transform .25s cubic-bezier(.3, 1.6, .5, 1), opacity .25s; }
+.pen span { position: relative; margin-top: calc(-1 * var(--s3)); }
+.pen i { position: absolute; }
+.nib { left: 0; top: 8px; width: 28px; height: 28px; clip-path: polygon(0 46%, 22% 41%, 28% 32%, 100% 0, 100% 100%, 28% 68%, 22% 59%, 0 54%); background: linear-gradient(var(--brass-deep), var(--brass-lift) 24%, var(--brass) 48%, var(--brass-deep) 88%, var(--brass)); }
+.tube { left: 27px; right: 18px; top: 8px; height: 28px; background: linear-gradient(var(--white), var(--white) 58%, var(--own) 58%, var(--own) 80%, var(--line) 80%, var(--paper-low)); box-shadow: 0 7px 9px -4px var(--shade); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.plug { right: 0; top: 6px; width: 20px; height: 32px; border-radius: 3px 14px 14px 3px / 3px 16px 16px 3px; background: linear-gradient(transparent, var(--shine) 22%, transparent 42%, var(--dusk)), var(--own); }
+.pen:hover { transform: translateX(-5px); }
+.pens.some .pen { transform: translateY(5px) rotate(-1.5deg); opacity: .62; }
+.pens.some .pen:hover { opacity: 1; }
+.pens .pen[aria-pressed="true"] { transform: translateY(-3px); opacity: 1; }
+.pen::after { content: ""; position: absolute; left: 0; right: 14px; bottom: -5px; height: 3px; border-radius: 2px; background: var(--own); transform: scaleX(0); transform-origin: left; transition: transform .3s; }
+.pen[aria-pressed="true"]::after { transform: none; }
+.low { display: flex; align-items: center; gap: var(--s5); min-width: 0; }
+.time { display: flex; align-items: center; gap: var(--s2); }
+.year { position: relative; width: 56px; height: 56px; display: grid; place-items: center; font-weight: 700; font-size: var(--t-small); font-variant-numeric: tabular-nums; }
+.year svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: var(--clear); stroke: var(--line); stroke-width: 1.5; transition: transform .5s cubic-bezier(.3, 1.4, .5, 1); }
+.year span { position: relative; }
+.year:hover svg { transform: rotate(20deg); stroke: var(--ink); }
+.year[aria-pressed="true"] { color: var(--white); }
+.year[aria-pressed="true"] svg { fill: var(--ink); stroke: var(--ink); transform: rotate(60deg); }
+.proof { flex: 1; min-width: 0; font-size: var(--t-small); }
+.proof .names { display: flex; gap: var(--s2); overflow-x: auto; padding: var(--s1); margin: calc(-1 * var(--s1)); scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.proof .names button { flex: none; min-height: 44px; min-width: 44px; padding: 0 var(--s3); background: var(--clear); border-radius: 6px; border-bottom: 3px solid var(--own); font-weight: 700; }
+.proof .names button:hover { background: var(--white); }
+.proof p { max-width: 62ch; }
+
+/* ---- the card of a project or of the private work ---- */
+@media (min-width: 1100px) { .scene:has(#panel:not([hidden])) .hand { visibility: hidden; } }
+#panel { position: absolute; z-index: 4; right: var(--edge); top: calc(var(--rim) + var(--band) + var(--s2)); width: min(392px, 27vw); min-width: 340px; max-height: calc(100% - var(--rim) - var(--band) - 184px); overflow: auto; padding: var(--s5); background: var(--paper-lift); border-radius: 8px; box-shadow: 0 2px 0 var(--white) inset, 0 18px 40px var(--shade); border-top: 6px solid var(--own, var(--gold)); }
+#panel:focus { outline: none; }
+#panel h2 { font-size: var(--t-mid); padding-right: 48px; }
+#panel > p { margin-top: var(--s3); }
+#panel dl { margin-top: var(--s4); display: grid; grid-template-columns: auto 1fr; gap: var(--s1) var(--s4); font-size: var(--t-small); }
+#panel dt { color: var(--ink-soft); }
+#panel dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+#panel .row { margin-top: var(--s5); }
+#panel a.plate { display: inline-flex; align-items: center; text-decoration: none; color: inherit; background: var(--paper-low); }
+#panel a.plate:hover { background: var(--white); }
+#panel a.plate.main { background: var(--punch); color: var(--white); }
+#panel a.plate.main:hover { background: var(--punch-deep); }
+#panel .shut { position: absolute; right: var(--s2); top: var(--s2); width: 44px; height: 44px; display: grid; place-items: center; border-radius: 6px; }
+#panel .shut:hover { background: var(--paper-low); }
+#panel .shut svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; }
+#panel .bars { margin-top: var(--s4); display: grid; gap: var(--s2); padding: 0; list-style: none; font-size: var(--t-small); }
+#panel .bars li { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: var(--s3); font-variant-numeric: tabular-nums; }
+#panel .bars i { display: block; height: 12px; background: var(--gold); transform-origin: left; border-radius: 2px; }
+
+/* ---- the list below ---- */
+.all { padding: var(--s8) var(--edge) var(--s7); max-width: 1905px; margin: 0 auto; }
+.all > h2 { font-size: var(--t-big); }
+.all > p { margin-top: var(--s2); max-width: 60ch; color: var(--ink-soft); }
+#list { margin-top: var(--s6); columns: 4 320px; column-gap: var(--s7); }
+.g-group { margin-bottom: var(--s7); }
+.g-group h3 { font-size: var(--t-mid); padding-bottom: var(--s2); border-bottom: 3px solid var(--own); break-after: avoid; }
+.g-group h3 small { font: 500 var(--t-small)/1.5 var(--body); color: var(--ink-soft); margin-left: var(--s2); }
+.g-group ul { list-style: none; padding: 0; }
+.g-group li { padding: var(--s3) 0; border-bottom: 1px solid var(--paper-low); break-inside: avoid; }
+.g-name { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; margin: calc(-1 * var(--s2)) 0; font-weight: 700; overflow-wrap: anywhere; }
+.g-live { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: calc(-1 * var(--s2)); font-weight: 700; font-size: var(--t-small); }
+.g-facts { font-size: var(--t-small); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+footer { max-width: 1905px; margin: 0 auto; padding: var(--s6) var(--edge) var(--s7); display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s3) var(--s6); }
+footer a { display: inline-flex; align-items: center; min-height: 44px; margin-right: var(--s5); font-weight: 700; }
+footer p:last-child { align-self: center; color: var(--ink-soft); font-size: var(--t-small); }
+
+/* ---- tall screens: the machine first, the drawing below it, then the pens ---- */
+@media (max-width: 1099px) and (orientation: portrait) {
+  :root { --rim: 8px; --band: clamp(26px, 7vw, 56px); --edge: 16px; --t-big: 24px; }
+  .scene { height: auto; max-height: none; min-height: 0; display: block; }
+  .title { width: auto; margin: 0; padding: calc(var(--rim) + var(--band) + var(--s3)) calc(var(--rim) + var(--band) + var(--s1)) 0; }
+  .title p { margin-top: var(--s2); font-size: var(--t-small); max-width: 52ch; }
+  #dial { position: relative; width: calc(100% - 32px); max-width: 560px; aspect-ratio: 1; margin: var(--s2) auto 0; }
+  .hand { width: auto; margin: 0 auto; max-width: 480px; padding: var(--s3) calc(var(--rim) + var(--band) + var(--s1)) 0; }
+  .hand h2 { font-size: var(--t-body); }
+  #field { display: block; height: clamp(290px, 74vw, 620px); }
+  #sheet { height: calc(100% - var(--tray, 0px)); }
+  #private { top: auto; right: auto; left: 50%; bottom: calc(var(--tray, 0px) + var(--rim) + var(--band) / 2 - 27px); transform: translateX(-50%); }
+  #private:active { transform: translate(-50%, 2px); }
+  .tray { padding: var(--s5) var(--edge) 0; gap: var(--s5); }
+  .pens { justify-content: start; gap: var(--s3); }
+  .pen { max-width: none; }
+  .low { flex-wrap: wrap; gap: var(--s4); }
+  .low > .proof { order: -1; flex: 1 0 100%; }
+  .proof .names { flex-wrap: wrap; overflow: visible; }
+  .time { flex-wrap: wrap; justify-content: space-between; width: 100%; gap: var(--s3) var(--s1); max-width: 480px; }
+  .time > .plate { flex: 1 0 100%; }
+  .year { width: 52px; height: 52px; }
+  .low > .row { width: 100%; max-width: 480px; }
+  .low > .row > .plate { flex: 1; }
+  #panel { position: fixed; right: var(--s2); left: var(--s2); top: auto; bottom: var(--s2); width: auto; min-width: 0; max-width: 560px; margin: 0 auto; max-height: 62svh; }
+  .all { padding-top: var(--s8); }
+}
+/* ---- small laptops and tablets on their side: the sheet keeps its height, the pens may lie below the first screen ---- */
+@media (max-width: 1339px) and (min-height: 600px) and (orientation: landscape) {
+  .scene { height: auto; max-height: none; min-height: 100svh; grid-template-rows: auto minmax(250px, 1fr) auto; }
+  .pens { justify-content: start; }
+  .low { flex-wrap: wrap; }
+  .low > .proof { flex: 1 0 100%; }
+}
+/* ---- phones on their side: a low sheet, the pens below it ---- */
+@media (max-height: 599px) and (orientation: landscape) {
+  :root { --rim: 8px; --band: 30px; --edge: 16px; --t-big: 20px; }
+  .scene { height: auto; min-height: 0; grid-template-rows: auto minmax(120px, 1fr) auto; }
+  #sheet { height: calc(100% - var(--tray, 0px)); }
+  .title { width: 228px; }
+  .hand { width: 240px; }
+  .title, .hand { margin-top: calc(var(--rim) + var(--band) + var(--s2)); }
+  .title { margin-left: calc(var(--rim) + var(--band) + var(--s2)); }
+  .hand { margin-right: calc(var(--rim) + var(--band) + var(--s2)); gap: var(--s2); }
+  .title p { font-size: var(--t-small); line-height: 1.4; }
+  .hand h2 { font-size: var(--t-body); }
+  #run { min-width: 0; }
+  #private { right: auto; left: calc(var(--rim) + var(--band) + var(--s2)); top: auto; bottom: calc(var(--tray, 0px) + var(--rim)); }
+  .tray { padding-top: var(--s4); }
+  .low { flex-wrap: wrap; }
+  .low > .proof { flex: 1 0 100%; }
+  #panel { position: fixed; top: var(--s2); bottom: var(--s2); right: var(--s2); max-height: none; width: 372px; }
+}
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <section class="scene" id="scene" aria-label="The drawing machine">
+    <canvas id="sheet" aria-hidden="true" hidden></canvas>
+    <header class="title" id="title">
+      <h1>Sanjeev’s drawing wheels</h1>
+      <p id="lead"></p>
+    </header>
+    <div id="dial"></div>
+    <section class="hand" id="hand" aria-label="The wheel in your hand">
+      <h2>Turn the wheel</h2>
+      <p id="say" aria-live="polite"></p>
+      <div class="row"><button class="plate main" id="run" type="button" aria-pressed="false">Let it run</button><button class="plate" id="fresh" type="button">Fresh paper</button></div>
+      <div class="row">
+        <div class="step" role="group" aria-label="Wheel"><button type="button" data-step="wheel -1" aria-label="Smaller wheel"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h12"/></svg></button><span id="wheel"></span><button type="button" data-step="wheel 1" aria-label="Bigger wheel"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h12M9 3v12"/></svg></button></div>
+        <div class="step" role="group" aria-label="Hole"><button type="button" data-step="hole -1" aria-label="Hole further out"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h12"/></svg></button><span id="hole"></span><button type="button" data-step="hole 1" aria-label="Hole further in"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h12M9 3v12"/></svg></button></div>
+      </div>
+    </section>
+    <div id="field"></div>
+    <button class="plate gold" id="private" type="button"></button>
+    <div id="cue" aria-hidden="true" hidden>Turn me</div>
+    <div id="spot" hidden></div>
+    <div id="tip" hidden></div>
+    <aside id="panel" aria-labelledby="panel-name" hidden></aside>
+    <div class="tray" id="tray">
+      <div class="pens" id="pens" role="group" aria-label="Pick a pen: skills"></div>
+      <div class="low">
+        <div class="time" role="group" aria-label="Years"><button class="plate" id="play" type="button" aria-pressed="false">Play the years</button></div>
+        <div class="row"><button class="plate" id="demo" type="button">Play single commit</button><button class="plate" id="sound" type="button" aria-pressed="false">Sound is off</button></div>
+        <div class="proof" id="proof"></div>
+      </div>
+    </div>
+  </section>
+  <section class="all" aria-labelledby="all">
+    <h2 id="all">Every project on the sheet</h2>
+    <p id="count"></p>
+    <div id="list"></div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script src="data.js"></script>
+<script src="about.js"></script>
+<script src="gitlife.js"></script>
+<script>
+{
+  const $ = (sel) => document.querySelector(sel);
+  const TAU = Math.PI * 2;
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const mix = (a, b, t) => a + (b - a) * t;
+  const ease = (t) => t * t * (3 - 2 * t);
+  const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+
+  /* ==== inks and plastics ==== */
+  const PAPER = [0.871, 0.929, 0.961];
+  const INKS = {
+    TypeScript: '#1b3fe4', Python: '#009a4a', JavaScript: '#ee1561', Java: '#ef3a10', Dart: '#009fb5', 'C++': '#7326ea',
+    Rust: '#8c4310', Kotlin: '#c01bcb', Go: '#1190e8', AutoHotkey: '#6f9a00', HTML: '#f07800', Other: '#46536a',
+  };
+  const inkOf = (lang) => G.pick(INKS, lang, ['#00806e', '#b3261e', '#5a3df5', '#a3006b']);
+  const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  // How much of each colour of light one full stroke swallows. Two strokes swallow twice as much: that is why crossings get darker.
+  const swallow = (hex) => rgb(hex).map((c, i) => -Math.log(clamp(c / PAPER[i], 0.05, 1)));
+  const GOLD = [0, 0, 0, 1];
+  const PLASTIC = { ring: ['#ff6f7d', '#f0214f'], wheels: [['#ffe14a', '#f5a800'], ['#5fe3d0', '#00a596'], ['#ff9a4d', '#f05a00'], ['#b79bff', '#6a34ee'], ['#7fd0ff', '#0a86e0'], ['#a6e85a', '#4fa800']] };
+
+  /* ==== the signature of a project ==== */
+  // points = day of the first commit + commits; turns = how far the pen skips, from the lines written; the pen sits further in
+  // when a drawing has a place in its middle.
+  const pictures = {
+    airtone: 'M28 90V14M28 14C42 4 52 24 76 18M76 18C82 50 60 84 28 90M36 13V87M44 14V83M52 18V77M60 20V68M68 20V54',
+    'emergent-world': 'M24 60C20 28 80 28 76 60C76 84 24 84 24 60ZM40 48a6 6 0 1 0 .1 0M60 48a6 6 0 1 0 .1 0M42 68Q50 75 58 68M38 38L31 21M62 38L69 21M31 14a4 4 0 1 0 .1 0M69 14a4 4 0 1 0 .1 0M36 77l-6 11M50 80v11M64 77l6 11',
+    authforge: 'M50 10L82 22V50C82 70 66 82 50 91C34 82 18 70 18 50V22ZM30 44h7M46 44h7M63 44h7M30 58h7M46 58h7M63 58h7',
+    'authforge-server': 'M20 16H80V38H20ZM20 46H80V68H20ZM30 27h7M30 57h7M52 27H70M52 57H70M50 68V86M30 86H70',
+    'authforge-client': 'M12 20H88V80H12ZM12 34H88M20 27h3M29 27h3M34 48a9 9 0 1 0 .1 0M43 57H74V66M64 57V64',
+    win_rewrite_app: 'M14 28H56M14 44H46M14 60H36M44 80L49 62L78 24L90 33L61 72ZM49 62L61 72',
+    'droid-rewrite': 'M32 8H68Q74 8 74 14V86Q74 92 68 92H32Q26 92 26 86V14Q26 8 32 8ZM36 28H64M36 40H56M36 54Q42 46 48 54T60 54M45 82H55',
+    Locraft: 'M10 26H38L46 35H90V82H10ZM50 48a10 10 0 1 0 .1 0M50 48v-6M50 68v6M40 58h-6M60 58h6',
+    handyman: 'M28 14C14 22 18 44 40 46L70 84C80 92 92 80 84 70L54 34C56 16 44 8 34 10L44 22L40 32L28 30Z',
+    vanishcam: 'M12 32H32L39 21H61L68 32H88V78H12ZM50 39a16 16 0 1 0 .1 0M10 90L90 12',
+    autoflow: 'M50 40a10 10 0 1 0 .1 0M22 50A28 28 0 1 1 50 78M62 66L49 78L62 90',
+    easyrelay: 'M12 36H80M66 22L80 36L66 50M88 66H20M34 52L20 66L34 80',
+    'easyrelay-ui': 'M14 26H86M14 50H86M14 74H86M34 18V34M64 42V58M44 66V82',
+    mypassword: 'M22 44H78V88H22ZM33 44V30A17 17 0 0 1 67 30V44M50 56a6 6 0 1 0 .1 0M50 68V78',
+    secure_note: 'M22 10H62L78 26V90H22ZM62 10V26H78M32 28H50M38 56H66V78H38ZM44 56V49A8 8 0 0 1 60 49V56',
+    myblog: 'M50 90L28 50L40 14H60L72 50ZM50 90V56M50 46a5 5 0 1 0 .1 0M36 14H64',
+    'sanjeevnode.github.io': 'M10 48L50 12L90 48M22 40V86H78V40M42 86V58H58V86M66 24V12H74V32',
+    Trimly: 'M30 66a11 11 0 1 0 .1 0M70 66a11 11 0 1 0 .1 0M36 68L68 10M64 68L32 10',
+    KManager: 'M28 30a20 20 0 1 0 .1 0M48 50H92V64M76 50V62M28 43a7 7 0 1 0 .1 0',
+    kagazz: 'M8 46L92 10L64 88L46 58ZM46 58L92 10M46 58L42 82L55 71',
+    'blog-api': 'M22 24A28 11 0 0 1 78 24A28 11 0 0 1 22 24V76A28 11 0 0 0 78 76V24M22 42A28 11 0 0 0 78 42M22 59A28 11 0 0 0 78 59',
+    fetchnow: 'M28 42H72C68 28 84 24 87 37C97 42 95 56 87 61C86 76 68 72 72 58H28C32 72 14 76 13 61C5 56 3 42 13 37C16 24 32 28 28 42Z',
+    IndiCraze: 'M34 88C6 72 14 34 44 30C62 28 70 20 64 8C90 22 92 90 34 88ZM38 76C22 66 28 44 48 42C68 42 66 78 38 76ZM45 53a6 6 0 1 0 .1 0',
+    'rms-microservices': 'M10 72H90M18 72A32 34 0 0 1 82 72M50 38V32M50 22a5 5 0 1 0 .1 0M24 84H76M30 62A20 22 0 0 1 42 49',
+    privacyglass: 'M12 18H88V68H46L28 86V68H12ZM24 35Q31 27 38 35T52 35T66 35T78 35M24 52Q31 44 38 52T52 52T66 52',
+    SnakeGame: 'M14 74C30 92 40 58 24 50C8 40 26 16 44 28C62 40 48 70 66 74C86 76 90 46 78 34M78 34C70 24 82 14 88 24C92 32 84 38 78 34M88 18L96 12',
+    SnakeLadder: 'M30 90L46 10M56 90L72 10M34 72H60M38 54H63M41 36H67M45 20H70',
+    TicTacToe: 'M36 12V88M64 12V88M12 36H88M12 64H88M16 16L30 30M30 16L16 30M50 43a7 7 0 1 0 .1 0M70 70L84 84M84 70L70 84',
+    SpaceInvader: 'M30 30H70V44H84V64H70V54H30V64H16V44H30ZM36 30L28 16M64 30L72 16M38 40v5M62 40v5M34 64L26 76M66 64L74 76M44 54V66M56 54V66',
+    'fitness-app': 'M30 50H70M22 28H32V72H22ZM68 28H78V72H68ZM14 38V62M86 38V62',
+    'mail-service': 'M10 24H90V78H10ZM10 24L50 56L90 24M10 78L38 47M90 78L62 47',
+    'mango-chat': 'M52 26C84 20 96 56 72 76C46 96 10 74 18 48C22 34 38 40 52 26ZM52 26C54 16 60 10 68 8M54 24C40 22 34 14 32 8C44 6 54 12 54 24',
+    'bounce-ball': 'M50 12a16 16 0 1 0 .1 0M10 88C16 62 26 62 32 88M32 88C38 56 44 48 50 46M50 46C62 50 70 66 74 88M74 88C78 74 86 74 90 88',
+    diabetes_predict_web_app: 'M50 8C66 34 78 46 78 62A28 28 0 0 1 22 62C22 46 34 34 50 8ZM50 48V76M36 62H64',
+    'go-video-downloader': 'M50 12V60M32 44L50 62L68 44M14 66V86H86V66',
+    portfolio: 'M12 32H88V82H12ZM36 32V20H64V32M12 54H88M46 48H54V60H46Z',
+    PlantDiseaseClassification: 'M50 90V44M50 60C20 64 12 40 14 22C40 20 52 36 50 60M50 48C50 26 66 14 88 16C88 40 74 52 50 48',
+    Threads: 'M30 20H70M30 80H70M34 20V80M66 20V80M34 30L66 38M34 42L66 50M34 54L66 62M34 66L66 74M66 38C84 40 82 60 92 62',
+  };
+  const sampler = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  const pictureCache = {};
+  // A picture as separate strokes of points between -1 and 1.
+  function strokes(id) {
+    if (!pictures[id]) return null;
+    return pictureCache[id] ??= pictures[id].split(/(?=M)/).map((d) => {
+      sampler.setAttribute('d', d); const len = sampler.getTotalLength(), n = Math.max(2, Math.ceil(len / 3.2)), out = [];
+      for (let i = 0; i <= n; i++) { const p = sampler.getPointAtLength(len * i / n); out.push((p.x - 50) / 50 + 0.012 * Math.sin(i * 0.9), (p.y - 50) / 50 + 0.012 * Math.cos(i * 1.1)); }
+      return out;
+    });
+  }
+  function signature(p, commits = p.n) {
+    const day = +p.from.slice(8), points = Math.max(3, day + commits);
+    const much = clamp((Math.log10(Math.max(10, p.add)) - 1.6) / 3.6), wish = points * mix(0.25, 0.43, much);
+    let turns = 1, best = 1e9;
+    for (let t = 1; t < points / 2; t++) if (gcd(points, t) === 1 && Math.abs(t - wish) < best) { best = Math.abs(t - wish); turns = t; }
+    const teeth = Math.max(1, Math.round(96 / points));
+    const rho = turns / points, open = pictures[p.id] ? 0.52 : 0.1 + 0.34 * ((G.hash(p.id) % 100) / 100);
+    return { day, points, turns, ring: points * teeth, wheel: turns * teeth, rho, delta: Math.min(rho * 0.88, (1 - rho) * (1 - open) / (1 + open)) };
+  }
+  for (const p of G.projects) { p.ink = inkOf(p.lang); p.sig = signature(p); }
+  // Where the pen is after the angle phi, on a ring of radius 1. A hole can sit at its own angle "a" on the wheel.
+  const penAt = (rho, delta, phi, a = 0) => { const spin = a - phi * (1 - rho) / rho; return [(1 - rho) * Math.cos(phi) + delta * Math.cos(spin), (1 - rho) * Math.sin(phi) + delta * Math.sin(spin)]; };
+
+  /* ==== pen lines as thin ribbons for the graphics chip ==== */
+  const SIZE = 12; // x0 y0 x1 y1, normal at both ends, width at both ends, ink at both ends
+  class Lines {
+    constructor(room = 4096) { this.data = new Float32Array(room * SIZE); this.n = 0; }
+    // xy = [x, y, x, y, ...]; width in px; a slow pen (short steps) leaves a wider, darker line
+    path(xy, width, ink = 1, { closed = false, even = false } = {}) {
+      const m = xy.length / 2; if (m < 2) return;
+      if ((this.n + m) * SIZE > this.data.length) { const more = new Float32Array(Math.max(this.data.length * 2, (this.n + m) * SIZE)); more.set(this.data); this.data = more; }
+      const at = (i) => (closed ? (i + m - 1) % (m - 1) : clamp(i, 0, m - 1));
+      let top = 0; const go = new Float32Array(m), nx = new Float32Array(m), ny = new Float32Array(m);
+      for (let i = 0; i < m; i++) {
+        const a = at(i - 1), b = at(i + 1), dx = xy[2 * b] - xy[2 * a], dy = xy[2 * b + 1] - xy[2 * a + 1], len = Math.hypot(dx, dy) || 1;
+        nx[i] = -dy / len; ny[i] = dx / len; go[i] = len; if (len > top) top = len;
+      }
+      const wide = typeof width === 'function' ? width : (i) => width * (even ? 1 : 1.3 - 0.5 * go[i] / top + 0.08 * Math.sin(i * 0.13));
+      const wet = (i) => ink * (even ? 1 : 1.22 - 0.42 * go[i] / top);
+      for (let i = 0; i < m - 1; i++) {
+        const o = this.n++ * SIZE, d = this.data;
+        d[o] = xy[2 * i]; d[o + 1] = xy[2 * i + 1]; d[o + 2] = xy[2 * i + 2]; d[o + 3] = xy[2 * i + 3];
+        d[o + 4] = nx[i]; d[o + 5] = ny[i]; d[o + 6] = nx[i + 1]; d[o + 7] = ny[i + 1];
+        d[o + 8] = wide(i); d[o + 9] = wide(i + 1); d[o + 10] = wet(i); d[o + 11] = wet(i + 1);
+      }
+    }
+    // a filled round spot
+    spot(x, y, r, ink = 1) { const xy = [], n = 18; for (let i = 0; i <= n; i++) xy.push(x - r * Math.cos(Math.PI * i / n), y); this.path(xy, (i) => 2 * r * Math.sin(Math.PI * clamp(i / n, 0.02, 0.98)), ink, { even: true }); }
+    end(i) { const o = clamp(Math.floor(i) - 1, 0, this.n - 1) * SIZE; return [this.data[o + 2], this.data[o + 3]]; }
+  }
+  // One closed line of a wheel, from the first to the last turn.
+  function rosette(lines, { x, y, r, rho, delta, turns, width, ink = 1, turn = 0, step = 3.2 }) {
+    const k = r / (1 - rho + delta), long = TAU * turns * k * Math.hypot(1 - rho, delta * (1 - rho) / rho);
+    const n = clamp(Math.ceil(long / step), Math.ceil(turns / rho) * 9, 9000), xy = new Array(2 * n + 2);
+    for (let i = 0; i <= n; i++) { const [a, b] = penAt(rho, delta, TAU * turns * i / n); xy[2 * i] = x + k * (a * Math.cos(turn) - b * Math.sin(turn)); xy[2 * i + 1] = y + k * (a * Math.sin(turn) + b * Math.cos(turn)); }
+    lines.path(xy, width, ink, { closed: true });
+  }
+  // The full signature: the rosette, one more line inside for each further language (as long as there is room), the small picture.
+  function signatureLines(lines, p, x, y, r, { sig = p.sig, bold = 1, step } = {}) {
+    const width = (0.62 + r / 330) * bold, { rho, delta, turns, points } = sig, area = Math.PI * r * r, room = r > 160 ? 0.62 : 0.4;
+    let used = 0; const passes = [], turn = -Math.PI / 2 + (G.hash(p.id) % 7) * 0.13;
+    for (let i = 0; i < Math.max(1, p.langs.length); i++) {
+      const d = delta * (1 - 0.2 * i), size = r * (1 - rho + d) / (1 - rho + delta), long = TAU * turns * size;
+      if (i && (used + long * width) / area > room) break;
+      used += long * width; const from = lines.n, a = turn + i * Math.PI / points; rosette(lines, { x, y, r: size, rho, delta: d, turns, width, turn: a, step }); passes.push({ from, count: lines.n - from, rho, delta: d, turns, turn: a, k: r / (1 - rho + delta) });
+    }
+    const inner = r * Math.abs(1 - rho - delta) / (1 - rho + delta), art = strokes(p.id);
+    if (art) { const from = lines.n; for (const s of art) lines.path(s.map((v, i) => (i % 2 ? y : x) + v * Math.min(inner * 0.8, r * 0.52)), Math.max(0.9, width * 1.25), 1.5, { even: true }); passes.push({ from, count: lines.n - from }); }
+    return passes;
+  }
+
+  /* ==== where everything lies ==== */
+  const dial = { x: 0, y: 0, inner: 100, outer: 130 };
+  const sheet = { x0: 0, y0: 0, x1: 0, y1: 0, band: 0 };
+  let spares = [], tall = false, still = new Lines(), items = [], goldItem = null, publicLength = 0;
+  const tallScreen = matchMedia('(max-width: 1099px) and (orientation: portrait)');
+  const scene = $('#scene'), canvas = $('#sheet');
+  const box = (e) => { const a = e.getBoundingClientRect(), b = canvas.getBoundingClientRect(); return { x0: a.left - b.left, y0: a.top - b.top, x1: a.right - b.left, y1: a.bottom - b.top }; };
+
+  function layout(w, h) {
+    tall = tallScreen.matches;
+    const rim = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rim')); sheet.band = tall ? clamp(innerWidth * 0.07, 26, 56) : innerHeight < 600 ? 30 : clamp(Math.min(innerHeight * 0.115, innerWidth * 0.058), 56, 104);
+    const tray = box($('#tray'));
+    Object.assign(sheet, { x0: rim, y0: rim, x1: w - rim, y1: Math.min(h, tray.y0) - (tray.y0 < h - 4 ? 4 : rim) });
+    const inside = { x0: sheet.x0 + sheet.band, y0: sheet.y0 + sheet.band, x1: sheet.x1 - sheet.band, y1: sheet.y1 - sheet.band };
+    if (tall) { const d = box($('#dial')); dial.x = (d.x0 + d.x1) / 2; dial.y = (d.y0 + d.y1) / 2; dial.outer = (d.x1 - d.x0) / 2; }
+    else { dial.x = (sheet.x0 + sheet.x1) / 2; dial.y = (sheet.y0 + sheet.y1) / 2; dial.outer = Math.min((inside.y1 - inside.y0) / 2 + sheet.band * 0.42, w * (innerHeight < 600 ? 0.18 : 0.196)); }
+    dial.inner = dial.outer * (tall ? 0.84 : 0.835);
+    pack(inside); lay();
+  }
+
+  // Three wheels lie loose on the corners of the band. They have the true size next to the ring.
+  let slots = [36, 30, 24];
+  function lay() {
+    const at = [[sheet.x0 + 74, sheet.y1 - 58], [sheet.x1 - 62, sheet.y1 - 50], [sheet.x0 + 52, sheet.y0 + 46]];
+    spares = tall || viewH < 600 ? [] : slots.map((teeth, i) => ({ teeth, x: at[i][0], y: at[i][1], r: dial.inner * teeth / 96, turn: i * 1.9 + 0.3, plastic: (KIT.indexOf(teeth) + 6) % PLASTIC.wheels.length, holes: [[0, 0, 7], ...Array.from({ length: Math.round(teeth / 6) }, (_, k) => { const d = dial.inner * (teeth / 96) * (0.78 - k * 0.075), a = k * 0.72 + 0.4; return [d * Math.cos(a), d * Math.sin(a), 5]; })] }));
+  }
+
+  // Rosettes push each other apart until they lie side by side, in the order of their first day.
+  function pack(inside) {
+    const pad = tall ? 6 : 12, keep = [box($('#title')), box($('#hand')), box($('#private'))].map((r) => ({ x0: r.x0 - pad, y0: r.y0 - pad, x1: r.x1 + pad, y1: r.y1 + pad }));
+    if (!tall) { keep[0].x0 = keep[0].y0 = keep[1].y0 = 0; keep[1].x1 = viewW; }
+    const wide = inside.x1 - inside.x0, high = inside.y1 - inside.y0, free = wide * high - Math.PI * dial.outer ** 2 - (tall ? wide * (dial.y - inside.y0) * 0.9 : 0);
+    const n = G.projects.length, low = tall ? dial.y + dial.outer : inside.y0;
+    // Older projects go to the left of the machine, newer ones to the right, each side as wide as it is.
+    const left = dial.x - dial.outer - inside.x0, right = inside.x1 - dial.x - dial.outer, place = (t) => { const x = t * (left + right); return x < left ? inside.x0 + x : inside.x1 - (left + right - x); };
+    let scale = Math.sqrt(free * (tall ? 0.3 : 0.27) / G.projects.reduce((a, p) => a + 7 + p.n, 0));
+    let spots;
+    for (let tries = 0; tries < 24; tries++, scale *= 0.965) {
+      const rand = G.random('sheet');
+      let run = 0; const all = G.projects.reduce((a, p) => a + 7 + p.n, 0);
+      spots = G.projects.map((p, i) => { const at = (run += 7 + p.n) / all - (7 + p.n) / all / 2, goal = tall ? low + (inside.y1 - low) * at : place(at); return { p, r: scale * Math.sqrt(7 + p.n), goal, x: tall ? inside.x0 + wide * rand() : goal, y: tall ? goal : inside.y0 + high * (0.1 + 0.8 * rand()), i }; });
+      let worst = 0;
+      for (let round = 0; round < 190; round++) {
+        worst = 0; const last = round > 140;
+        for (const a of spots) {
+          for (let j = a.i + 1; j < n; j++) { const b = spots[j], dx = b.x - a.x, dy = b.y - a.y, near = (a.r + b.r) * 1.01, dd = dx * dx + dy * dy; if (dd < near * near) { const d = Math.sqrt(dd) || 1, over = near - d; const f = over * 0.5 / d, s = b.r / (a.r + b.r); a.x -= dx * f * 2 * s; a.y -= dy * f * 2 * s; b.x += dx * f * 2 * (1 - s); b.y += dy * f * 2 * (1 - s); if (over > worst) worst = over; } }
+          const dx = a.x - dial.x, dy = a.y - dial.y, d = Math.hypot(dx, dy) || 1, over = dial.outer + 5 + a.r - d; if (over > 0) { a.x += dx / d * over; a.y += dy / d * over; if (over > worst) worst = over; }
+          for (const k of keep) {
+            const nx = clamp(a.x, k.x0, k.x1), ny = clamp(a.y, k.y0, k.y1), ex = a.x - nx, ey = a.y - ny, e = Math.hypot(ex, ey);
+            if (e >= a.r) continue; if (a.r - e > worst) worst = a.r - e;
+            if (e > 0.01) { a.x += ex / e * (a.r - e); a.y += ey / e * (a.r - e); } else if (tall || a.y > (k.y0 + k.y1) / 2 || k.y0 < inside.y0 + 60) a.y = k.y1 + a.r; else a.y = k.y0 - a.r;
+          }
+          if (!last) { if (tall) a.y += (a.goal - a.y) * 0.01; else a.x += (a.goal - a.x) * 0.01; }
+          a.x = clamp(a.x, inside.x0 + a.r * 0.98, inside.x1 - a.r * 0.98); a.y = clamp(a.y, inside.y0 + a.r * 0.98, inside.y1 - a.r * 0.98);
+        }
+      }
+      if (worst < scale * 0.75) break;
+    }
+    for (const s of spots) { s.p.x = s.x; s.p.y = s.y; s.p.r = s.r; }
+    ink();
+  }
+
+  // The whole sheet as lines: 68 signatures (or as many as there are), then the gold band.
+  function ink() {
+    still.n = 0; items = []; publicLength = 0;
+    for (const p of G.projects) { const from = still.n; signatureLines(still, p, p.x, p.y, p.r); items.push({ p, from, count: still.n - from, ink: [...swallow(p.ink), 0], shown: 0, goal: 0, strength: 1 }); }
+    for (let i = 0, d = still.data; i < still.n * SIZE; i += SIZE) publicLength += Math.hypot(d[i + 2] - d[i], d[i + 3] - d[i + 1]);
+    const from = still.n; goldBand(); goldItem = { from, count: still.n - from, ink: GOLD, shown: 0, goal: 0, strength: 1 }; items.push(goldItem);
+  }
+
+  // One gold loop for each private contribution. The loops are as long as it takes so that gold ink and coloured ink stand to
+  // each other as private to public contributions.
+  function goldBand() {
+    const loops = G.private; if (!loops) return;
+    const half = sheet.band / 2, x0 = sheet.x0 + half, y0 = sheet.y0 + half, x1 = sheet.x1 - half, y1 = sheet.y1 - half, corner = Math.min(half * 2.2, (y1 - y0) / 3);
+    const sx = x1 - x0 - 2 * corner, sy = y1 - y0 - 2 * corner, arc = Math.PI / 2 * corner, round = 2 * (sx + sy) + 4 * arc;
+    const along = (s) => { // point and outward direction on the middle line of the band, clockwise from the upper left
+      s = ((s % round) + round) % round;
+      const parts = [[sx, x0 + corner, y0, 1, 0], [arc, x1 - corner, y0 + corner, -Math.PI / 2], [sy, x1, y0 + corner, 0, 1], [arc, x1 - corner, y1 - corner, 0], [sx, x1 - corner, y1, -1, 0], [arc, x0 + corner, y1 - corner, Math.PI / 2], [sy, x0, y1 - corner, 0, -1], [arc, x0 + corner, y0 + corner, Math.PI]];
+      for (const p of parts) { if (s <= p[0]) { if (p.length === 5) return [p[1] + p[3] * s, p[2] + p[4] * s, p[4], -p[3]]; const a = p[3] + s / corner; return [p[1] + Math.cos(a) * corner, p[2] + Math.sin(a) * corner, Math.cos(a), Math.sin(a)]; } s -= p[0]; }
+      return [x0 + corner, y0, 0, -1];
+    };
+    const table = 2048, path = Array.from({ length: table + 1 }, (_, i) => along(round * i / table));
+    const wanted = publicLength * G.private / Math.max(1, G.total - G.private) / loops; // length of one loop
+    const high = half * 0.46, sway = half * 0.5;
+    // How often the line goes round: about right for the length of a loop, and so that the loops of one strand spread evenly.
+    const ideal = wanted * 0.3 * loops / round; let rounds = 1, best = 1e9;
+    for (let r = Math.max(1, Math.floor(ideal * 0.72)); r <= ideal * 1.25 + 1; r++) {
+      if (gcd(loops, r) !== 1) continue; let worst = 0;
+      for (let strand = 0; strand < 3; strand++) { const at = []; for (let j = strand; j < r; j += 3) at.push(j * loops / r % 1); at.sort((a, b) => a - b); at.forEach((v, i) => { worst = Math.max(worst, ((at[i + 1] ?? at[0] + 1) - v) * at.length); }); }
+      const score = worst + Math.abs(r / ideal - 1); if (score < best) { best = score; rounds = r; }
+    }
+    const pitch = round * rounds / loops, steps = clamp(Math.ceil(wanted / 5.2), 9, 26);
+    const length = (roundness) => { let l = 0, a = 0, b = high; for (let i = 1; i <= 24; i++) { const t = TAU * i / 24, x = pitch * i / 24 + roundness * Math.sin(t), y = high * Math.cos(t); l += Math.hypot(x - a, y - b); a = x; b = y; } return l; };
+    let lo = -half * 3, hi = 0; for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (length(m) > wanted) lo = m; else hi = m; }
+    const waves = Math.max(6, Math.round(round / (sheet.band * 2.6))), n = loops * steps, xy = new Array(2 * n + 2);
+    for (let i = 0; i <= n; i++) {
+      const t = TAU * i / steps, s = pitch * i / steps + lo * Math.sin(t);
+      const f = (((s % round) + round) % round) / round * table, j = Math.min(table - 1, Math.floor(f)), a = path[j], b = path[j + 1], u = f - j;
+      const across = high * Math.cos(t) + sway * Math.sin(TAU * (waves + 1 / 3) * (pitch * i / steps) / round); // three strands: each time round the wave starts a third later
+      xy[2 * i] = mix(a[0], b[0], u) + mix(a[2], b[2], u) * across; xy[2 * i + 1] = mix(a[1], b[1], u) + mix(a[3], b[3], u) * across;
+    }
+    still.path(xy, tall ? 0.42 : 0.62, 1);
+  }
+
+  /* ==== time ==== */
+  const years = G.years, end = years.length;
+  const when = (iso) => { const y = +iso.slice(0, 4), a = Date.UTC(y, 0, 1), b = Date.UTC(y + 1, 0, 1); return years.indexOf(y) + (Date.parse(iso) - a) / (b - a); };
+  for (const p of G.projects) { let sum = 0; p.marks = Object.entries(p.by).sort().map(([d, n]) => [when(d), sum += n]); }
+  // Inside a year the gold follows the days; the sum of each year is the true number.
+  const goldDays = (() => { const by = Object.fromEntries(years.map((y) => [y, []])); for (const [d, all, open] of D.days) by[d.slice(0, 4)]?.push([when(d), Math.max(0, all - open)]); let before = 0; const out = []; for (const y of years) { const whole = by[y].reduce((a, [, n]) => a + n, 0) || 1; let run = 0; for (const [t, n] of by[y]) { run += n; out.push([t, before + D.priv[y] * run / whole]); } before += D.priv[y]; } return out; })();
+  const goldAt = (t) => { if (t >= end) return G.private; let lo = 0, hi = goldDays.length; while (lo < hi) { const m = (lo + hi) >> 1; if (goldDays[m][0] < t) lo = m + 1; else hi = m; } return lo ? goldDays[lo - 1][1] : 0; };
+  let time = end, playing = false, lang = null;
+  function goals(t) {
+    for (const it of items) { if (!it.p) { it.goal = it.count * goldAt(t) / Math.max(1, G.private); continue; } let had = 0; for (const [d, n] of it.p.marks) if (d < t) had = n; it.goal = it.count * had / it.p.n; }
+  }
+
+  /* ==== the middle of the ring: a figure below, the lines of the visitor above ==== */
+  let mid = new Lines(), figure = { kind: 'years', parts: [], drawn: 0, total: 0, seconds: 0, faint: 1 }, mine = [], own = new Lines(8192);
+  // One flower for each year, from the inside out: the more contributions, the more points. The inks are the languages of the year.
+  function yearFigure(upto) {
+    const most = Math.max(...years.map((y) => D.years[y])), unit = most / 80, parts = [];
+    years.slice(0, upto).forEach((y, i) => {
+      const points = 5 + Math.round(D.years[y] / unit), r = dial.inner * 0.955 * Math.pow((i + 1) / end, 0.85), before = dial.inner * 0.955 * Math.pow(i / end, 0.85), use = {};
+      for (const p of G.projects) for (const [d, n] of Object.entries(p.by)) if (+d.slice(0, 4) === y) use[p.lang] = (use[p.lang] || 0) + n;
+      const inks = Object.entries(use).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([l]) => inkOf(l)); if (!inks.length) inks.push(INKS.Other);
+      const few = points < 50, passes = few ? 5 : 4, from = before * (few ? 0.8 : 1.02);
+      let turns = Math.max(1, Math.round(points * (few ? 0.34 - 0.05 * (i % 2) : 0.16))); while (gcd(points, turns) !== 1) turns++;
+      const rho = turns / points;
+      for (let j = 0; j < passes; j++) {
+        const outer = few ? r : mix(r, from, j / passes * 0.8), open = few ? from / r : clamp((outer - (r - from) * 0.42) / outer, 0.05, 0.95), delta = Math.min(rho * 1.3, (1 - rho) * (1 - open) / (1 + open)) * (few ? 1 - j * 0.17 : 1);
+        parts.push({ year: i, rho, delta, turns, r: few ? r * (1 - rho + delta) / (1 - rho + delta / (1 - j * 0.17)) : outer, ink: inks[j % inks.length], turn: i * 0.4 - Math.PI / 2, width: few ? 1.3 : 0.9 });
+      }
+    });
+    return parts;
+  }
+  function buildFigure() {
+    mid.n = 0; const add = (hex, part) => figure.parts.push({ ...part, hex, ink: [...swallow(hex), 0] }); figure.parts = [];
+    if (figure.kind === 'years') for (const f of yearFigure(figure.upto ?? end)) { const from = mid.n; rosette(mid, { ...f, x: dial.x, y: dial.y, ink: 1, step: 4 }); add(f.ink, { ...f, from, count: mid.n - from, k: f.r / (1 - f.rho + f.delta) }); }
+    // a project has the size that the ring and its wheel really give
+    if (figure.kind === 'project') { const { p, sig } = figure; for (const part of signatureLines(mid, p, dial.x, dial.y, dial.inner * (1 - sig.rho + sig.delta), { sig, bold: tall ? 0.9 : 0.85, step: 4 })) add(p.ink, part); }
+    figure.total = mid.n;
+  }
+
+  /* ==== the wheel in the hand ==== */
+  const KIT = [24, 30, 36, 40, 45, 52, 56, 60, 64, 72]; // teeth of the loose wheels, for a ring of 96
+  // The machine draws the projects with a description, one language after the other, those with a page to open first.
+  const queue = (() => { const rows = G.langs.map((l) => l.projects.filter((p) => p.text).sort((a, b) => !!b.live - !!a.live || (a.to < b.to ? 1 : -1))), out = []; for (let i = 0; rows.some((r) => r[i]); i++) for (const r of rows) if (r[i]) out.push(r[i]); return out; })();
+  const hand = { ring: 96, teeth: 52, holes: [], hole: 0, phi: 0, speed: 0, grab: null, start: 0, lo: 0, hi: 0, project: null, next: 0, ink: '#1b3fe4', plastic: 0, motor: false, fast: 0 };
+  const rho = () => hand.teeth / hand.ring;
+  const spin = (phi = hand.phi) => -phi * (1 - rho()) / rho();
+  // Holes in a spiral. With a wish (a project) one hole lies exactly where the project needs it.
+  function drill(wish) {
+    const r = rho(), step = Math.min(0.034, r / 9), first = wish ? wish + step * Math.floor((r * 0.9 - wish) / step) : r * 0.86; hand.holes = [];
+    for (let d = first, i = 0; d > r * 0.16 && i < 14; d -= step, i++) hand.holes.push([d, i * 0.72 + 0.4]);
+    hand.hole = wish ? hand.holes.reduce((b, h, i, all) => (Math.abs(h[0] - wish) < Math.abs(all[b][0] - wish) ? i : b), 0) : clamp(hand.hole, 0, hand.holes.length - 1);
+  }
+  const penSpot = (phi = hand.phi) => { const [d, a] = hand.holes[hand.hole], [x, y] = penAt(rho(), d, phi, a); return [dial.x + x * dial.inner, dial.y + y * dial.inner]; };
+  function newLine() {
+    hand.lo = hand.hi = hand.start = hand.phi;
+    const g = gcd(hand.ring, hand.teeth); hand.turns = hand.teeth / g; hand.points = hand.ring / g;
+    mine.push({ project: hand.project, rho: rho(), hole: hand.holes[hand.hole], lo: hand.phi, hi: hand.phi, ink: hand.ink });
+    if (mine.length > 9) { mine.shift(); restack(); }
+    $('#wheel').textContent = `Wheel ${hand.teeth}`; $('#hole').textContent = `Hole ${hand.hole + 1}`; decalFresh = false;
+  }
+  function takeProject(p) {
+    hand.project = p; const s = p.sig; hand.ring = s.ring; hand.teeth = s.wheel; hand.ink = p.ink; hand.plastic = (hand.plastic + 1) % PLASTIC.wheels.length; drill(s.delta); newLine(); say();
+  }
+  function takeWheel(teeth) {
+    const slot = slots.indexOf(teeth); if (slot >= 0) { const back = [hand.teeth, 24, 30, 36, 40].find((t) => KIT.includes(t) && t <= 40 && t !== teeth && !slots.includes(t)); slots[slot] = back; lay(); }
+    hand.project = null; hand.ring = 96; hand.teeth = teeth; hand.plastic = (KIT.indexOf(teeth) + 6) % PLASTIC.wheels.length; drill(); newLine(); say(); stage?.wake(); }
+  const lineXY = (m, a, b) => { const step = 0.045 * clamp(m.rho / 0.4, 0.5, 1), n = Math.max(1, Math.ceil((b - a) / step)), xy = []; for (let i = 0; i <= n; i++) { const [x, y] = penAt(m.rho, m.hole[0], mix(a, b, i / n), m.hole[1]); xy.push(dial.x + x * dial.inner, dial.y + y * dial.inner); } return xy; };
+  const PEN = () => (tall ? 1.5 : 2.1);
+  function closed() {
+    const p = hand.project; ding();
+    if (p) { // a finished signature steps back for the next one
+      mine = mine.slice(-2); for (const m of mine) m.old = true; if (figure.kind !== 'years') figure.faint = 0.3; restack();
+      say(`${p.name}, finished. ${p.text}`); hand.next = (hand.next + 1) % queue.length; const next = lang ? queue.filter((q) => q.lang === lang) : queue; takeProject((next.length ? next : queue)[hand.next % (next.length || queue.length)]); }
+    else { say(`Closed: ${hand.points} points in ${G.many(hand.turns, 'turn')}.`); hand.hole = (hand.hole + 2) % hand.holes.length; if (!lang) hand.ink = Object.values(INKS)[(Object.values(INKS).indexOf(hand.ink) + 1) % 11]; newLine(); }
+    hop();
+  }
+  // The pen lifts and lands somewhere else.
+  const pen = { x: 0, y: 0, fx: 0, fy: 0, hop: 1, lean: 0, lift: 0 };
+  function hop() { pen.fx = pen.x; pen.fy = pen.y; pen.hop = 0; }
+
+  /* ==== words ==== */
+  let sayTimer = 0;
+  const now = () => (hand.project ? `The pen in your hand draws ${hand.project.name}: ${hand.points} points, ${G.many(hand.turns, 'turn')}.` : `Your own line: ${hand.points} points, ${G.many(hand.turns, 'turn')}.`);
+  function say(text) { clearTimeout(sayTimer); $('#say').textContent = text || now(); if (text) sayTimer = setTimeout(say, 9000); }
+
+  /* ==== the graphics chip ==== */
+  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
+  let P = {}, T = {}, B = {}, unit = 1, W = 1, H = 1, px = 1, viewW = 1, viewH = 1;
+  let decalFresh = false;
+
+  const HEAD = '#version 300 es\nprecision highp float; precision highp int;\n';
+  const SHADERS = {
+    line: [`layout(location = 0) in vec4 ends; layout(location = 1) in vec4 normals; layout(location = 2) in vec4 stroke;
+      uniform vec2 view; uniform float px; out float d, half_, wet;
+      void main() {
+        float t = float(gl_VertexID & 1), side = float(gl_VertexID >> 1) * 2. - 1.;
+        half_ = mix(stroke.x, stroke.y, t) * .5; wet = mix(stroke.z, stroke.w, t); d = side * (half_ + .75 / px);
+        vec2 p = mix(ends.xy, ends.zw, t) + mix(normals.xy, normals.zw, t) * d;
+        gl_Position = vec4(p.x / view.x * 2. - 1., 1. - p.y / view.y * 2., 0, 1);
+      }`, `in float d, half_, wet; uniform float px, unit, mode; uniform vec4 ink; out vec4 o;
+      void main() {
+        float cover = clamp((min(half_, d + .5 / px) - max(-half_, d - .5 / px)) * px, 0., 1.);
+        if (mode < .5) o = ink * (cover * wet * unit);            // into the ink: strokes add up
+        else if (mode < 1.5) o = vec4(exp(-ink.rgb * cover * wet), 1);  // straight onto the picture, like a filter
+        else o = vec4(ink.rgb, ink.a * cover);
+      }`],
+    light: [`void main() { gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1., 0, 1); }`,
+      `uniform sampler2D sheet, top, noise; uniform vec2 view; uniform float unit, px; uniform vec3 paper; out vec4 o;
+      vec4 ink(vec2 uv) { return (texture(sheet, uv) + texture(top, uv)) / unit; }
+      float depth(vec4 i) { return min(1., (i.r + i.g + i.b) * .3); }
+      void main() {
+        vec2 one = 1. / vec2(textureSize(sheet, 0)), uv = gl_FragCoord.xy * one, pos = vec2(uv.x, 1. - uv.y) * view;
+        vec4 i = ink(uv), a = ink(uv + one * vec2(-1, 1)), b = ink(uv - one * vec2(-1, 1));
+        vec3 n = texture(noise, pos / 210.).rgb, m = texture(noise, pos / 900.).rgb;
+        // paper: a fine tooth, slow clouds, light from the upper left that is even at the lower edge
+        float low = smoothstep(view.y, view.y - 220., pos.y);
+        float lit = 1. + low * (.045 * (1. - length(pos / view - vec2(.3, .2)) * 1.5) + (m.b - .5) * .05) + (n.r - .5) * .055 + (n.g - .5) * .03;
+        vec3 col = paper * lit;
+        // the pen presses a groove: its far side catches the light, its near side lies in the shade
+        col *= 1. + (depth(a) - depth(b)) * .16;
+        // ball pen ink: more of it on the teeth of the paper, more at every crossing
+        col *= exp(-i.rgb * (1. + (n.r - .5) * .9));
+        // gold gel ink lies on top and is raised
+        float g = 1. - exp(-i.a * 1.7), up = clamp((b.a - a.a) * 1.1, -1., 1.);
+        vec3 gold = mix(vec3(.56, .33, .02), vec3(.93, .66, .1), clamp(.52 + up * .6 + (n.g - .5) * .5, 0., 1.));
+        gold = mix(gold, vec3(1., .88, .5), smoothstep(.35, 1., up) * .8);
+        col = mix(col, gold, g);
+        o = vec4(col, g * (.35 + .65 * clamp(.5 + up, 0., 1.)));
+      }`],
+    show: [`void main() { gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1., 0, 1); }`,
+      `uniform sampler2D now, was, noise; uniform float fade, veil; uniform vec2 view, lamp; uniform vec3 paper; out vec4 o;
+      void main() {
+        vec2 uv = gl_FragCoord.xy / vec2(textureSize(now, 0)), pos = vec2(uv.x, 1. - uv.y) * view;
+        vec4 c = fade < 1. ? mix(texture(was, uv), texture(now, uv), fade) : texture(now, uv);
+        vec3 col = c.rgb;
+        if (c.a > .02) { // the gold answers the lamp, which follows the pointer
+          float sweep = dot(pos, vec2(.0042, .0066)) - lamp.x * 5. - lamp.y * 3., g = texture(noise, pos / 97.).r;
+          float shine = pow(.5 + .5 * cos(sweep * 2.), 6.), grain = smoothstep(.62, .8, fract(g * 7. + sweep * .35));
+          col += c.a * vec3(1., .86, .5) * (shine * .3 + grain * (.08 + shine * .5));
+        }
+        o = vec4(mix(col, paper, veil), 1);
+      }`],
+    gear: [`uniform vec2 view; uniform vec4 place; uniform float reach, isShadow; uniform vec2 drop; out vec2 pos;
+      void main() {
+        pos = place.xy + (vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.) * reach + drop * isShadow;
+        gl_Position = vec4(pos.x / view.x * 2. - 1., 1. - pos.y / view.y * 2., 0, 1);
+      }`, `in vec2 pos; uniform vec2 view, drop; uniform float px, isShadow, soft, fade, see, tall, veil; uniform vec3 paper; uniform vec4 place; // x, y, radius, rotation
+      uniform vec4 cut;   // teeth, half height of a tooth, outer radius (ring) or 0, outer teeth
+      uniform vec3 holes[16]; uniform int holeCount; uniform vec3 tint, edge; uniform sampler2D now, was, decal; out vec4 o;
+      float side(vec2 p, vec2 a, vec2 b) { vec2 q = p - a, e = b - a; return length(q - e * clamp(dot(q, e) / dot(e, e), 0., 1.)); }
+      // distance to a toothed edge with n teeth of half height h at radius R; negative on the side of the middle
+      float rack(float r, float a, float n, float R, float h) {
+        float turn = 6.2831853 / n, half_ = turn * R * .5; vec2 p = vec2(abs(mod(a + turn * .5, turn) - turn * .5) * R, r - R), b = vec2(half_ * .3, h), c = vec2(half_ * .68, -h);
+        float far = min(side(p, vec2(-1, h), b), min(side(p, b, c), side(p, c, vec2(half_ + 1., -h))));
+        return p.y > mix(h, -h, clamp((p.x - b.x) / (c.x - b.x), 0., 1.)) ? far : -far;
+      }
+      float shape(vec2 p) {
+        float r = length(p), a = atan(p.y, p.x) - place.w, d = rack(r, a, cut.x, place.z, cut.y);
+        if (cut.z > 0.) return max(-d, rack(r, a, cut.w, cut.z, cut.y));
+        float c = cos(place.w), z = sin(place.w); vec2 l = vec2(c * p.x + z * p.y, c * p.y - z * p.x);
+        for (int i = 0; i < holeCount; i++) d = max(d, holes[i].z - length(l - holes[i].xy));
+        return d;
+      }
+      float solid() { return see > .5 ? 1. : 1. - veil; } // the machine steps back when something else wants the sheet
+      vec3 under(vec2 p) { vec2 uv = vec2(p.x / view.x, 1. - p.y / view.y); return mix(mix(texture(was, uv), texture(now, uv), fade).rgb, paper, veil); }
+      void main() {
+        vec2 p = pos - place.xy - drop * isShadow; float d = shape(p);
+        if (isShadow > .5) { // light through coloured plastic makes a coloured shadow, darkest under the rim
+          float s = smoothstep(soft, -soft, d), rim = s * (1. - smoothstep(0., 16. + soft, -d));
+          o = vec4(mix(vec3(1), mix(vec3(.52, .6, .74), tint, .55), (s * .42 + rim * .3) * (1. - see * .5) * solid()), 1); return;
+        }
+        float a = clamp(.5 - d * px, 0., 1.); if (a <= 0.) discard;
+        vec2 g = vec2(dFdx(d), -dFdy(d)); g /= max(length(g), 1e-3);
+        float k = tall, bevel = smoothstep(-6. * k, -.4, d), facing = dot(g, vec2(-.62, -.78)), r = length(p);
+        vec3 below = under(pos + g * bevel * bevel * 9. * k + vec2(1.2, 1.6) * k);
+        vec3 col = below * mix(vec3(1), tint, .46 + .3 * bevel) + tint * .06;
+        col = mix(col, edge, bevel * .62 + smoothstep(-1.3 / k, 0., d) * .25);
+        // the moulded ridge near the rim
+        float at = cut.z > 0. ? (place.z + cut.z) * .5 : place.z - 15. * k, ridge = (r - at) / (1.7 * k), side = dot(p / max(r, 1.), vec2(-.62, -.78));
+        if (place.z > 40.) col *= 1. - ridge * exp(-ridge * ridge) * side * .5;
+        // bevel: bright towards the light, deep colour away from it, and a glint on the inside of the far edge
+        col += vec3(1) * bevel * pow(max(facing, 0.), 1.6) * .85;
+        col = mix(col, edge * .62, bevel * max(-facing, 0.) * .55);
+        col += edge * .4 * max(-facing, 0.) * smoothstep(-11. * k, -6. * k, d) * (1. - smoothstep(-6. * k, -3. * k, d));
+        // a window in the polished face
+        float w = dot(pos, vec2(.8, -.6)) + r * .06, pane = smoothstep(0., 3., mod(w, 340.) - 60.) * (1. - smoothstep(0., 3., mod(w, 340.) - 128.)) + .6 * smoothstep(0., 3., mod(w, 340.) - 142.) * (1. - smoothstep(0., 3., mod(w, 340.) - 164.));
+        col = mix(col, vec3(1), pane * .16 * (1. - bevel));
+        // engraved numbers
+        float c = cos(place.w), z = sin(place.w), size = (cut.z > 0. ? cut.z : place.z) * 2.; vec2 l = vec2(c * p.x + z * p.y, c * p.y - z * p.x) / size + .5;
+        float t = texture(decal, l).a, lit = texture(decal, l + vec2(.8 * (c * -.62 + z * -.78), .8 * (c * -.78 + z * .62)) / size).a;
+        col = mix(col, edge * .38, t * .85); col += (lit - t) * .28 * step(t, .5);
+        o = vec4(clamp(col, 0., 1.), a * mix(solid(), .42 + .55 * bevel, see));
+      }`],
+    sprite: [`uniform vec2 view; uniform vec4 place, size; out vec2 uv; // place: x, y, cos, sin; size: length, height, tip x, scale
+      void main() { uv = vec2(gl_VertexID & 1, gl_VertexID >> 1); vec2 q = (uv * size.xy - vec2(size.z, size.y * .5)) * size.w, p = place.xy + vec2(q.x * place.z - q.y * place.w, q.x * place.w + q.y * place.z);
+        gl_Position = vec4(p.x / view.x * 2. - 1., 1. - p.y / view.y * 2., 0, 1); }`,
+      `in vec2 uv; uniform sampler2D art; uniform float alpha; out vec4 o; void main() { o = texture(art, uv) * alpha; }`],
+  };
+  function program([vs, fs]) {
+    const p = gl.createProgram();
+    for (const [type, text] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const s = gl.createShader(type); gl.shaderSource(s, HEAD + text); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(s)); gl.attachShader(p, s); }
+    gl.linkProgram(p); const at = {}; return { p, u: (n) => (at[n] ??= gl.getUniformLocation(p, n)) };
+  }
+  function texture(w, h, { kind = [gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE], filter = gl.LINEAR, wrap = gl.CLAMP_TO_EDGE, from = null } = {}) {
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+    if (from?.getContext) { gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, ...kind, from); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); } else gl.texImage2D(gl.TEXTURE_2D, 0, kind[0], w, h, 0, kind[1], kind[2], from);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, filter], [gl.TEXTURE_MAG_FILTER, filter], [gl.TEXTURE_WRAP_S, wrap], [gl.TEXTURE_WRAP_T, wrap]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    return t;
+  }
+  const target = (opts) => { const t = texture(W, H, opts), f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return { t, f }; };
+  const drop = (t) => { if (t) { gl.deleteTexture(t.t); gl.deleteFramebuffer(t.f); } };
+  const bind = (prog, name, slot, tex) => { gl.activeTexture(gl.TEXTURE0 + slot); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(prog.u(name), slot); };
+
+  function noise() { // one tile of paper: r = tooth, g = fibres, b = slow clouds
+    const n = 256, rand = G.random('paper'), out = new Uint8Array(n * n * 4), at = (x, y) => ((y + n) % n) * n + (x + n) % n;
+    const raw = Float32Array.from({ length: n * n }, rand), blur = (src, rx, ry) => { const tmp = new Float32Array(n * n), res = new Float32Array(n * n); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let s = 0; for (let k = -rx; k <= rx; k++) s += src[at(x + k, y)]; tmp[at(x, y)] = s / (2 * rx + 1); } for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let s = 0; for (let k = -ry; k <= ry; k++) s += tmp[at(x, y + k)]; res[at(x, y)] = s / (2 * ry + 1); } return res; };
+    const spread = (a) => { let lo = 1e9, hi = -1e9; for (const v of a) { if (v < lo) lo = v; if (v > hi) hi = v; } return a.map((v) => (v - lo) / (hi - lo)); };
+    const tooth = spread(blur(raw, 1, 1)), fibre = spread(blur(raw, 7, 0)), cloud = spread(blur(blur(raw, 12, 12), 12, 12));
+    for (let i = 0; i < n * n; i++) { out[4 * i] = tooth[i] * 255; out[4 * i + 1] = fibre[i] * 255; out[4 * i + 2] = cloud[i] * 255; out[4 * i + 3] = 255; }
+    return texture(n, n, { wrap: gl.REPEAT, from: out });
+  }
+  let inkKind = null;
+  function boot() {
+    P = Object.fromEntries(Object.entries(SHADERS).map(([k, s]) => [k, program(s)]));
+    const half = gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float');
+    inkKind = half ? { kind: [gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT], filter: gl.NEAREST } : { filter: gl.NEAREST }; unit = half ? 1 : 0.14;
+    T = { noise: noise() }; B = { still: gl.createBuffer(), mid: gl.createBuffer(), own: gl.createBuffer(), show: gl.createBuffer() };
+    gl.bindVertexArray(gl.createVertexArray()); for (const i of [0, 1, 2]) { gl.enableVertexAttribArray(i); gl.vertexAttribDivisor(i, 1); }
+    gl.disable(gl.DEPTH_TEST);
+  }
+  const upload = (name, lines, from = 0) => { gl.bindBuffer(gl.ARRAY_BUFFER, B[name]); if (from) gl.bufferSubData(gl.ARRAY_BUFFER, from * SIZE * 4, lines.data, from * SIZE, (lines.n - from) * SIZE); else gl.bufferData(gl.ARRAY_BUFFER, lines.data.subarray(0, Math.max(SIZE, lines.n * SIZE)), gl.DYNAMIC_DRAW); };
+  function ribbons(name, from, count, ink) {
+    if (count <= 0) return;
+    gl.bindBuffer(gl.ARRAY_BUFFER, B[name]); for (const i of [0, 1, 2]) gl.vertexAttribPointer(i, 4, gl.FLOAT, false, SIZE * 4, from * SIZE * 4 + i * 16);
+    gl.uniform4fv(P.line.u('ink'), ink); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
+  }
+  function penDown(to, mode = 0) {
+    gl.useProgram(P.line.p); gl.bindFramebuffer(gl.FRAMEBUFFER, to); gl.viewport(0, 0, W, H);
+    gl.uniform2f(P.line.u('view'), viewW, viewH); gl.uniform1f(P.line.u('px'), px); gl.uniform1f(P.line.u('unit'), unit); gl.uniform1f(P.line.u('mode'), mode);
+    gl.enable(gl.BLEND); if (mode === 0) gl.blendFunc(gl.ONE, gl.ONE); else if (mode === 1) gl.blendFunc(gl.DST_COLOR, gl.ZERO); else gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  }
+
+  /* ---- what has to be drawn again ---- */
+  let sheetStale = true, topStale = true, lightStale = 'all', fade = 1, figureShown = 0, ownSent = 0;
+  const scaled = (ink, k) => (k === 1 ? ink : ink.map((v) => v * k));
+  function crossfade() { [T.now, T.was] = [T.was, T.now]; fade = G.calm.matches ? 1 : 0; lightStale = 'all'; }
+  const restack = () => { topStale = true; crossfade(); stage?.wake(); };
+  function paintSheet() {
+    if (sheetStale) {
+      penDown(T.sheet.f); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      for (const it of items) { it.shown = Math.round(it.goal); if (it.strength > 0) ribbons('still', it.from, it.shown, scaled(it.ink, it.strength)); }
+      sheetStale = false; lightStale = 'all'; return;
+    }
+    let first = true;
+    for (const it of items) { const to = Math.round(it.now ?? it.goal); if (to <= it.shown) continue; if (first) { penDown(T.sheet.f); first = false; } ribbons('still', it.from + it.shown, to - it.shown, scaled(it.ink, it.strength)); it.shown = to; lightStale = 'all'; }
+  }
+  function paintTop() {
+    const part = (p, a, b) => ribbons('mid', p.from + a, b - a, scaled(p.ink, figure.faint * (figure.kind === 'years' ? 0.66 : 1)));
+    if (topStale) {
+      penDown(T.top.f); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); figureShown = 0;
+      own.n = 0; for (const m of mine) { m.from = own.n; if (m.hi > m.lo) own.path(lineXY(m, m.lo, m.hi), PEN(), 1.05, { even: true }); m.count = own.n - m.from; m.ink4 = [...swallow(m.ink), 0]; }
+      for (const s of scribbles) { s.from = own.n; own.path(s.xy, PEN(), 1, { even: true }); s.count = own.n - s.from; }
+      upload('own', own); penDown(T.top.f); for (const m of [...mine, ...scribbles]) ribbons('own', m.from, m.count, scaled(m.ink4, m.old ? 0.22 : 1));
+      ownSent = own.n; topStale = false; lightStale ||= 'dial';
+    }
+    const to = Math.floor(figure.drawn);
+    if (to > figureShown) { penDown(T.top.f); for (const p of figure.parts) { const a = clamp(figureShown - p.from, 0, p.count), b = clamp(to - p.from, 0, p.count); if (b > a) part(p, a, b); } figureShown = to; lightStale ||= 'dial'; }
+    if (own.n > ownSent) { const m = mine.at(-1); gl.bindBuffer(gl.ARRAY_BUFFER, B.own); upload('own', own); penDown(T.top.f); ribbons('own', ownSent, own.n - ownSent, [...swallow(m.ink), 0]); ownSent = own.n; lightStale ||= 'dial'; }
+  }
+  function paintLight() {
+    if (!lightStale) return;
+    const p = P.light; gl.useProgram(p.p); gl.bindFramebuffer(gl.FRAMEBUFFER, T.now.f); gl.viewport(0, 0, W, H); gl.disable(gl.BLEND);
+    if (lightStale === 'dial') { const r = dial.inner + 12; gl.enable(gl.SCISSOR_TEST); gl.scissor(Math.floor((dial.x - r) * px), Math.floor(H - (dial.y + r) * px), Math.ceil(2 * r * px), Math.ceil(2 * r * px)); }
+    bind(p, 'sheet', 0, T.sheet.t); bind(p, 'top', 1, T.top.t); bind(p, 'noise', 2, T.noise);
+    gl.uniform2f(p.u('view'), viewW, viewH); gl.uniform1f(p.u('unit'), unit); gl.uniform3fv(p.u('paper'), PAPER);
+    gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.SCISSOR_TEST); lightStale = '';
+  }
+
+  /* ---- plastic ---- */
+  // Engraved numbers, once for each wheel.
+  function engrave(slot, { size, teeth, holes, ring }) {
+    const c = document.createElement('canvas'), n = ring ? 1024 : 640; c.width = c.height = n; const x = c.getContext('2d'), k = n / size; x.translate(n / 2, n / 2); x.fillStyle = '#000'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    const write = (t, a, r, px, turn = Math.PI / 2) => { x.save(); x.rotate(a); x.translate(r * k, 0); x.rotate(turn); x.font = `${px * k}px "Krona One", sans-serif`; x.fillText(t, 0, 0); x.restore(); };
+    if (ring) {
+      const r = (dial.inner + dial.outer) / 2, w = dial.outer - dial.inner;
+      for (let i = 0; i < 12; i++) write(String(Math.round(teeth * i / 12) || teeth), i * TAU / 12 - Math.PI / 2, r - w * 0.05, w * 0.21);
+      for (let i = 0; i < 120; i++) { x.save(); x.rotate(i * TAU / 120); x.fillRect((dial.outer - w * 0.24) * k, -0.5 * k, (i % 10 ? w * 0.055 : w * 0.1) * k, k); x.restore(); }
+    } else { write(String(teeth), -2.2, size * 0.27, size * 0.085); holes.forEach(([d, a], i) => { if (i % 2 === 0) write(String(i + 1), a + 0.17 * Math.min(1.4, size * 0.2 / Math.max(20, d)), d, clamp(size * 0.03, 5, 8)); }); }
+    if (T[slot]) gl.deleteTexture(T[slot]); T[slot] = texture(n, n, { from: c, kind: [gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE] });
+  }
+  function gear({ x, y, r, turn = 0, teeth, outer = 0, holes = [], colours, decal, shadow = 0, see = 0, lift = 1 }) {
+    const p = P.gear, high = TAU * r / teeth * 0.23; gl.useProgram(p.p); gl.enable(gl.BLEND);
+    if (shadow) gl.blendFunc(gl.DST_COLOR, gl.ZERO); else gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
+    gl.uniform2f(p.u('view'), viewW, viewH); gl.uniform1f(p.u('px'), px); gl.uniform4f(p.u('place'), x, y, r, turn); gl.uniform1f(p.u('reach'), (outer || r) + high + (shadow ? 14 * lift : 2));
+    gl.uniform1f(p.u('isShadow'), shadow); gl.uniform1f(p.u('soft'), (tall ? 4 : 6) * lift); gl.uniform2f(p.u('drop'), (tall ? 4 : 7) * lift, (tall ? 6 : 10) * lift); gl.uniform1f(p.u('see'), see); gl.uniform1f(p.u('tall'), tall ? 0.7 : 1);
+    gl.uniform4f(p.u('cut'), teeth, high, outer, outer ? Math.round(teeth * outer / r) : 0); gl.uniform1i(p.u('holeCount'), holes.length);
+    if (holes.length) gl.uniform3fv(p.u('holes'), holes.flat());
+    gl.uniform3fv(p.u('tint'), rgb(colours[0])); gl.uniform3fv(p.u('edge'), rgb(colours[1])); gl.uniform1f(p.u('fade'), fade); gl.uniform1f(p.u('veil'), veil); gl.uniform3fv(p.u('paper'), PAPER);
+    bind(p, 'now', 0, T.now.t); bind(p, 'was', 1, T.was.t); bind(p, 'decal', 2, T[decal] || T.blank); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+
+  /* ---- the ball pen: clear barrel, ink inside, brass point ---- */
+  const PEN_LONG = 330, PEN_HIGH = 56;
+  function penArt(hex, shadow) {
+    const c = document.createElement('canvas'), k = 1.6; c.width = PEN_LONG * k; c.height = PEN_HIGH * k; const x = c.getContext('2d'); x.scale(k, k); x.translate(6, PEN_HIGH / 2);
+    const long = PEN_LONG - 14, w = (t) => mix(2.4, 17, t), side = (a, b, y0, y1) => { x.beginPath(); x.moveTo(a, w(a / long) * y0); x.lineTo(b, w(b / long) * y0); x.lineTo(b, w(b / long) * y1); x.lineTo(a, w(a / long) * y1); x.closePath(); };
+    if (shadow) { x.lineCap = 'round'; for (let i = 0; i < 26; i++) { const s = i / 26, far = long * (1 - s * 0.35); x.beginPath(); x.moveTo(far * 0.05, 0); x.lineTo(far, 0); x.lineWidth = 4 + 22 * s; x.strokeStyle = `rgba(24,42,78,${0.05 * (1 - s)})`; x.stroke(); } return c; }
+    const across = (stops, a) => { const g = x.createLinearGradient(0, -w(a / long), 0, w(a / long)); stops.forEach(([s, v]) => g.addColorStop(s, v)); return g; };
+    // point and cone
+    x.fillStyle = '#4b3a1a'; x.beginPath(); x.ellipse(1, 0, 3, 1.9, 0, 0, TAU); x.fill();
+    x.beginPath(); x.moveTo(1, -1.6); x.lineTo(16, -2.8); x.lineTo(19, -4.6); x.lineTo(50, -w(50 / long) * 0.98); x.lineTo(50, w(50 / long) * 0.98); x.lineTo(19, 4.6); x.lineTo(16, 2.8); x.lineTo(1, 1.6); x.closePath();
+    x.fillStyle = across([[0, '#8d6420'], [0.2, '#fff0bd'], [0.42, '#e3b557'], [0.75, '#8a5f1b'], [1, '#c89a4a']], 50); x.fill();
+    // barrel: three visible sides of a six-sided tube
+    const a = 48, b = long - 34;
+    side(a, b, -1, -0.42); x.fillStyle = 'rgba(255,255,255,.86)'; x.fill(); side(a, b, -0.42, 0.46); x.fillStyle = 'rgba(228,241,250,.62)'; x.fill(); side(a, b, 0.46, 1); x.fillStyle = 'rgba(134,166,192,.72)'; x.fill();
+    side(a, b - 8, -0.3, 0.3); x.fillStyle = hex; x.fill(); side(a, b - 8, -0.2, -0.06); x.fillStyle = 'rgba(255,255,255,.5)'; x.fill(); side(b - 60, b - 8, -0.3, 0.3); x.fillStyle = 'rgba(240,248,252,.8)'; x.fill();
+    side(a + 6, b, -0.88, -0.72); x.fillStyle = '#fff'; x.fill();
+    x.lineWidth = 0.8; x.strokeStyle = 'rgba(60,92,124,.55)'; for (const y of [-1, -0.42, 0.46, 1]) { x.beginPath(); x.moveTo(a, w(a / long) * y); x.lineTo(b, w(b / long) * y); x.stroke(); }
+    // plug in the colour of the ink
+    x.beginPath(); x.moveTo(b, -w(b / long) * 1.06); x.lineTo(long - 8, -w(1) * 1.04); x.quadraticCurveTo(long + 7, 0, long - 8, w(1) * 1.04); x.lineTo(b, w(b / long) * 1.06); x.closePath(); x.fillStyle = hex; x.fill();
+    x.fillStyle = across([[0, 'rgba(255,255,255,.1)'], [0.2, 'rgba(255,255,255,.65)'], [0.36, 'rgba(255,255,255,0)'], [0.6, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,30,.42)']], long); x.fill();
+    return c;
+  }
+  const penTexture = (hex) => { const k = 'pen' + hex; return T[k] ??= texture(0, 0, { from: penArt(hex), kind: [gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE] }); };
+  function sprite(tex, x, y, angle, scale, alpha = 1) {
+    const p = P.sprite; gl.useProgram(p.p); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.uniform2f(p.u('view'), viewW, viewH); gl.uniform4f(p.u('place'), x, y, Math.cos(angle), Math.sin(angle)); gl.uniform4f(p.u('size'), PEN_LONG, PEN_HIGH, 6, scale); gl.uniform1f(p.u('alpha'), alpha);
+    bind(p, 'art', 0, tex); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+  function ballPen(hex, x, y, angle, lift = 0, scale = tall ? 0.6 : 1, alpha = 1, cast = 0.62) {
+    T.penShadow ??= texture(0, 0, { from: penArt(hex, true), kind: [gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE] });
+    sprite(T.penShadow, x + 2 + lift * 14, y + 3 + lift * 20, angle + cast, scale * 0.86, (1 - lift * 0.35) * alpha); sprite(penTexture(hex), x, y - lift * 16, angle, scale * (1 + lift * 0.06), alpha);
+  }
+
+  /* ==== one picture ==== */
+  let stage = null, scribbles = [], lamp = { x: 0.3, y: 0.2, tx: 0.3, ty: 0.2 }, show = null, slip = null, veil = 0;
+  const wheelHole = () => clamp(dial.inner * 0.021, 2.6, 5.2);
+  function step(dt) {
+    let moves = false;
+    // the years
+    if (playing && !G.calm.matches) {
+      moves = true; time = Math.min(end, time + dt / 2.4); goals(time);
+      const y = years[Math.min(end - 1, Math.floor(time))]; markYear(y); countAt(time);
+      for (const it of items) it.now = Math.min(it.goal, (it.now ?? 0) + Math.max(it.count * dt / 0.7, 1));
+      let sum = 0; for (const p of figure.parts) { const t = clamp(time - p.year); if (time >= p.year) sum = Math.max(sum, p.from + p.count * partTime(p, t)); } figure.drawn = Math.max(figure.drawn, sum);
+      if (time >= end && items.every((it) => it.now >= it.goal - 1)) { setPlaying(false); for (const it of items) it.now = undefined; figure.drawn = figure.total; hop(); }
+    } else if (figure.drawn < figure.total) { // the motor draws the figure of a project
+      moves = true; figure.drawn = Math.min(figure.total, figure.drawn + figure.total * dt / figure.seconds); if (figure.drawn >= figure.total) { hop(); }
+    }
+    // the wheel: pulled by the hand, pushed by the motor, slowed down by the paper
+    if (!slip) {
+      const pull = hand.grab, push = hand.motor && !pull && figure.drawn >= figure.total && !playing;
+      for (let i = 0, h = Math.min(dt, 0.1) / 5; i < 5; i++) {
+        if (pull) { let off = pull.angle - hand.phi - pull.off; off -= Math.round(off / TAU) * TAU; hand.speed += (off * 260 - hand.speed * 22) * h; }
+        else if (push) hand.speed += (16 - hand.speed) * 3 * h;
+        else { hand.speed *= Math.exp(-0.42 * h); hand.speed -= Math.sign(hand.speed) * Math.min(Math.abs(hand.speed), 0.5 * h); }
+        hand.phi += hand.speed * h;
+      }
+      if (Math.abs(hand.speed) > 0.02 || pull || push) moves = true; else hand.speed = 0;
+      const m = mine.at(-1), from = own.n; // only new ground is drawn, so that a line does not get darker when the wheel goes back
+      if (m && hand.phi > m.hi + 0.02) { const stop = Math.min(hand.phi, m.lo + TAU * hand.turns); own.path(lineXY(m, m.hi, stop), PEN(), 1.05, { even: true }); m.hi = stop; } else if (m && hand.phi < m.lo - 0.02) { const stop = Math.max(hand.phi, m.hi - TAU * hand.turns); own.path(lineXY(m, stop, m.lo), PEN(), 1.05, { even: true }); m.lo = stop; }
+      if (own.n > from) { tick(); if (figure.kind === 'years' && figure.faint === 1 && m.hi - m.lo > 0.4) { figure.faint = 0.3; restack(); } }
+      if (m && m.hi - m.lo >= TAU * hand.turns - 0.001) closed();
+      hand.fast = pull && Math.abs(hand.speed) > 13 ? hand.fast + dt : 0; if (hand.fast > 0.7) jumpOut();
+    }
+    if (slip) moves = slip.step(dt) || moves;
+    if (show) moves = show.step(dt) || moves;
+    if (fade < 1) { fade = Math.min(1, fade + dt / 0.45); moves = true; }
+    const near = 1 - Math.exp(-dt * 8); lamp.x += (lamp.tx - lamp.x) * near; lamp.y += (lamp.ty - lamp.y) * near; if (Math.abs(lamp.tx - lamp.x) + Math.abs(lamp.ty - lamp.y) > 0.004) moves = true;
+    // the pen
+    const [tx, ty] = penGoal(); if (pen.hop < 1) { pen.hop = Math.min(1, pen.hop + dt / 0.4); moves = true; }
+    const e = ease(pen.hop), ox = pen.x; pen.x = mix(pen.fx, tx, e); pen.y = mix(pen.fy, ty, e); pen.lift = Math.sin(Math.PI * pen.hop) * (pen.hop < 1 ? 1 : 0);
+    const lean = clamp((ox - pen.x) / Math.max(dt, 0.008) / 5000, -0.16, 0.16); if (dt) pen.lean += (lean - pen.lean) * (1 - Math.exp(-dt * 9));
+    return moves;
+  }
+  const partTime = (p, t) => { const same = figure.parts.filter((q) => q.year === p.year), i = same.indexOf(p); return clamp(t * same.length - i); };
+  const busy = () => figure.drawn < figure.total && !(playing && figure.kind !== 'years');
+  function penGoal() { if (slip) return slip.pen; if (busy() || playing) return mid.end(Math.max(1, figure.drawn)); return penSpot(); }
+  function wheelNow() {
+    if (slip) return slip.wheel;
+    if (busy() || playing) { // the wheel that draws the figure: the pen stands in one of its holes
+      const wheels = figure.parts.filter((q) => q.rho), p = wheels.find((q) => figure.drawn < q.from + q.count) || wheels.at(-1);
+      if (p) {
+        const phi = TAU * p.turns * clamp((figure.drawn - p.from) / p.count), way = phi + p.turn, r = p.rho * p.k, x = dial.x + (p.k - r) * Math.cos(way), y = dial.y + (p.k - r) * Math.sin(way), turn = p.turn - phi * (1 - p.rho) / p.rho;
+        if (figure.kind === 'project') { const near = hand.holes.reduce((a, b) => (Math.abs(b[0] - p.delta) < Math.abs(a[0] - p.delta) ? b : a)); return { x, y, r, turn: turn - near[1], lift: 1 }; }
+        return { x, y, r: Math.max(r, 16), turn, lift: 1, teeth: Math.max(9, Math.round(hand.ring * r / dial.inner)), decal: '', holes: [[0, 0, wheelHole()], [p.delta * p.k, 0, wheelHole()]] };
+      }
+    }
+    const r = dial.inner * rho(); return { x: dial.x + (dial.inner - r) * Math.cos(hand.phi), y: dial.y + (dial.inner - r) * Math.sin(hand.phi), r, turn: spin(), lift: 1 };
+  }
+
+  function draw({ dt, w, h, px: scale }) {
+    if (gl.isContextLost()) return false;
+    px = scale; viewW = w; viewH = h; const moves = step(dt);
+    if (!decalFresh) { decalFresh = true; engrave('ring', { size: dial.outer * 2, teeth: hand.ring, ring: true }); engrave('wheel', { size: dial.inner * rho() * 2, teeth: hand.teeth, holes: hand.holes.map(([d, a]) => [d * dial.inner, a]) }); for (const q of spares) engrave(`spare${q.teeth}`, { size: q.r * 2, teeth: q.teeth, holes: [] }); }
+    paintSheet(); paintTop(); paintLight();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.disable(gl.BLEND);
+    const s = P.show; gl.useProgram(s.p); bind(s, 'now', 0, T.now.t); bind(s, 'was', 1, T.was.t); bind(s, 'noise', 2, T.noise);
+    gl.uniform1f(s.u('fade'), fade); gl.uniform1f(s.u('veil'), veil); gl.uniform2f(s.u('view'), w, h); gl.uniform2f(s.u('lamp'), lamp.x, lamp.y); gl.uniform3fv(s.u('paper'), PAPER); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (veil < 0.98) machine();
+    show?.paint();
+    return moves;
+  }
+  function machine() {
+    const ring = { x: dial.x, y: dial.y, r: dial.inner, outer: dial.outer, teeth: hand.ring, colours: PLASTIC.ring, decal: 'ring' }, now = wheelNow(), hole = wheelHole();
+    const wheel = { teeth: hand.teeth, decal: 'wheel', holes: [[0, 0, hole * 1.7], ...hand.holes.map(([d, a]) => [d * dial.inner * Math.cos(a), d * dial.inner * Math.sin(a), hole])], ...now, colours: PLASTIC.wheels[hand.plastic] };
+    const loose = spares.map((s) => ({ ...s, colours: PLASTIC.wheels[s.plastic], decal: `spare${s.teeth}` }));
+    for (const g of [...loose, ring, wheel]) gear({ ...g, shadow: 1 });
+    for (const g of [...loose, ring, wheel]) gear(g);
+    ballPen(busy() || playing ? partInk() : hand.ink, pen.x, pen.y, -0.92 + pen.lean, pen.lift, tall ? 0.6 : 1, 1 - veil);
+  }
+  const partInk = () => (figure.parts.find((q) => figure.drawn <= q.from + q.count) || figure.parts.at(-1))?.hex || hand.ink;
+
+  function size({ w, h, px: scale }) {
+    if (gl.isContextLost()) return;
+    const moved = w !== viewW || h !== viewH; W = canvas.width; H = canvas.height; px = scale; viewW = w; viewH = h;
+    for (const k of ['sheet', 'top', 'now', 'was']) drop(T[k]);
+    T.sheet = target(inkKind); T.top = target(inkKind); T.now = target(); T.was = target(); T.blank ??= texture(1, 1, { from: new Uint8Array(4) });
+    if (moved || !items.length) { layout(w, h); goals(time); buildFigure(); figure.drawn = Math.min(figure.drawn, figure.total); if (!figure.seconds) figure.drawn = figure.total; drill(hand.project?.sig.delta); upload('still', still); upload('mid', mid); decalFresh = false; const [x, y] = penSpot(); pen.x = pen.fx = x; pen.y = pen.fy = y; pen.hop = 1; setStrength(); }
+    if (playing) for (const it of items) it.goal = it.now ?? it.goal;
+    if (!touched) { const c = wheelNow(), e = $('#cue'); e.hidden = false; e.style.transform = `translate(${c.x - e.offsetWidth / 2}px,${c.y - e.offsetHeight / 2 + c.r * 0.3}px)`; }
+    fade = 1; sheetStale = topStale = true; lightStale = 'all';
+  }
+
+  /* ==== the controls ==== */
+  const el = G.el, panel = G.panel($('#panel'), { onclose: closedPanel });
+  let demoTimer = 0, touched = false;
+  const used = () => { touched = true; $('#cue').hidden = true; };
+  scene.addEventListener('click', used);
+  function setStrength() { for (const it of items) it.strength = !lang ? 1 : it.p ? (it.p.lang === lang ? 1.12 : 0.07) : 0.3; figure.faint = figure.kind === 'years' && (lang || mine.some((m) => m.hi - m.lo > 0.4)) ? 0.3 : 1; }
+  function repaint() { sheetStale = topStale = true; crossfade(); stage?.wake(); }
+  function setFigure(kind, extra = {}, seconds = 2.6) { figure = { kind, parts: [], drawn: 0, total: 0, seconds, faint: 1, ...extra }; buildFigure(); if (gl) upload('mid', mid); if (!seconds || G.calm.matches) figure.drawn = figure.total; figureShown = 0; setStrength(); restack(); }
+
+  // pens
+  const cog = (n, r, a) => { let d = ''; for (let i = 0; i < n * 8; i++) { const t = i / (n * 8) * TAU, s = clamp(Math.cos(t * n) * 1.6, -1, 1) * a + r; d += `${i ? 'L' : 'M'}${(30 + s * Math.cos(t)).toFixed(1)} ${(30 + s * Math.sin(t)).toFixed(1)}`; } return d + 'Z'; };
+  for (const l of G.langs) {
+    const hex = inkOf(l.name), b = el('button', { type: 'button', className: 'pen' }); b.dataset.lang = l.name; b.style.setProperty('--own', hex); b.setAttribute('aria-pressed', 'false');
+    b.setAttribute('aria-label', `${l.name === 'Other' ? 'Other files' : l.name}, ${G.many(l.projects.length, 'project')}`);
+    b.append(el('i', { className: 'nib' }), el('i', { className: 'tube' }), el('i', { className: 'plug' }), el('span', {}, l.name === 'Other' ? 'Other files' : l.name)); b.onclick = () => pickLang(lang === l.name ? null : l.name); $('#pens').append(b);
+  }
+  function pickLang(name) {
+    lang = name; for (const b of document.querySelectorAll('[data-lang]')) b.setAttribute('aria-pressed', String(b.dataset.lang === name)); $('#pens').classList.toggle('some', !!name);
+    if (name) { const first = queue.find((p) => p.lang === name) || G.langs.find((l) => l.name === name).projects.at(-1); if (first !== hand.project) { mine = mine.filter((m) => m.hi - m.lo > 0.1); takeProject(first); hop(); } }
+    setStrength(); repaint(); proof();
+  }
+  function proof() {
+    const box = $('#proof'); box.style.setProperty('--own', lang ? inkOf(lang) : ''); if (!lang) { box.replaceChildren(el('p', {}, 'How to read a rosette: the size is the number of commits. Each commit adds one point. The more lines of code, the further the pen skips. The ink is the language.')); return; }
+    const l = G.langs.find((x) => x.name === lang), names = el('div', { className: 'names' });
+    for (const p of [...l.projects].sort((a, b) => b.n - a.n)) { const b = el('button', { type: 'button' }, p.name); b.onclick = () => go(p, b); b.onpointerenter = b.onfocus = () => point(p); b.onpointerleave = b.onblur = () => point(null); names.append(b); }
+    box.replaceChildren(names);
+  }
+
+  // years
+  for (const y of years) { const b = el('button', { type: 'button', className: 'year' }); b.dataset.year = y; b.innerHTML = `<svg viewBox="0 0 60 60" aria-hidden="true"><path d="${cog(16, 26.5, 2.4)}"/></svg><span>${y}</span>`; b.setAttribute('aria-label', `End of ${y}`); b.onclick = () => pickYear(y); $('#play').parentElement.append(b); }
+  function markYear(y) { for (const b of document.querySelectorAll('[data-year]')) { const on = String(+b.dataset.year === y); if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on); } }
+  let counted = '';
+  function countAt(t) { // the line under the title: true sums at the end of a year, the way there while playing
+    const y = years[Math.min(end - 1, Math.ceil(t) - 1)] ?? years[0];
+    const gold = Math.round(goldAt(t)), open = G.projects.filter((p) => p.marks[0][0] < t).length;
+    const text = t >= end ? `Each rosette is one of his ${open} public projects. Each of the ${G.num(G.private)} gold loops is one private contribution.` : `${Number.isInteger(t) ? `End of ${y}` : `${y} so far`}: ${G.many(open, 'public project')} and ${G.many(gold, 'gold loop')}. One gold loop is one private contribution.`;
+    if (text === counted) return; $('#lead').textContent = counted = text; $('#private').textContent = G.many(gold, 'private loop');
+  }
+  function pickYear(y) { if (playing) setPlaying(false); time = years.indexOf(y) + 1; for (const it of items) it.now = undefined; goals(time); markYear(y); countAt(time); setFigure('years', { upto: time }, 0); repaint(); }
+  function setPlaying(on) { playing = on; const b = $('#play'); b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Stop' : 'Play the years'; }
+  let calmTimer = 0;
+  $('#play').onclick = () => {
+    clearTimeout(calmTimer); if (playing) { setPlaying(false); for (const it of items) it.now = undefined; const y = years[Math.min(end - 1, Math.floor(time))]; pickYear(y); return; }
+    panel.close(false); cancelTry(); setPlaying(true); mine = []; scribbles = []; setFigure('years', {}, 0); hand.speed = 0;
+    if (G.calm.matches || !gl) { let i = 0; const next = () => { if (i >= end) { setPlaying(false); return; } const y = years[i++]; time = i; goals(time); markYear(y); countAt(time); setFigure('years', { upto: time }, 0); repaint(); calmTimer = setTimeout(next, 2200); }; next(); return; }
+    time = 0; goals(0); for (const it of items) it.now = 0; figure.drawn = 0; sheetStale = topStale = true; crossfade(); newLine(); stage.wake();
+  };
+
+  // the hand
+  $('#run').onclick = () => {
+    if (G.calm.matches) { const m = mine.at(-1); m.hi = m.lo + TAU * hand.turns; closed(); restack(); return; } // no movement wished: the finished line at once
+    hand.motor = !hand.motor; $('#run').setAttribute('aria-pressed', String(hand.motor)); $('#run').textContent = hand.motor ? 'Stop the wheel' : 'Let it run'; hand.speed *= hand.motor ? 1 : 0.3; stage?.wake(); };
+  $('#fresh').onclick = () => { mine = []; scribbles = []; setFigure('none', {}, 0); newLine(); say(); };
+  for (const b of document.querySelectorAll('[data-step]')) b.onclick = () => {
+    const [what, by] = b.dataset.step.split(' ');
+    if (what === 'wheel') { const i = KIT.reduce((x, t, j) => (Math.abs(t / 96 - rho()) < Math.abs(KIT[x] / 96 - rho()) ? j : x), 0); takeWheel(KIT[(i + +by + KIT.length) % KIT.length]); }
+    else { hand.hole = (hand.hole + +by + hand.holes.length) % hand.holes.length; hand.project = null; newLine(); say(); }
+    hop(); stage?.wake();
+  };
+
+  // projects and private work
+  const icon = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14"/></svg>';
+  const out = (href, text, main) => el('a', { href, className: main ? 'plate main' : 'plate', target: '_blank', rel: 'noopener' }, text);
+  function fill(own, ...parts) { const shut = el('button', { type: 'button', className: 'shut', innerHTML: icon }); shut.setAttribute('aria-label', 'Close'); shut.onclick = () => panel.close(); $('#panel').style.setProperty('--own', own); $('#panel').replaceChildren(shut, ...parts.filter(Boolean)); $('#panel').scrollTop = 0; }
+  const facts = (rows) => { const d = el('dl'); for (const [a, b] of rows) d.append(el('dt', {}, a), el('dd', {}, b)); return d; };
+  function openProject(p, from) {
+    cancelTry(); used(); const s = p.sig, day = s.day;
+    fill(p.ink, el('h2', { id: 'panel-name' }, p.name), p.text && el('p', {}, p.text),
+      facts([['Language', p.langs.length ? p.langs.join(', ') : 'Other files'], ['Commits', G.num(p.n)], ['Lines added', G.num(p.add)], p.from === p.to ? ['Made on', G.date(p.from)] : ['First commit', G.date(p.from)], ...(p.from === p.to ? [] : [['Last commit', G.date(p.to)]]), ['Its line', `${s.points} points: day ${day} plus ${G.many(p.n, 'commit')}`], ['Its wheel', `${s.wheel} teeth in a ring of ${s.ring}`]]),
+      el('div', { className: 'row' }, p.live && out(p.live, `Open ${p.name}`, true), out(p.repo, 'Code on GitHub', !p.live)));
+    panel.open(from); if (playing) setPlaying(false), pickYear(G.now); mine = []; scribbles = []; takeProject(p); setFigure('project', { p, sig: s }); hop();
+  }
+  function openPrivate(from) {
+    const most = Math.max(...years.map((y) => D.priv[y]));
+    const bars = el('ul', { className: 'bars' }, ...years.map((y) => { const i = el('i'); i.style.transform = `scaleX(${Math.max(0.004, D.priv[y] / most)})`; return el('li', {}, String(y), i, el('strong', {}, G.num(D.priv[y]))); }));
+    fill('var(--gold)', el('h2', { id: 'panel-name' }, `${G.num(G.private)} private loops`), el('p', {}, `${G.num(G.private)} of ${G.num(G.total)} contributions are in private projects. Each one is a loop in the gold band. What they are stays private.`), bars, el('p', {}, 'The gold line and the coloured lines together have the same share: private to public.'));
+    panel.open(from);
+  }
+  function closedPanel() { if (location.hash) history.replaceState(null, '', location.pathname + location.search); }
+  const go = (p, from) => { if (location.hash === `#${p.id}`) openProject(p, from); else { opener = from; location.hash = p.id; } };
+  let opener = null;
+  const fromAddress = () => { const p = G.byId[decodeURIComponent(location.hash.slice(1))]; if (p) openProject(p, opener); else if (!panel.isOpen) return; else if (location.hash === '') panel.close(); opener = null; };
+  addEventListener('hashchange', fromAddress);
+  $('#private').onclick = (e) => openPrivate(e.currentTarget);
+
+  // one new commit: the newest project gets one more point
+  function cancelTry() { clearTimeout(demoTimer); demoTimer = 0; }
+  $('#demo').onclick = () => {
+    if (playing) setPlaying(false), pickYear(G.now); panel.close(false); cancelTry();
+    const p = [...G.projects].sort((a, b) => (a.to < b.to ? 1 : a.to > b.to ? -1 : b.n - a.n))[0], sig = signature(p, p.n + 1);
+    mine = []; scribbles = []; takeProject(p); say(`One new commit in ${p.name}: ${sig.points} points instead of ${p.sig.points}.`);
+    setFigure('project', { p, sig }, 2.8); hop(); point(p);
+    demoTimer = setTimeout(() => { point(null); demoTimer = 0; }, 5000);
+  };
+
+  /* ==== the pointer ==== */
+  const spot = $('#spot'), tip = $('#tip'); let pointed = null;
+  function point(p) {
+    if (p === pointed) return; pointed = p; spot.hidden = tip.hidden = !p; if (!p) return;
+    const r = p.r + 4; spot.style.cssText = `width:${2 * r}px;height:${2 * r}px;transform:translate(${p.x - r}px,${p.y - r}px)`;
+    tip.textContent = `${p.name}, ${G.many(p.n, 'commit')}`; tip.style.transform = 'none'; const w = tip.offsetWidth, below = p.y - r < 56;
+    tip.style.transform = `translate(${clamp(p.x - w / 2, 8, viewW - w - 8)}px,${below ? p.y + r + 6 : p.y - r - 36}px)`;
+  }
+  const where = (e) => { const b = canvas.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+  const rosetteAt = (x, y, more = 0) => { let best = null, far = 1e9; for (const p of G.projects) { const d = Math.hypot(x - p.x, y - p.y); if (d < p.r + more && d < far) { far = d; best = p; } } return best; };
+  const inRing = (x, y) => Math.hypot(x - dial.x, y - dial.y) < dial.outer;
+  const onGold = (x, y) => x > sheet.x0 && x < sheet.x1 && y > sheet.y0 && y < sheet.y1 && (x < sheet.x0 + sheet.band || x > sheet.x1 - sheet.band || y < sheet.y0 + sheet.band || y > sheet.y1 - sheet.band);
+  let down = null;
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.button || slip || show) return; const [x, y] = where(e); down = { x, y, t: performance.now(), far: 0 };
+    if (inRing(x, y)) { if (playing) setPlaying(false), pickYear(G.now); if (figure.drawn < figure.total) figure.drawn = figure.total; const a = Math.atan2(y - dial.y, x - dial.x); hand.grab = { angle: a, off: a - hand.phi }; canvas.setPointerCapture(e.pointerId); canvas.style.cursor = 'grabbing'; used(); stage?.wake(); }
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    const [x, y] = where(e); lamp.tx = x / viewW; lamp.ty = y / viewH; if (down) down.far = Math.max(down.far, Math.hypot(x - down.x, y - down.y));
+    if (hand.grab) { hand.grab.angle = Math.atan2(y - dial.y, x - dial.x); stage.wake(); return; }
+    if (e.pointerType !== 'mouse') return; const ring = inRing(x, y), p = ring ? null : rosetteAt(x, y); if (!demoTimer) point(p);
+    canvas.style.cursor = ring ? 'grab' : p || onGold(x, y) || spares.some((s) => Math.hypot(x - s.x, y - s.y) < s.r) ? 'pointer' : ''; stage?.wake();
+  });
+  const letGo = () => { hand.grab = null; canvas.style.cursor = ''; down = null; };
+  canvas.addEventListener('pointercancel', letGo); canvas.addEventListener('pointerleave', () => { if (!hand.grab && !demoTimer) point(null); });
+  canvas.addEventListener('pointerup', (e) => {
+    const d = down, [x, y] = where(e); letGo(); if (!d || d.far > 8) return;
+    if (inRing(x, y)) { // a tap on a hole puts the pen there
+      const w = wheelNow(), c = Math.cos(-w.turn), s = Math.sin(-w.turn), lx = c * (x - w.x) - s * (y - w.y), ly = s * (x - w.x) + c * (y - w.y); let best = -1, far = 16;
+      hand.holes.forEach(([r, a], i) => { const q = Math.hypot(lx - r * dial.inner * Math.cos(a), ly - r * dial.inner * Math.sin(a)); if (q < far) { far = q; best = i; } }); if (best >= 0 && best !== hand.hole) { hand.hole = best; hand.project = null; newLine(); say(); hop(); stage.wake(); } return;
+    }
+    const s = spares.find((q) => Math.hypot(x - q.x, y - q.y) < q.r); if (s) { takeWheel(s.teeth); hop(); return; }
+    const p = rosetteAt(x, y, e.pointerType === 'mouse' ? 0 : 8); if (p) go(p, null); else if (onGold(x, y)) openPrivate($('#private'));
+  });
+
+  /* ==== a small surprise: whoever turns too fast loses the wheel. It rolls across the sheet with the pen still in it ==== */
+  function jumpOut() {
+    const r = dial.inner * rho(), from = wheelNow(), y = sheet.y1 - sheet.band - r * 0.8, x0 = sheet.x0 + sheet.band + r * 0.4, x1 = sheet.x1 - sheet.band - r * 0.4, [d, a] = hand.holes[Math.min(1, hand.holes.length - 1)];
+    const line = { xy: [], ink4: [...swallow(hand.ink), 0] }, FLY = 0.5, ROLL = 1.7; let t = 0; hand.grab = null; hand.speed = 0; hand.fast = 0; scribbles.push(line);
+    const holeAt = (w) => [w.x + d * dial.inner * Math.cos(w.turn + a), w.y + d * dial.inner * Math.sin(w.turn + a)], rolling = (x) => ({ x, y, r, turn: from.turn + (x - x0) / r * 2.8, lift: 1 }); // it spins faster than it rolls, that makes the loops
+    const flight = (p, q, k) => ({ x: mix(p.x, q.x, ease(k)), y: mix(p.y, q.y, ease(k)) - Math.sin(Math.PI * k) * r * 1.3, r: r * (1 + 0.16 * Math.sin(Math.PI * k)), turn: mix(p.turn, q.turn, k), lift: 1 + 2.4 * Math.sin(Math.PI * k) });
+    say('Oops. Too fast. The wheel is out.'); let was = x0;
+    slip = { wheel: from, pen: holeAt(from), step(dt) {
+      t += dt;
+      if (t < FLY) slip.wheel = flight(from, rolling(x0), t / FLY);
+      else if (t < FLY + ROLL) {
+        const x = mix(x0, x1, ease(clamp((t - FLY) / ROLL))), n = Math.max(1, Math.ceil((x - was) / 5)), xy = [];
+        for (let i = 0; i <= n; i++) xy.push(...holeAt(rolling(mix(was, x, i / n))));
+        line.xy.push(...(line.xy.length ? xy.slice(2) : xy)); own.path(xy, PEN(), 1, { even: true }); lightStale = 'all'; was = x; slip.wheel = rolling(x);
+      } else if (t < 2 * FLY + ROLL) slip.wheel = flight(rolling(x1), from, (t - FLY - ROLL) / FLY);
+      else { slip = null; say('Back in the ring. A little slower, please.'); hop(); setTimeout(() => { scribbles = scribbles.filter((s) => s !== line); restack(); }, 5000); return true; }
+      slip.pen = holeAt(slip.wheel); return true;
+    } };
+  }
+
+  /* ==== go crazy: wheels upon wheels draw one line, and the line is an octopus. It has eight arms, so it takes eight pens ==== */
+  function octopus() {
+    let seen = canvas.getBoundingClientRect(); if (Math.min(innerHeight, seen.bottom) - Math.max(0, seen.top) < 320) { scene.scrollIntoView(); seen = canvas.getBoundingClientRect(); }
+    const top = Math.max(sheet.y0, -seen.top), low = Math.min(sheet.y1, innerHeight - seen.top); // the part of the sheet on the screen
+    const u = Math.min(viewW * 0.155, (low - top) * 0.16), cx = dial.x, cy = (top + low) / 2 - u * 1.05, SKIN = '#c2128f', inks = [...G.langs.map((l) => inkOf(l.name)), ...Object.values(INKS)].slice(0, 8);
+    const DRAW = 2.5, PLAY = 2.5, GO = 1.1, lines = new Lines(12000), trails = inks.map(() => []); let t = 0, groups = [];
+    // the body at a moment: a wave runs through the arms
+    const pose = (time, wave, y = cy) => Array.from({ length: 8 }, (_, i) => {
+      const k = (i - 3.5) / 3.5, a0 = Math.PI / 2 - k * 1.42, pts = [], bend = -k * 2.1 - Math.sign(k) * 1.1; let x = cx + Math.sin(k * 1.25) * u * 0.86, py = y + u * 0.5 + Math.cos(k * 1.25) * u * 0.42;
+      for (let j = 0; j <= 26; j++) { const s = j / 26, a = a0 + bend * s * s + wave * Math.sin(s * 5.2 - time * 7 + i * 0.9) * (0.25 + s); pts.push([x, py, a, u * (0.21 * (1 - s) ** 0.9 + 0.04)]); x += Math.cos(a) * u * 0.105; py += Math.sin(a) * u * 0.105; }
+      return pts;
+    });
+    const outline = (arms, y = cy, squash = 1) => {
+      const xy = []; for (let i = 0; i <= 40; i++) { const a = Math.PI * (1 - 0.12) + (Math.PI * 1.24) * i / 40; xy.push(cx + Math.cos(a) * u * (1 + 0.1 * Math.sin(a) ** 2) / squash, y + Math.sin(a) * u * 1.18 * squash); }
+      for (let i = 7; i >= 0; i--) { const arm = arms[i]; for (const [x, py, a, w] of arm) xy.push(x + Math.sin(a) * w, py - Math.cos(a) * w); for (const [x, py, a, w] of [...arm].reverse()) xy.push(x - Math.sin(a) * w, py + Math.cos(a) * w); }
+      return [...xy, xy[0], xy[1]];
+    };
+    // the first pose as a sum of turning wheels (a Fourier series)
+    const first = outline(pose(0, 0)), N = 720, even = resample(first, N), wheels = [];
+    for (let k = -46; k <= 46; k++) { let re = 0, im = 0; for (let i = 0; i < N; i++) { const a = -TAU * k * i / N, c = Math.cos(a), s = Math.sin(a); re += even[2 * i] * c - even[2 * i + 1] * s; im += even[2 * i] * s + even[2 * i + 1] * c; } wheels.push({ k, r: Math.hypot(re, im) / N, a: Math.atan2(im, re) }); }
+    const middle = wheels.find((w) => w.k === 0); wheels.splice(wheels.indexOf(middle), 1); wheels.sort((a, b) => b.r - a.r); const mx = middle.r * Math.cos(middle.a), my = middle.r * Math.sin(middle.a);
+    const tower = (q) => { let x = mx, y = my; const at = []; for (const w of wheels) { const a = w.a + TAU * w.k * q; at.push({ x, y, r: w.r, a }); x += Math.cos(a) * w.r; y += Math.sin(a) * w.r; } return { at, x, y }; };
+    const drawn = Array.from({ length: N + 1 }, (_, i) => { const e = tower(i / N); return [e.x, e.y]; });
+    const group = (ink, mode, make) => { const from = lines.n; make(); groups.push({ from, count: lines.n - from, ink, mode }); };
+    const ring = (x, y, r) => { const xy = []; for (let i = 0; i <= 12; i++) xy.push(x + r * Math.cos(TAU * i / 12), y + r * Math.sin(TAU * i / 12)); return xy; };
+    const blots = Array.from({ length: 16 }, (_, i) => { const a = i * 2.4, d = u * 0.62 * Math.sqrt(i); return [Math.cos(a) * d * 1.25, Math.sin(a) * d * 0.8, u * (1 - i * 0.045), i * 0.012]; });
+    let arms = null, pens = [];
+    panel.close(false); cancelTry(); point(null); if (playing) setPlaying(false), pickYear(G.now); hand.grab = null; hand.speed = 0;
+    const line = Math.max(2.2, u * 0.035); scene.classList.add('wow');
+    show = {
+      step(dt) {
+        t += dt; veil = 0.9 * Math.min(clamp(t / 0.35), clamp((DRAW + PLAY + GO - t) / 0.8)); lines.n = 0; groups = []; pens = [];
+        if (t < DRAW) group(swallow(SKIN).concat(0), 1, () => { const q = t / DRAW; lines.path(drawn.slice(0, Math.max(2, Math.round(q * N))).flat(), line * 1.2, 1); });
+        else if (t < DRAW + PLAY + GO) {
+          const s = t - DRAW, leave = clamp((s - PLAY) / 0.5), y = cy + Math.sin(s * 9) * u * 0.05 + leave * leave * leave * -(cy + u * 5), squash = 1 + Math.sin(s * 9 + 0.6) * 0.05 + leave * 0.4, wake = clamp(s / 0.3);
+          arms = pose(s, 0.42 * wake, y);
+          group(swallow(SKIN).concat(0), 1, () => {
+            const chin = y + u * 1.02; lines.path([cx, y - u * 1.18 * squash, ...Array.from({ length: 22 }, (_, i) => [cx, mix(y - u * 1.18 * squash, chin, (i + 1) / 22)]).flat()], (i) => { const h = clamp(i / 22, 0.004, 1); return 2 * u * 1.04 * Math.sin(Math.acos(clamp(1 - h * 1.7, -0.86, 1))) * (1 - 0.5 * clamp(h * 4 - 3) ** 2) / squash; }, 0.3 * wake, { even: true });
+            for (const arm of arms) lines.path(arm.flatMap(([x, py]) => [x, py]), (i) => 2 * arm[Math.min(26, i)][3], 0.3 * wake, { even: true });
+          });
+          group(swallow(SKIN).concat(0), 1, () => { lines.path(outline(arms, y, squash), line, 1, { even: true }); for (const arm of arms) for (let j = 3; j < 22; j += 3) { const [x, py, a, w] = arm[j]; lines.path(ring(x + Math.sin(a) * w * 0.35, py - Math.cos(a) * w * 0.35, w * 0.36), line * 0.7, 0.8 * wake, { even: true }); } });
+          const pop = wake < 1 ? wake * (1.6 - 0.6 * wake) : 1, blink = Math.abs((s % 1.7) - 1.4) < 0.07 ? 0.12 : 1, lx = clamp((lamp.tx - 0.5) * 2, -1, 1), ly = clamp((lamp.ty - 0.4) * 2, -1, 1);
+          group([1, 1, 1, 1], 2, () => { for (const k of [-1, 1]) lines.spot(cx + k * u * 0.4, y - u * 0.02, u * 0.33 * pop * mix(0.4, 1, blink)); });
+          group([0.12, 0.03, 0.2, 1], 2, () => { for (const k of [-1, 1]) { lines.path(ring(cx + k * u * 0.4, y - u * 0.02, u * 0.33 * pop * mix(0.4, 1, blink)), line * 0.8, 1, { even: true }); lines.spot(cx + k * u * 0.4 + lx * u * 0.12, y - u * 0.02 + ly * u * 0.12, u * 0.17 * pop * blink); } const smile = []; for (let i = 0; i <= 14; i++) { const a = Math.PI * (0.18 + 0.64 * i / 14); smile.push(cx + Math.cos(a) * u * 0.3, y + u * 0.3 + Math.sin(a) * u * 0.17); } lines.path(smile, line, 1, { even: true }); });
+          group([1, 1, 1, 1], 2, () => { for (const k of [-1, 1]) lines.spot(cx + k * u * 0.4 + lx * u * 0.12 - u * 0.06, y - u * 0.08 + ly * u * 0.12, u * 0.05 * pop * blink); });
+          arms.forEach((arm, i) => {
+            const [x, py, a] = arm[26], nib = [x + Math.cos(a) * u * 0.55, py + Math.sin(a) * u * 0.55]; pens.push([inks[i], ...nib, a + Math.PI]);
+            if (dt && !leave && wake === 1) trails[i].push(...nib);
+          });
+          trails.forEach((xy, i) => { if (xy.length > 5) group(swallow(inks[i]).concat(0), 1, () => lines.path(xy, line * 1.1, 1.1 * clamp((DRAW + PLAY + GO - t) / 0.5), { even: true })); });
+          if (s > PLAY - 0.12) { const g = s - PLAY + 0.12, thin = clamp((DRAW + PLAY + GO - t) / 0.7); group([1.9, 2.5, 1.0, 0], 1, () => { for (const [x, by, r0, wait] of blots) { const k = clamp((g - wait) / 0.3); if (k > 0) lines.spot(cx + x * k, cy + u * 1.3 + by * k, r0 * ease(k), 0.85 * thin); } }); }
+        }
+        if (t >= DRAW + PLAY + GO) { show = null; veil = 0; scene.classList.remove('wow'); }
+        return true;
+      },
+      paint() {
+        if (t < DRAW) { // the tower of wheels
+          const e = tower(t / DRAW), big = e.at.filter((w) => w.r > u * 0.05).slice(0, 18), out = clamp((DRAW - t) / 0.2);
+          this.lines();
+          const all = big.map((w, i) => ({ x: w.x, y: w.y, r: w.r * out + 1, turn: w.a, teeth: Math.max(9, Math.round(w.r / u * 26)), colours: PLASTIC.wheels[i % 6], see: 1, lift: 0.6 + i * 0.12, holes: [[0, 0, Math.min(6, w.r * 0.12)]] }));
+          for (const g of all) gear({ ...g, shadow: 1 }); for (const g of all) gear(g); ballPen(SKIN, e.x, e.y, -0.8, 0, tall ? 0.8 : 1.3);
+        } else { this.lines(); for (const [hex, x, y, a] of pens) ballPen(hex, x, y, a, 0, u / 170, 1, 0); }
+      },
+      lines() { if (!lines.n) return; upload('show', lines); for (const g of groups) { penDown(null, g.mode); ribbons('show', g.from, g.count, g.ink); } },
+    };
+    stage.wake();
+  }
+  // a closed line again, with n points at equal distances
+  function resample(xy, n) {
+    const m = xy.length / 2, at = [0]; for (let i = 1; i < m; i++) at.push(at[i - 1] + Math.hypot(xy[2 * i] - xy[2 * i - 2], xy[2 * i + 1] - xy[2 * i - 1]));
+    const out = []; let j = 0; for (let i = 0; i < n; i++) { const d = at[m - 1] * i / n; while (at[j + 1] < d) j++; const k = (d - at[j]) / (at[j + 1] - at[j] || 1); out.push(mix(xy[2 * j], xy[2 * j + 2], k), mix(xy[2 * j + 1], xy[2 * j + 3], k)); } return out;
+  }
+  G.crazy(() => { if (!show && !slip && gl) octopus(); });
+
+  /* ==== sound: teeth, and a small bell when a line closes ==== */
+  let audio = null, sounds = false, lastTooth = 0, lastTick = 0, snap = null;
+  $('#sound').onclick = () => {
+    sounds = !sounds; $('#sound').textContent = sounds ? 'Sound is on' : 'Sound is off'; $('#sound').setAttribute('aria-pressed', String(sounds));
+    if (!sounds) return;
+    if (!audio) {
+      audio = new AudioContext(); const n = Math.round(audio.sampleRate * 0.03); snap = audio.createBuffer(1, n, audio.sampleRate);
+      const d = snap.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / n * 9);
+    }
+    audio.resume(); ding();
+  };
+  function tick() {
+    if (!sounds) return; const tooth = Math.floor(hand.phi * hand.ring / TAU), t = audio.currentTime; if (tooth === lastTooth || t - lastTick < 0.03) return; lastTooth = tooth; lastTick = t;
+    const s = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain(); s.buffer = snap; s.playbackRate.value = 0.8 + 0.5 * Math.random(); f.type = 'bandpass'; f.frequency.value = 2100 + 60 * Math.min(20, Math.abs(hand.speed)); f.Q.value = 2.2; g.gain.value = 0.5; s.connect(f).connect(g).connect(audio.destination); s.start();
+  }
+  function ding() {
+    if (!sounds) return; const t = audio.currentTime;
+    for (const [hz, loud, long] of [[1318, 0.22, 1.1], [2637, 0.09, 0.7], [3951, 0.05, 0.4]]) { const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = hz; g.gain.setValueAtTime(loud, t); g.gain.exponentialRampToValueAtTime(0.001, t + long); o.connect(g).connect(audio.destination); o.start(t); o.stop(t + long); }
+  }
+
+  /* ==== go ==== */
+  $('#count').textContent = `${G.projects.length} public projects, ${G.num(G.publicCommits)} commits in them, by language.`;
+  G.list($('#list')); [...document.querySelectorAll('.g-group')].forEach((s, i) => s.style.setProperty('--own', inkOf(G.langs[i].name))); G.footer($('#foot'));
+  for (const a of document.querySelectorAll('#list a, #foot a')) { a.target = '_blank'; a.rel = 'noopener'; }
+  proof(); markYear(G.now); countAt(end); pickTray();
+  function pickTray() { const set = () => scene.style.setProperty('--tray', `${$('#tray').offsetHeight}px`); set(); new ResizeObserver(set).observe($('#tray')); }
+  if (gl) {
+    boot(); hand.phi = -0.7; dial.inner = 200; takeProject(queue[0] || G.projects.at(-1)); figure.seconds = 0;
+    canvas.addEventListener('webglcontextrestored', () => { boot(); viewW = 0; size({ w: stage.w, h: stage.h, px }); stage.wake(); });
+    // The places of the rosettes depend on the size of the texts: wait for the letters, but not longer than half a second.
+    const letters = Promise.all(['20px "Krona One"', '500 17px Gantari', '700 17px Gantari'].map((f) => document.fonts.load(f))); let begun = false;
+    const begin = () => { if (!begun) { begun = true; canvas.hidden = false; stage = G.stage(canvas, { draw, size, gl }); if (location.hash) fromAddress(); } else { viewW = 0; stage.redraw(); size({ w: stage.w, h: stage.h, px }); stage.redraw(); } };
+    letters.then(begin, begin); setTimeout(() => { if (!begun) begin(); }, 500);
+  } else { say('This browser cannot draw the sheet. The list below has every project.'); if (location.hash) fromAddress(); }
+}
+</script>
+</body>
+</html>
