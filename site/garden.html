@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The commit garden</title>
+<meta name="claude:search" content="A playable garden that shows years of a software engineer's public work: every project is a velvet flower and every petal is one commit. Bright flowers and heavy gold buds stand against a cobalt sky, with a sun that moves through the years and seed packets for each language.">
+<meta name="description" content="Sanjeev's public projects, grown as a garden where every petal is one commit.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Gloock&display=swap" rel="stylesheet">
+<style>
+/* Hallmark · shape: One Field · genre: playful · theme: custom · job: hire · idea: "Every petal is one commit, so four years of work stand as one garden you can touch" · vibe: "enamel, cut velvet, wind, cobalt noon"
+ * paper: oklch(46% 0.24 264) · accent: oklch(66% 0.25 5) · display: Gloock · body: Figtree · hero: the garden itself, edge to edge · nav: none, the soil edge carries years and packets · footer: one line of links · imagery: the product, drawn live · signature: flowers whose petals are real commits
+ * axes: dark/high-contrast-serif/chromatic-pink · posture: drenched · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H4 E4 S5 R4 V4 · weakest: H, title kept to one size step above everything else and the sky kept empty behind it */
+/* waive 44d: the owner asked for full use of a 1905 px screen */
+:root {
+  color-scheme: dark;
+  /* one palette: cobalt air, beetroot soil, petal pink paper, ink */
+  --color-sky: oklch(46% 0.24 264);
+  --color-sky-deep: oklch(33% 0.19 266);
+  --color-soil: oklch(31% 0.13 358);
+  --color-soil-deep: oklch(24% 0.10 358);
+  --color-petal: oklch(88% 0.075 350);
+  --color-ink: oklch(23% 0.09 268);
+  --color-milk: oklch(97% 0.012 330);
+  --color-milk-soft: oklch(89% 0.035 330);
+  --color-sun: oklch(72% 0.20 42);
+  --color-shade: oklch(18% 0.08 330 / 0.45);
+  --tint: var(--color-petal);   /* paper of the packet, plate or list; set for each flower family */
+  --font-display: "Gloock", Georgia, serif;
+  --font-body: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --text-1: 0.875rem; --text-2: 1.0625rem; --text-3: 1.375rem; --text-4: 2rem; --text-5: 3rem;
+  --s-4: 4px; --s-8: 8px; --s-12: 12px; --s-16: 16px; --s-24: 24px; --s-32: 32px; --s-48: 48px; --s-64: 64px; --s-96: 96px; --s-128: 128px;
+  --edge: var(--s-64);
+  --radius: 4px;
+  --ease-out: cubic-bezier(.2, .8, .3, 1);
+}
+@media (max-width: 1600px) { :root { --edge: var(--s-48); } }
+@media (max-width: 1023px) { :root { --edge: var(--s-32); } }
+@media (max-width: 640px) { :root { --edge: var(--s-16); --text-5: 2rem; --text-4: 1.375rem; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: clip; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: var(--s-24); }
+body { background: var(--color-soil); color: var(--color-milk); font: 400 var(--text-2)/1.5 var(--font-body); font-synthesis: none; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ul, dl, dd, table, figure { margin: 0; padding: 0; }
+ul { list-style: none; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 400; text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
+h1 { font-size: var(--text-5); line-height: 1.08; letter-spacing: -.01em; }
+h2 { font-size: var(--text-4); line-height: 1.15; }
+h3 { font-size: var(--text-3); line-height: 1.25; }
+.plain { font-family: var(--font-body); font-weight: 600; }
+p { text-wrap: pretty; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+a:hover { text-decoration-thickness: 3px; }
+:focus-visible { outline: 3px solid var(--color-milk); outline-offset: 3px; }
+canvas { display: block; }
+[hidden] { display: none !important; }
+.skip { position: absolute; left: var(--edge); top: -96px; z-index: 9; background: var(--color-milk); color: var(--color-ink); padding: var(--s-12) var(--s-16); }
+.skip:focus { top: var(--s-16); }
+
+/* ---------- The garden, first screen ---------- */
+.garden { position: relative; height: 100svh; min-height: 640px; overflow: clip; isolation: isolate; background: linear-gradient(var(--color-sky-deep), var(--color-sky) 72%, var(--color-soil) 72%, var(--color-soil-deep)); user-select: none; -webkit-user-select: none; }
+#scene { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: default; }
+#scene:focus-visible { outline-offset: -6px; }
+#scene.on-flower { cursor: pointer; } #scene.on-sun { cursor: ew-resize; } #scene.pulling { cursor: grabbing; }
+.intro { position: absolute; left: var(--edge); top: var(--s-48); width: min(36rem, 100% - 2 * var(--edge)); pointer-events: none; }
+.intro p { margin-top: var(--s-12); max-width: 31rem; }
+.intro .hint { margin-top: var(--s-24); font-weight: 600; max-width: none; }
+.nogl { position: absolute; left: var(--edge); bottom: 288px; max-width: 32rem; }
+
+/* name label that follows a flower */
+.tag { position: absolute; left: 0; top: 0; z-index: 3; max-width: 17rem; padding: var(--s-8) var(--s-12); background: var(--color-milk); color: var(--color-ink); border-radius: var(--radius); font-size: var(--text-1); line-height: 1.35; pointer-events: none; box-shadow: 0 var(--s-4) var(--s-16) var(--color-shade); }
+.tag b { display: block; font-weight: 600; font-size: var(--text-2); }
+.ring { position: absolute; left: 0; top: 0; z-index: 2; border: 3px solid var(--color-milk); border-radius: 50%; pointer-events: none; }
+
+/* soil edge: the horizon with the sun, then the seed packets */
+.soil { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 var(--edge) var(--s-24); pointer-events: none; }
+.soil > * { pointer-events: auto; }
+.horizon { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: var(--s-16); padding-top: var(--s-24); }
+.play { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--color-milk); display: grid; place-items: center; transition: background-color .12s, color .12s; }
+.play:hover { background: var(--color-milk); color: var(--color-soil); } .play:active { transform: scale(.94); }
+.play svg { width: 16px; height: 16px; fill: currentColor; }
+.years { position: relative; display: grid; }
+.year { position: relative; min-height: 44px; padding-left: var(--s-12); text-align: left; display: flex; flex-wrap: wrap; align-items: baseline; align-content: center; column-gap: var(--s-12); border-left: 2px solid var(--color-milk-soft); color: var(--color-milk); }
+.year b { font: 400 var(--text-3)/1.1 var(--font-display); padding-bottom: var(--s-4); border-bottom: 3px solid transparent; }
+.year span { font-size: var(--text-1); line-height: 1.3; font-variant-numeric: tabular-nums; color: var(--color-milk-soft); }
+.year em { display: none; font-style: normal; } .year.widest em { display: inline; }
+.year:hover b { border-color: var(--color-milk-soft); }
+.year:active b { color: var(--color-sun); }
+.year[aria-pressed=true] b { border-color: var(--color-sun); }
+.year.later { opacity: .62; }
+.sun { position: absolute; left: 0; top: -46px; width: 44px; height: 44px; margin-left: -22px; touch-action: none; cursor: ew-resize; border-radius: 50%; }
+.sun::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: radial-gradient(circle at 36% 30%, var(--color-milk), var(--color-sun) 58%); box-shadow: 0 0 0 2px var(--color-milk), 0 var(--s-4) var(--s-12) var(--color-shade); transition: transform .12s var(--ease-out); }
+.sun:hover::before, .sun:focus-visible::before { transform: scale(1.12); } .sun:active::before { transform: scale(1.22); }
+.sun output { position: absolute; left: 50%; bottom: calc(100% + var(--s-8)); transform: translateX(-50%); white-space: nowrap; font-size: var(--text-1); font-weight: 600; padding: var(--s-4) var(--s-8); border-radius: var(--radius); background: var(--color-milk); color: var(--color-ink); opacity: 0; }
+.sun.show output { opacity: 1; } .sun.right output { left: auto; right: 0; transform: none; }
+
+.shelf { display: flex; align-items: flex-end; gap: var(--s-32); margin-top: var(--s-32); }
+.packets { flex: 1; min-width: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 104px); justify-content: space-between; gap: var(--s-8); }
+.packet { position: relative; height: 128px; text-align: left; color: var(--color-ink); transition: transform .22s var(--ease-out); filter: drop-shadow(0 3px 5px var(--color-shade)); }
+.packet-paper { position: absolute; inset: 0; background: var(--tint); display: grid; grid-template-rows: 12px 1fr auto; -webkit-mask: linear-gradient(#000 0 0) 0 5px / 100% calc(100% - 5px) no-repeat, conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 0 0 / 8px 5.5px repeat-x; mask: linear-gradient(#000 0 0) 0 5px / 100% calc(100% - 5px) no-repeat, conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 0 0 / 8px 5.5px repeat-x; }
+.packet-pic { grid-row: 2; margin: 0 var(--s-4); background: var(--color-sky); overflow: hidden; display: grid; place-items: center; min-height: 0; }
+.packet-pic canvas { width: 76px; height: 76px; margin: -4px; }
+.packet-text { grid-row: 3; padding: var(--s-4) var(--s-8) var(--s-8); font-size: var(--text-1); line-height: 1.25; }
+.packet-text b { display: block; font-weight: 600; letter-spacing: -.01em; }
+.packet:hover { transform: translateY(-4px); }
+.packet:active { transform: translateY(2px); }
+.packet[aria-pressed=true] { transform: translateY(-8px); }
+.packet[aria-pressed=true] b { text-decoration: underline 2px; text-underline-offset: 3px; }
+.packet[aria-pressed=true]::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 12px; background: var(--tint); border-bottom: 1px solid var(--color-shade); transform-origin: 0 100%; transform: translate(-3px, -6px) rotate(-5deg); }
+.packet[aria-disabled=true] { opacity: .5; }
+.demo { flex: none; width: 128px; min-height: 64px; padding: var(--s-8) var(--s-12); border: 2px solid var(--color-milk); border-radius: var(--radius); font-size: var(--text-1); line-height: 1.35; font-weight: 600; text-align: left; transition: background-color .12s, color .12s; }
+.demo:hover { background: var(--color-milk); color: var(--color-soil); } .demo:active { transform: translateY(1px); }
+.demo[aria-disabled=true] { opacity: .55; cursor: default; }
+.demo span { display: block; font-weight: 400; }
+
+/* the back of a packet: the proof for one skill */
+.proof { position: absolute; z-index: 4; left: var(--edge); top: var(--s-32); width: 632px; max-height: calc(100% - 320px); display: flex; flex-direction: column; background: var(--tint); color: var(--color-ink); padding: var(--s-16) var(--s-24) var(--s-16); box-shadow: 0 var(--s-8) var(--s-32) var(--color-shade); }
+.proof::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 6px; background: conic-gradient(from 135deg at top, #0000, var(--tint) 1deg 89deg, #0000 90deg) 0 0 / 8px 6px repeat-x; }
+.proof header { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--s-16); }
+.proof h2 { font-size: var(--text-4); }
+.proof header p { font-size: var(--text-2); }
+.proof ul { margin-top: var(--s-12); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s-24); overflow-y: auto; overscroll-behavior: contain; }
+.proof li button { width: 100%; min-height: 44px; display: flex; justify-content: space-between; align-items: center; gap: var(--s-8); text-align: left; font-size: var(--text-1); font-weight: 600; border-top: 1px solid var(--color-shade); }
+.proof li button span { min-width: 0; overflow-wrap: break-word; line-height: 1.25; }
+.proof li button i { font-style: normal; font-weight: 400; font-variant-numeric: tabular-nums; }
+.proof li button:hover span { text-decoration: underline 2px; text-underline-offset: 3px; }
+.proof li button:active { background: var(--color-shade); }
+.proof :focus-visible, .plate :focus-visible { outline-color: var(--color-ink); outline-offset: -3px; }
+.close { flex: none; width: 44px; height: 44px; margin: calc(-1 * var(--s-4)) calc(-1 * var(--s-12)) 0 0; display: grid; place-items: center; border-radius: 50%; }
+.close svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 2.5; fill: none; stroke-linecap: round; }
+.close:hover { background: var(--color-ink); color: var(--color-milk); }
+
+/* the botanical plate */
+.plate { position: absolute; z-index: 5; left: 0; top: 0; width: 352px; max-height: calc(100% - 288px); overflow-y: auto; background: var(--tint); color: var(--color-ink); padding: var(--s-24); box-shadow: 0 var(--s-8) var(--s-32) var(--color-shade), inset 0 0 0 8px var(--tint), inset 0 0 0 9px var(--color-shade); user-select: text; -webkit-user-select: text; }
+.plate .close { position: absolute; right: var(--s-24); top: var(--s-16); }
+.plate canvas { width: 100%; height: 224px; object-fit: contain; }
+.plate h2 { margin-top: var(--s-12); font-size: var(--text-4); overflow-wrap: anywhere; }
+.plate .what { margin-top: var(--s-4); }
+.plate dl { margin-top: var(--s-12); display: grid; grid-template-columns: auto 1fr; font-size: var(--text-1); }
+.plate dt, .plate dd { padding: var(--s-4) 0; border-top: 1px solid var(--color-shade); }
+.plate dt { font-weight: 600; } .plate dd { text-align: right; font-variant-numeric: tabular-nums; }
+.plate .links { margin-top: var(--s-12); display: flex; flex-wrap: wrap; gap: var(--s-8); }
+.button { min-height: 44px; display: inline-flex; align-items: center; padding: 0 var(--s-16); border-radius: var(--radius); border: 2px solid var(--color-ink); font-weight: 600; font-size: var(--text-1); text-decoration: none; }
+.button.main { background: var(--color-ink); color: var(--color-milk); }
+.button:hover { text-decoration: underline 2px; } .button:active { transform: translateY(1px); }
+.thread { position: absolute; z-index: 4; left: 0; top: 0; height: 2px; background: var(--color-milk); transform-origin: 0 50%; pointer-events: none; }
+
+/* ---------- Below the garden ---------- */
+.band { padding: var(--s-96) var(--edge); }
+.gold { background: var(--color-soil-deep); display: grid; grid-template-columns: 320px minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--s-64); align-items: center; }
+.gold canvas { width: 320px; height: 320px; }
+.gold p { margin-top: var(--s-16); max-width: 34rem; }
+.gold table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.gold th, .gold td { padding: var(--s-12) 0; text-align: right; border-top: 1px solid var(--color-shade); border-color: var(--color-soil); font-weight: 400; }
+.gold thead th { border: 0; font-size: var(--text-1); color: var(--color-milk-soft); padding-top: 0; }
+.gold th:first-child { text-align: left; } .gold tbody th { font: 400 var(--text-3)/1.2 var(--font-display); }
+.gold tfoot th, .gold tfoot td { font-weight: 600; border-top: 2px solid var(--color-milk-soft); }
+
+.all { background: var(--color-petal); color: var(--color-ink); }
+.all :focus-visible { outline-color: var(--color-ink); }
+.all > p { margin-top: var(--s-8); max-width: 38rem; }
+.family { display: grid; grid-template-columns: 320px minmax(0, 1fr); column-gap: var(--s-64); margin-top: var(--s-64); padding-top: var(--s-32); border-top: 2px solid var(--color-ink); }
+.family header { display: grid; grid-template-columns: 128px 1fr; column-gap: var(--s-16); align-items: center; align-self: start; }
+.family header canvas { width: 128px; height: 128px; background: var(--color-sky); border-radius: 50%; }
+.family header p { font-size: var(--text-1); }
+.family ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s-48); row-gap: var(--s-24); }
+.family li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s-16); align-content: start; }
+.family li > a { min-height: 44px; display: flex; align-items: center; font-weight: 600; overflow-wrap: anywhere; line-height: 1.3; }
+.family li .n { align-self: center; text-align: right; font-size: var(--text-1); font-variant-numeric: tabular-nums; }
+.family li p { grid-column: 1 / -1; font-size: var(--text-1); max-width: 26rem; }
+.family li .live { justify-self: start; font-size: var(--text-1); }
+/* languages with one to three projects stand side by side, on the same column lines */
+.few { display: grid; grid-template-columns: calc(320px + var(--s-16)) repeat(3, minmax(0, 1fr)); column-gap: var(--s-48); row-gap: var(--s-64); margin-top: var(--s-64); }
+.few .family { display: block; margin-top: 0; }
+.few .family:first-child { margin-right: var(--s-16); }
+.few .family ul { grid-template-columns: minmax(0, 1fr); margin-top: var(--s-16); row-gap: var(--s-8); }
+
+footer { background: var(--color-sky-deep); padding: var(--s-48) var(--edge); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s-16) var(--s-48); }
+footer ul { display: flex; flex-wrap: wrap; gap: var(--s-8) var(--s-32); }
+footer a { min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; }
+
+@media (max-width: 1600px) {
+  .proof { width: 456px; } .proof ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .shelf { gap: var(--s-24); } .demo { width: 112px; }
+  .packet-text { padding: var(--s-4) var(--s-4) var(--s-8); }
+  .family { grid-template-columns: 256px minmax(0, 1fr); column-gap: var(--s-48); } .family header { grid-template-columns: 96px 1fr; } .family header canvas { width: 96px; height: 96px; }
+  .family ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .few { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: var(--s-48); } .few .family:first-child { margin-right: 0; }
+}
+@media (max-width: 1199px) {
+  .year.widest em { display: none; }
+  .packets { grid-auto-columns: 96px; justify-content: start; gap: var(--s-8); overflow-x: auto; overscroll-behavior-x: contain; padding: var(--s-16) var(--edge) var(--s-4); margin: calc(-1 * var(--s-16)) calc(-1 * var(--edge)) calc(-1 * var(--s-4)); scrollbar-width: none; scroll-padding: var(--edge); }
+  .packets::-webkit-scrollbar { display: none; }
+  .shelf { flex-direction: column; align-items: stretch; gap: var(--s-12); }
+  .demo { width: auto; min-height: 44px; text-align: center; } .demo span { display: inline; }
+  .gold { grid-template-columns: 224px minmax(0, 1fr); row-gap: var(--s-48); } .gold canvas { width: 224px; height: 224px; } .gold table { grid-column: 1 / -1; }
+  .family { grid-template-columns: minmax(0, 1fr); row-gap: var(--s-24); }
+  .few { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .proof, .plate { max-height: calc(100% - 336px); }
+}
+@media (max-width: 640px) {
+  .garden { min-height: 768px; }
+  .intro { top: var(--s-24); } .intro p { margin-top: var(--s-8); } .intro .hint { margin-top: var(--s-8); }
+  .horizon { column-gap: var(--s-8); } .year { padding-left: 0; border-left: 0; flex-direction: column; flex-wrap: nowrap; align-items: flex-start; justify-content: center; } .year b { font-size: var(--text-2); }
+  .shelf { margin-top: var(--s-16); }
+  .packet { height: 112px; }
+  .proof { left: var(--s-16); right: var(--s-16); width: auto; top: var(--s-16); padding: var(--s-12) var(--s-16); }
+  .proof ul { grid-template-columns: none; grid-template-rows: repeat(3, 44px); grid-auto-flow: column; grid-auto-columns: 132px; overflow-x: auto; overflow-y: hidden; }
+  .plate { width: auto; left: var(--s-16) !important; right: var(--s-16); top: var(--s-16) !important; }
+  .plate canvas { height: 160px; }
+  .thread { display: none; }
+  .band { padding: var(--s-64) var(--edge); }
+  .gold { grid-template-columns: minmax(0, 1fr); row-gap: var(--s-32); }
+  .family { margin-top: var(--s-48); padding-top: var(--s-24); } .family ul { grid-template-columns: minmax(0, 1fr); row-gap: var(--s-16); }
+  .few { grid-template-columns: minmax(0, 1fr); margin-top: var(--s-48); }
+}
+/* a phone on its side: one line of title, the garden, then the controls */
+@media (max-height: 500px) and (orientation: landscape) {
+  .garden { min-height: 528px; }
+  .intro { top: var(--s-16); width: auto; right: var(--edge); display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--s-24); }
+  .intro h1 { font-size: var(--text-3); } .intro #lead { display: none; } .intro .hint { margin-top: 0; }
+  .shelf { flex-direction: row; align-items: flex-end; gap: var(--s-16); margin-top: var(--s-16); } .packets { flex: 1; margin-right: 0; padding-right: 0; }
+  .packet { height: 112px; } .demo { width: 112px; text-align: left; min-height: 64px; } .demo span { display: block; }
+  .proof { top: var(--s-12); max-height: 240px; padding-top: var(--s-8); }
+  .plate { width: min(560px, 100% - 2 * var(--edge)); max-height: 300px; display: grid; grid-template-columns: 176px minmax(0, 1fr); column-gap: var(--s-24); align-content: start; }
+  .plate canvas { grid-row: 1 / span 4; height: 176px; } .plate h2 { margin: 0 var(--s-48) 0 0; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#all">Skip to the list of all projects</a>
+<main>
+<section class="garden" id="garden" aria-label="The garden">
+  <canvas id="scene" tabindex="0" role="application" aria-label="The garden"></canvas>
+  <div class="intro" id="intro">
+    <h1>Every petal is one commit</h1>
+    <p id="lead">Sanjeev, software engineer: every public project is a flower. The heavy gold buds are private work.</p>
+    <p class="hint" id="hint">Move to make wind. Pull off a petal. Click a flower to read about it.</p>
+  </div>
+  <p class="nogl" id="nogl" hidden>This browser cannot draw the garden. The packets still work, and every project is in the list below.</p>
+
+  <section class="proof" id="proof" aria-labelledby="proof-name" hidden>
+    <header><div><h2 id="proof-name"></h2><p id="proof-sum"></p></div>
+      <button class="close" id="proof-close" type="button" aria-label="Close this packet"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button></header>
+    <ul id="proof-list"></ul>
+  </section>
+
+  <div class="thread" id="thread" hidden></div>
+  <article class="plate" id="plate" role="dialog" aria-labelledby="plate-name" hidden>
+    <button class="close" id="plate-close" type="button" aria-label="Close"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button>
+    <canvas id="plate-pic" width="608" height="448" aria-hidden="true"></canvas>
+    <h2 id="plate-name"></h2>
+    <p class="what" id="plate-what"></p>
+    <dl id="plate-facts"></dl>
+    <div class="links" id="plate-links"></div>
+  </article>
+  <div class="ring" id="ring" hidden></div>
+  <div class="tag" id="tag" role="status" hidden></div>
+
+  <div class="soil" id="soil">
+    <div class="horizon">
+      <button class="play" id="play" type="button" aria-label="Play the years"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="play-icon" d="M4 2l10 6-10 6z"/></svg></button>
+      <div class="years" id="years" role="group" aria-label="Years">
+        <div class="sun" id="sun" role="slider" tabindex="0" aria-label="Move the sun through time" aria-valuemin="0" aria-valuemax="1"><output id="sun-date"></output></div>
+      </div>
+    </div>
+    <div class="shelf">
+      <div class="packets" id="packets" role="group" aria-label="Pick a language"></div>
+      <button class="demo" id="demo" type="button">New commit <span>(a demo)</span></button>
+    </div>
+  </div>
+</section>
+
+<section class="band gold" aria-labelledby="gold-h">
+  <canvas id="gold-pic" width="640" height="640" aria-hidden="true"></canvas>
+  <div>
+    <h2 id="gold-h">The gold buds stay closed</h2>
+    <p id="gold-text"></p>
+    <p>How much is shown here. What it is stays private.</p>
+  </div>
+  <table>
+    <thead><tr><th scope="col">Year</th><th scope="col">All contributions</th><th scope="col">Private</th></tr></thead>
+    <tbody id="gold-rows"></tbody>
+    <tfoot id="gold-sum"></tfoot>
+  </table>
+</section>
+
+<section class="band all" id="all" aria-labelledby="all-h">
+  <h2 id="all-h">All projects, by language</h2>
+  <p>Each language has its own flower. A name opens the code on GitHub.</p>
+  <div id="families"></div>
+</section>
+</main>
+<footer>
+  <p id="updated"></p>
+  <ul><li><a href="https://sanjeevnode.in">sanjeevnode.in</a></li><li><a href="https://github.com/sanjeevnode">github.com/sanjeevnode</a></li></ul>
+</footer>
+<script src="data.js"></script>
+<script src="about.js"></script>
+<script>
+/* ---------- Drawing code for the graphics card ---------- */
+const GLSL_VERTEX = `#version 300 es
+precision highp float; precision highp int;
+layout(location=0) in vec2 aP;    // place on the patch: u from -1 to 1 across, v from 0 to 1 along
+layout(location=1) in vec4 aA;    // flower row, angle, opening angle, length
+layout(location=2) in vec4 aB;    // half width, curl, seed, base radius
+layout(location=3) in vec4 aC;    // family, ring (0 inner, 1 outer), base height, kind of cloth
+layout(location=4) in float aG;   // how far this petal has grown
+uniform highp sampler2D uHeads;   // one row per flower: place, turn, state and stem curve
+uniform mat4 uVP;
+uniform int uKind;
+uniform bool uDepthOnly;
+uniform float uTime, uStill;
+uniform vec4 uShape[FAMILIES];          // widest point, roundness, fold, cup
+uniform vec4 uEdge[FAMILIES];           // scallop size, scallop count, ruffle, twist
+uniform vec4 uBox;                // ground: left, right, front, far
+uniform float uFloor;             // lowest visible point of the soil
+out vec3 vP, vN, vT;
+out vec2 vUV;
+out vec4 vD;                      // half width here, length, ring, seed
+out vec4 vS;                      // open, dim, highlight, cloth
+flat out int vFam;
+const float PI = 3.14159265;
+
+vec3 turn(vec4 q, vec3 p) { return p + 2. * cross(q.xyz, cross(q.xyz, p) + q.w * p); }
+float widthAt(float v, vec2 s) { return pow(max(sin(PI * pow(clamp(v, 0., 1.), s.x)), 0.), s.y); }
+
+// One petal as a bent, cupped, folded and ruffled sheet. Result: x outward, y sideways, z along the flower axis.
+vec3 sheet(float u, float v, float len, float wid, float phi, float curl, vec4 sh, vec4 ed, float seed, float thin) {
+  float s = u * wid * max(widthAt(v, sh.xy), thin);
+  float L = len * (1. + ed.x * (cos(u * ed.y * PI) - 1.) * .5 * smoothstep(.4, 1., v));
+  float k = abs(curl) < .02 ? .02 : curl, a = phi + k * v;
+  vec3 mid = vec3(L * (cos(phi) - cos(a)) / k, 0., L * (sin(a) - sin(phi)) / k);
+  float off = sh.w * s * s / max(wid, .001) + sh.z * abs(s)
+    + ed.z * wid * sin(v * 9. + seed * 40. + (u > 0. ? 1.9 : 0.)) * u * u * smoothstep(.15, .8, v);
+  float tw = ed.w * v * v * (fract(seed * 7.) > .5 ? 1. : -1.);
+  float s2 = s * cos(tw) - off * sin(tw), o2 = s * sin(tw) + off * cos(tw);
+  return mid + vec3(0., s2, 0.) + vec3(-cos(a), 0., sin(a)) * o2;
+}
+vec3 bez(vec3 a, vec3 b, vec3 c, vec3 d, float t) { float i = 1. - t; return i*i*i*a + 3.*i*i*t*b + 3.*i*t*t*c + t*t*t*d; }
+vec3 bezD(vec3 a, vec3 b, vec3 c, vec3 d, float t) { float i = 1. - t; return 3.*i*i*(b-a) + 6.*i*t*(c-b) + 3.*t*t*(d-c); }
+float ground(float x, float z) { return (.16 * sin(x * .42 + 1.) + .1 * sin(x * 1.1 + z * .5)) * smoothstep(2.4, -1.5, z); }
+float ovoid(float s) { return pow(max(sin(PI * pow(s, .78)), 0.), .72); }
+
+void main() {
+  float u = aP.x, v = aP.y;
+  vUV = aP; vS = vec4(1., 0., 0., 0.); vFam = int(aC.x + .5); vD = vec4(1., 1., aC.y, aB.z);
+  vec3 P, N = vec3(0., 0., 1.), T = vec3(0., 1., 0.);
+  if (uKind == 6) {                                   // the soil: its top and its cut front
+    float x = mix(uBox.x, uBox.y, u * .5 + .5);
+    if (aA.x < .5) {
+      float z = mix(uBox.z, uBox.w, v * v);
+      P = vec3(x, ground(x, z), z);
+      N = normalize(vec3(ground(x - .1, z) - ground(x + .1, z), .2, ground(x, z - .1) - ground(x, z + .1)));
+      vS.w = 0.;
+    } else { P = vec3(x, mix(ground(x, uBox.z), uFloor, v), uBox.z); N = vec3(0., 0., 1.); vS.w = 1.; }
+    vP = P; vN = N; vT = T; gl_Position = uVP * vec4(P, 1.); return;
+  }
+  if (uKind == 7) {                                   // a loose petal in the air
+    vec4 sh = uShape[vFam], ed = uEdge[vFam];
+    float len = aC.y, wid = aC.z;
+    vec3 p = sheet(u, v, len, wid, 1.2, .7, sh, ed, aC.w, 0.) - vec3(len * .45, 0., len * .1);
+    vec3 du = sheet(u + .05, v, len, wid, 1.2, .7, sh, ed, aC.w, .08) - sheet(u - .05, v, len, wid, 1.2, .7, sh, ed, aC.w, .08);
+    vec3 dv = sheet(u, v + .03, len, wid, 1.2, .7, sh, ed, aC.w, .08) - sheet(u, v - .03, len, wid, 1.2, .7, sh, ed, aC.w, .08);
+    vD = vec4(wid * widthAt(v, sh.xy), len, 1., aC.w); vS = vec4(1., 0., .15, 0.);
+    P = aA.xyz + turn(aB, p * aA.w); N = turn(aB, normalize(cross(dv, du))); T = turn(aB, normalize(dv));
+    vP = P; vN = N; vT = T; gl_Position = uVP * vec4(P, 1.); return;
+  }
+  int row = int(aA.x + .5);
+  vec4 h0 = texelFetch(uHeads, ivec2(0, row), 0), q = texelFetch(uHeads, ivec2(1, row), 0), st = texelFetch(uHeads, ivec2(2, row), 0);
+  vec4 b0 = texelFetch(uHeads, ivec2(3, row), 0), b1 = texelFetch(uHeads, ivec2(4, row), 0), b2 = texelFetch(uHeads, ivec2(5, row), 0);
+  vS = vec4(st.x, st.y, st.z, aC.w);
+  float grown = b2.w;
+
+  if (uKind == 5) {                                   // stem: a tapering stalk with small joints
+    vec3 c = bez(b0.xyz, b1.xyz, b2.xyz, h0.xyz, v), d = normalize(bezD(b0.xyz, b1.xyz, b2.xyz, h0.xyz, v) + vec3(0., 1e-4, 0.));
+    vec3 side = normalize(cross(d, vec3(0., 0., 1.))), front = cross(side, d);
+    float a = u * PI, r = mix(b0.w, b1.w, pow(v, .7)) * (1. + .5 * exp(-pow((fract(v * 4. + .3) - .5) * 14., 2.)));
+    r *= smoothstep(0., .25, grown);
+    N = side * cos(a) + front * sin(a); P = c + N * r; T = d; vD.x = r;
+  } else if (uKind == 4) {                            // leaf on the stem
+    float t = aB.w;
+    vec3 c = bez(b0.xyz, b1.xyz, b2.xyz, h0.xyz, t), d = normalize(bezD(b0.xyz, b1.xyz, b2.xyz, h0.xyz, t) + vec3(0., 1e-4, 0.));
+    vec3 outw = normalize(vec3(cos(aA.y), 0., sin(aA.y))); outw = normalize(outw - d * dot(outw, d)); vec3 sd = cross(d, outw);
+    float g = smoothstep(t * .8, t * .8 + .3, grown);
+    float len = aA.w * g, wid = aB.x * g, phi = aA.z * mix(.2, 1., g), curl = aB.y + .1 * uStill * sin(uTime * 1.3 + aB.z * 50.);
+    vec4 sh = vec4(aC.y, .85, .42, 0.), ed = vec4(0., 0., .13, aC.z);
+    vec3 p = sheet(u, v, len, wid, phi, curl, sh, ed, aB.z, 0.);
+    P = c + outw * p.x + sd * p.y + d * p.z;
+    vec3 du = sheet(u + .05, v, len, wid, phi, curl, sh, ed, aB.z, .08) - sheet(u - .05, v, len, wid, phi, curl, sh, ed, aB.z, .08);
+    vec3 dv = sheet(u, v + .03, len, wid, phi, curl, sh, ed, aB.z, .08) - sheet(u, v - .03, len, wid, phi, curl, sh, ed, aB.z, .08);
+    vec3 n = normalize(cross(dv, du) + 1e-6); N = normalize(outw * n.x + sd * n.y + d * n.z);
+    vec3 tt = normalize(dv + 1e-6); T = outw * tt.x + sd * tt.y + d * tt.z;
+    vD.x = wid * widthAt(v, sh.xy); vD.y = len;
+  } else {
+    vec3 p, n, tt; float ca = cos(aA.y), sa = sin(aA.y);
+    if (uKind == 1) {                                 // scale of a gold bud, lying on an egg shape
+      float s0 = aA.z, ds = aA.w, w = widthAt(v, vec2(1.15, .55)), R = .60, H = .98;
+      float shut = smoothstep(1.02, .72, s0 + v * ds), lift = (.035 + .10 * v * v + .02 * (1. - u * u)) * shut;
+      #define EGG(uu, vv, ll) (vec3(cos(aA.y + (uu) * aB.x * max(widthAt(vv, vec2(1.15, .55)), .1)) * (ovoid(clamp(s0 + (vv) * ds, .02, .995)) * R + (ll)), sin(aA.y + (uu) * aB.x * max(widthAt(vv, vec2(1.15, .55)), .1)) * (ovoid(clamp(s0 + (vv) * ds, .02, .995)) * R + (ll)), (s0 + (vv) * ds) * 2. * H - H * .55))
+      vec3 e = EGG(u, v, lift);
+      float ang = aA.y + u * aB.x * w, rr = ovoid(clamp(s0 + v * ds, .02, .995)) * R + lift;
+      p = vec3(cos(ang) * rr, sin(ang) * rr, e.z);
+      vec3 du = EGG(u + .1, v, (.035 + .1 * v * v + .02 * (1. - (u + .1) * (u + .1))) * shut) - EGG(u - .1, v, (.035 + .1 * v * v + .02 * (1. - (u - .1) * (u - .1))) * shut);
+      vec3 dv = EGG(u, v + .05, (.035 + .1 * (v + .05) * (v + .05)) * shut) - EGG(u, v - .05, (.035 + .1 * (v - .05) * (v - .05)) * shut);
+      n = normalize(cross(du, dv)); tt = normalize(dv);
+      vD.x = aB.x * w * R; vD.y = ds * 2. * H;
+      p *= aG; 
+    } else if (uKind == 2) {                          // enamel dome in the middle
+      float a = u * PI, c = cos(v * PI * .5), r = sin(v * PI * .5);
+      float squeeze = mix(.55, 1., st.x);
+      p = vec3(cos(a) * r * aA.w * squeeze, sin(a) * r * aA.w * squeeze, aC.z + c * aB.x);
+      n = normalize(vec3(cos(a) * r / aA.w, sin(a) * r / aA.w, c / max(aB.x, .01)));
+      tt = vec3(-sin(a), cos(a), 0.); vUV = vec2(a, r);
+    } else if (uKind == 3) {                          // stamen: thin thread with a bead
+      float phi = aA.z * mix(.3, 1., st.x), k = aB.y, a = phi + k * min(v, .86) / .86, L = aA.w * mix(.6, 1., st.x), vv = min(v, .86) / .86;
+      k = abs(k) < .02 ? .02 : k; a = phi + k * vv;
+      vec3 c = vec3(aB.w + L * (cos(phi) - cos(a)) / k, 0., aC.z + L * (sin(a) - sin(phi)) / k), d = vec3(sin(a), 0., cos(a));
+      float bead = clamp((v - .72) / .28, 0., 1.), br = aB.x * 3.4;
+      c += d * (bead > 0. ? (bead - .5) * 2. * br : 0.);
+      float r = bead > 0. ? br * sqrt(max(1. - pow(bead * 2. - 1., 2.), 0.)) : aB.x * mix(1., .6, v);
+      float t = u * PI; n = vec3(0., 1., 0.) * cos(t) + vec3(-cos(a), 0., sin(a)) * sin(t);
+      p = c + n * r; if (bead > 0.) n = normalize(n * r + d * (bead * 2. - 1.) * br);
+      tt = d; vD.x = bead; 
+      p = vec3(p.x * ca - p.y * sa, p.x * sa + p.y * ca, p.z); n = vec3(n.x * ca - n.y * sa, n.x * sa + n.y * ca, n.z); tt = vec3(tt.x * ca - tt.y * sa, tt.x * sa + tt.y * ca, tt.z);
+    } else {                                          // petal, or green sepal behind it
+      bool sepal = aC.w > .5;
+      vec4 sh = sepal ? vec4(1.2, .9, .3, 0.) : uShape[vFam], ed = sepal ? vec4(0., 0., .1, .3) : uEdge[vFam];
+      float g = aG, op = st.x * smoothstep(0., 1., g);
+      float len = aA.w * mix(.35, 1., g) * step(.004, g), wid = aB.x * mix(.35, 1., g) * mix(.8, 1., op) * step(.004, g);
+      float breathe = uStill * .05 * sin(uTime * 1.7 + st.w + aA.y * 2.);
+      float phi = mix(.62 - .3 * (1. - aC.y), aA.z + breathe, op), curl = mix(sepal ? -.7 : -1.15, aB.y, op);
+      sh.w = mix(max(sh.w, .9), sh.w, op); ed.w *= op;
+      p = sheet(u, v, len, wid, phi, curl, sh, ed, aB.z, 0.);
+      if (!uDepthOnly) {
+        vec3 du = sheet(u + .05, v, len, wid, phi, curl, sh, ed, aB.z, .08) - sheet(u - .05, v, len, wid, phi, curl, sh, ed, aB.z, .08);
+        vec3 dv = sheet(u, v + .03, len, wid, phi, curl, sh, ed, aB.z, .08) - sheet(u, v - .03, len, wid, phi, curl, sh, ed, aB.z, .08);
+        n = normalize(cross(dv, du) + 1e-7); tt = normalize(dv + 1e-7);
+      } else { n = vec3(0., 0., 1.); tt = n; }
+      p.x += aB.w * mix(.5, 1., op); p.z += aC.z;
+      p = vec3(p.x * ca - p.y * sa, p.x * sa + p.y * ca, p.z); n = vec3(n.x * ca - n.y * sa, n.x * sa + n.y * ca, n.z); tt = vec3(tt.x * ca - tt.y * sa, tt.x * sa + tt.y * ca, tt.z);
+      vD.x = wid * widthAt(v, sh.xy); vD.y = len;
+    }
+    P = h0.xyz + turn(q, p * h0.w); N = turn(q, n); T = turn(q, tt);
+  }
+  vP = P; vN = N; vT = T; gl_Position = uVP * vec4(P, 1.);
+}`;
+
+const GLSL_DEPTH = `#version 300 es
+precision mediump float; void main() {}`;
+
+const GLSL_FRAGMENT = `#version 300 es
+precision highp float; precision highp int; precision highp sampler2DShadow;
+in vec3 vP, vN, vT; in vec2 vUV; in vec4 vD, vS; flat in int vFam;
+uniform int uKind;
+uniform vec3 uEye, uSun, uSunCol;
+uniform mat4 uLight; uniform sampler2DShadow uShadow; uniform vec2 uTexel;
+uniform float uHaze;
+uniform bool uLite;               // slow computers: fewer samples
+uniform vec3 uA[FAMILIES], uB[FAMILIES], uC[FAMILIES], uD[FAMILIES], uE[FAMILIES], uF[FAMILIES], uG[FAMILIES], uH[FAMILIES];
+uniform int uCut[FAMILIES];        // which pattern each family has
+uniform vec3 uSky, uSoil;
+out vec4 frag;
+const float PI = 3.14159265;
+
+float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+uniform sampler2D uNoise; float noise(vec2 p) { return texture(uNoise, p / 64.).r; }   // smooth noise, made once as a small picture
+float line(float d, float w) { float a = fwidth(d) + 1e-5; return 1. - smoothstep(w - a, w + a, abs(d)); }
+float inside(float d) { float a = fwidth(d) + 1e-5; return smoothstep(-a, a, d); }
+
+float shadow(vec3 p, vec3 n) {
+  vec3 c = (uLight * vec4(p + n * .05, 1.)).xyz * .5 + .5;
+  if (any(lessThan(c, vec3(0.))) || any(greaterThan(c, vec3(1.)))) return 1.;
+  c.z -= .0011; if (uLite) return texture(uShadow, c); vec2 o = uTexel * 1.25; float s = 0.;
+  s += texture(uShadow, c + vec3(o * vec2(-.7, -1.6), 0.)) + texture(uShadow, c + vec3(o * vec2(1.6, -.7), 0.));
+  s += texture(uShadow, c + vec3(o * vec2(.7, 1.6), 0.)) + texture(uShadow, c + vec3(o * vec2(-1.6, .7), 0.));
+  s += texture(uShadow, c + vec3(o * vec2(.55, -.35), 0.)) + texture(uShadow, c + vec3(o * vec2(-.55, .35), 0.));
+  return s / 6.;
+}
+// Raises the surface by a height without extra geometry.
+vec3 raise(vec3 n, float h) {
+  vec3 px = dFdx(vP), py = dFdy(vP), r1 = cross(py, n), r2 = cross(n, px); float det = dot(px, r1);
+  vec3 g = sign(det) * (dFdx(h) * r1 + dFdy(h) * r2); return normalize(abs(det) * n - g + n * 1e-9);
+}
+vec3 ambient(vec3 n) { return mix(vec3(.46, .13, .22), vec3(.44, .52, .86), n.y * .5 + .5) * .56 + vec3(.13); }
+vec3 room(vec3 d) {   // what shiny parts mirror: sky, a warm horizon, the sun and one big soft window
+  vec3 c = mix(uSoil * .7, uSky * 1.5 + .05, smoothstep(-.15, .25, d.y));
+  c += vec3(1., .62, .42) * exp(-pow(d.y * 5., 2.)) * .55;
+  c += uSunCol * smoothstep(.80, .93, dot(d, uSun)) * 2.6;
+  c += vec3(.9, .95, 1.) * smoothstep(.16, .08, abs(d.x + .5 * sign(uSun.x + .01))) * smoothstep(.1, .3, d.y) * .9;
+  return c;
+}
+vec3 velvet(vec3 alb, vec3 n, vec3 t, vec3 view, float sh, float ao, vec2 st, float seed) {
+  float brush = noise(st * vec2(5., 2.6) + seed * 91.), brush2 = uLite ? .5 : noise(st * vec2(13., 5.) + seed * 37.);
+  vec3 b = cross(n, t);
+  n = normalize(n + (t * (brush - .5) * .85 + b * (brush2 - .5) * .5));
+  float grain = uLite ? .5 : noise(st * vec2(95., 70.)); grain = mix(.5, grain, clamp(1.2 - fwidth(st.y) * 60., 0., 1.));
+  float ndl = dot(n, uSun), wrap = max((ndl + .3) / 1.3, 0.), ndv = max(dot(n, view), 0.), rim = pow(1. - ndv, 1.7);
+  vec3 light = ambient(n) * ao + uSunCol * wrap * sh * mix(.55, 1., ao);
+  vec3 c = alb * light * mix(.62, 1.15, rim) * (.82 + .36 * grain);
+  c += (alb * .95 + .055) * rim * (.20 + .95 * wrap * sh) * mix(.4, 1., ao) * (.8 + .4 * grain);
+  c += alb * max(-ndl, 0.) * sh * .28 * uSunCol;
+  return c;
+}
+vec3 satin(vec3 alb, vec3 n, vec3 t, vec3 view, float sh, float ao) {
+  vec3 h = normalize(uSun + view); float ndl = max((dot(n, uSun) + .15) / 1.15, 0.), th = dot(t, h);
+  float s = pow(max(1. - th * th, 0.), 26.) * max(dot(n, h), 0.);
+  return alb * (ambient(n) * ao + uSunCol * ndl * sh * .85) + (alb * .5 + .35) * s * (.25 + sh) * .9 * ao;
+}
+vec3 enamel(vec3 alb, vec3 n, vec3 view, float sh, float ao) {
+  vec3 h = normalize(uSun + view), r = reflect(-view, n); float ndl = max((dot(n, uSun) + .2) / 1.2, 0.), f = .045 + .75 * pow(1. - max(dot(n, view), 0.), 4.);
+  return alb * (ambient(n) * ao + uSunCol * ndl * sh) + room(r) * f * ao + uSunCol * pow(max(dot(n, h), 0.), 180.) * 2.2 * sh;
+}
+vec3 gold(vec3 n, vec3 view, float sh, float ao) {
+  vec3 r = reflect(-view, n), h = normalize(uSun + view);
+  // polished metal: a dark ground, a bright horizon line, a wide window and the sun
+  float k = .16 + .30 * smoothstep(-.25, .75, r.y) + .34 * exp(-pow((r.y - .12) * 5., 2.)) + .55 * smoothstep(.55, .95, dot(r, uSun)) + .30 * smoothstep(.22, .10, abs(r.x + .55)) * smoothstep(-.1, .3, r.y);
+  k *= mix(.42, 1., sh) * mix(.35, 1., ao);
+  vec3 c = mix(vec3(.10, .018, .022), vec3(.50, .15, .012), smoothstep(.0, .26, k));
+  c = mix(c, vec3(1., .52, .05), smoothstep(.20, .52, k)); c = mix(c, vec3(1.25, 1.02, .50), smoothstep(.55, 1.0, k));
+  return c + uSunCol * pow(max(dot(n, h), 0.), 90.) * 1.3 * sh + vec3(.55, .06, .20) * .22 * max(-n.y, 0.);
+}
+
+void main() {
+  vec3 view = normalize(uEye - vP), n = normalize(vN), t = normalize(vT); float u = vUV.x, v = vUV.y; vec3 c;
+  bool back = dot(n, view) < 0. && uKind != 6 && uKind != 1 && uKind != 2; if (back) n = -n;
+  float sh = shadow(vP, n);
+  if (uKind == 0 || uKind == 7) {
+    float edge = (1. - abs(u)) * vD.x, ring = vD.z, seed = vD.w, w = max(vD.x, .001);
+    vec2 st = vec2(u * w, v * vD.y);                    // place on the petal in real units
+    if (vS.w > .5) {                                    // sepal
+      n = raise(n, smoothstep(0., .05, edge) * .03);
+      c = velvet(mix(uG[vFam], uH[vFam], smoothstep(.3, 1., v)), n, t, view, sh, mix(.5, 1., v), st, seed);
+    } else {
+      float rough = noise(st * 14. + seed * 60.);
+      vec3 base = mix(uD[vFam], uA[vFam], smoothstep(.10, .5, v + (rough - .5) * .1));
+      base = mix(base, uB[vFam], smoothstep(.66, 1.12, v + (rough - .5) * .06));
+      int cut = uCut[vFam]; float m = 0.;                           // m: where the pile is cut away and satin shows
+      if (cut == 0) { float a = abs(u) * 2.6; m = line(fract(a + .5) - .5, .11 * (1. - v)) * step(v, .8) * step(.12, v); m = max(m, inside(.10 - abs(v - .80 + u * u * .12) * 2.6) * inside(.62 - abs(u))); }
+      else if (cut == 1) { vec2 g = vec2(u * 1.5, v * 11.); g.y += abs(fract(g.x) - .5); vec2 f = fract(g) - .5; m = inside(.30 - (abs(f.x) + abs(f.y))) * inside(.75 - abs(u)); }
+      else if (cut == 2) { float a = v - .40 - .09 * cos(u * 9.4) - .05 * cos(u * 22. + seed * 9.); base = mix(base, uD[vFam], inside(-a)); m = line(a - .035, .013); float r2 = abs(u) * 4.2; m = max(m, line(fract(r2) - .5, .05) * inside(a - .1) * step(v, .93)); }
+      else if (cut == 3) { m = max(line(v - .84, .022), line(v - .74, .012)); m = max(m, inside(.06 - abs(fract(v * 5.) - .5)) * step(v, .5)); }
+      else if (cut == 4) { m = max(line(u, .07 * (1. - v) + .02), u > 0. ? .0 : .0); base *= u > 0. ? 1.12 : .80; float e2 = abs(u) - .55; m = max(m, line(e2, .035)); }
+      else if (cut == 5) { vec2 g = fract(vec2(u * 2., v * 6. + .5)) - .5; m = max(line(g.x, .09) * inside(.3 - abs(g.y)), line(g.y, .09) * inside(.3 - abs(g.x))) * inside(.8 - abs(u)) * step(.3, v) * step(v, .86); }
+      else if (cut == 6) { m = max(inside(.05 - abs(v - .82)), inside(.05 - abs(v - .62))); m = max(m, line(fract(u * 2. + .5) - .5, .05) * step(v, .58)); }
+      else if (cut == 7) { float d = length(vec2(u * w, (v - .64) * vD.y)); m = inside(.13 - d) + line(d - .19, .015); }
+      else if (cut == 8) { float z = fract((v - abs(u) * .28) * 5.) - .5; m = inside(.14 - abs(z)); }
+      else if (cut == 9) { vec2 g = vec2(u * w * 9., v * vD.y * 9.); vec2 i = floor(g); float d = length(fract(g) - .5 - (vec2(hash(i), hash(i + 7.)) - .5) * .4); m = inside(.27 - d) * step(v, .8); }
+      else if (cut == 10) { float d = u * .5 + v - .75; base = mix(uD[vFam], uB[vFam], inside(d)); m = line(d, .03); }
+      else { vec2 g = vec2(u * w * 11., v * vD.y * 11.); g.x += mod(floor(g.y), 2.) * .5; m = inside(.24 - length(fract(g) - .5)); }
+      m = clamp(m, 0., 1.);
+      float cord = 1. - smoothstep(.012, .012 + fwidth(edge) * 1.5, edge);      // satin cord on the rim
+      vec3 alb = mix(base, uC[vFam], m);
+      float ao = mix(.30, 1., smoothstep(.0, .62, v)) * mix(.80, 1., ring) * mix(.9, 1., smoothstep(0., .06, edge));
+      n = raise(n, smoothstep(0., .11, edge) * .055 + (1. - m) * .010 * clamp(1.5 - fwidth(v) * 26., 0., 1.));
+      if (back) { alb = mix(alb, uB[vFam], .35) * .85; ao *= .85; }
+      vec3 pile = velvet(alb, n, t, view, sh, ao, st, seed), sat = satin(alb, n, t, view, sh, ao);
+      c = mix(pile, sat, m * .9);
+      c = mix(c, satin(mix(uC[vFam], uB[vFam], .5), n, t, view, sh, ao), cord * .7);
+    }
+  } else if (uKind == 1) {
+    float seed = vD.w, w = max(vD.x, .001), edge = (1. - abs(u)) * w;
+    float rib = exp(-pow(u * w * 38., 2.)) * smoothstep(1., .7, v), veins = sin((v * 7. - abs(u) * 2.2) * 6.28) * .5 + .5;
+    float beat = noise(vec2(u * w, v * vD.y) * 26. + seed * 70.);
+    float fine = clamp(1.4 - fwidth(v) * 14., 0., 1.);
+    n = raise(n, smoothstep(0., .06, edge) * .026 + rib * .010 + (veins * .0028 * smoothstep(.02, .06, edge) + beat * .0030) * fine);
+    c = gold(n, view, sh, mix(.25, 1., smoothstep(.1, .75, v)));
+    c *= mix(1., .72, smoothstep(.02, .0, edge) * .6);
+  } else if (uKind == 2) {
+    float a = vUV.x, r = clamp(vUV.y, 0., .999), K = 4., i = floor(r * K), cells = max(1., 6. * i), f = fract(a / (2. * PI) * cells + i * .5) - .5;
+    vec2 d = vec2(f / cells * 2. * PI * (i + .5) / K, (fract(r * K) - .5) / K); if (i < .5) d = vec2(r, 0.) * .5;
+    float q = length(d) * 2. * K / .92, bead = sqrt(max(1. - q * q, 0.));
+    n = raise(n, bead * .055);
+    vec3 alb = mod(i, 2.) < .5 ? uE[vFam] : uF[vFam];
+    vec3 e = enamel(alb, n, view, sh, mix(.55, 1., bead)); c = mix(gold(n, view, sh, .35), e, smoothstep(.0, .28, bead));
+  } else if (uKind == 3) {
+    c = vD.x > .001 ? enamel(uF[vFam], n, view, sh, 1.) : satin(uE[vFam], n, t, view, sh, .8);
+  } else if (uKind == 4) {
+    float edge = (1. - abs(u)) * vD.x; vec2 st = vec2(u * vD.x, v * vD.y);
+    float z = (v * 7. - abs(u) * 1.5), cut = inside(.20 - abs(fract(z) - .5)) * inside(abs(u) - .10) * inside(.84 - abs(u)) * step(v, .9);
+    float rib = line(u * vD.x, .010 * (1.2 - v));
+    vec3 alb = mix(uG[vFam], uH[vFam], cut);
+    n = raise(n, smoothstep(0., .07, edge) * .035 + (1. - cut) * .010 + rib * .02);
+    float ao = mix(.45, 1., smoothstep(0., .4, v)) * mix(.55, 1., smoothstep(.0, 1.8, vP.y));
+    c = mix(velvet(alb, n, t, view, sh, ao, st, vD.w), satin(alb, n, t, view, sh, ao), cut * .9);
+    c = mix(c, satin(uH[vFam] * 1.1, n, t, view, sh, ao), max(rib, 1. - smoothstep(.010, .010 + fwidth(edge) * 1.5, edge)) * .8);
+    if (back) c *= .72;
+  } else if (uKind == 5) {
+    float s = noise(vec2(u * 9., v * 30.));
+    c = velvet(mix(uG[vFam], uH[vFam], smoothstep(.55, 1., v) * .5 + .25 * s), n, t, view, sh, mix(.4, 1., smoothstep(0., 1.6, vP.y)), vec2(u, v * 6.), .3);
+  } else {
+    if (vS.w < .5) {
+      float b = noise(vP.xz * 1.3) * .6 + noise(vP.xz * 5.) * .4;
+      c = uSoil * mix(.8, 1.3, b) * (ambient(n) * .8 + uSunCol * max(dot(n, uSun), 0.) * sh * .95);
+    } else {                                            // the cut front of the soil: quiet layers, darker with depth
+      float y = vP.y + .10 * sin(vP.x * .8) + .05 * sin(vP.x * 2.3 + 1.), layer = smoothstep(0., .04, abs(fract(y * .85) - .5) - .02);
+      float g = noise(vP.xy * vec2(9., 26.)), g2 = noise(vP.xy * vec2(.7, 2.2));
+      c = uSoil * mix(.50, .86, g2) * mix(.92, 1., layer) * (.9 + .2 * g);
+      c *= mix(.62, 1.25, smoothstep(-1.4, -.02, vP.y)); c += uSoil * .9 * smoothstep(-.09, -.0, vP.y);
+    }
+  }
+  // Rows further back take on some of the sky, unchosen flowers turn into quiet blue shapes.
+  c = mix(c, uSky * .75, clamp(-vP.z * .024, 0., .20) * uHaze);
+  if (uKind != 6) {
+    float lum = dot(c, vec3(.3, .55, .15));
+    c = mix(c, uSky * .30 + lum * vec3(.16, .26, .62), vS.y * .86);
+    c *= 1. + vS.z * .22;
+  }
+  c = max(mix(vec3(dot(c, vec3(.3, .55, .15))), c, 1.16), 0.) * 1.12;
+  c = c / (1. + max(dot(c, vec3(.33)) - .75, 0.) * .55);
+  frag = vec4(pow(clamp(c, 0., 1.), vec3(1. / 2.2)), 1.);
+}`;
+
+const GLSL_SKY_V = `#version 300 es
+precision highp float; layout(location=0) in vec2 aP; uniform vec4 uView; out vec2 w;
+void main() { vec2 q = vec2(aP.x, aP.y * 2. - 1.); w = mix(uView.xy, uView.zw, vec2(q.x, q.y) * .5 + .5); gl_Position = vec4(q, 1., 1.); }`;
+const GLSL_SKY_F = `#version 300 es
+precision highp float; in vec2 w; out vec4 frag;
+uniform vec3 uSky, uSoil, uSunA, uSunB, uHill; uniform vec3 uDisc; uniform float uTime;
+float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+uniform sampler2D uNoise; float noise(vec2 p) { return texture(uNoise, p / 64.).r; }   // smooth noise, made once as a small picture
+void main() {
+  float d = length(w - uDisc.xy), aa = fwidth(d);
+  vec3 c = mix(uSky * 1.28, uSky * .58, smoothstep(0., 11., w.y));
+  c *= .97 + .06 * noise(w * vec2(1.1, 2.6));
+  c = mix(c, uSky * 2.1 + vec3(.05, .03, .02), .55 * exp(-max(d - uDisc.z, 0.) * .42));
+  // the sun: a lacquered disc, lighter on top, with one fine ring
+  vec3 s = mix(uSunB, uSunA, smoothstep(-uDisc.z, uDisc.z, w.y - uDisc.y)); s += .10 * smoothstep(uDisc.z, uDisc.z * .2, length(w - uDisc.xy - uDisc.z * vec2(-.3, .35)));
+  c = mix(c, s, 1. - smoothstep(uDisc.z - aa, uDisc.z + aa, d));
+  c = mix(c, uSunA, .55 * (1. - smoothstep(.018, .018 + aa, abs(d - uDisc.z * 1.16))));
+  // two far hills
+  for (int i = 0; i < 2; i++) {
+    float f = float(i), h = mix(2.15, 1.25, f) + mix(.85, .5, f) * sin(w.x * mix(.21, .34, f) + 1.2 + f * 2.4) + .25 * sin(w.x * .57 + f * 5.);
+    float e = w.y - h, a = fwidth(e); vec3 hc = mix(uHill, uSoil * 1.35, f) * mix(.42, 1.05, smoothstep(-2.4, 0., e)) * (.93 + .14 * noise(w * vec2(2., 9.)));
+    c = mix(c, hc, 1. - smoothstep(-a, a, e));
+  }
+  frag = vec4(pow(clamp(c, 0., 1.), vec3(1. / 2.2)), 1.);
+}`;
+
+/* ---------- Data ---------- */
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => n.toLocaleString('en-US');
+const plural = (n, one, many = one + 's') => `${fmt(n)} ${n === 1 ? one : many}`;
+const longDate = (iso) => new Date(iso + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const YEARS = Object.keys(D.years).map(Number), secret = (y) => D.priv[y] || 0;
+const TOTAL = YEARS.reduce((s, y) => s + D.years[y], 0), PRIVATE = YEARS.reduce((s, y) => s + secret(y), 0);
+const DAY0 = Date.parse(D.days[0][0]), LAST = D.days.length - 1;
+const dayOf = (iso) => Math.round((Date.parse(iso) - DAY0) / 864e5);
+const yearOf = (day) => new Date(DAY0 + day * 864e5).getUTCFullYear();
+const dateText = (iso) => new Date(iso + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const monthText = (day) => new Date(DAY0 + day * 864e5).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const SINCE = monthText(0);
+const nameOf = (p) => (typeof ABOUT !== 'undefined' && ABOUT[p.id]?.[0]) || p.id;
+const aboutOf = (p) => (typeof ABOUT !== 'undefined' && ABOUT[p.id]?.[1]) || '';
+const liveOf = (p) => (typeof ABOUT !== 'undefined' && ABOUT[p.id]?.[2]) || '';
+const breakable = (el, text) => { text.split(/(?<=[_-])/).forEach((t, i) => el.append(...(i ? [document.createElement('wbr'), t] : [t]))); return el; };
+const codeOf = (p) => 'https://github.com/sanjeevnode/' + p.id;
+const still = matchMedia('(prefers-reduced-motion: reduce)'), calm = () => still.matches;
+
+let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t;
+const ease = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+
+/* ---------- One flower family for each language ----------
+   cut: number of the pattern cut into the petal (see the shader).  tint: paper of its packet
+   colours: petal, tip, cut pattern, throat, centre 1, centre 2, leaf, leaf pattern
+   shape: widest point, roundness, fold, cup.  edge: scallop size, scallop count, ruffle, twist */
+const FAMILY = {
+  TypeScript:  { cut: 0, tint: 'oklch(85% 0.11 355)', c: ['#ff1f7d', '#ffb3d4', '#ff86b6', '#8e0038', '#ffd21f', '#3a0a3c', '#0c6b52', '#5fd08a'], shape: [1.75, .62, .02, .5], edge: [0, 0, .05, 0], ring: 11, wide: .62, fat: 1, out: 1.38, inn: .42, curl: -.5, len: 1, eye: .17, dome: .12, st: 7, stLen: .32 },
+  Python:      { cut: 1, tint: 'oklch(93% 0.15 103)', c: ['#ffe11c', '#fffbd0', '#2b45ff', '#ff8a00', '#1a1f8f', '#ff5a2a', '#0d5f6e', '#38c7c0'], shape: [1.2, .5, .1, -.15], edge: [0, 0, .16, 1.5], ring: 9, wide: .27, fat: .72, out: .62, inn: .25, curl: 2.5, len: 1.34, eye: .16, dome: .2, st: 9, stLen: .55 },
+  JavaScript:  { cut: 2, tint: 'oklch(86% 0.12 62)', c: ['#ff6a08', '#ffa31a', '#ffd98a', '#3b0626', '#1c0a2a', '#fff0b8', '#3f7d12', '#c6e83a'], shape: [2.7, .46, 0, .28], edge: [.16, 6, .15, 0], ring: 5, wide: .92, fat: 1.15, out: 1.12, inn: .5, curl: .12, len: 1.02, eye: .2, dome: .2, st: 14, stLen: .36 },
+  Java:        { cut: 3, tint: 'oklch(82% 0.12 30)', c: ['#f4261e', '#ff9a6a', '#ffd9b0', '#4d0010', '#fff2dc', '#7a0a12', '#4a1550', '#c04f9a'], shape: [1.5, .5, 0, .85], edge: [0, 0, .04, 0], ring: 6, wide: .74, fat: 1.05, out: .98, inn: .4, curl: -.62, len: 1.08, eye: .15, dome: .15, st: 8, stLen: .7 },
+  Dart:        { cut: 4, tint: 'oklch(90% 0.10 178)', c: ['#1fdcb8', '#d8fff0', '#ffffff', '#066a78', '#ff4f6d', '#fff3d6', '#0a4f7a', '#46b4ff'], shape: [1.35, 1.05, .42, 0], edge: [0, 0, 0, 0], ring: 8, wide: .46, fat: 1.05, out: 1.36, inn: .55, curl: -.12, len: 1.14, eye: .16, dome: .1, st: 5, stLen: .25 },
+  'C++':       { cut: 5, tint: 'oklch(93% 0.03 300)', c: ['#f6f0ff', '#ffffff', '#ff3f7f', '#8f7bff', '#120a2e', '#ff3f7f', '#174b3a', '#8fe0b0'], shape: [2.5, .34, 0, .16], edge: [.12, 2, .05, 0], ring: 5, wide: .60, fat: .95, out: 1.32, inn: .45, curl: .2, len: 1, eye: .24, dome: .22, st: 0, stLen: 0 },
+  Rust:        { cut: 6, tint: 'oklch(80% 0.10 48)', c: ['#d9521c', '#ffc08a', '#ffe2c4', '#4a1206', '#ffe2c4', '#2a0d12', '#6b2a10', '#f08a3c'], shape: [2.6, .28, 0, .1], edge: [.14, 3, 0, 0], ring: 8, wide: .40, fat: .9, out: 1.36, inn: .7, curl: -.35, len: 1.02, eye: .3, dome: .1, st: 0, stLen: 0 },
+  Go:          { cut: 7, tint: 'oklch(90% 0.07 222)', c: ['#8fe6ff', '#ffffff', '#ff6a3d', '#2a86e0', '#ff6a3d', '#fff6e0', '#145a4a', '#a8e060'], shape: [1.85, .5, 0, -.42], edge: [0, 0, 0, 0], ring: 6, wide: .62, fat: 1, out: 1.12, inn: .5, curl: .55, len: 1, eye: .22, dome: .2, st: 0, stLen: 0 },
+  HTML:        { cut: 8, tint: 'oklch(92% 0.16 122)', c: ['#c4f22c', '#f4ffb0', '#1d6b2a', '#4a9c12', '#ff3f7f', '#ffffff', '#4b1a5c', '#b060d0'], shape: [1.7, .9, .5, 0], edge: [0, 0, 0, 0], ring: 3, wide: .74, fat: 1, out: 1.1, inn: .6, curl: .35, len: 1.2, eye: .2, dome: .2, st: 6, stLen: .5 },
+  AutoHotkey:  { cut: 9, tint: 'oklch(85% 0.09 300)', c: ['#b996ff', '#f0e4ff', '#5a1fb0', '#fff0a0', '#ffd21f', '#5a1fb0', '#0c6b52', '#7fe0b0'], shape: [1.7, .55, 0, .1], edge: [.05, 3, .14, 0], ring: 7, wide: .52, fat: 1, out: .95, inn: .35, curl: 1.35, len: 1.12, eye: .14, dome: .2, st: 6, stLen: .7 },
+  Kotlin:      { cut: 10, tint: 'oklch(82% 0.12 325)', c: ['#ff5ab0', '#ffa03c', '#fff0c8', '#8a2cff', '#fff0c8', '#8a2cff', '#2a4a8f', '#8ab4ff'], shape: [2.3, .75, .1, .1], edge: [0, 0, .06, .8], ring: 5, wide: .7, fat: 1.05, out: 1.25, inn: .5, curl: .2, len: 1.1, eye: .16, dome: .18, st: 5, stLen: .4 },
+  Other:       { cut: 11, tint: 'oklch(84% 0.03 330)', c: ['#2c0c36', '#ff5a8a', '#fff0f6', '#12041c', '#fff0f6', '#ff5a8a', '#0c6b52', '#5fd08a'], shape: [1.9, .5, 0, .4], edge: [0, 0, .08, 0], ring: 5, wide: .85, fat: 1, out: 1.0, inn: .5, curl: -.2, len: 1.05, eye: .16, dome: .2, st: 7, stLen: .4 },
+};
+// A language that is not in the table gets the shape of a known family and colours of its own, always the same for the same name.
+function invent(lang) {
+  const sum = [...lang].reduce((t, ch) => (t * 31 + ch.charCodeAt(0)) >>> 0, 7), known = Object.values(FAMILY), hue = [350, 18, 74, 158, 178, 288, 318][sum % 7];
+  const hex = (h, sat, light) => '#' + [0, 8, 4].map((n) => { const k = (n + h / 30) % 12, v = light - sat * Math.min(light, 1 - light) * Math.max(-1, Math.min(k - 3, 9 - k, 1)); return Math.round(v * 255).toString(16).padStart(2, '0'); }).join('');
+  const base = known[(sum >>> 4) % (known.length - 1)], leaf = known[(sum >>> 8) % known.length].c;
+  return { ...base, cut: (sum >>> 6) % 10, tint: `oklch(88% 0.10 ${hue})`, c: [hex(hue, .95, .58), hex(hue + 24, 1, .84), hex((hue + 170) % 360, .9, .90), hex(hue, .9, .20), hex((hue + 60) % 360, .95, .60), hex(hue, .8, .14), leaf[6], leaf[7]] };
+}
+// The graphics card has room for 23 languages and the gold. If there are ever more, the rarest share "Other".
+const count = {}; D.projects.forEach((p) => { count[p.lang] = (count[p.lang] || 0) + 1; });
+const LANGS = Object.keys(count).sort((a, b) => count[b] - count[a] || a.localeCompare(b)).slice(0, 23); if (LANGS.length < Object.keys(count).length && !LANGS.includes('Other')) LANGS[22] = 'Other';
+const langOf = (p) => (LANGS.includes(p.lang) ? p.lang : 'Other'), looks = LANGS.map((l) => (FAMILY[l] ??= invent(l)));
+const GOLD = looks.length;   // the last family: private work
+looks.push({ cut: 0, tint: 'oklch(86% 0.14 86)', c: ['#ffc93c', '#fff0b0', '#ffe08a', '#7a3a00', '#ffc93c', '#7a3a00', '#5c1030', '#b83a5a'], shape: [1.5, .5, 0, 0], edge: [0, 0, 0, 0] });
+const FULL = 100;            // scales on a full bud
+const byLang = LANGS.map((lang, id) => ({ lang, id, list: D.projects.filter((p) => langOf(p) === lang) }))
+  .sort((a, b) => b.list.length - a.list.length || b.list.reduce((s, p) => s + p.n, 0) - a.list.reduce((s, p) => s + p.n, 0));
+
+/* ---------- Plants: stems, heads, petals ---------- */
+const heads = [];    // every bloom and every bud; one row in the table that the graphics card reads
+const plants = [];   // one for each project, one for each bud
+const inst = { petal: [], sepal: [], scale: [], dome: [], stamen: [], leaf: [], stem: [] };
+const add = (kind, head, a, b, c) => { (head.part[kind] ??= [inst[kind].length, 0])[1]++; inst[kind].push([head.i, ...a, ...b, ...c]); return inst[kind].length - 1; };
+const petals = [];   // petals[k] = {head, day}; same order as inst.petal
+
+function newHead(plant, fam, extra) {
+  const h = { i: heads.length, plant, fam, part: {}, petals: [], sx: 0, vx: 0, sz: 0, vz: 0, g: 0, gv: 0, open: 1, dim: 0, hi: 0, sel: 0, duck: 0, duckTo: 0, on: false, px: 0, py: 0, pr: 0, ...extra };
+  heads.push(h); plant.heads.push(h); return h;
+}
+function buildBloom(h, days) {
+  const n = days.length, F = looks[h.fam], rings = Math.ceil(n / F.ring), size = .60 + .158 * Math.sqrt(n);
+  h.R = size * F.len; h.roll = rnd() * 6.28;
+  const counts = []; let left = n;
+  for (let j = 0; j < rings; j++) { const c = Math.ceil(left / (rings - j)); counts.push(c); left -= c; }
+  counts.sort((a, b) => b - a);
+  const few = n <= 3, eye = F.eye * (.75 + .25 * size) * (few ? .95 : 1.1);
+  let k = 0;
+  counts.forEach((c, j) => {
+    const f = rings > 1 ? j / (rings - 1) : 0, len = size * F.len * mix(1, .5, f);
+    const wid = len * clamp(3.6 / c * F.fat * .62, .15, F.wide);
+    for (let i = 0; i < c; i++, k++) {
+      const a = h.roll + (i / c) * 6.2832 + j * 2.4 + (rnd() - .5) * .14;
+      const phi = mix(F.out, F.inn, f) * (n === 1 ? .55 : few ? .84 : 1) + (rnd() - .5) * .12;
+      petals.push({ head: h, day: days[k], g: 0, want: 0, back: 0 });
+      h.petals.push(add('petal', h, [a, phi, len * (.95 + rnd() * .1)], [wid, F.curl * (.85 + rnd() * .3), rnd(), eye * .55], [h.fam, 1 - f, -f * .02 + .02, 0]));
+    }
+  });
+  // one spare petal, used only by the "new commit" demo
+  petals.push({ head: h, day: Infinity, g: 0, want: 0, back: 0, spare: true });
+  inst.petal.push([h.i, h.roll + 2.1, F.out * (few ? .8 : 1) * .86, size * F.len * 1.02, size * F.len * clamp(3.6 / Math.max(counts[0], 4) * F.fat * .62, .15, F.wide), F.curl, .37, eye * .55, h.fam, 1, .05, 0]);
+  h.spare = inst.petal.length - 1;
+  for (let i = 0; i < 5; i++) add('sepal', h, [h.roll + i * 1.2566 + .5, 1.75 + rnd() * .3, size * .62], [size * .17, .5, rnd(), eye * .3], [h.fam, 1, -.05, 1]);
+  add('dome', h, [0, 0, eye], [F.dome * (.8 + .3 * size), 0, 0, 0], [h.fam, 1, .0, 0]);
+  for (let i = 0; i < F.st; i++) add('stamen', h, [h.roll + i / F.st * 6.2832, .35 + rnd() * .35, F.stLen * size * (.85 + rnd() * .3)], [.011 + .003 * size, .5 + rnd() * .5, rnd(), eye * .55], [h.fam, 1, .03, 0]);
+}
+function addStem(h, r0, r1, leaves, fam) {
+  h.r0 = r0; h.r1 = r1; add('stem', h, [0, 0, 0], [0, 0, 0, 0], [fam, 1, 0, 0]);
+  leaves.forEach((l) => add('leaf', h, [l.a, l.phi, l.len], [l.wid, l.curl, rnd(), l.t], [fam, l.p, l.tw, 0]));
+}
+const leafSet = (n, big, lo, hi) => Array.from({ length: n }, (_, i) => ({ a: (i % 2 ? 0 : Math.PI) + (rnd() - .5) * 1.5, phi: .45 + rnd() * .35, curl: .7 + rnd() * .7, len: big * (.75 + rnd() * .5), wid: big * (.17 + rnd() * .10), t: mix(lo, hi, (i + rnd() * .5) / n), p: 1.05 + rnd() * .5, tw: rnd() * .6 }));
+
+for (const p of D.projects) {
+  const plant = { p, fam: LANGS.indexOf(langOf(p)), heads: [], day: dayOf(p.from) }; plants.push(plant);
+  const days = Object.entries(p.by).map(([d, n]) => [dayOf(d), n]).sort((a, b) => a[0] - b[0]).flatMap(([d, n]) => Array(n).fill(d));
+  // a pause of more than three weeks, or more than 40 petals, starts a new bloom on the same stem
+  const blooms = []; days.forEach((d, i) => { const b = blooms.at(-1); if (!b || d - days[i - 1] > 21 || b.length >= 40) blooms.push([d]); else b.push(d); });
+  blooms.forEach((b, i) => {
+    const h = newHead(plant, plant.fam, { day: b[0], n: b.length, mass: 1 + b.length * .02, parent: i ? plant.heads[0] : null });
+    buildBloom(h, b);
+    const s = .035 + .006 * Math.sqrt(p.n);
+    if (!i) addStem(h, s * 1.5, s * .8, leafSet(p.n > 20 ? 5 : p.n > 6 ? 4 : 3, 1 + Math.min(p.n, 40) * .014, .12, .66), h.fam); else addStem(h, s, s * .7, leafSet(1, .75, .1, .3), h.fam);
+  });
+}
+// Private work: one scale for one contribution.
+for (const y of YEARS) {
+  const rows = D.days.map((d, i) => [i, d]).filter(([, d]) => d[0].startsWith(y)), sum = rows.reduce((s, [, d]) => s + Math.max(0, d[1] - d[2]), 0);
+  const sizes = []; for (let left = secret(y); left > 0; left -= FULL) sizes.push(Math.min(FULL, left));
+  let acc = 0, r = 0;
+  sizes.forEach((n, k) => {
+    while (r < rows.length - 1 && acc / sum < Math.min(.985, (k + .5) / sizes.length)) { acc += Math.max(0, rows[r][1][1] - rows[r][1][2]); r++; }
+    const plant = { bud: true, year: y, n, fam: GOLD, heads: [], day: rows[Math.max(0, r - 1)][0] }; plants.push(plant);
+    const h = newHead(plant, GOLD, { day: plant.day, n, bud: true, mass: 3.4, R: .92, size: .46 + .66 * Math.cbrt(n / FULL), roll: rnd() * 6.28 });
+    for (let i = 0; i < n; i++) { const s = mix(.02, .74, Math.pow(i / Math.max(n - 1, 1), .92)); add('scale', h, [h.roll + i * 2.39996, s, n < 20 ? .30 : .25], [n < 20 ? .95 : n < 90 ? .60 : .50, 0, rnd(), 0], [GOLD, 1, 0, 0]); }
+    for (let i = 0; i < 4; i++) add('sepal', h, [i * 1.57 + .4, 1.15, .62], [.2, -.5, rnd(), .12], [GOLD, 1, -.62, 1]);
+    addStem(h, .075, .055, leafSet(2, .95, .2, .6), GOLD);
+  });
+}
+const flowers = plants.filter((p) => !p.bud), buds = plants.filter((p) => p.bud);
+
+/* ---------- Where everything stands ---------- */
+const canvas = $('scene'), garden = $('garden');
+const view = { W: 0, H: 0, band: 0, S: 60, GW: 28, vw: 28, yb: -3, pan: 0, panTo: 0, eyeX: 0, eyeY: 1.7, dist: 34, wide: true };
+let beds = [], knots = [], rail = [], railEnd = 0, laid = '';
+const groundAt = (x, z) => (.16 * Math.sin(x * .42 + 1) + .1 * Math.sin(x * 1.1 + z * .5)) * ease((2.4 - z) / 3.9);
+
+function layout() {
+  const v = view, box = garden.getBoundingClientRect(); v.W = garden.clientWidth; v.H = garden.clientHeight; if (!v.W) return;
+  const soil = $('soil').getBoundingClientRect(), intro = $('intro').getBoundingClientRect(), years = $('years').getBoundingClientRect();
+  v.band = v.H - (soil.top - box.top); v.wide = v.W >= 1200 && v.H >= 600;
+  const region = v.H - v.band, introB = intro.bottom - box.top + 16;
+  v.S = v.wide ? region / 10 : Math.max(30, (region - introB + 32) / 9.4);
+  v.vw = v.W / v.S; v.GW = v.wide ? v.vw : Math.max(24, v.vw); v.yb = -v.band / v.S;
+  const key = [v.W, v.H, v.band, introB, intro.right, years.left, years.right].map(Math.round).join(); if (key === laid) return; laid = key;
+  // A year gets more ground when more grows in it, but always enough for its label. On phones the ground is wider than the screen, so the year buttons share the row evenly.
+  let x = v.wide ? (years.left - box.left) / v.S : .9; const total = v.wide ? years.width / v.S : v.GW - 1.8, least = Math.min(v.wide ? 104 / v.S : 2, total / YEARS.length);
+  const crowd = YEARS.map((y) => Math.pow(plants.filter((p) => yearOf(p.day) === y).length, .75)), spare = total - least * YEARS.length, all = crowd.reduce((a, b) => a + b, 0) || 1;
+  beds = YEARS.map((y, i) => { const w = least + spare * crowd[i] / all, b = { y, x, w, from: Math.max(0, dayOf(y + '-01-01')), to: Math.min(LAST, dayOf(y + '-12-31')) }; x += w; return b; });
+  $('years').style.gridTemplateColumns = beds.map((b) => (v.wide ? b.w : 1) + 'fr').join(' '); const widest = beds.reduce((a, b) => (b.w > a.w ? b : a)).y; yearButtons.forEach((el, i) => el.classList.toggle('widest', YEARS[i] === widest));
+  rail = yearButtons.map((el) => [el.offsetLeft, el.offsetWidth]); railEnd = $('years').offsetWidth;
+  seed = 4242; knots = [];
+  for (const b of beds) {
+    const mine = flowers.filter((p) => yearOf(p.day) === b.y);
+    knots.push([b.x, b.from]);
+    mine.forEach((p, i) => { p.x = b.x + b.w * (i + .55) / (mine.length + .25); knots.push([p.x, p.day]); });
+    knots.push([b.x + b.w, b.to]);
+  }
+  for (const p of buds) p.x = xOfDay(p.day) + (rnd() - .5) * 1.2;
+  const introR = v.wide ? (intro.right - box.left) / v.S : 0, ceil = 10 - introB / v.S;
+  const wild = (px) => 1.3 * Math.pow(.5 + .5 * Math.sin(px * 1.15 + 2) * Math.cos(px * .43), 2);   // an uneven top edge
+  const cap = (px, r) => (v.wide ? mix(ceil, 9.8 - wild(px), ease((px - introR) / 4.5)) : 9.4 - wild(px)) - r * .95;
+  for (const p of plants) {
+    const b = beds.find((q) => p.x <= q.x + q.w) ?? beds.at(-1), k = rnd();
+    p.x = clamp(p.x, b.x + .1, v.GW - .5);
+    const main = p.heads[0];
+    let tall = p.bud ? 1.5 + 6.6 * Math.pow(k, .8) : 1.9 + .92 * Math.log2(p.p.n + 1) + (k - .3) * 2.2;
+    p.heads.forEach((h, i) => {
+      const r = h.bud ? .9 * h.size : h.R;
+      const side = i % 2 ? 1 : -1;
+      h.hx = p.x + (i ? side * (.9 + .35 * i) : (rnd() - .5) * 1.1);
+      h.hy = i ? tall - 1.6 + 1.1 * ((i * .618) % 1) * 2.4 : tall;
+      h.lo = r * .72 + .5 + Math.pow(rnd(), 1.4) * (h.bud ? 2.2 : 1.2); h.home = h.hx; h.r = r; h.cap = cap;
+      h.hy = clamp(h.hy, h.lo, cap(h.hx, r));
+    });
+    p.z = clamp(mix(1.4, -6.5, clamp((main.hy - 1.4) / 7.5, 0, 1)) + (rnd() - .5) * 2 + (p.bud ? -1.1 : .7), -7.5, 1.5);
+    p.heads.forEach((h, i) => { h.z = p.z + (i ? (i % 2 ? .5 : -.4) : 0) + .55; });
+  }
+  // Push heads apart until each one can be seen and reached.
+  for (let pass = 0; pass < 90; pass++) for (let i = 0; i < heads.length; i++) {
+    const a = heads[i];
+    for (let j = i + 1; j < heads.length; j++) {
+      const b = heads[j], dx = b.hx - a.hx, need = (a.r + b.r) * .80; if (Math.abs(dx) > need) continue;
+      const dy = b.hy - a.hy, d = Math.hypot(dx, dy) || .01; if (d >= need) continue;
+      const push = (need - d) * .22, ux = dx / d || .5, uy = dy / d, wa = b.r / (a.r + b.r);
+      a.hx -= ux * push * wa; a.hy -= uy * push * wa; b.hx += ux * push * (1 - wa); b.hy += uy * push * (1 - wa);
+    }
+    a.hx = clamp(mix(a.hx, a.home, .012), Math.max(a.r * .95, a.home - 2.1), Math.min(v.GW - a.r * .95, a.home + 2.1));
+    a.hy = clamp(a.hy, a.lo, Math.max(a.lo, a.cap(a.hx, a.r)));
+  }
+  // Heads that still overlap get enough depth between them, so petals never cut through each other.
+  for (let pass = 0; pass < 12; pass++) for (let i = 0; i < heads.length; i++) for (let j = i + 1; j < heads.length; j++) {
+    const a = heads[i], b = heads[j], dx = Math.abs(a.hx - b.hx), reach = a.r + b.r; if (dx > reach || Math.hypot(dx, a.hy - b.hy) > reach) continue;
+    const dz = a.z - b.z, need = .55 * Math.max(a.r, b.r) + .25; if (Math.abs(dz) >= need) continue;
+    const push = (need - Math.abs(dz)) * .3 * (dz === 0 ? 1 : Math.sign(dz)); a.z = clamp(a.z + push, -8, 2.4); b.z = clamp(b.z - push, -8, 2.4);
+  }
+  for (const h of heads) {
+    const p = h.plant; h.bx = p.x; h.bz = p.z; h.lean = clamp((h.hx - p.x) * .35, -.6, .6);
+    const k = Math.sin(h.i * 12.9898) * 43758.5453, q = k - Math.floor(k), k2 = Math.sin(h.i * 78.233) * 12543.123, q2 = k2 - Math.floor(k2);
+    h.face = h.bud ? [h.lean * .9 + (q - .5) * .7, 1, .2 + q2 * .35] : [h.lean * .8 + (q - .5) * .7, .18 + q2 * .55, 1];
+    h.phase = q * 6.28; h.at = .42 + .3 * q2;
+  }
+  setSun(sunX === null ? knots.at(-1)[0] : xOfDay(day)); if (!v.wide) v.pan = v.panTo;
+}
+function xOfDay(d) { for (let i = knots.length - 1; i > 0; i--) if (d >= knots[i - 1][1]) { const [x0, d0] = knots[i - 1], [x1, d1] = knots[i]; return d1 > d0 ? mix(x0, x1, clamp((d - d0) / (d1 - d0), 0, 1)) : x1; } return knots[0][0]; }
+function dayOfX(x) { for (let i = 1; i < knots.length; i++) if (x <= knots[i][0]) { const [x0, d0] = knots[i - 1], [x1, d1] = knots[i]; return x1 > x0 ? mix(d0, d1, clamp((x - x0) / (x1 - x0), 0, 1)) : d1; } return LAST; }
+
+/* ---------- Time: the sun on the horizon ---------- */
+let sunX = null, day = LAST, shownYear = YEARS.at(-1);
+const railOf = (x) => { const i = Math.max(0, beds.findIndex((b) => x <= b.x + b.w + 1e-6)), b = beds[i] ?? beds.at(-1); return rail[i][0] + rail[i][1] * clamp((x - b.x) / b.w, 0, 1); };
+const worldOf = (px) => { let i = rail.findIndex(([x, w]) => px <= x + w); if (i < 0) i = beds.length - 1; const b = beds[i]; return b.x + b.w * clamp((px - rail[i][0]) / rail[i][1], 0, 1); };
+function setSun(x, follow = true) {
+  sunX = clamp(x, beds[0].x, beds.at(-1).x + beds.at(-1).w); day = Math.round(dayOfX(sunX));
+  const sun = $('sun'), left = railOf(sunX); sun.style.transform = `translateX(${left}px)`; sun.classList.toggle('right', left > railEnd - 72);
+  sun.setAttribute('aria-valuenow', day); sun.setAttribute('aria-valuetext', monthText(day)); $('sun-date').textContent = monthText(day);
+  const at = beds.findIndex((b) => day >= b.from && day <= b.to), exact = beds.find((b) => b.to === day)?.y; shownYear = YEARS[at] ?? YEARS.at(-1);
+  yearButtons.forEach((el, i) => { el.setAttribute('aria-pressed', String(YEARS[i] === exact)); el.classList.toggle('later', i > at); });
+  for (const p of plants) p.on = p.day <= day;
+  for (const h of heads) h.on = h.plant.on && h.day <= day;
+  petals.forEach((q) => { if (!q.spare && !q.back) q.want = q.day <= day ? 1 : 0; });
+  if (!view.wide && follow) view.panTo = clamp(sunX - view.vw * .72, 0, view.GW - view.vw);
+  updatePackets(); if (picked !== null) fillProof(); wake();
+}
+const player = { on: false, from: 0, start: 0, ms: 0 };
+function play(from, ms) { player.on = true; player.from = from; player.ms = ms; player.start = performance.now(); playIcon(); wake(); }
+function stop() { if (player.on) { player.on = false; playIcon(); $('sun').classList.remove('show'); } }
+function playIcon() { $('play-icon').setAttribute('d', player.on ? 'M3 2h4v12H3zM9 2h4v12H9z' : 'M4 2l10 6-10 6z'); $('play').setAttribute('aria-label', player.on ? 'Pause' : 'Play the years'); }
+
+/* ---------- Drawing ---------- */
+let gl = null, prog, depthProg, skyProg, U = {}, UD = {}, US = {}, vao = {}, buf = {}, headTex, shadowTex, noiseTex, shadowFbo, small = null, growData, growDirty = true;
+const SHADOW = [2048, 1024], table = new Float32Array(heads.length * 24);
+const lin = (hex) => [1, 3, 5].map((i) => Math.pow(parseInt(hex.slice(i, i + 2), 16) / 255, 2.2));
+const COLOR = { sky: lin('#1440e0'), soil: lin('#7d1046'), hill: lin('#c21d6a'), sunA: lin('#ffb27a'), sunB: lin('#ff4a1c') };
+const loose = [];    // petals in the air
+
+function program(vs, fs) {
+  const p = gl.createProgram();
+  for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const o = gl.createShader(t); gl.shaderSource(o, s.replaceAll('FAMILIES', looks.length)); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o) || 'shader'); gl.attachShader(p, o); }
+  gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'link'); return p;
+}
+const uniforms = (p) => new Proxy({}, { get: (o, k) => (k in o ? o[k] : (o[k] = gl.getUniformLocation(p, k))) });
+function patch(nu, nv, tip) {   // a grid of nu by nv cells; tip = more points near the end
+  const v = [], ix = [];
+  for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const t = j / nv; v.push(i / nu * 2 - 1, tip ? 1 - Math.pow(1 - t, 1.7) : t); }
+  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i; ix.push(a, a + 1, a + nu + 2, a, a + nu + 2, a + nu + 1); }
+  return [new Float32Array(v), new Uint16Array(ix)];
+}
+function mesh(name, kind, grid, data, dynamic, same) {   // same = share the petals of another mesh
+  const m = { kind, n: data.length / 12, count: grid[1].length, vao: gl.createVertexArray(), ib: same?.ib ?? gl.createBuffer() };
+  gl.bindVertexArray(m.vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, grid[0], gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, grid[1], gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, m.ib); if (!same) gl.bufferData(gl.ARRAY_BUFFER, data, dynamic ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW);
+  for (let i = 0; i < 3; i++) { gl.enableVertexAttribArray(1 + i); gl.vertexAttribDivisor(1 + i, 1); gl.vertexAttribPointer(1 + i, 4, gl.FLOAT, false, 48, i * 16); }
+  if (name.startsWith('petal')) { m.gb = same?.gb ?? gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, m.gb); if (!same) gl.bufferData(gl.ARRAY_BUFFER, growData, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(4); gl.vertexAttribDivisor(4, 1); gl.vertexAttribPointer(4, 1, gl.FLOAT, false, 0, 0); }
+  vao[name] = m; gl.bindVertexArray(null);
+}
+function noisePicture() {   // 64 random values each way, smoothly blended, four points for each
+  const r = Array.from({ length: 4096 }, () => Math.random()), o = new Uint8Array(65536);
+  for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) { const i = x >> 2, j = y >> 2, f = ease((x & 3) / 4), g = ease((y & 3) / 4), at = (a, b) => r[(b & 63) * 64 + (a & 63)]; o[y * 256 + x] = 255 * mix(mix(at(i, j), at(i + 1, j), f), mix(at(i, j + 1), at(i + 1, j + 1), f), g); }
+  return o;
+}
+function startGL() {
+  gl = canvas.getContext('webgl2', { antialias: true, alpha: true, powerPreference: 'high-performance' }); if (!gl) return false;
+  prog = program(GLSL_VERTEX, GLSL_FRAGMENT); depthProg = program(GLSL_VERTEX, GLSL_DEPTH); skyProg = program(GLSL_SKY_V, GLSL_SKY_F);
+  U = uniforms(prog); UD = uniforms(depthProg); US = uniforms(skyProg);
+  growData = new Float32Array(petals.length);
+  const flat = (k) => new Float32Array(inst[k].flat());
+  mesh('petal', 0, patch(8, 12, true), flat('petal')); mesh('sepal', 0, patch(4, 7), flat('sepal')); mesh('scale', 1, patch(4, 5, true), flat('scale'));
+  mesh('dome', 2, patch(20, 6), flat('dome')); mesh('stamen', 3, patch(6, 11), flat('stamen')); mesh('leaf', 4, patch(6, 12), flat('leaf')); mesh('stem', 5, patch(7, 20), flat('stem'));
+  mesh('ground', 6, patch(90, 14), new Float32Array([0, ...Array(11).fill(0), 1, ...Array(11).fill(0)])); mesh('loose', 7, patch(6, 9, true), new Float32Array(12 * 200), true); vao.loose.n = 0;
+  for (const [k, kind, grid] of [['petal', 0, patch(4, 6, true)], ['sepal', 0, patch(2, 3)], ['scale', 1, patch(2, 3, true)], ['dome', 2, patch(10, 3)], ['leaf', 4, patch(2, 5)], ['stem', 5, patch(4, 8)], ['ground', 6, patch(40, 6)]]) mesh(k + 'Lite', kind, grid, k === 'ground' ? new Float32Array(24) : flat(k), false, vao[k]);
+  headTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, headTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 6, heads.length, 0, gl.RGBA, gl.FLOAT, null);
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  noiseTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, noiseTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 256, 256, 0, gl.RED, gl.UNSIGNED_BYTE, noisePicture()); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  shadowTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, shadowTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, ...SHADOW, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  shadowFbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shadowTex, 0); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  const shape = looks.flatMap((f) => f.shape), edge = looks.flatMap((f) => f.edge);
+  for (const [p, u] of [[prog, U], [depthProg, UD]]) { gl.useProgram(p); gl.uniform4fv(u.uShape, shape); gl.uniform4fv(u.uEdge, edge); gl.uniform1i(u.uHeads, 0); gl.uniform1i(u.uDepthOnly, p === depthProg ? 1 : 0); }
+  gl.useProgram(prog); 'ABCDEFGH'.split('').forEach((k, i) => gl.uniform3fv(U['u' + k], looks.flatMap((f) => lin(f.c[i]))));
+  gl.uniform1iv(U.uCut, looks.map((f) => f.cut)); gl.uniform1i(U.uShadow, 1); gl.uniform1i(U.uNoise, 2); gl.uniform2f(U.uTexel, 1 / SHADOW[0], 1 / SHADOW[1]); gl.uniform3fv(U.uSky, COLOR.sky); gl.uniform3fv(U.uSoil, COLOR.soil); gl.uniform3f(U.uSunCol, 1.42, 1.24, 1.06);
+  gl.useProgram(skyProg); gl.uniform1i(US.uNoise, 2); gl.uniform3fv(US.uSky, COLOR.sky); gl.uniform3fv(US.uSoil, COLOR.soil); gl.uniform3fv(US.uHill, COLOR.hill); gl.uniform3fv(US.uSunA, COLOR.sunA); gl.uniform3fv(US.uSunB, COLOR.sunB);
+  gl.enable(gl.DEPTH_TEST); gl.vertexAttrib1f(4, 1);
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); gl = null; $('nogl').hidden = false; });
+  return true;
+}
+const norm = (v) => { const l = Math.hypot(...v) || 1; return v.map((x) => x / l); };
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+function mul(a, b) { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; } return o; }
+function windowCamera(l, r, b, t, eye) {   // looks straight ahead through a fixed window at z = 0
+  const n = eye[2] * .3, f = eye[2] + 60, k = n / eye[2], L = (l - eye[0]) * k, R = (r - eye[0]) * k, B = (b - eye[1]) * k, T = (t - eye[1]) * k;
+  return mul([2 * n / (R - L), 0, 0, 0, 0, 2 * n / (T - B), 0, 0, (R + L) / (R - L), (T + B) / (T - B), -(f + n) / (f - n), -1, 0, 0, -2 * f * n / (f - n), 0], [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -eye[0], -eye[1], -eye[2], 1]);
+}
+function sunCamera(dir, c, rx, ry, rz) {
+  const x = norm(cross([0, 1, 0], dir)), y = cross(dir, x);
+  return new Float32Array([x[0] / rx, y[0] / ry, -dir[0] / rz, 0, x[1] / rx, y[1] / ry, -dir[1] / rz, 0, x[2] / rx, y[2] / ry, -dir[2] / rz, 0, -dot(x, c) / rx, -dot(y, c) / ry, dot(dir, c) / rz, 1]);
+}
+function drawMesh(name, u, from = 0, count = vao[name].n) {
+  const m = vao[name]; if (!count) return; gl.bindVertexArray(m.vao); gl.uniform1i(u.uKind, m.kind);
+  if (from) { gl.bindBuffer(gl.ARRAY_BUFFER, m.ib); for (let i = 0; i < 3; i++) gl.vertexAttribPointer(1 + i, 4, gl.FLOAT, false, 48, from * 48 + i * 16); }
+  gl.drawElementsInstanced(gl.TRIANGLES, m.count, gl.UNSIGNED_SHORT, 0, count);
+  if (from) for (let i = 0; i < 3; i++) gl.vertexAttribPointer(1 + i, 4, gl.FLOAT, false, 48, i * 16);
+}
+let clock = 0, frameNo = 0, lightDir = norm([.5, .7, .6]), lightVP = null;
+const PARTS = ['petal', 'sepal', 'scale', 'dome', 'leaf', 'stem'];
+
+function upload() {
+  gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, noiseTex);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, shadowTex); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, headTex);
+  gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 6, heads.length, gl.RGBA, gl.FLOAT, table);
+}
+function drawScene(sharp) {   // sharp = one still picture at full quality
+  const v = view, w = canvas.width, h = canvas.height, l = v.pan, r = l + v.vw, t = v.yb + v.H / v.S;
+  upload();
+  if (growDirty) { petals.forEach((q, i) => { growData[i] = q.g; }); gl.bindBuffer(gl.ARRAY_BUFFER, vao.petal.gb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, growData); growDirty = false; }
+  const f = (sunX - l) / v.vw; lightDir = norm([mix(-.72, .55, f), .74, .62]);
+  const lite = quality.level > 1 && !sharp, k = lite ? 'Lite' : '';
+  if (!lightVP || calm() || sharp || frameNo % [2, 3, 6, 12][quality.level] === 0) {
+    lightVP = sunCamera(lightDir, [(l + r) / 2, 4.4, -2], v.vw / 2 + 2.5, 8.2, 26);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFbo); gl.viewport(0, 0, ...SHADOW); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(depthProg);
+    gl.uniformMatrix4fv(UD.uVP, false, lightVP); gl.uniform1f(UD.uTime, clock); gl.uniform1f(UD.uStill, calm() ? 0 : wind.air);
+    PARTS.forEach((part) => (lite && part === 'sepal') || drawMesh(part + k, UD)); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+  gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.useProgram(prog);
+  const eye = [(l + r) / 2 + v.eyeX, v.eyeY, v.dist];
+  gl.uniformMatrix4fv(U.uVP, false, windowCamera(l, r, v.yb, t, eye)); gl.uniformMatrix4fv(U.uLight, false, lightVP); gl.uniform3fv(U.uEye, eye); gl.uniform3fv(U.uSun, lightDir);
+  gl.uniform1f(U.uTime, clock); gl.uniform1f(U.uStill, calm() ? 0 : wind.air); gl.uniform1f(U.uHaze, 1); gl.uniform4f(U.uBox, l - 6, r + 6, 2.2, -34); gl.uniform1f(U.uFloor, v.yb - 1);
+  gl.uniform1i(U.uLite, lite ? 1 : 0); PARTS.forEach((part) => drawMesh(part + k, U)); if (quality.level < 3 || sharp) drawMesh('stamen', U);
+  if (loose.length) {
+    const d = new Float32Array(loose.length * 12); loose.forEach((q, i) => d.set([...q.p, q.s, ...q.q, q.fam, q.len, q.wid, q.seed], i * 12));
+    gl.bindBuffer(gl.ARRAY_BUFFER, vao.loose.ib); gl.bufferSubData(gl.ARRAY_BUFFER, 0, d); vao.loose.n = loose.length; drawMesh('loose', U);
+  }
+  drawMesh('ground' + k, U);
+  gl.useProgram(skyProg); gl.depthFunc(gl.LEQUAL); gl.uniform4f(US.uView, l, v.yb, r, t); const s = sunInSky(); gl.uniform3f(US.uDisc, s.x, s.y, s.r);
+  gl.bindVertexArray(vao.stem.vao); gl.drawElements(gl.TRIANGLES, vao.stem.count, gl.UNSIGNED_SHORT, 0); gl.depthFunc(gl.LESS); gl.bindVertexArray(null);
+}
+const sunInSky = () => { const f = (sunX - beds[0].x) / (beds.at(-1).x + beds.at(-1).w - beds[0].x); return { x: mix(view.pan, view.pan + view.vw, clamp((sunX - view.pan) / view.vw, .04, .93)), y: mix(2.2, view.wide ? 7.7 : 7.2, Math.pow(f, .8)), r: view.wide ? 1.75 : 1.4 }; };
+
+// Draws one flower alone into its own small target and copies it to a canvas (packets, plates and the list use this).
+function portrait(h, target, withStem) {
+  if (!gl) return; const W = target.width, H = target.height, row = h.i * 24, keep = table.slice(row, row + 24);
+  if (!small || small.W !== W || small.H !== H) {
+    if (small) { gl.deleteFramebuffer(small.a); gl.deleteFramebuffer(small.b); small.r.forEach((q) => gl.deleteRenderbuffer(q)); }
+    const rb = (n, f) => { const q = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, q); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, f, W, H); return q; }, r = [rb(4, gl.RGBA8), rb(4, gl.DEPTH_COMPONENT24), rb(0, gl.RGBA8)], a = gl.createFramebuffer(), b = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, a); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, r[0]); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, r[1]);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, b); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, r[2]); small = { W, H, a, b, r };
+  }
+  const bud = h.bud, R = bud ? 1.12 * h.size : h.R * (looks[h.fam].curl > 2 ? .92 : 1.02), half = R * (withStem ? 1.42 : 1.08), asp = W / H;
+  const face = bud ? norm([-.16, 1, .30]) : norm([-.16, .30, 1]), q = quat(face), top = [0, bud ? -.42 * h.size : 0, 0];
+  table.set([...top, bud ? h.size : 1, ...q, 1, 0, 0, 0, .5 * R, -3.1 * R, -.8, h.r0, .42 * R, -2.1 * R, -.7, h.r1, -face[0] * .8, -face[1] * .8 - .7, -face[2] * .9, 1], row); upload();
+  const part = (u) => { for (const k of ['petal', 'sepal', 'scale', 'dome', 'stamen', 'leaf', 'stem']) { const p = h.part[k]; if (!p) continue; if (k === 'petal') { gl.bindVertexArray(vao.petal.vao); gl.disableVertexAttribArray(4); drawMesh(k, u, ...p); gl.enableVertexAttribArray(4); } else drawMesh(k, u, ...p); } };
+  const dir = norm([-.5, .72, .72]), lvp = sunCamera(dir, [0, 0, 0], half * 2.2, half * 2.2, 12); lightVP = null;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFbo); gl.viewport(0, 0, ...SHADOW); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(depthProg); gl.uniformMatrix4fv(UD.uVP, false, lvp); gl.uniform1f(UD.uStill, 0); part(UD);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, small.a); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.useProgram(prog); gl.uniform1i(U.uLite, 0);
+  const eye = [0, 0, R * 11], cy = withStem ? (bud ? -.28 : -.36) * R : 0; gl.uniformMatrix4fv(U.uVP, false, windowCamera(-half * asp, half * asp, cy - half, cy + half, eye)); gl.uniformMatrix4fv(U.uLight, false, lvp); gl.uniform3fv(U.uEye, eye); gl.uniform3fv(U.uSun, dir); gl.uniform1f(U.uHaze, 0); gl.uniform1f(U.uStill, 0); part(U);
+  gl.bindFramebuffer(gl.READ_FRAMEBUFFER, small.a); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, small.b); gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+  const px = new Uint8Array(W * H * 4), out = new ImageData(W, H); gl.bindFramebuffer(gl.FRAMEBUFFER, small.b); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4, o = ((H - 1 - y) * W + x) * 4, a = px[i + 3], f = a ? 255 / a : 0; out.data[o] = px[i] * f; out.data[o + 1] = px[i + 1] * f; out.data[o + 2] = px[i + 2] * f; out.data[o + 3] = a; }
+  target.getContext('2d').putImageData(out, 0, 0); table.set(keep, row); gl.bindVertexArray(null);
+}
+const quat = (d) => { const q = [-d[1], d[0], 0, 1 + d[2]], l = Math.hypot(...q) || 1; return q.map((x) => x / l); };   // turns the z axis to d
+
+/* ---------- Wind, growth and falling petals ---------- */
+const wind = { gust: null, next: 6, air: 1 };   // air: 1 while somebody plays, 0 when the garden rests
+const bez = (a, b, c, d, t) => { const i = 1 - t, w = [i * i * i, 3 * i * i * t, 3 * i * t * t, t * t * t]; return [0, 1, 2].map((k) => a[k] * w[0] + b[k] * w[1] + c[k] * w[2] + d[k] * w[3]); };
+let picked = null, focus = null, demo = null, reader = null;   // chosen family, plant with an open plate, running demo, flower chosen by keyboard
+const matches = (h) => (picked === null ? true : h.fam === picked);
+
+function step(dt) {      // spring physics, in small fixed steps
+  clock += dt;
+  wind.air += ((resting() ? 0 : 1) - wind.air) * Math.min(1, dt * 1.5);
+  if (wind.gust === null && !resting() && (wind.next -= dt) < 0) { wind.gust = view.pan - 4; wind.next = 7 + Math.random() * 5; }
+  if (wind.gust !== null && (wind.gust += dt * 11) > view.pan + view.vw + 4) wind.gust = null;
+  for (const h of heads) {
+    const air = wind.air * (.55 * Math.sin(clock * 1.1 + h.hx * .45 + h.phase * .3) + .28 * Math.sin(clock * 2.7 + h.phase));
+    const g = wind.gust === null ? 0 : 5.5 * Math.exp(-Math.pow((h.hx - wind.gust) / 1.6, 2)), k = 15 / h.mass, c = 2.1;
+    h.vx += ((air + g) / h.mass - k * h.sx - c * h.vx) * dt; h.sx += h.vx * dt;
+    h.vz += ((wind.air * .35 * Math.sin(clock * .9 + h.phase * 2) - g * .25) / h.mass - k * h.sz - c * h.vz) * dt; h.sz += h.vz * dt;
+    const want = h.on || (h.plant.on && h.plant.heads[0] === h) ? 1 : 0; h.gv += (46 * (want - h.g) - 8.2 * h.gv) * dt; h.g += h.gv * dt;
+  }
+  for (let i = loose.length - 1; i >= 0; i--) {
+    const q = loose[i]; q.life += dt;
+    if (q.goal) { const u = ease(q.life / q.time), e = q.goal; q.s = mix(1.7, 1, u); q.p = [mix(q.from[0], e.tx, u) + Math.sin(q.life * 4) * (1 - u) * 1.1, mix(q.from[1], e.ty, u), mix(q.from[2], e.tz + .5, u)]; if (q.life > q.time) { loose.splice(i, 1); q.done(); } }
+    else if (q.held) { const [x, y] = toWorld(ptr.x, ptr.y, 2); q.v = [(x - q.p[0]) * 14, (y - q.p[1]) * 14, (2 - q.p[2]) * 8]; q.p = q.p.map((a, j) => a + q.v[j] * dt); }
+    else {
+      const floor = groundAt(q.p[0], q.p[2]) + .04, fall = q.p[1] > floor;
+      if (fall) { const drag = 1.5; q.v[0] += (1.6 * Math.sin(clock * 2.6 + q.seed * 30) - q.v[0] * drag) * dt; q.v[1] += (-3.1 - q.v[1] * drag * 1.15) * dt; q.v[2] += (-q.v[2] * drag) * dt; q.p = q.p.map((a, j) => a + q.v[j] * dt); }
+      else { q.p[1] = floor; q.spin = [0, 0, 0]; q.rest = (q.rest ?? 0) + dt; if (q.rest > 3) q.s -= dt * 1.4; }
+      if (q.s <= .02 || q.life > 14) { loose.splice(i, 1); continue; }
+    }
+    const [a, b, c, w] = q.q, [x, y, z] = q.spin, e = .5 * dt, n = [a + e * (w * x + y * c - z * b), b + e * (w * y + z * a - x * c), c + e * (w * z + x * b - y * a), w - e * (x * a + y * b + z * c)], l = Math.hypot(...n); q.q = n.map((t) => t / l);
+  }
+}
+function settle(dt) {    // slow changes and the table for the graphics card
+  const k = calm() ? 1 : 1 - Math.exp(-dt * 5.5); moving = !calm() && (wind.air > .02 || wind.gust !== null || loose.length > 0);
+  petals.forEach((q) => { if (q.back && (q.back -= dt) <= 0) { q.back = 0; q.want = q.day <= day ? 1 : 0; } if (Math.abs(q.want - q.g) > .001) { q.g += (q.want - q.g) * (q.want > q.g ? k * .6 : k) ; if (calm() || Math.abs(q.want - q.g) < .002) q.g = q.want; growDirty = moving = true; } else if (q.back && !calm()) moving = true; });
+  for (const h of heads) {
+    const mine = matches(h), star = demo?.plant ?? focus, alone = star && h.plant !== star;
+    if (calm()) { h.g = h.on || (h.plant.on && h.plant.heads[0] === h) ? 1 : 0; h.sx = h.sz = 0; }
+    const was = h.open + h.dim + h.sel + h.duck + h.hi;
+    h.open += ((mine ? 1 : .0) - h.open) * k; h.dim += ((alone ? (demo ? .85 : .55) : mine ? 0 : 1) - h.dim) * k;
+    h.sel += ((star ? h.plant === star : picked !== null && mine) - h.sel) * k; h.duck += ((picked !== null && mine ? h.duckTo : 0) - h.duck) * k;
+    h.hi += (((picked !== null && mine) || focus === h.plant || demo?.plant === h.plant || hover === h ? 1 : 0) * (hover === h || demo?.plant === h.plant ? .8 : .5) - h.hi) * k;
+    if (!calm() && (Math.abs(h.open + h.dim + h.sel + h.duck + h.hi - was) > .0006 || Math.abs(h.vx) + Math.abs(h.vz) + Math.abs(h.gv) > .012 || Math.abs(h.sx) + Math.abs(h.sz) > .012)) moving = true;
+  }
+  if (!view.wide) view.pan += (view.panTo - view.pan) * (calm() ? 1 : 1 - Math.exp(-dt * 7));
+  view.eyeX += (ptr.eye * 2.2 - view.eyeX) * (1 - Math.exp(-dt * 3)); if (!calm() && Math.abs(ptr.eye * 2.2 - view.eyeX) + Math.abs(view.panTo - view.pan) * (view.wide ? 0 : 1) > .01) moving = true;
+  const v = view, l = v.pan, eyeX = l + v.vw / 2 + v.eyeX, up = picked !== null;
+  for (const h of heads) {
+    const g = Math.max(h.g, 0), par = h.parent; let base, grow = g;
+    if (par) base = bez(par.b0, par.b1, par.b2, [par.tx, par.ty, par.tz], h.at); else base = [h.bx, groundAt(h.bx, h.bz) - .05, h.bz];
+    const hh = Math.max(.05, ((h.hy - h.duck) * (1 - .10 * h.dim * (up ? 1 : 0)) - base[1]) * clamp(grow, 0, 1.15)), bend = (h.sx * h.sx + h.sz * h.sz) / (2 * Math.max(hh, .6));
+    h.tx = base[0] + (h.hx - h.bx - (par ? base[0] - par.bx : 0)) * grow + h.sx; h.ty = base[1] + hh - Math.min(bend, hh * .5); h.tz = mix(h.z, Math.max(h.z, 1.6 + h.z * .12), h.sel) + h.sz;
+    if (h.sel > .01) { const near = (v.dist - h.tz) / (v.dist - h.z - h.sz), mid = l + v.vw / 2; h.tx = mid + (h.tx - mid) * near; h.ty = v.eyeY + (h.ty - v.eyeY) * near; }   // same place on the screen
+    const f = norm([h.face[0] + h.sx * .42 + (h.bud ? 0 : v.eyeX * .03), h.face[1] - Math.abs(h.sx) * .10, h.face[2] + h.sz * .3]), q = quat(f);
+    const head = h.on ? ease((g - .3) / .7) * (1 + Math.max(0, g - 1) * 1.4) : 0, s = head * (h.bud ? h.size : 1) * (1 + .07 * h.hi * (h.bud ? .6 : 1));
+    h.scale = s; h.b0 = base;
+    h.b1 = [base[0] + (h.tx - base[0]) * .12, base[1] + hh * .42, mix(base[2], h.tz, .2)]; h.b2 = [h.tx - f[0] * hh * .16 - (h.tx - base[0]) * .06, h.ty - f[1] * hh * .10 - hh * .22, h.tz - f[2] * Math.min(hh * .14, .8)];
+    const o = h.i * 24;
+    table.set([h.tx, h.ty, h.tz, s, q[0], q[1], q[2], q[3], h.open, h.dim, h.hi, h.phase, base[0], base[1], base[2], h.r0, h.b1[0], h.b1[1], h.b1[2], h.r1, h.b2[0], h.b2[1], h.b2[2], clamp(g, 0, 1)], o);
+    const c = h.bud ? .36 * s : 0, z = h.tz + f[2] * c, k2 = v.dist / (v.dist - z); h.px = (eyeX + (h.tx + f[0] * c - eyeX) * k2 - l) * v.S; h.py = v.H - (v.eyeY + (h.ty + f[1] * c - v.eyeY) * k2 - v.yb) * v.S; h.pr = (h.bud ? .78 : h.R * .82) * s * k2 * v.S;
+  }
+}
+function toWorld(px, py, z) { const v = view, k = v.dist / (v.dist - z), ex = v.pan + v.vw / 2 + v.eyeX; return [ex + (v.pan + px / v.S - ex) / k, v.eyeY + (v.yb + (v.H - py) / v.S - v.eyeY) / k]; }
+
+function pluck(h, hold) {
+  if (h.bud || !h.on) return null;
+  const mine = h.petals.map((i) => [i, petals[i]]).filter(([, q]) => q.want && q.g > .5); if (!mine.length) return null;
+  const [i, q] = mine[Math.floor(Math.random() * mine.length)], a = inst.petal[i], F = looks[h.fam];
+  q.g = 0; q.want = 0; q.back = 2.6 + Math.random() * 1.6; growDirty = true;
+  if (calm()) { setTimeout(() => { q.back = 0; q.want = q.day <= day ? 1 : 0; wake(); }, 1500); wake(); return null; }
+  const t = Math.random() * 6.28, piece = { p: [h.tx + Math.cos(t) * h.R * .5, h.ty + Math.sin(t) * h.R * .5, h.tz + .4], v: [ptr.vx * .010, -ptr.vy * .010 + .8, .8], q: quat(norm([Math.random() - .5, .4, 1])), spin: [2 - Math.random() * 4, 2 - Math.random() * 4, 3 - Math.random() * 6], s: 1, fam: h.fam, len: a[3], wid: a[4], seed: a[6], life: 0, held: hold };
+  if (loose.length < 190) loose.push(piece); h.vx += (Math.random() - .5) * 2; h.vz -= 1.5; return piece;
+}
+
+/* ---------- The loop ----------
+   It runs only while something moves and the garden is on screen. Slow frames lower the quality within half a second;
+   when everything rests, one sharp picture is drawn and the loop stops. */
+const quality = { level: matchMedia('(pointer: coarse)').matches ? 1 : 0, steps: [1, .75, .55, .36], sum: 0, n: 0, skip: 3, good: false };
+let visible = true, raf = 0, last = 0, lastAct = 0, moving = true, sharpTimer = 0;
+const resting = () => quality.level === 3 || performance.now() - lastAct > 20000;   // no more wind of its own
+function resizeCanvas(full) {
+  const most = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(2.6e6 / (view.W * view.H))), d = (full ? Math.min(most, quality.level === 3 ? 1 : 2) : most * quality.steps[quality.level]), w = Math.round(view.W * d), h = Math.round(view.H * d);
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+}
+function wake() {
+  lastAct = performance.now(); if (raf || !visible || document.hidden) return;
+  clearTimeout(sharpTimer); if (quality.good && quality.level) { quality.level--; quality.good = false; } last = 0; raf = requestAnimationFrame(frame);
+}
+function watchSpeed(ms) {
+  if (quality.skip > 0) { quality.skip--; return; } quality.sum += ms; quality.n++; if (quality.n < 3 || (quality.sum < 400 && quality.n < 30)) return;
+  const mean = quality.sum / quality.n; quality.sum = quality.n = 0; quality.good = mean < 15;
+  if (mean > 30 && quality.level < 3) { quality.level = Math.min(3, quality.level + (mean > 80 ? 2 : 1)); quality.skip = 1; }
+}
+// Is the graphics card still busy with the last picture? Then wait: pictures must never pile up, or the page would freeze.
+let fence = null;
+function busy() { if (!fence || !gl) return false; if (gl.getSyncParameter(fence, gl.SYNC_STATUS) !== gl.SIGNALED) return true; gl.deleteSync(fence); fence = null; return false; }
+function paint(full) { resizeCanvas(full); drawScene(full); fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); }
+function frame(now) {
+  raf = 0; if (!visible || document.hidden) return; if (busy()) { raf = requestAnimationFrame(frame); return; }
+  const dt = last ? Math.min((now - last) / 1000, .4) : .016; if (last && !calm()) watchSpeed(now - last); last = now; frameNo++;
+  if (player.on) { const u = clamp((performance.now() - player.start) / player.ms, 0, 1); $('sun').classList.toggle('show', u < 1); setSun(mix(player.from, beds.at(-1).x + beds.at(-1).w, u)); if (u >= 1) stop(); }   // real time: slow frames never make it longer
+  if (!calm()) { const n = Math.min(10, Math.ceil(dt * 50)); for (let i = 0; i < n; i++) step(dt / n); }
+  settle(dt); follow(); if (gl) paint(calm());
+  if (gl && (moving || player.on)) raf = requestAnimationFrame(frame);
+  else if (gl && quality.level) sharpTimer = setTimeout(() => { if (!raf && visible) paint(true); }, 250);
+}
+new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) wake(); }).observe(garden);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
+still.addEventListener('change', wake);
+
+/* ---------- Pointer: wind, pulling petals, opening ---------- */
+const ptr = { x: -999, y: -999, vx: 0, vy: 0, t: 0, eye: 0, down: null };
+let hover = null;
+function hit(x, y, slack = 0) {
+  let best = null, score = 1;
+  for (const h of heads) { if (h.scale < .3) continue; const r = Math.max(h.pr, 22) + slack, d = Math.hypot(h.px - x, h.py - y) / r; if (d < 1 && matches(h)) { const s = d - h.tz * .07 - .6; if (!best || s < score) { best = h; score = s; } } }
+  if (!best && picked !== null) for (const h of heads) { if (h.scale < .3) continue; const d = Math.hypot(h.px - x, h.py - y) / h.pr; if (d < .8) return h; }
+  return best;
+}
+const onSun = (x, y) => { const s = sunInSky(); return Math.hypot((s.x - view.pan) * view.S - x, view.H - (s.y - view.yb) * view.S - y) < s.r * view.S; };
+function blow(x, y, mx, my, sp) {     // the pointer pushes every stem that it passes: further and faster = more wind
+  const reach = view.wide ? 120 : 84, force = .013 * clamp(sp / 900, .3, 2);
+  for (const h of heads) {
+    const bx = (h.b0?.[0] - view.pan) * view.S, by = view.H - view.band, t = clamp(((x - h.px) * (bx - h.px) + (y - h.py) * (by - h.py)) / ((bx - h.px) ** 2 + (by - h.py) ** 2 || 1), 0, .7);
+    const d = Math.hypot(h.px + (bx - h.px) * t - x, h.py + (by - h.py) * t - y); if (d > reach * 2) continue;
+    const f = Math.exp(-(d * d) / (reach * reach)) * (1 - t * .7) / h.mass; h.vx += clamp(mx, -400, 400) * force * f; h.vz -= Math.min(Math.hypot(mx, my), 400) * force * .35 * f;
+    if (sp > 2600 && d < h.pr * .8 && !h.bud && Math.random() < .07) pluck(h);
+  }
+}
+const at = (e) => { const b = canvas.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+canvas.addEventListener('pointerdown', (e) => {
+  if (e.button) return; const [x, y] = at(e), h = hit(x, y, e.pointerType === 'mouse' ? 0 : 6);
+  ptr.x = x; ptr.y = y; ptr.t = e.timeStamp; ptr.vx = ptr.vy = 0; stopReader();
+  ptr.down = { x, y, h, sun: !h && onSun(x, y), pan: view.panTo, moved: 0, held: null, touch: e.pointerType !== 'mouse' };
+  if (ptr.down.sun) { stop(); $('sun').classList.add('show'); }
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove', (e) => {
+  const [x, y] = at(e), dt = Math.max(e.timeStamp - ptr.t, 4) / 1000, d = ptr.down;
+  if (ptr.x > -900) { ptr.vx = (x - ptr.x) / dt; ptr.vy = (y - ptr.y) / dt; if (!calm() && !d?.sun) blow(x, y, x - ptr.x, y - ptr.y, Math.hypot(ptr.vx, ptr.vy)); }
+  ptr.x = x; ptr.y = y; ptr.t = e.timeStamp; ptr.eye = calm() || !view.wide ? 0 : x / view.W - .5;
+  if (d) {
+    d.moved = Math.max(d.moved, Math.hypot(x - d.x, y - d.y));
+    if (d.sun) setSun(toWorld(x, y, 0)[0], false);
+    else if (d.moved > 8) {
+      if (d.h && !d.held && !d.pulled) { d.pulled = true; d.held = pluck(d.h, !d.touch); canvas.classList.add('pulling'); setHover(null); }
+      if (!view.wide) { view.panTo = clamp(d.pan - (x - d.x) / view.S, 0, view.GW - view.vw); wake(); }
+    }
+  } else { const h = hit(x, y); setHover(h); canvas.classList.toggle('on-flower', !!h); canvas.classList.toggle('on-sun', !h && onSun(x, y)); }
+  if (!calm()) wake();
+});
+function release(e) {
+  const d = ptr.down; ptr.down = null; if (!d) return; canvas.classList.remove('pulling'); if (d.held) d.held.held = false;
+  if (d.sun) $('sun').classList.remove('show');
+  if (e.type === 'pointerup' && d.moved <= 8 && !d.sun) { if (d.h) openPlate(d.h.plant, canvas); else if (!$('plate').hidden) closePlate(); }
+  if (d.touch) { ptr.x = ptr.y = -999; setHover(null); }
+}
+canvas.addEventListener('pointerup', release); canvas.addEventListener('pointercancel', release);
+canvas.addEventListener('pointerleave', () => { if (!ptr.down) { ptr.x = ptr.y = -999; setHover(null); } });
+
+const tag = $('tag'), ring = $('ring'); let tagBox = null;
+function setHover(h) { if (hover === h) return; hover = h; showTag(); wake(); }
+function showTag() {
+  const h = demo ? demo.head : hover ?? reader; tag.hidden = !h || (focus && h.plant === focus && !demo); ring.hidden = !reader; if (!h) return;
+  tagBox = null; const p = h.plant; tag.replaceChildren(Object.assign(document.createElement('b'), { textContent: demo ? 'Demo: one new commit' : p.bud ? 'Private work' : nameOf(p.p) }), demo ? demo.text : p.bud ? `${plural(p.n, 'contribution')} in ${p.year}` : `${plural(p.p.n, 'commit')}, ${p.p.lang === 'Other' ? 'no main language' : p.p.lang}`);
+}
+function follow() {      // keeps the label and the ring on their flower
+  const h = demo ? demo.head : hover ?? reader; if (h && !tag.hidden) { tagBox ??= [tag.offsetWidth, tag.offsetHeight]; const [w, th] = tagBox, y = h.py - h.pr - 12 - th; tag.style.transform = `translate(${clamp(h.px - w / 2, 16, view.W - w - 16)}px, ${y < 16 ? Math.min(h.py + h.pr + 12, view.H - view.band - th - 32) : y}px)`; }
+  if (reader && !ring.hidden) { const r = Math.max(reader.pr + 6, 24); ring.style.width = ring.style.height = r * 2 + 'px'; ring.style.transform = `translate(${reader.px - r}px, ${reader.py - r}px)`; }
+  if (focus) drawThread();
+}
+/* keyboard: arrows walk through the garden */
+function stopReader() { if (reader) { reader = null; showTag(); } }
+canvas.addEventListener('keydown', (e) => {
+  const list = plants.filter((p) => p.on && matches(p.heads[0])).sort((a, b) => a.x - b.x); if (!list.length) return;
+  const i = reader ? list.indexOf(reader.plant) : -1, go = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+  if (go || e.key === 'Home' || e.key === 'End') {
+    e.preventDefault(); const p = e.key === 'Home' ? list[0] : e.key === 'End' ? list.at(-1) : list[(i + go + list.length) % list.length];
+    reader = p.heads.filter((h) => h.on)[0] ?? p.heads[0]; if (!view.wide) view.panTo = clamp(reader.hx - view.vw / 2, 0, view.GW - view.vw); reader.vx += 1.5; showTag(); wake();
+  } else if ((e.key === 'Enter' || e.key === ' ') && reader) { e.preventDefault(); openPlate(reader.plant, canvas); }
+});
+canvas.addEventListener('blur', stopReader);
+
+/* ---------- The botanical plate ---------- */
+let opener = null;
+const row = (k, v) => { const a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = k; b.textContent = v; return [a, b]; };
+function openPlate(plant, from) {
+  const plate = $('plate'), p = plant.p, best = plant.heads.filter((h) => h.on).sort((a, b) => b.n - a.n)[0] ?? plant.heads[0]; opener = from; focus = plant;
+  plate.style.setProperty('--tint', looks[plant.fam].tint);
+  if (plant.bud) {
+    $('plate-name').textContent = 'Private work'; $('plate-what').textContent = `This bud holds ${plural(plant.n, 'private contribution')} from ${plant.year}. What they are stays private.`;
+    $('plate-facts').replaceChildren(...row(`Private in ${plant.year}`, `${fmt(secret(plant.year))} of ${fmt(D.years[plant.year])}`), ...row('Private in all years', `${fmt(PRIVATE)} of ${fmt(TOTAL)}`)); $('plate-links').replaceChildren();
+  } else {
+    $('plate-name').textContent = ''; breakable($('plate-name'), nameOf(p)); $('plate-what').textContent = aboutOf(p);
+    $('plate-facts').replaceChildren(...row('Language', p.lang === 'Other' ? 'None named' : p.lang), ...row('Commits, one petal each', fmt(p.n)), ...(plant.heads.length > 1 ? row('Blooms on this stem', plant.heads.length) : []), ...row('First commit', dateText(p.from)), ...row('Last commit', dateText(p.to)));
+    const link = (href, text, main) => Object.assign(document.createElement('a'), { href, textContent: text, className: 'button' + (main ? ' main' : '') });
+    $('plate-links').replaceChildren(link(codeOf(p), 'Code on GitHub', true), ...(liveOf(p) ? [link(liveOf(p), 'Open it')] : []));
+  }
+  $('plate-what').hidden = !$('plate-what').textContent; $('plate-links').hidden = plant.bud;
+  portrait(best, $('plate-pic'), true); plate.hidden = false; plate.scrollTop = 0;
+  if (!view.wide) view.panTo = clamp(best.hx - view.vw / 2, 0, view.GW - view.vw);
+  // beside the flower, and clear of the title or the open packet
+  const block = (picked === null ? $('intro') : $('proof')), wide = view.W > 640;
+  if (wide) {
+    const w = plate.offsetWidth, h = plate.offsetHeight, edge = parseFloat(getComputedStyle(block).left), hx = view.wide ? best.px : (best.hx - view.panTo) * view.S; let x = hx + best.pr + 48; if (x + w > view.W - edge) x = hx - best.pr - 48 - w;
+    const y = clamp(best.py - h / 2, 24, view.H - view.band - h - 32), clear = block.offsetLeft + block.offsetWidth + 24;
+    if (y < block.offsetTop + block.offsetHeight + 16 && x < clear && clear + w < view.W - 8) x = clear; plate.style.left = clamp(x, edge, view.W - w - edge) + 'px'; plate.style.top = y + 'px';
+  }
+  if (!view.wide) $('intro').style.visibility = 'hidden';
+  focus.head = best; focus.box = [plate.offsetLeft, plate.offsetTop, plate.offsetWidth, plate.offsetHeight]; $('thread').hidden = !wide; showTag(); $('plate-close').focus({ preventScroll: true }); wake();
+}
+function drawThread() {
+  const h = focus.head, [l, top, w, tall] = focus.box, r = l + w, x = h.px < l ? l : r, y = clamp(h.py, top + 24, top + tall - 24), a = Math.atan2(h.py - y, h.px - x), d = Math.hypot(h.px - x, h.py - y) - h.pr * .8;
+  $('thread').style.transform = `translate(${x}px, ${y}px) rotate(${a}rad)`; $('thread').style.width = Math.max(0, h.px > l && h.px < r ? 0 : d) + 'px';
+}
+function closePlate() { if ($('plate').hidden) return; $('plate').hidden = $('thread').hidden = true; focus = null; if (picked === null) $('intro').style.visibility = ''; const to = opener?.isConnected && opener.checkVisibility() ? opener : canvas; opener = null; to.focus({ preventScroll: true }); showTag(); wake(); }
+$('plate-close').addEventListener('click', closePlate);
+document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (!$('plate').hidden) closePlate(); else if (picked !== null) pick(null, true); });
+
+/* ---------- Seed packets ---------- */
+const packets = [];
+function makePacket(id, label) {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'packet'; b.dataset.family = id; b.setAttribute('aria-pressed', 'false'); b.style.setProperty('--tint', looks[id].tint);
+  b.innerHTML = '<span class="packet-paper"><span class="packet-pic"><canvas width="184" height="184" aria-hidden="true"></canvas></span><span class="packet-text"><b></b><span></span></span></span>';
+  b.querySelector('b').textContent = label;
+  b.addEventListener('click', () => { if (b.getAttribute('aria-disabled') !== 'true') pick(picked === id ? null : id, true); }); $('packets').append(b); packets.push({ id, b }); return b;
+}
+byLang.forEach((g) => makePacket(g.id, g.lang));
+makePacket(GOLD, 'Private');
+function updatePackets() {
+  for (const { id, b } of packets) {
+    const list = plants.filter((p) => p.fam === id && p.on), text = id === GOLD ? plural(list.length, 'bud') : plural(list.length, 'flower'); const s = b.querySelector('.packet-text span'); if (s.textContent !== text) s.textContent = text;
+    b.setAttribute('aria-disabled', String(!list.length && picked !== id));
+  }
+}
+function pick(id, byHand) {
+  const old = packets.find((q) => q.id === picked)?.b; picked = id; if (!$('plate').hidden) closePlate(); stopReader(); hover = null; showTag();
+  packets.forEach((q) => q.b.setAttribute('aria-pressed', String(q.id === id))); $('proof').hidden = id === null; $('intro').style.visibility = id === null ? '' : 'hidden';
+  if (id === null) { if (byHand && !$('packets').contains(document.activeElement)) old?.focus({ preventScroll: true }); }
+  else { fillProof(); duckUnder(); $('proof').style.setProperty('--tint', looks[id].tint); $('proof-list').scrollTop = $('proof-list').scrollLeft = 0;
+    if (!view.wide) { const mine = heads.filter((h) => h.on && h.fam === id); if (mine.length) { let at = 0, most = -1; for (const h of mine) { const c = mine.filter((q) => Math.abs(q.hx - h.hx) < view.vw * .42).length; if (c > most) { most = c; at = h.hx; } } view.panTo = clamp(at - view.vw / 2, 0, view.GW - view.vw); } } }
+  updatePackets(); wake();
+}
+function duckUnder() {   // chosen flowers that stand behind the open packet bow until they show below it
+  const b = $('proof'), right = (b.offsetLeft + b.offsetWidth + 8) / view.S, top = (view.H - b.offsetTop - b.offsetHeight - 16) / view.S + view.yb;
+  for (const h of heads) h.duckTo = view.wide && h.hx - h.r < right ? Math.max(0, h.hy - Math.max(top - h.r * .9, .9)) : 0;
+}
+function fillProof() {
+  const list = plants.filter((p) => p.fam === picked && p.on), g = byLang.find((q) => q.id === picked); let items;
+  if (picked === GOLD) {
+    title($('proof-name'), 'Private work'); $('proof-sum').textContent = `${fmt(PRIVATE)} of ${fmt(TOTAL)} contributions. Only the amount is shown.`;
+    items = YEARS.filter((y) => y <= shownYear).map((y) => [String(y), fmt(secret(y)), list.filter((p) => p.year === y).at(-1)]).filter((q) => q[2]);
+  } else {
+    const n = list.reduce((s, p) => s + p.heads.flatMap((h) => h.petals).filter((i) => petals[i].day <= day).length, 0);
+    title($('proof-name'), g.lang); $('proof-sum').textContent = list.length ? `${plural(list.length, 'project')}, ${plural(n, 'commit')}` : `No flower yet in ${monthText(day)}`;
+    items = list.sort((a, b) => b.p.n - a.p.n).map((p) => [nameOf(p.p), p.p.n, p]);
+  }
+  const key = picked + ':' + items.length; if ($('proof-list').dataset.key === key) return; $('proof-list').dataset.key = key;
+  $('proof-list').replaceChildren(...items.map(([name, n, plant]) => { const li = document.createElement('li'), b = document.createElement('button'), s = document.createElement('span'), i = document.createElement('i'); b.type = 'button'; breakable(s, name); i.textContent = n; b.append(s, i); b.setAttribute('aria-label', picked === GOLD ? `${name}: ${n} private` : `${name}, ${plural(n, 'commit')}`);
+    b.addEventListener('click', () => openPlate(plant, b)); b.addEventListener('pointerenter', () => setHover(plant.heads[0])); b.addEventListener('pointerleave', () => setHover(null)); li.append(b); return li; }));
+}
+$('proof-close').addEventListener('click', () => pick(null, true));
+
+/* ---------- Years ---------- */
+const yearButtons = YEARS.map((y) => {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'year'; b.innerHTML = '<b></b><span></span>'; b.firstChild.textContent = y; b.lastChild.textContent = fmt(D.years[y]); b.lastChild.append(Object.assign(document.createElement('em'), { textContent: ' contributions' })); b.setAttribute('aria-label', `${y === YEARS.at(-1) ? 'Today' : 'End of ' + y}. ${plural(D.years[y], 'contribution')} in ${y}`);
+  b.addEventListener('click', () => { stop(); const q = beds.find((k) => k.y === y); setSun(q.x + q.w); }); $('years').insertBefore(b, $('sun')); return b;
+});
+$('play').addEventListener('click', () => { if (player.on) return stop(); if (calm()) return setSun(beds.at(-1).x + beds.at(-1).w); setSun(beds[0].x); play(beds[0].x, 11000); });
+{
+  const sun = $('sun'); let grab = null;
+  sun.addEventListener('pointerdown', (e) => { if (e.button) return; stop(); grab = e.clientX - railOf(sunX); sun.setPointerCapture(e.pointerId); sun.classList.add('show'); });
+  sun.addEventListener('pointermove', (e) => { if (grab !== null) setSun(worldOf(e.clientX - grab)); });
+  const end = () => { grab = null; sun.classList.remove('show'); }; sun.addEventListener('pointerup', end); sun.addEventListener('pointercancel', end);
+  sun.addEventListener('focus', () => { if (sun.matches(':focus-visible')) sun.classList.add('show'); }); sun.addEventListener('blur', () => sun.classList.remove('show'));
+  sun.addEventListener('keydown', (e) => {
+    const i = beds.findIndex((b) => day <= b.to), to = { ArrowRight: day + 30, ArrowUp: day + 30, ArrowLeft: day - 30, ArrowDown: day - 30, Home: 0, End: LAST, PageUp: beds[Math.min(i + (beds[i].to === day ? 1 : 0), 4)].to, PageDown: beds[Math.max(i - 1, 0)].to }[e.key];
+    if (to === undefined) return; e.preventDefault(); stop(); setSun(xOfDay(clamp(to, 0, LAST))); sun.classList.add('show');
+  });
+}
+
+/* ---------- Demo: a new commit lands ---------- */
+$('demo').addEventListener('click', () => {
+  if (demo) return; stop(); if (day < LAST) setSun(beds.at(-1).x + beds.at(-1).w);
+  const mine = flowers.filter((p) => p.fam === picked), pool = (mine.length ? mine : flowers).slice().sort((a, b) => b.p.to.localeCompare(a.p.to)).slice(0, 6);   // one of the six projects that changed last
+  const plant = pool[Math.floor(Math.random() * pool.length)], h = plant.heads.filter((q) => q.day <= LAST).at(-1), F = looks[h.fam], spare = petals[h.spare], a = inst.petal[h.spare], n = plant.p.n;
+  demo = { plant, head: h, text: `A petal for ${nameOf(plant.p)} is on its way.` }; $('demo').setAttribute('aria-disabled', 'true'); if (!view.wide) view.panTo = clamp(h.hx - view.vw / 2, 0, view.GW - view.vw); showTag();
+  const land = () => { spare.want = 1; h.vx += 2.4; h.vz -= 2; demo.text = `${nameOf(plant.p)} goes from ${n} to ${plural(n + 1, 'petal')}.`; showTag(); wake(); setTimeout(() => { spare.want = 0; demo = null; $('demo').removeAttribute('aria-disabled'); showTag(); wake(); }, 5000); };
+  if (calm() || !gl) return land();
+  loose.push({ p: [h.hx - 3, 10, 2], from: [h.hx - 3, 10, 2], goal: h, time: 2.1, done: land, v: [0, 0, 0], q: quat(norm([.3, .4, 1])), spin: [1.6, 2.2, 1.2], s: 1.7, fam: h.fam, len: a[3], wid: a[4], seed: .37, life: 0 }); wake();
+});
+
+/* ---------- Text below the garden ---------- */
+$('lead').textContent = `Sanjeev, software engineer: ${plural(D.projects.length, 'public project')} since ${SINCE}. The heavy gold buds are private work.`;
+$('all-h').textContent = `All ${plural(D.projects.length, 'project')}, by language`; $('updated').textContent = 'Updated ' + longDate(D.updated);
+canvas.setAttribute('aria-label', `Garden of ${plural(D.projects.length, 'project')}. Left and right arrow keys walk from flower to flower. Enter opens one.`); $('sun').setAttribute('aria-valuemax', LAST);
+$('gold-text').textContent = `${fmt(PRIVATE)} of ${fmt(TOTAL)} contributions since ${SINCE} are in private repositories. One gold scale is one of them, and a full bud holds ${FULL}.`;
+const tr = (cells) => { const r = document.createElement('tr'); cells.forEach((c, i) => { const e = document.createElement(i ? 'td' : 'th'); if (!i) e.scope = 'row'; e.textContent = c; r.append(e); }); return r; };
+$('gold-rows').replaceChildren(...YEARS.map((y) => tr([y, fmt(D.years[y]), fmt(secret(y))]))); $('gold-sum').replaceChildren(tr(['All years', fmt(TOTAL), fmt(PRIVATE)]));
+const title = (el, lang) => { el.textContent = lang === 'Other' ? 'No main language' : lang; el.classList.toggle('plain', lang === 'C++'); };   // the plus signs of the display face are too thin
+const familyBlock = (g) => {
+  const s = document.createElement('section'); s.className = 'family'; s.innerHTML = '<header><canvas width="256" height="256" aria-hidden="true"></canvas><div><h3></h3><p></p></div></header><ul></ul>'; s.querySelector('canvas').dataset.family = g.id;
+  title(s.querySelector('h3'), g.lang); s.querySelector('header p').textContent = `${plural(g.list.length, 'project')}, ${plural(g.list.reduce((t, p) => t + p.n, 0), 'commit')}`;
+  s.querySelector('ul').append(...[...g.list].sort((a, b) => b.n - a.n).map((p) => {
+    const li = document.createElement('li'), a = breakable(Object.assign(document.createElement('a'), { href: codeOf(p) }), nameOf(p)), n = document.createElement('span'); n.className = 'n'; n.textContent = `${plural(p.n, 'commit')}, ${new Date(p.to).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' })}`; li.append(a, n);
+    if (aboutOf(p)) li.append(Object.assign(document.createElement('p'), { textContent: aboutOf(p) }));
+    if (liveOf(p)) li.append(Object.assign(document.createElement('a'), { href: liveOf(p), textContent: 'Open the live site', className: 'live' })); return li;
+  }));
+  return s;
+};
+const fewOnes = Object.assign(document.createElement('div'), { className: 'few' }); fewOnes.append(...byLang.filter((g) => g.list.length < 4).map(familyBlock));
+$('families').replaceChildren(...byLang.filter((g) => g.list.length >= 4).map(familyBlock), fewOnes);
+
+/* ---------- Start ---------- */
+if (matchMedia('(pointer: coarse)').matches) $('hint').textContent = 'Swipe to walk along. Tap a flower.';
+let ok = false; try { ok = startGL(); } catch (e) { gl = null; console.info('The garden is not drawn:', e.message); }
+$('nogl').hidden = ok; layout();
+const START = flowers[Math.floor(flowers.length * .55)].day;   // the garden opens half grown, then the sun runs on to today
+if (ok && !calm()) setSun(xOfDay(START));
+for (const h of heads) h.g = h.on ? 1 : 0;
+petals.forEach((q) => { q.g = q.want; });
+if (ok) {
+  settle(.016); paint(calm());
+  const bestOf = (id) => heads.filter((h) => h.fam === id).sort((a, b) => b.n - a.n)[0];
+  const jobs = packets.map(({ id, b }) => () => portrait(bestOf(id), b.querySelector('canvas'))); let begun = false;
+  const work = () => { if (busy()) return setTimeout(work, 20); const job = jobs.shift(); if (job) job(); if (jobs.length) setTimeout(work, 12); else if (!begun) { begun = true; if (!calm() && day === START && picked === null && !focus) play(sunX, 2600); else wake(); } };
+  setTimeout(work, 30);
+  // pictures further down are drawn when they come near
+  const near = new IntersectionObserver((list) => list.forEach((e) => { if (!e.isIntersecting) return; near.unobserve(e.target); const c = e.target; jobs.push(() => { portrait(bestOf(+(c.dataset.family ?? GOLD)), c, c.id === 'gold-pic'); if (!raf) wake(); }); if (jobs.length === 1 && begun) setTimeout(work, 12); }), { rootMargin: '500px' });
+  document.querySelectorAll('.family canvas, #gold-pic').forEach((c) => near.observe(c));
+}
+// garden.html#airtone opens the garden with that project
+const fromLink = () => { const p = flowers.find((q) => q.p.id === decodeURIComponent(location.hash.slice(1))); if (p) { stop(); setSun(xOfDay(LAST)); openPlate(p, canvas); } };
+addEventListener('hashchange', fromLink); if (location.hash) setTimeout(fromLink, 300);
+let sizeTimer = 0; new ResizeObserver(() => { clearTimeout(sizeTimer); sizeTimer = setTimeout(() => { if (garden.clientWidth === view.W && garden.clientHeight === view.H) return; closePlate(); layout(); wake(); }, 120); }).observe(garden);
+document.fonts?.ready.then(() => { layout(); wake(); });
+wake();
+</script>
+</body>
+</html>

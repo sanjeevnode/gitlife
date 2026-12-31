@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Project paper</title>
+<meta name="claude:search" content="One public project of a software engineer told as its own sheet of marbled paper: every commit day is a drop of ink. White page with a large wet marbled bath you can stir, a line of drops for the real commit days, facts and links.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Parkinsans:wght@400;700&display=swap">
+<style>
+/* Hallmark · theme: custom · idea: "a marbling bench: the work is ink in a bath, every control is ink or paper" · vibe: "wet, loud ink on calm white paper"
+   paper #ffffff / bath #f1f7f9 · ink #101418 · twelve language inks and one pearl ink · face Parkinsans · axes: light/geometric-sans/chromatic-multi */
+:root {
+  color-scheme: light;
+  --paper: #ffffff; --bath: #f1f7f9; --ink: #101418; --soft: #4b565d; --line: #c9d5d9; --wash: #e3edf0;
+  --peacock: #0b5560; --focus: #1f3df0;
+  --shade: 0 1px 2px rgb(9 40 48 / .22), 0 16px 32px -12px rgb(9 40 48 / .42);
+  --face: "Parkinsans", "Trebuchet MS", "Segoe UI", sans-serif;
+  --t1: 14px; --t2: 17px; --t3: 22px; --t4: 32px;
+  --s4: 4px; --s8: 8px; --s12: 12px; --s16: 16px; --s24: 24px; --s32: 32px; --s48: 48px; --s64: 64px; --s96: 96px; --s128: 128px;
+  --edge: 48px; --left: 352px; --between: 64px; --round: 4px;
+}
+@media (max-width: 1500px) { :root { --left: 320px; --between: 48px; } }
+@media (max-width: 1100px) { :root { --edge: 24px; } }
+@media (max-width: 560px) { :root { --edge: 16px; --t4: 22px; } }
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: clip; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { background: var(--paper); color: var(--ink); font: 400 var(--t2)/1.5 var(--face); }
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1, h2, h3 { font-weight: 700; line-height: 1.25; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+h1, h2 { font-size: var(--t4); }
+h3 { font-size: var(--t3); }
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+a:hover { text-decoration-thickness: 3px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: var(--round); }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.small { font-size: var(--t1); color: var(--soft); }
+.num { font-variant-numeric: tabular-nums; }
+.blob { display: block; overflow: visible; }
+
+/* One link style, one main button, one quiet button. */
+.go { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+.main, .quiet { display: inline-flex; align-items: center; justify-content: center; gap: var(--s8); min-height: 48px; padding: var(--s8) var(--s16); border-radius: var(--round); font-weight: 700; text-decoration: none; text-align: center; border: 2px solid var(--ink); }
+.main { background: var(--ink); color: var(--paper); }
+.main:hover { background: var(--peacock); border-color: var(--peacock); }
+.quiet { background: var(--paper); }
+.quiet:hover { background: var(--wash); }
+.main:active, .quiet:active { transform: translateY(2px); }
+:disabled { opacity: .45; cursor: default; }
+
+/* The head is the same on every page. */
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: var(--s48); padding: var(--s12) var(--edge); }
+.head nav ul { display: flex; column-gap: var(--s24); }
+.head nav a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; text-decoration: none; }
+.head nav a:hover { text-decoration: underline; text-decoration-thickness: 3px; }
+.head nav a[aria-current] { font-weight: 700; text-decoration: underline; text-decoration-thickness: 3px; }
+
+/* The bath: edge to edge. The canvas lets a finger scroll the page up and down. */
+.bath { position: relative; overflow: clip; background: var(--bath); }
+.bath canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: crosshair; }
+.bath canvas:focus-visible { outline-offset: -6px; border-radius: 0; }
+.needle { position: absolute; left: 0; top: 0; pointer-events: none; }
+.needle svg { position: absolute; left: -128px; top: -128px; width: 256px; height: 256px; overflow: visible; display: none; }
+.needle[data-tool=stir] .n-stir, .needle[data-tool=comb] .n-comb, .needle[data-tool=drop] .n-drop { display: block; }
+.tag { position: absolute; left: 0; top: 0; max-width: 320px; padding: var(--s8) var(--s12); background: var(--paper); border-radius: var(--round); box-shadow: var(--shade); pointer-events: none; line-height: 1.35; }
+.tag b { display: block; }
+.hint { position: absolute; left: var(--s24); bottom: var(--s24); max-width: calc(100% - 2 * var(--s24)); padding: var(--s8) var(--s16); background: var(--paper); box-shadow: var(--shade); border-radius: var(--round); pointer-events: none; transition: opacity .4s, transform .4s; }
+.hint.gone { opacity: 0; transform: translateY(12px); }
+
+/* Tools lie on the rim. The one in use is lifted and has a thick line under its name. */
+.tools { display: grid; grid-template-columns: repeat(5, 72px); }
+.tool { display: grid; justify-items: center; align-content: end; gap: var(--s4); min-height: 76px; font-size: var(--t1); line-height: 1.35; }
+.tool svg { width: 44px; height: 44px; overflow: visible; transition: transform .18s; }
+.tool span { border-bottom: 3px solid transparent; white-space: nowrap; }
+.tool:hover svg { transform: translateY(-3px); }
+.tool:active svg { transform: translateY(1px); }
+.tool[aria-pressed=true] { font-weight: 700; }
+.tool[aria-pressed=true] svg { transform: translateY(-8px) rotate(-6deg); }
+.tool[aria-pressed=true] span { border-color: var(--ink); }
+
+/* Skills: real drops of ink with name and number of commits. */
+.inkdrop { width: 100%; min-height: 44px; display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; column-gap: var(--s8); align-items: center; text-align: left; text-decoration: none; font-size: var(--t1); line-height: 1.3; }
+.inkdrop .cup { display: grid; place-items: center; transition: filter .25s, opacity .25s; }
+.inkdrop .blob { transition: transform .25s; }
+.inkdrop .name { justify-self: start; border-bottom: 3px solid transparent; border-top: 3px solid transparent; white-space: nowrap; }
+.inkdrop .num { color: var(--soft); }
+.inkdrop:hover .blob { transform: scale(1.1); }
+.inkdrop:active .blob { transform: scale(.94); }
+.inkdrop[aria-pressed=true] .name, .inkdrop[aria-current] .name { font-weight: 700; border-bottom-color: var(--ink); }
+.shelf.picked .inkdrop[aria-pressed=false] .cup { filter: grayscale(1); opacity: .4; }
+
+/* The end paper at the foot of every page. */
+.foot { position: relative; margin-top: var(--s96); padding: var(--s64) var(--edge); background: var(--peacock) center / cover; }
+.foot > div { background: var(--paper); border-radius: var(--round); padding: var(--s24) var(--s32); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s8) var(--s48); }
+.foot ul { display: flex; flex-wrap: wrap; column-gap: var(--s32); }
+@media (max-width: 560px) { .foot { margin-top: var(--s64); padding-block: var(--s48); } .foot > div { padding: var(--s16) var(--s24); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } html { scroll-behavior: auto; } }
+h1[tabindex]:focus { outline: none; }
+
+/* ---- Words on the left, the wet sheet runs off the right side of the screen ---- */
+.desk { display: grid; grid-template: "words bath" minmax(420px, 1fr) "hand days" auto / var(--left) minmax(0, 1fr); column-gap: var(--between); padding-left: var(--edge); min-height: calc(100svh - 68px); }
+.words { grid-area: words; padding: var(--s16) 0 var(--s24); display: flex; flex-direction: column; gap: var(--s24); min-width: 0; }
+.words h1 { overflow-wrap: anywhere; }
+.words .say { margin-top: var(--s12); }
+.facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s8) var(--s24); }
+.facts dt { color: var(--soft); }
+.facts dd { text-align: right; font-variant-numeric: tabular-nums; }
+.veins { display: flex; flex-wrap: wrap; gap: var(--s4) var(--s16); }
+.veins li { display: flex; align-items: center; gap: var(--s8); min-height: 32px; }
+.veins li.first { min-height: 44px; flex-basis: 100%; }
+.veins .chip { width: 20px; height: 20px; display: grid; place-items: center; }
+.doors { display: flex; flex-wrap: wrap; gap: var(--s12); }
+.kin b { display: block; }
+.bath { grid-area: bath; }
+.bath .hint { left: var(--s24); max-width: calc(100% - 2 * var(--s24)); }
+.hand { grid-area: hand; padding: var(--s16) 0 var(--s24); display: grid; gap: var(--s16); align-content: start; }
+.hand .tools { grid-template-columns: repeat(3, 72px); margin-left: calc(-1 * var(--s12)); }
+
+/* The real commit days as drops that hang on a line. */
+.days { grid-area: days; padding: var(--s16) var(--edge) var(--s24) 0; min-width: 0; }
+.reading { min-height: 26px; }
+.line { position: relative; height: 112px; margin-top: var(--s8); touch-action: pan-y; cursor: ew-resize; }
+.line.one { cursor: default; }
+.line svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.line .dim { opacity: .28; }
+.line .now { fill: none; stroke: var(--ink); stroke-width: 3; }
+.line text { font: 400 14px var(--face); fill: var(--soft); }
+
+/* Next and previous project: two covers side by side. */
+.turn { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s24); padding: var(--s96) var(--edge) 0; }
+.cover { position: relative; min-height: 240px; display: grid; align-items: end; padding: var(--s24); text-decoration: none; overflow: clip; border-radius: var(--round); background: var(--wash); box-shadow: var(--shade); }
+.cover canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
+.cover:hover canvas { transform: scale(1.05); }
+.cover > span { position: relative; background: var(--paper); border-radius: var(--round); padding: var(--s12) var(--s24); justify-self: start; max-width: 100%; }
+.cover.next > span { justify-self: end; text-align: right; }
+.cover b { display: block; font-size: var(--t3); line-height: 1.25; overflow-wrap: anywhere; }
+.cover:hover b { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
+
+@media (max-width: 1100px) {
+  .desk { display: flex; flex-direction: column; padding: 0; min-height: 0; }
+  .words { display: contents; }
+  .words > *, .hand, .days { margin-inline: var(--edge); }
+  .title { order: 1; padding: var(--s8) 0 var(--s16); }
+  .bath { order: 2; height: 50svh; min-height: 340px; margin: 0; }
+  .days { order: 3; padding-right: 0; } .hand { order: 4; grid-template-columns: 1fr 1fr; align-items: end; }
+  .doors { order: 5; padding-block: var(--s8) var(--s24); } .facts { order: 6; } .veins { order: 7; padding-top: var(--s24); } .kin { order: 8; padding-top: var(--s24); }
+}
+@media (max-width: 560px) {
+  .bath .hint { left: var(--s16); max-width: calc(100% - 2 * var(--s16)); }
+  .turn { grid-template-columns: minmax(0, 1fr); gap: var(--s16); padding-top: var(--s64); }
+  .cover { min-height: 176px; padding: var(--s16); }
+  .hand { gap: var(--s24); }
+  .doors > * { flex: 1 1 40%; }
+}
+</style>
+</head>
+<body>
+<header class="head">
+  <a class="go" href="marble.html">Sanjeev’s paint bath</a>
+  <nav aria-label="Pages"><ul>
+    <li><a href="marble.html">Bath</a></li>
+    <li><a href="marble.html#projects">Projects</a></li>
+    <li><a href="marble-skill.html">Skills</a></li>
+    <li><a href="https://github.com/sanjeevnode" target="_blank" rel="noopener">GitHub</a></li>
+  </ul></nav>
+</header>
+<main>
+  <div class="desk">
+    <div class="words" id="words"></div>
+    <div class="bath" id="bath">
+      <canvas id="water" tabindex="0" role="application" aria-label="The marbled paper of this project. Arrow keys stir it. The commit days are listed on the line below it."></canvas>
+      <div class="needle" id="needle" hidden aria-hidden="true">
+      <svg class="n-stir" viewBox="-128 -128 256 256"><circle r="15" fill="none" stroke="#101418" stroke-width="5"/><circle r="15" fill="none" stroke="#fff" stroke-width="2.5"/></svg>
+      <svg class="n-comb" viewBox="-128 -128 256 256"><g id="teeth"></g></svg>
+      <svg class="n-drop" viewBox="-128 -128 256 256"><path d="M0-22C9-9 14-2 14 5A14 14 0 0 1-14 5C-14-2-9-9 0-22Z" fill="#fff" stroke="#101418" stroke-width="3"/></svg>
+    </div>
+      <p class="hint" id="hint"></p>
+      <div class="tag" id="tag" hidden></div>
+    </div>
+    <div class="days">
+      <p class="reading"><b id="when"></b> <span id="count" class="num"></span></p>
+      <div class="line" id="line"></div>
+    </div>
+    <div class="hand">
+      <div class="tools" role="group" aria-label="Tools">
+        <button class="tool" data-tool="stir" aria-pressed="true"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M34 3 9 38" stroke="#101418" stroke-width="7.5" stroke-linecap="round"/><path d="M34 3 9 38" stroke="#ffb000" stroke-width="4" stroke-linecap="round"/><path d="M14 31 9 38" stroke="#ff3d1f" stroke-width="4" stroke-linecap="round"/></svg><span>Stir</span></button>
+        <button class="tool" data-tool="comb" aria-pressed="false"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M7 17v22M13 17v22M19 17v22M25 17v22M31 17v22M37 17v22" stroke="#101418" stroke-width="2.5" stroke-linecap="round"/><rect x="3" y="7" width="38" height="12" rx="3" fill="#00b4c6" stroke="#101418" stroke-width="2"/></svg><span>Comb</span></button>
+        <button class="tool" id="reset"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M10 22c4-3 8 3 12 0s8 3 12 0l-2.4 16H12.4Z" fill="#8fc7d6"/><path d="M8 12h28l-4 26H12Z" fill="none" stroke="#101418" stroke-width="2" stroke-linejoin="round"/></svg><span>Reset</span></button>
+      </div>
+      <button class="quiet" id="again">Drop the ink again</button>
+    </div>
+  </div>
+  <nav class="turn" id="turn" aria-label="Other projects"></nav>
+</main>
+<footer class="foot" id="foot"><div>
+  <ul>
+    <li><a class="go" href="https://sanjeevnode.in" target="_blank" rel="noopener">sanjeevnode.in</a></li>
+    <li><a class="go" href="https://github.com/sanjeevnode" target="_blank" rel="noopener">github.com/sanjeevnode</a></li>
+  </ul>
+  <p>Updated 31 December 2026</p>
+</div></footer>
+<noscript><p style="padding:24px">This page needs JavaScript. All projects are at <a href="https://github.com/sanjeevnode">github.com/sanjeevnode</a>.</p></noscript>
+
+<script src="data.js"></script>
+<script src="about.js"></script>
+<script>
+'use strict';
+/* ------------------------------------------------------------------
+   MARBLING. Every ink is a closed outline of points. Newer inks lie on
+   top of older ones, so painting them in order gives the whole sheet.
+   A drop with centre c and radius r moves every older point p to
+   c + (p - c) * sqrt(1 + r^2 / |p - c|^2), which keeps all areas equal.
+------------------------------------------------------------------- */
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const mixN = (a, b, t) => a + (b - a) * t;
+
+function seeded(seed) {            // same numbers on every visit
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function halton(i, base) {         // spreads points evenly without a grid
+  let f = 1, r = 0;
+  for (; i > 0; i = Math.floor(i / base)) { f /= base; r += f * (i % base); }
+  return r;
+}
+
+let scratch = new Float32Array(1 << 15);
+
+class Sheet {
+  constructor(W, H, cap) {
+    this.W = W; this.H = H;
+    this.scale = Math.sqrt((W * H) / (1905 * 636));   // 1 on the big screen
+    this.polys = [];
+    this.marks = {};               // named points that travel with the ink
+    this.cap = cap || 90000;       // never more outline points than this
+    this.q = 1;                    // grows when the cap is near: coarser outlines
+    this.count = 0;
+  }
+  clone() {
+    const s = new Sheet(this.W, this.H, this.cap);
+    s.q = this.q; s.count = this.count;
+    s.polys = this.polys.map((o) => ({ ...o, p: o.p.slice(0, o.n * 2) }));
+    for (const k in this.marks) s.marks[k] = { ...this.marks[k] };
+    return s;
+  }
+
+  /* Push everything away from (cx, cy) to make room for r2 = r * r. */
+  push(cx, cy, r2, skip) {
+    for (const o of this.polys) {
+      if (o.drop === skip && skip) continue;
+      const p = o.p, e = o.n * 2;
+      let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+      for (let i = 0; i < e; i += 2) {
+        const dx = p[i] - cx, dy = p[i + 1] - cy;
+        const k = Math.sqrt(1 + r2 / (dx * dx + dy * dy + 1e-6));
+        const x = cx + dx * k, y = cy + dy * k;
+        p[i] = x; p[i + 1] = y;
+        if (x < x0) x0 = x; if (x > x1) x1 = x;
+        if (y < y0) y0 = y; if (y > y1) y1 = y;
+      }
+      o.x0 = x0; o.y0 = y0; o.x1 = x1; o.y1 = y1; o.dirty = true;
+    }
+    for (const k in this.marks) {
+      const m = this.marks[k], dx = m.x - cx, dy = m.y - cy, d = dx * dx + dy * dy;
+      if (d < 1) continue;
+      const f = Math.sqrt(1 + r2 / d);
+      m.x = cx + dx * f; m.y = cy + dy * f;
+    }
+  }
+
+  /* Lay down a new ink. rings = [{ k: share of the radius, col, tone, priv, base }] */
+  lay(cx, cy, r, ink, id) {
+    ink.rings.forEach((g, j) => {
+      const rr = r * g.k, n = clamp(Math.round(rr * 1.1), 14, 120), room = r - rr;
+      const gx = cx + (g.ox || 0) * room, gy = cy + (g.oy || 0) * room;
+      const p = new Float32Array(n * 2 + 32);
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * TAU;
+        p[i * 2] = gx + Math.cos(a) * rr; p[i * 2 + 1] = gy + Math.sin(a) * rr;
+      }
+      this.polys.push({
+        p, n, x0: gx - rr, y0: gy - rr, x1: gx + rr, y1: gy + rr, dirty: true,
+        key: ink.key, sub: ink.sub, col: g.col, tone: g.tone || 0, priv: !!g.priv,
+        lev: g.lev === undefined ? 0.5 : g.lev, drop: id, water: !!g.water, base: !!g.base,
+      });
+      this.count += n;
+    });
+  }
+  /* A drop that is still growing: scale its own outlines round its centre. */
+  swell(id, cx, cy, f) {
+    for (const o of this.polys) {
+      if (o.drop !== id) continue;
+      const p = o.p;
+      for (let i = 0; i < o.n * 2; i += 2) {
+        p[i] = cx + (p[i] - cx) * f; p[i + 1] = cy + (p[i + 1] - cy) * f;
+      }
+      this.box(o); o.dirty = true;
+    }
+  }
+  box(o) {
+    const p = o.p;
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (let i = 0; i < o.n * 2; i += 2) {
+      const x = p[i], y = p[i + 1];
+      if (x < x0) x0 = x; if (x > x1) x1 = x;
+      if (y < y0) y0 = y; if (y > y1) y1 = y;
+    }
+    o.x0 = x0; o.y0 = y0; o.x1 = x1; o.y1 = y1;
+  }
+
+  /* Run fn(x, y) -> writes ox, oy for every point. Used by the big strokes. */
+  warp(fn) {
+    const out = [0, 0];
+    for (const o of this.polys) {
+      const p = o.p;
+      for (let i = 0; i < o.n * 2; i += 2) { fn(p[i], p[i + 1], out); p[i] = out[0]; p[i + 1] = out[1]; }
+      this.box(o); o.dirty = true;
+    }
+    for (const k in this.marks) { const m = this.marks[k]; fn(m.x, m.y, out); m.x = out[0]; m.y = out[1]; }
+  }
+
+  /* A row of fine teeth pulled right across the sheet.
+     c = { along:'y'|'x', gap, amp, soft, phase, from, to, bend } in big-screen pixels. */
+  comb(c, part) {
+    const s = this.scale, gap = c.gap * s, soft = c.soft * s, amp = c.amp * s * part;
+    const vertical = c.along === 'y', side = vertical ? this.W : this.H, len = vertical ? this.H : this.W;
+    const a0 = c.from * side, a1 = c.to * side, edge = Math.max(gap * 1.5, 0.05 * side);
+    const bend = (c.bend || 0) * s, wave = (c.wave || 1) * TAU / len;
+    // Round teeth: exp(k (cos t - 1)) has no corner anywhere, so the ink bends and never kinks.
+    const sharp = Math.min(9, (gap / (TAU * soft)) ** 2 * 0.8);
+    let mean = 0;
+    for (let i = 0; i < 64; i++) mean += Math.exp(sharp * (Math.cos(i / 64 * TAU) - 1)) / 64;
+    const steps = Math.max(1, Math.ceil(Math.abs(amp) / (soft * 1.1)));
+    for (let k = 0; k < steps; k++) {
+      const da = amp / steps;
+      this.warp((x, y, out) => {
+        const u = vertical ? x : y, v = vertical ? y : x;
+        const w = clamp(Math.min(u - a0, a1 - u) / edge, 0, 1);
+        if (w <= 0) { out[0] = x; out[1] = y; return; }
+        const uu = u + bend * Math.sin(v * wave);
+        const m = da * (Math.exp(sharp * (Math.cos((uu / gap + c.phase) * TAU) - 1)) - mean) * w * w * (3 - 2 * w);
+        out[0] = vertical ? x : x + m; out[1] = vertical ? y + m : y;
+      });
+      this.tidy();
+    }
+  }
+  /* A slow long wave through the whole bath. */
+  sway(c, part) {
+    const s = this.scale, amp = c.amp * s * part, vertical = c.along === 'y';
+    const k = c.waves * TAU / (vertical ? this.W : this.H), ph = c.phase * TAU;
+    this.warp((x, y, out) => {
+      const m = amp * Math.sin((vertical ? x : y) * k + ph);
+      out[0] = vertical ? x : x + m; out[1] = vertical ? y + m : y;
+    });
+    this.tidy();
+  }
+  /* Turn one place like a stick drawn in a spiral. */
+  swirl(c, part) {
+    const cx = c.u * this.W, cy = c.v * this.H, R = c.r * this.scale, R2 = R * R;
+    const total = c.turn * TAU * part, steps = Math.max(1, Math.ceil(Math.abs(total) / 0.22));
+    for (let k = 0; k < steps; k++) {
+      const da = total / steps;
+      this.warp((x, y, out) => {
+        const dx = x - cx, dy = y - cy, q = (dx * dx + dy * dy) / R2;
+        if (q >= 1) { out[0] = x; out[1] = y; return; }
+        const f = 1 - q, a = da * f * f, cs = Math.cos(a), sn = Math.sin(a);
+        out[0] = cx + dx * cs - dy * sn; out[1] = cy + dx * sn + dy * cs;
+      });
+      this.tidy();
+    }
+  }
+
+  /* One short step of a stick. The flow turns back at the sides, like real water,
+     so no ink is squeezed or lost (it is the curl of a smooth bump). */
+  stir(cx, cy, mx, my, R) { this.teeth(cx, cy, mx, my, R, 1, 0, 0, 0); }
+
+  /* The same for a hand comb: n teeth in a row along (ax, ay), gap apart. */
+  teeth(cx, cy, mx, my, R, n, gap, ax, ay) {
+    const R2 = R * R, half = (n - 1) / 2, reach = R + half * gap;
+    const move = (x, y, out) => {
+      let dx = x - cx, dy = y - cy;
+      if (n > 1) {
+        const k = clamp(Math.round((dx * ax + dy * ay) / gap + half), 0, n - 1) - half;
+        dx -= ax * k * gap; dy -= ay * k * gap;
+      }
+      const q = (dx * dx + dy * dy) / R2;
+      if (q >= 1) return false;
+      const g = 1 - q, f = g * g * g, df = -6 * g * g / R2 * (mx * dy - my * dx);
+      out[0] = x + mx * f + dy * df; out[1] = y + my * f - dx * df;
+      return true;
+    };
+    const out = [0, 0], bx0 = cx - reach, bx1 = cx + reach, by0 = cy - reach, by1 = cy + reach;
+    for (const o of this.polys) {
+      if (o.x1 < bx0 || o.x0 > bx1 || o.y1 < by0 || o.y0 > by1) continue;
+      const p = o.p, e = o.n * 2;
+      let hit = false;
+      for (let i = 0; i < e; i += 2) {
+        const x = p[i], y = p[i + 1];
+        if (x < bx0 || x > bx1 || y < by0 || y > by1) continue;
+        if (move(x, y, out)) { p[i] = out[0]; p[i + 1] = out[1]; hit = true; }
+      }
+      if (hit) { this.box(o); o.dirty = true; }
+    }
+    for (const k in this.marks) { const m = this.marks[k]; if (move(m.x, m.y, out)) { m.x = out[0]; m.y = out[1]; } }
+  }
+
+  /* Keep outlines smooth: add points where they stretch, drop points where they crowd. */
+  tidy() {
+    const q = this.q, minS = 2.2 * q, near = 3.2 * q, W = this.W, H = this.H;
+    let total = 0, gone = false;
+    for (const o of this.polys) {
+      if (!o.dirty) { total += o.n; continue; }
+      o.dirty = false;
+      const n = o.n, p = o.p;
+      if (scratch.length < n * 10 + 64) scratch = new Float32Array(n * 14 + 64);
+      const out = scratch;
+      let area = 0, way = 0;
+      let m = 0, dropped = false, changed = false;
+      let ax = p[(n - 1) * 2], ay = p[(n - 1) * 2 + 1], bx = p[0], by = p[1];
+      let ex = ax, ey = ay;                       // last point we kept
+      let ux = bx - ax, uy = by - ay, uL = Math.sqrt(ux * ux + uy * uy);
+      for (let i = 0; i < n; i++) {
+        const ci = ((i + 1) % n) * 2, di = ((i + 2) % n) * 2;
+        const cx = p[ci], cy = p[ci + 1];
+        const vx = cx - bx, vy = cy - by, L = Math.sqrt(vx * vx + vy * vy);
+        const away = bx < -40 || by < -40 || bx > W + 40 || by > H + 40;   // out of sight: coarse is fine
+        const maxS = (away ? 70 : 10) * q;
+        area += bx * cy - cx * by; way += L;
+        if (!dropped && n > 12) {
+          const fx = bx - ex, fy = by - ey, F = Math.sqrt(fx * fx + fy * fy);
+          if (F + L < (away ? 60 : near * 1.7)) {
+            const gx = cx - ex, gy = cy - ey, G = Math.sqrt(gx * gx + gy * gy) + 1e-6;
+            const off = Math.abs(fx * gy - fy * gx) / G;
+            if (off < (away ? 3 : 0.09 * q) || F + L < 0.9 * q) dropped = true;
+          }
+        } else dropped = false;
+        if (dropped) changed = true;
+        else { out[m++] = bx; out[m++] = by; ex = bx; ey = by; }
+        if (L > minS && !dropped) {
+          // Tangents at b and c, then the middle of a smooth curve between them.
+          let t0x = vx + ux * L / (uL + 1e-6), t0y = vy + uy * L / (uL + 1e-6);
+          const wx = p[di] - cx, wy = p[di + 1] - cy, wL = Math.sqrt(wx * wx + wy * wy) + 1e-6;
+          let t1x = vx + wx * L / wL, t1y = vy + wy * L / wL;
+          let hx = (t0x - t1x) / 16, hy = (t0y - t1y) / 16;
+          const h = Math.sqrt(hx * hx + hy * hy);
+          if (L > maxS || (h > 0.16 * q && !away)) {
+            const lim = 0.14 * L;
+            if (h > lim) { hx *= lim / h; hy *= lim / h; }
+            if (L > maxS * 2) {
+              out[m++] = bx + vx * 0.25 + hx * 0.75; out[m++] = by + vy * 0.25 + hy * 0.75;
+              out[m++] = bx + vx * 0.5 + hx; out[m++] = by + vy * 0.5 + hy;
+              out[m++] = bx + vx * 0.75 + hx * 0.75; out[m++] = by + vy * 0.75 + hy * 0.75;
+            } else { out[m++] = bx + vx * 0.5 + hx; out[m++] = by + vy * 0.5 + hy; }
+            changed = true;
+          }
+        }
+        ax = bx; ay = by; bx = cx; by = cy; ux = vx; uy = vy; uL = L;
+      }
+      if (changed && m >= 12) {
+        if (o.p.length < m) o.p = new Float32Array(Math.ceil(m * 1.35));
+        o.p.set(out.subarray(0, m)); o.n = m / 2; this.reshaped = true;
+      }
+      // Rings pulled thinner than half a pixel cannot be seen any more.
+      const width = Math.abs(area) / (way + 1e-6);
+      if (width < (o.base ? 0.15 : 0.9) && !o.live) { o.n = 0; gone = true; }
+      total += o.n;
+    }
+    if (gone) { this.polys = this.polys.filter((o) => o.n); this.reshaped = true; }
+    this.count = total;
+    if (total > this.cap) this.q *= 1.05;
+    else if (total < this.cap * 0.75 && this.q > 1) this.q = Math.max(1, this.q * 0.97);
+  }
+
+  inside(o, x, y) {
+    if (x < o.x0 || x > o.x1 || y < o.y0 || y > o.y1) return false;
+    const p = o.p, n = o.n * 2;
+    let odd = false;
+    for (let i = 0, j = n - 2; i < n; j = i, i += 2) {
+      const yi = p[i + 1], yj = p[j + 1];
+      if (yi > y !== yj > y && x < ((p[j] - p[i]) * (y - yi)) / (yj - yi) + p[i]) odd = !odd;
+    }
+    return odd;
+  }
+  hit(x, y) {
+    for (let i = this.polys.length - 1; i >= 0; i--) if (this.inside(this.polys[i], x, y)) return this.polys[i];
+    return null;
+  }
+}
+
+/* ------------------------------------------------------------------
+   DRAWING. WebGL 2 fills each outline with the stencil trick (no
+   triangulation needed). One second pass adds pigment, pearl and wet
+   light. All noise comes from one small texture that is made once.
+   Without WebGL 2 the same outlines are painted flat with canvas 2D.
+------------------------------------------------------------------- */
+const VS_INK = `#version 300 es
+in vec2 p; uniform vec2 world;
+void main(){ gl_Position = vec4(p.x / world.x * 2. - 1., 1. - p.y / world.y * 2., 0., 1.); }`;
+const FS_INK = `#version 300 es
+precision mediump float;
+uniform vec4 ink; out vec4 o;
+void main(){ o = ink; }`;
+const VS_POST = `#version 300 es
+void main(){ vec2 p = vec2(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1.); gl_Position = vec4(p, 0., 1.); }`;
+/* C holds the inks. rgb = colour, a = 0 for normal ink. Pearl has a = 1 and its tone in rgb.
+   N holds noise: rg = slope of slow waves, b = slow clouds, a = fine grain. */
+const FS_POST = `#version 300 es
+precision highp float;
+uniform sampler2D C, N;
+uniform vec2 res, world, lamp;
+uniform float time, wet, quiet, ripples;
+uniform vec4 rip[4];
+uniform vec4 dent;
+out vec4 o;
+const vec3 L = vec3(.30, .59, .11);
+void main(){
+  vec2 uv = gl_FragCoord.xy / res;
+  vec2 px = vec2(uv.x, 1. - uv.y) * world;
+  vec4 c = texture(C, uv);
+
+  // Light breaks at the edge of every ink. Four near and four wider samples give the slope.
+  vec2 e = 1.4 / world, f = 3.4 / world;
+  vec4 r1 = texture(C, uv + vec2(e.x, 0)), l1 = texture(C, uv - vec2(e.x, 0));
+  vec4 d1 = texture(C, uv - vec2(0, e.y)), u1 = texture(C, uv + vec2(0, e.y));
+  vec3 r2 = texture(C, uv + vec2(f.x, 0)).rgb, l2 = texture(C, uv - vec2(f.x, 0)).rgb;
+  vec3 d2 = texture(C, uv - vec2(0, f.y)).rgb, u2 = texture(C, uv + vec2(0, f.y)).rgb;
+  vec2 n = vec2(dot(r1.rgb - l1.rgb, L) * .6 + dot(r2 - l2, L) * .4, dot(d1.rgb - u1.rgb, L) * .6 + dot(d2 - u2, L) * .4) * .45;
+  float edge = clamp(length(n) * 1.9, 0., 1.);
+
+  // On a soft edge the tone is taken from the neighbour that is pearl only.
+  float mask = c.a;
+  vec4 best = c;
+  if (mask > .004 && mask < .996) {
+    best = r1.a > best.a ? r1 : best; best = l1.a > best.a ? l1 : best;
+    best = d1.a > best.a ? d1 : best; best = u1.a > best.a ? u1 : best;
+  }
+  float tone = best.r;
+  vec3 ink = max(c.rgb - mask * tone, 0.);
+
+  vec4 slow = texture(N, px * .00052 + time * vec2(.0011, -.0008));
+  vec4 fast = texture(N, px * .0045 + tone * .37);
+  vec4 cloud = texture(N, px * .00078 + tone * .23 + .4);
+  vec2 water = (slow.rg - .5) * .85;
+  if (ripples > 0.) for (int i = 0; i < 4; i++) {
+    if (rip[i].w <= 0.) continue;
+    vec2 d = px - rip[i].xy; float r = length(d) + .001, age = rip[i].z, x = r - age * 260.;
+    water += d / r * sin(x * .16) * exp(-x * x / 2116. - age * 1.5) * rip[i].w * .9;
+  }
+  if (dent.w > .01) { vec2 d = (px - dent.xy) / dent.z; water += d * exp(-dot(d, d) * 2.2) * dent.w * 1.4; }
+  vec2 nn = n + water * .42;
+
+  // Pigment: thin and thick places, grains, and a darker line where ink pools at an edge.
+  float grain = fast.a;
+  float strong = clamp((max(ink.r, max(ink.g, ink.b)) - min(ink.r, min(ink.g, ink.b))) * 1.6, 0., 1.);
+  ink = mix(ink, ink * ink * .85, (.26 * (1. - cloud.b) + .26 * edge) * strong);
+  ink = mix(ink, vec3(1.), .08 * smoothstep(.45, .95, cloud.b) * strong);
+  ink *= 1. + (grain - .5) * .07;
+
+  // Mother of pearl for private work. Its colour turns with the angle of the light.
+  float turn = tone * .55 + dot(nn, vec2(.9, -.7)) * 1.5 + cloud.b * 1.15 + dot(lamp - .5, vec2(.35, .25)) + dot(uv, vec2(.5, .3));
+  vec3 rainbow = .5 + .5 * cos(6.2832 * (turn * 1.1 + vec3(0., .33, .67)));
+  float metal = clamp(.5 + .5 * cos(6.2832 * (turn * 1.3 - tone * .3)) * .62 + (tone - .5) * .95 + (grain - .5) * .10, 0., 1.);
+  vec3 pearl = mix(PEARL_A, PEARL_B, smoothstep(.0, .34, metal));
+  pearl = mix(pearl, PEARL_C, smoothstep(.30, .66, metal));
+  pearl = mix(pearl, PEARL_D, smoothstep(.62, .98, metal));
+  pearl *= mix(vec3(1.), .74 + .52 * rainbow, PEARL_SAT);
+  pearl *= 1. - .30 * edge;
+  pearl = mix(pearl, vec3(mix(.89, dot(pearl, L), .10)) * vec3(.985, 1., 1.01), quiet);
+  vec3 col = ink + pearl * mask;
+
+  // Wet light: a tall window mirrored in the surface, bent by the ink.
+  vec2 s = mat2(.94, .34, -.34, .94) * ((px - lamp * world) / 300. + nn * 2.6);
+  vec2 pane = abs(s) - vec2(.62, .95);
+  float win = (1. - smoothstep(-.16, .10, max(pane.x, pane.y))) * (1. - .75 * (1. - smoothstep(.02, .07, abs(s.x))));
+  float spark = clamp(dot(normalize(vec3(nn * 2.6, 1.)), vec3(-.3515, -.4185, .8370)), 0., 1.);
+  spark *= spark; spark *= spark; spark *= spark; spark *= spark;
+  col += wet * (win * .13 + spark * .12 - .035 + clamp(dot(n, vec2(-.6, -.8)), -.4, .4) * .55);
+  col += wet * mask * (1. - quiet) * metal * metal * metal * metal * metal * .09;
+  col *= 1. - (1. - wet) * .07 * grain;             // dry paper for prints
+  o = vec4(clamp(col, 0., 1.), 1.);
+}`;
+
+/* 256 x 256 noise that repeats without a seam. Made once, shared by every press. */
+let noiseBytes = null;
+function noisePixels() {
+  if (noiseBytes) return noiseBytes;
+  const S = 256, r = seeded(5), grid = (n) => Float32Array.from({ length: n * n }, () => r());
+  const layer = (g, n, x, y) => {
+    const u = x / S * n, v = y / S * n, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, s = a * a * a * (a * (a * 6 - 15) + 10), t = b * b * b * (b * (b * 6 - 15) + 10);
+    const at = (p, q) => g[((q + n) % n) * n + ((p + n) % n)];
+    return mixN(mixN(at(i, j), at(i + 1, j), s), mixN(at(i, j + 1), at(i + 1, j + 1), s), t);
+  };
+  const a = grid(8), b = grid(16), h = new Float32Array(S * S);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) h[y * S + x] = layer(a, 8, x, y) * 0.68 + layer(b, 16, x, y) * 0.32;
+  const at = (x, y) => h[((y + S) % S) * S + ((x + S) % S)], out = new Uint8Array(S * S * 4);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const k = (y * S + x) * 4;
+    out[k] = clamp(128 + (at(x + 2, y) - at(x - 2, y)) * 620, 0, 255); out[k + 1] = clamp(128 + (at(x, y + 2) - at(x, y - 2)) * 620, 0, 255);
+    out[k + 2] = clamp((at(x, y) - 0.5) * 300 + 128, 0, 255); out[k + 3] = r() * 255;
+  }
+  return (noiseBytes = out);
+}
+
+class Printer {
+  constructor(canvas, look) {
+    this.canvas = canvas; this.look = look; this.water = look.water;
+    const gl = this.gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' });
+    if (!gl) { this.flat = canvas.getContext('2d'); return; }
+    this.setup();
+    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.lost = true; });
+    canvas.addEventListener('webglcontextrestored', () => { this.lost = false; this.fence = null; this.setup(); this.trash = []; this.size(this.W, this.H, this.scale, this.samples); if (this.onback) this.onback(); });
+  }
+  program(vs, fs) {
+    const gl = this.gl, p = gl.createProgram();
+    for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+      const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(s));
+      gl.attachShader(p, s);
+    }
+    gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p);
+    const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0;
+    for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i).name; u[a.replace('[0]', '')] = gl.getUniformLocation(p, a); }
+    return { p, u };
+  }
+  setup() {
+    const gl = this.gl, v3 = (a) => `vec3(${a.map((x) => x.toFixed(3)).join(',')})`;
+    this.inkP = this.program(VS_INK, FS_INK);
+    this.postP = this.program(VS_POST, FS_POST.replaceAll(/PEARL_([ABCD])/g, (_, k) => v3(this.look.pearl['ABCD'.indexOf(k)])).replaceAll('PEARL_SAT', this.look.pearlColour.toFixed(2)));
+    this.vao = gl.createVertexArray(); gl.bindVertexArray(this.vao);
+    this.vb = gl.createBuffer(); this.ib = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.vb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.ib);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    this.empty = gl.createVertexArray();
+    this.verts = new Float32Array(1 << 16); this.idx = new Uint32Array(1 << 17); this.vcap = this.icap = 0;
+    this.noise = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.noise);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 256, 256, 0, gl.RGBA, gl.UNSIGNED_BYTE, noisePixels());
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  }
+  /* scale = drawn pixels for one CSS pixel. samples = 4 for smooth edges, 0 for speed. */
+  size(W, H, scale, samples = 4) {
+    this.W = W; this.H = H; this.scale = scale; this.samples = samples;
+    const w = this.canvas.width = Math.max(2, Math.round(W * scale)), h = this.canvas.height = Math.max(2, Math.round(H * scale));
+    if (!this.gl || this.lost) return;
+    const gl = this.gl;
+    for (const t of this.trash || []) t();
+    const trash = this.trash = [];
+    const t = this.tex = gl.createTexture(), f = this.fbo = gl.createFramebuffer();
+    gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, h);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+    trash.push(() => { gl.deleteTexture(t); gl.deleteFramebuffer(f); });
+    const buffer = (fmt, at) => {
+      const r = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, r);
+      if (samples) gl.renderbufferStorageMultisample(gl.RENDERBUFFER, Math.min(samples, gl.getParameter(gl.MAX_SAMPLES)), fmt, w, h); else gl.renderbufferStorage(gl.RENDERBUFFER, fmt, w, h);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, at, gl.RENDERBUFFER, r); trash.push(() => gl.deleteRenderbuffer(r));
+    };
+    this.draw = f;
+    if (samples) { const m = this.draw = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, m); buffer(gl.RGBA8, gl.COLOR_ATTACHMENT0); trash.push(() => gl.deleteFramebuffer(m)); }
+    buffer(gl.DEPTH24_STENCIL8, gl.DEPTH_STENCIL_ATTACHMENT);
+  }
+
+  /* colour(poly) -> [r, g, b] 0..1 */
+  ink(sheet, colour) {
+    if (this.lost) return;
+    if (!this.gl) return this.inkFlat(sheet, colour);
+    const gl = this.gl, W = this.W, H = this.H, w = this.canvas.width, h = this.canvas.height;
+    let need = 0, tri = 0;
+    const list = [];
+    for (const o of sheet.polys) {
+      if (o.x1 < 0 || o.y1 < 0 || o.x0 > W || o.y0 > H) continue;
+      list.push(o); need += o.n; tri += o.n * 3;
+    }
+    if (this.verts.length < need * 2) this.verts = new Float32Array(need * 3);
+    if (this.idx.length < tri) this.idx = new Uint32Array(Math.ceil(tri * 1.5));
+    const V = this.verts, I = this.idx, runs = [];
+    let v = 0, k = 0;
+    for (const o of list) {
+      const b = v / 2, n = o.n;
+      runs.push(k);
+      V.set(n * 2 === o.p.length ? o.p : o.p.subarray(0, n * 2), v); v += n * 2;
+      // Middle-out triangles stay small and close to the outline, so little is painted twice.
+      for (let s = 1; s < n; s <<= 1) for (let i = 0; i + s < n; i += 2 * s) {
+        const z = i + 2 * s < n ? i + 2 * s : 0;
+        if (z === i) continue;
+        I[k++] = b + i; I[k++] = b + i + s; I[k++] = b + z;
+      }
+    }
+    runs.push(k);
+    gl.bindVertexArray(this.vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.vb);
+    if (this.vcap < v) { this.vcap = this.verts.length; gl.bufferData(gl.ARRAY_BUFFER, this.vcap * 4, gl.DYNAMIC_DRAW); }
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, V, 0, v);
+    if (this.icap < k) { this.icap = this.idx.length; gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, this.icap * 4, gl.DYNAMIC_DRAW); }
+    gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, 0, I, 0, k);
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.draw);
+    gl.viewport(0, 0, w, h); gl.colorMask(true, true, true, true); gl.stencilMask(255);
+    gl.clearColor(...this.water, 0); gl.clearStencil(0); gl.clear(gl.COLOR_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
+    gl.enable(gl.STENCIL_TEST); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
+    const { p, u } = this.inkP;
+    gl.useProgram(p); gl.uniform2f(u.world, W, H);
+    list.forEach((o, i) => {
+      const from = runs[i] * 4, count = runs[i + 1] - runs[i];
+      gl.colorMask(false, false, false, false); gl.stencilFunc(gl.ALWAYS, 0, 1); gl.stencilOp(gl.INVERT, gl.INVERT, gl.INVERT);
+      gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, from);
+      gl.colorMask(true, true, true, true); gl.stencilFunc(gl.NOTEQUAL, 0, 1); gl.stencilOp(gl.ZERO, gl.ZERO, gl.ZERO);
+      if (o.priv) gl.uniform4f(u.ink, o.tone, o.tone, o.tone, 1);
+      else { const c = o.water ? this.water : colour(o); gl.uniform4f(u.ink, c[0], c[1], c[2], 0); }
+      gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, from);
+    });
+    gl.disable(gl.STENCIL_TEST);
+    if (this.samples) {
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.draw); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, this.fbo);
+      gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+      gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_STENCIL_ATTACHMENT]);
+    }
+  }
+  /* The last pass: light. l = { time, wet, quiet, lamp:[x,y], ripples, dent } */
+  light(l) {
+    if (!this.gl || this.lost) return;
+    const gl = this.gl, { p, u } = this.postP, r = new Float32Array(16), rip = (l.ripples || []).slice(-4);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.canvas.width, this.canvas.height); gl.colorMask(true, true, true, true);
+    gl.useProgram(p); gl.bindVertexArray(this.empty);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.noise); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tex);
+    gl.uniform1i(u.C, 0); gl.uniform1i(u.N, 1);
+    gl.uniform2f(u.res, this.canvas.width, this.canvas.height); gl.uniform2f(u.world, this.W, this.H);
+    gl.uniform2f(u.lamp, l.lamp[0], l.lamp[1]); gl.uniform1f(u.time, l.time); gl.uniform1f(u.wet, l.wet); gl.uniform1f(u.quiet, l.quiet);
+    rip.forEach((a, i) => r.set([a.x, a.y, a.age, a.amp], i * 4));
+    gl.uniform1f(u.ripples, rip.length); gl.uniform4fv(u.rip, r); gl.uniform4f(u.dent, ...(l.dent || [0, 0, 1, 0]));
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (this.fence) gl.deleteSync(this.fence);
+    this.fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush();
+  }
+  /* Has the graphics chip finished the last picture? Without this question work piles up and the page hangs. */
+  get free() {
+    if (!this.gl || this.lost || !this.fence) return true;
+    return this.gl.getSyncParameter(this.fence, this.gl.SYNC_STATUS) === this.gl.SIGNALED;
+  }
+  inkFlat(sheet, colour) {
+    const g = this.flat, css = (c) => `rgb(${c.map((x) => Math.round(x * 255)).join(' ')})`;
+    g.setTransform(this.scale, 0, 0, this.scale, 0, 0); g.fillStyle = css(this.water); g.fillRect(0, 0, this.W, this.H);
+    for (const o of sheet.polys) {
+      const k = o.tone * 2.99, a = this.look.pearl[Math.floor(k)], b = this.look.pearl[Math.floor(k) + 1];
+      g.fillStyle = css(o.water ? this.water : o.priv ? a.map((x, i) => mixN(x, b[i], k % 1)) : colour(o));
+      g.beginPath();
+      for (let i = 0; i < o.n * 2; i += 2) g.lineTo(o.p[i], o.p[i + 1]);
+      g.fill('evenodd');
+    }
+  }
+}
+
+/* ------------------------------------------------------------------
+   THE INKS. One colour for each main language.
+------------------------------------------------------------------- */
+const INKS = {
+  TypeScript: '#ff3d1f', Dart: '#1f3df0', Python: '#ffb000', JavaScript: '#f2188f',
+  Java: '#00915c', 'C++': '#5b1263', AutoHotkey: '#b4dc00', Rust: '#9c1a22',
+  Go: '#00b4c6', Kotlin: '#a06bff', HTML: '#ffe100', Other: '#23262b',
+};
+/* Private work is mother of pearl: night blue, sea green, silver and shell pink that turn with the light. */
+const LOOK = {
+  water: [0.945, 0.968, 0.975], pearlColour: 0.55,
+  pearl: [[0.09, 0.10, 0.36], [0.04, 0.42, 0.49], [0.55, 0.80, 0.80], [0.97, 0.90, 0.93]],
+};
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+const towards = (c, d, t) => c.map((x, i) => mixN(x, d[i], t));
+const WHITE = [1, 1, 1];
+
+/* Each ink has a light and a deep partner, chosen by hand: plain darkening makes yellow muddy. */
+const PARTNERS = {
+  TypeScript: ['#ff8a5c', '#b3141f'], Dart: ['#5f8bff', '#101b86'], Python: ['#ffd552', '#f06a00'], JavaScript: ['#ff7cc0', '#9c0a6a'],
+  Java: ['#4fcf8f', '#035a4e'], 'C++': ['#9a4fb0', '#2a0838'], AutoHotkey: ['#def570', '#5f9a00'], Rust: ['#e0524a', '#560c16'],
+  Go: ['#7fe0e6', '#026b8c'], Kotlin: ['#cdb0ff', '#5a2bd0'], HTML: ['#fff69a', '#ffa800'], Other: ['#7b838d', '#0b0c10'],
+};
+function shadesOf(lang) {
+  const c = rgb(INKS[lang]), [light, deep] = PARTNERS[lang].map(rgb);
+  return [c, light, deep, towards(c, light, 0.4)];
+}
+const SHADES = Object.fromEntries(Object.keys(INKS).map((k) => [k, shadesOf(k)]));
+const greyOf = (c) => { const l = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11; return [0.74 + l * 0.18, 0.76 + l * 0.18, 0.77 + l * 0.18]; };
+
+/* ------------------------------------------------------------------
+   WORDS AND NUMBERS
+------------------------------------------------------------------- */
+const $ = (q, el = document) => el.querySelector(q);
+const $$ = (q, el = document) => [...el.querySelectorAll(q)];
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const num = (n) => Math.round(n).toLocaleString('en-US');
+const many = (n, one, more = one + 's') => `${num(n)} ${n === 1 ? one : more}`;
+const longDate = (s) => `${+s.slice(8)} ${MONTHS[+s.slice(5, 7) - 1]} ${s.slice(0, 4)}`;
+const monthOf = (s) => `${MONTHS[+s.slice(5, 7) - 1]} ${s.slice(0, 4)}`;
+const nameOf = (p) => (ABOUT[p.id] || [])[0] || p.id;
+const textOf = (p) => (ABOUT[p.id] || [])[1] || '';
+const liveOf = (p) => (ABOUT[p.id] || [])[2] || '';
+const repoOf = (p) => 'https://github.com/sanjeevnode/' + p.id;
+const projectPage = (p) => 'marble-project.html#' + p.id;
+const slugOf = (lang) => lang.toLowerCase().replaceAll('+', 'p').replace(/[^a-z0-9.-]/g, '');
+const skillPage = (lang) => 'marble-skill.html#' + slugOf(lang);
+const langName = (lang) => (lang === 'Other' ? 'No main language' : lang);
+const byId = Object.fromEntries(D.projects.map((p) => [p.id, p]));
+const LANGS = Object.keys(INKS).map((lang) => {
+  const list = D.projects.filter((p) => p.lang === lang);
+  return { lang, list, n: list.reduce((a, p) => a + p.n, 0), first: list.map((p) => p.from).sort()[0] };
+}).sort((a, b) => b.n - a.n);
+
+/* Build an element: el('p', { class: 'x' }, 'text', child) */
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === undefined || v === false || v === null) continue;
+    if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v === true ? '' : v);
+  }
+  e.append(...kids.filter((k) => k !== null && k !== undefined && k !== false));
+  return e;
+}
+const away = { target: '_blank', rel: 'noopener' };   // other sites do not open inside the design frame
+
+/* A little drop of ink as SVG, with the same rings as in the bath. r in pixels. */
+function dropShape(r, seed, wobble = 0.05) {
+  const rnd = seeded(seed), a = rnd() * TAU, b = rnd() * TAU, pts = [];
+  for (let i = 0; i < 24; i++) { const t = i / 24 * TAU, k = r * (1 + wobble * Math.sin(2 * t + a) + wobble * 0.7 * Math.sin(3 * t + b)); pts.push([Math.cos(t) * k, Math.sin(t) * k]); }
+  const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], f = (p) => p.map((v) => v.toFixed(2)).join(' ');
+  return 'M' + f(mid(pts[23], pts[0])) + pts.map((p, i) => 'Q' + f(p) + ' ' + f(mid(p, pts[(i + 1) % 24]))).join('') + 'Z';
+}
+const cssOf = (c) => `rgb(${c.map((v) => Math.round(v * 255)).join(' ')})`;
+function dropSvg(r, lang, seed) {
+  const c = SHADES[lang], ring = (k, col, s) => `<path d="${dropShape(r * k, seed + s)}" fill="${cssOf(col)}"/>`;
+  const body = ring(1, c[0], 0) + (r > 5 ? ring(0.74, c[1], 1) + ring(0.62, c[0], 2) : '') + (r > 12 ? ring(0.3, c[2], 3) : '');
+  const s = Math.ceil(r * 1.12) + 1;
+  return `<svg class="blob" width="${s * 2}" height="${s * 2}" viewBox="${-s} ${-s} ${s * 2} ${s * 2}" aria-hidden="true">${body}</svg>`;
+}
+/* The pearl of private work, as a picture for buttons. The same four colours as in the bath. */
+function pearlStops(turn) { const c = LOOK.pearl.map(cssOf); return [0, 1, 2, 3, 2, 1].map((k, i) => `<stop offset="${i / 5}" stop-color="${c[(k + turn) % 4]}"/>`).join(''); }
+function pearlSvg(r) {
+  const s = Math.ceil(r * 1.04) + 1, ring = (k, f, n) => `<path d="${dropShape(r * k, 70 + n, 0.025)}" fill="${f}"/>`;
+  return `<svg class="blob" width="${s * 2}" height="${s * 2}" viewBox="${-s} ${-s} ${s * 2} ${s * 2}" aria-hidden="true"><defs>
+    ${[[0, 0, 0, 1, 1], [1, 1, 0, 0, 1], [2, 0, 1, 1, 0.2], [3, 0.2, 0, 1, 0.9]].map(([t, a, b, c, d]) => `<linearGradient id="pearl${t}" x1="${a}" y1="${b}" x2="${c}" y2="${d}">${pearlStops(t)}</linearGradient>`).join('')}
+    <linearGradient id="pearlrim" x1="0" y1="0" x2="1" y2="1">${[0, 1, 2, 1, 0].map((k, i) => `<stop offset="${i / 4}" stop-color="${cssOf(LOOK.pearl[k])}"/>`).join('')}</linearGradient></defs>
+    ${ring(1, 'url(#pearlrim)', 0)}${ring(0.9, 'url(#pearl2)', 1)}${ring(0.66, 'url(#pearl0)', 2)}${ring(0.44, 'url(#pearl3)', 3)}${ring(0.24, 'url(#pearl1)', 4)}</svg>`;
+}
+function datesOf(p) {                                 // 24 to 25 December 2026
+  const [a, b] = [longDate(p.from), longDate(p.to)], [x, y] = [a.split(' '), b.split(' ')];
+  if (a === b) return a;
+  if (x[2] !== y[2]) return `${a} to ${b}`;
+  return x[1] === y[1] ? `${x[0]} to ${b}` : `${x[0]} ${x[1]} to ${b}`;
+}
+/* Long repo names may break after _ and - */
+const softName = (p) => nameOf(p).split(/(?<=[_-])/).flatMap((t, i) => (i ? [document.createElement('wbr'), t] : [t]));
+
+/* White paper with a marbled field whose edge is a little uneven, like a real pull. */
+function onPaper(src, margin, seed) {
+  const out = document.createElement('canvas'), g = out.getContext('2d'), r = seeded(seed);
+  const m = Math.round(margin), W = out.width = src.width + m * 2, H = out.height = src.height + m * 2;
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+  g.beginPath();
+  const side = (x0, y0, x1, y1) => { const n = Math.max(8, Math.round(Math.hypot(x1 - x0, y1 - y0) / 14)); for (let i = 0; i < n; i++) { const t = i / n, j = m * 0.16; g.lineTo(x0 + (x1 - x0) * t + (r() - 0.5) * j, y0 + (y1 - y0) * t + (r() - 0.5) * j); } };
+  const a = m, b = m, c = W - m, d = H - m;
+  side(a, b, c, b); side(c, b, c, d); side(c, d, a, d); side(a, d, a, b);
+  g.closePath(); g.save(); g.clip(); g.drawImage(src, m, m); g.restore();
+  return out;
+}
+
+/* The needle picture for the comb: one tooth for every tooth in the water. */
+function setTeeth(bath) {
+  const n = bath.W < 700 ? 7 : 11, s = [];
+  for (let i = 0; i < n; i++) { const y = (i - (n - 1) / 2) * bath.gap; s.push(`<circle cy="${y}" r="4" fill="#fff" stroke="#101418" stroke-width="2"/>`); }
+  const h = (n - 1) / 2 * bath.gap + 8;
+  document.getElementById('teeth').innerHTML = `<rect x="10" y="${-h}" width="9" height="${h * 2}" rx="4" fill="#00b4c6" stroke="#101418" stroke-width="2"/>` + s.join('');
+}
+/* A drop falls from above, then calls hit(). */
+function fall(place, x, y, colour, hit) {
+  if (calmMotion.matches) return hit();
+  const f = el('div', { class: 'falling' });
+  f.innerHTML = `<svg width="80" height="110" viewBox="-40 -80 80 110" style="position:absolute;left:-40px;top:-80px;overflow:visible"><path d="M0-62C16-30 28-14 28 0A28 28 0 0 1-28 0C-28-14-16-30 0-62Z" fill="${colour}"/><path d="M-14 4a14 13 0 0 0 12 13" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".85"/></svg>`;
+  place.append(f);
+  f.animate([{ transform: `translate(${x}px, ${y - 320}px) scale(1.5)`, opacity: 0 }, { opacity: 1, offset: 0.25 }, { transform: `translate(${x}px, ${y}px) scale(.45)`, opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.6,.02,.9,.5)' })
+    .finished.then(() => { f.remove(); hit(); });
+}
+
+/* Torn paper: an uneven outline cut out of a white sheet behind the words. */
+function tear(box, seed) {
+  const r = seeded(seed), j = () => (r() * 2.6).toFixed(1) + 'px', pts = [];
+  const n = 26, m = 22, at = (i, k) => (i / k * 100).toFixed(2) + '%';
+  for (let i = 0; i < n; i++) pts.push(`${at(i, n)} ${j()}`);
+  for (let i = 0; i < m; i++) pts.push(`calc(100% - ${j()}) ${at(i, m)}`);
+  for (let i = n; i > 0; i--) pts.push(`${at(i, n)} calc(100% - ${j()})`);
+  for (let i = m; i > 0; i--) pts.push(`${j()} ${at(i, m)}`);
+  const s = el('i', { class: 'torn', 'aria-hidden': 'true' }); s.style.clipPath = `polygon(${pts.join(',')})`; box.prepend(s);
+}
+
+/* Where a drop lands: on its own older ink if that is still in the bath, else on open water. */
+function spotFor(sheet, op) {
+  const { W, H } = sheet, m = sheet.marks[op.key];
+  if (m && m.x > 0 && m.y > 0 && m.x < W && m.y < H) return { x: m.x, y: m.y };
+  for (let j = 0; j < 6; j++) {
+    const x = ((op.u + j * 0.381) % 1) * W, y = ((op.v + j * 0.617) % 1) * H;
+    if (x > W * 0.03 && y > H * 0.06 && x < W * 0.97 && y < H * 0.94 && !sheet.hit(x, y)) return { x, y };
+  }
+  return { x: op.u * W, y: op.v * H };
+}
+
+/* ------------------------------------------------------------------
+   ONE PROJECT'S OWN PAPER. Every commit day is a drop, the size follows
+   the commits. The main ink is the main language, thin veins are the
+   other languages of the repo. The strokes come from the project's name,
+   so each project always gets the same paper and no two are alike.
+------------------------------------------------------------------- */
+const VEINS = {
+  CSS: '#7a4dff', HTML: '#ffe100', Dockerfile: '#0aa5ff', CMake: '#e0457b', Swift: '#ff7a1a', Shell: '#23262b', Mako: '#00c2a8',
+  Svelte: '#ff5a36', Astro: '#8d1bd1', PowerShell: '#1f6fd0', NSIS: '#8a8f98', Lua: '#0b1f8a', AppleScript: '#8a8f98', ...INKS,
+};
+const seedOf = (s) => [...s].reduce((a, c) => (Math.imul(a, 31) + c.charCodeAt(0)) >>> 0, 7);
+
+function projectStory(p) {
+  const r = seeded(seedOf(p.id)), days = Object.keys(p.by).sort(), ops = [];
+  const pick = (a) => a[Math.floor(r() * a.length)];
+  days.forEach((d, i) => ops.push({
+    type: 'drop', day: i, date: d, n: p.by[d], key: 'd:' + d, lang: p.lang, veins: p.langs.slice(1), few: days.length < 6, seed: Math.floor(r() * 1e6),
+    u: days.length === 1 ? 0.5 : 0.1 + 0.8 * halton(i + 2 + seedOf(p.id) % 40, 2), v: days.length === 1 ? 0.5 : 0.14 + 0.72 * halton(i + 2 + seedOf(p.id) % 40, 3),
+  }));
+  const last = days.length - 1, turn = r() < 0.5 ? -1 : 1, hands = [
+    { type: 'swirl', u: 0.3 + r() * 0.4, v: 0.35 + r() * 0.3, r: 560, turn: turn * (0.45 + r() * 0.4) },
+    { type: 'comb', along: pick(['x', 'y']), gap: 70 + r() * 70, amp: 90 + r() * 60, soft: 20 + r() * 10, phase: r(), from: -0.2, to: 1.2, bend: 24 },
+    { type: 'sway', along: pick(['x', 'y']), amp: 40 + r() * 40, waves: 1 + r() * 2, phase: r() },
+  ];
+  if (days.length < 6) {                 // few drops: soft turns only, so the rings read like a cut agate
+    hands[0].r = 760; hands[0].turn *= 0.8;
+    hands[1] = { type: 'sway', along: 'y', amp: 70 + r() * 40, waves: 1.2 + r(), phase: r() };
+    hands.push({ type: 'swirl', u: 0.15 + r() * 0.7, v: 0.2 + r() * 0.6, r: 420, turn: -turn * 0.5 }, { type: 'comb', along: 'x', gap: 300, amp: 90, soft: 90, phase: r(), from: -0.2, to: 1.2, bend: 60 });
+  }
+  const out = [];
+  ops.forEach((o, i) => { out.push(o); if (i === Math.floor(last * 0.6)) out.push({ ...hands[0], day: i }); if (i === last) for (const h of hands.slice(1)) out.push({ ...h, day: i }); });
+  out.total = p.n;
+  return out;
+}
+function projectRings(op) {
+  const r = seeded(op.seed), c = SHADES[op.lang], rings = [{ k: 1, base: true, col: c[0], lev: 0.7 }];
+  const off = () => (r() - 0.5) * 0.7, veins = op.veins.map((l) => rgb(VEINS[l] || '#8a8f98'));
+  let k = 1;
+  if (op.few) {                          // a big drop: many bands, some wide, some as thin as a hair
+    for (let i = 0; i < 26 && k > 0.06; i++) {
+      const thin = r() < 0.45, pick = i % 5;
+      k *= 1 - (thin ? 0.018 + r() * 0.03 : 0.06 + r() * 0.09);
+      const col = pick === 1 && veins.length ? veins[Math.floor(i / 5) % veins.length] : [c[2], WHITE, c[1], c[0], c[3]][pick];
+      rings.push({ k, col, lev: 0.3 + r() * 0.45, ox: off() * 0.8, oy: off() * 0.8 });
+    }
+    return rings;
+  }
+  for (let i = 0; i < 3; i++) {
+    const v = i < veins.length ? veins[i] : i === 2 ? WHITE : c[1 + (i % 2)];
+    k *= 0.80 + r() * 0.12; rings.push({ k, col: v, lev: 0.35, ox: off(), oy: off() });
+    k *= i < veins.length ? 0.90 : 0.94; rings.push({ k, col: c[[0, 2, 0][i]], lev: 0.7 });
+  }
+  return rings;
+}
+
+/* ------------------------------------------------------------------
+   THE BATH. Joins the outlines, the drawing and the visitor's hand.
+------------------------------------------------------------------- */
+const calmMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+class Bath {
+  /* o = { canvas, needle, story, rings(op), spot(sheet, op), cover, onPoint(poly, x, y), onTap(poly), onDay(day), onStir() } */
+  constructor(o) {
+    Object.assign(this, { tool: 'stir', cover: 1.4, cap: 120000 }, o);
+    this.printer = new Printer(this.canvas, LOOK);
+    this.printer.onback = () => { this.inkDirty = true; this.wake(); };
+    this.growing = []; this.strokes = []; this.ripples = []; this.path = [];
+    this.want = () => 1; this.focus = {}; this.nextId = 1;
+    this.lamp = [0.72, 0.26]; this.lampTo = [0.72, 0.26];
+    this.slowBy = 0; this.late = 0; this.rest = 1; this.time = 3; this.calm = 0; this.stay = 0; this.last = 0; this.dent = 0;
+    this.fit();
+    this.listen();
+    this.frame = this.frame.bind(this);
+    new ResizeObserver(() => this.refit()).observe(this.canvas.parentElement);
+    new IntersectionObserver((e) => { this.seen = e[0].isIntersecting; if (this.seen) this.wake(); }).observe(this.canvas);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) this.wake(); });
+    this.wake();
+  }
+  get end() { return this.story.length ? this.story[this.story.length - 1].day : 0; }
+
+  /* ---- size ---- */
+  fit() {
+    const box = this.canvas.parentElement.getBoundingClientRect();
+    this.W = Math.max(200, Math.round(box.width)); this.H = Math.max(160, Math.round(box.height));
+    this.level = -1; this.setLevel(this.moving ? this.slowBy : 0);
+    this.saves = [];
+    this.rebuild(this.day === undefined ? Infinity : this.day);
+  }
+  /* Drawing quality. 0 is full. While ink moves on a slow computer the bath is drawn
+     with fewer pixels, and once more at full quality when it is still again. */
+  setLevel(n) {
+    if (n === this.level) return;
+    this.level = n; this.inkDirty = true;
+    const full = Math.min(1.5, devicePixelRatio || 1);
+    this.printer.size(this.W, this.H, [full, Math.min(full, 0.8), 0.55, 0.36][n], n ? 0 : 4);
+  }
+  /* ms = true time since the last frame. Called only while something moves. */
+  judge(ms) {
+    if (ms > 30) this.late += ms > 110 ? 3 : 1; else this.late = Math.max(0, this.late - 1);
+    if (this.late >= 4 && this.slowBy < 3) { this.slowBy += ms > 220 && this.slowBy < 2 ? 2 : 1; this.late = 0; }
+  }
+  refit() {
+    const box = this.canvas.parentElement.getBoundingClientRect();
+    if (Math.abs(box.width - this.W) < 1 && Math.abs(box.height - this.H) < 1) return;
+    clearTimeout(this.refitTimer);
+    this.refitTimer = setTimeout(() => this.fit(), 160);
+  }
+  setStory(story) { this.story = story; this.saves = []; this.rebuild(Infinity); }
+
+  /* ---- time ---- */
+  radius2(n) { return n * this.cover * this.W * this.H / this.story.total / Math.PI; }
+  land(sheet, op, grow) {
+    const id = this.nextId++, at = op.x !== undefined ? { x: op.x, y: op.y } : this.spot(sheet, op);
+    const r = Math.sqrt(this.radius2(op.n)), halo = op.halo === false ? 0 : 2.2 * Math.max(0.6, sheet.scale), R = r + halo;
+    const rings = this.rings(op).map((g) => ({ ...g, k: g.k * r / R }));
+    if (halo) rings.unshift({ k: 1, water: true, col: WHITE, lev: 0.2 });
+    const ink = { key: op.key, sub: op.sub, rings };
+    if (op.key[1] === ':') sheet.marks[op.key] = { ...at };
+    if (!grow) { sheet.push(at.x, at.y, R * R); sheet.lay(at.x, at.y, R, ink, id); return; }
+    sheet.lay(at.x, at.y, 1.5, ink, id);
+    for (const o of sheet.polys) if (o.drop === id) o.live = true;
+    sheet.marks['~' + id] = { ...at };
+    this.growing.push({ id, size: R * R, done: 2.25, t: -(op.wait || 0), ms: op.ms || 420, splash: op.splash });
+  }
+  step(sheet, op, grow) {
+    if (op.type === 'drop') { this.land(sheet, op, grow); sheet.tidy(); }
+    else if (grow) this.strokes.push({ op, done: 0 });
+    else sheet[op.type](op, 1);
+  }
+  rebuild(day) {                       // the clean, seeded sheet as it was on that day
+    this.growing = []; this.strokes = []; this.path = [];
+    let from = 0, sheet = null;
+    for (const s of this.saves) if (s.day <= day && s.at >= from) { from = s.at; sheet = s.sheet.clone(); }
+    sheet = sheet || new Sheet(this.W, this.H, this.cap);
+    let i = from;
+    for (; i < this.story.length && this.story[i].day <= day; i++) {
+      if (i % 20 === 0 && i && !this.saves.some((s) => s.at === i)) this.saves.push({ at: i, day: this.story[i - 1].day, sheet: sheet.clone() });
+      this.step(sheet, this.story[i], false);
+    }
+    this.at = i; this.sheet = sheet; this.inkDirty = true;
+    this.setDay(Math.min(day, this.lastDay ?? this.end));
+  }
+  setDay(day) { this.day = day; if (this.onDay) this.onDay(day); }
+  goTo(day, grow) {                    // forward keeps what the visitor stirred, backward starts clean
+    if (day < this.day) this.rebuild(day);
+    else {
+      for (; this.at < this.story.length && this.story[this.at].day <= day; this.at++) this.step(this.sheet, this.story[this.at], grow);
+      this.setDay(day); this.inkDirty = true;
+    }
+    this.wake();
+  }
+  play(pace, time) {                      // pace(0..1) -> day
+    if (this.playing) return this.stop();
+    if (this.day >= pace(1)) this.rebuild(-1);
+    let p = 0; while (p < 1 && pace(p) < this.day) p += 0.004;
+    this.playing = { p, pace, wait: 0, time }; this.onPlay?.(true); this.wake();
+  }
+  stop() { if (this.playing) { this.playing = null; this.onPlay?.(false); } }
+  reset() { this.stop(); this.rebuild(this.day); this.ripple(this.W / 2, this.H / 2, 1); this.wake(); }
+
+  /* ---- colour ---- */
+  setFocus(fn) { this.want = fn || (() => 1); this.fading = true; if (calmMotion.matches) this.snap = true; this.wake(); }
+  fade(dt) {
+    let moving = false;
+    const seen = new Set(['priv']);
+    for (const o of this.sheet.polys) seen.add(o.key);
+    for (const k of seen) {
+      const to = this.want(k), now = this.focus[k] ?? 1;
+      const next = this.snap || Math.abs(to - now) < 0.02 ? to : now + (to - now) * Math.min(1, dt * 9);
+      if (next !== now) { this.focus[k] = next; this.inkDirty = true; }
+      if (next !== to) moving = true;
+    }
+    this.fading = moving; this.snap = false;
+  }
+  colour(o) {
+    const f = this.focus[o.key] ?? 1;
+    let c = f >= 1 ? o.col : towards(greyOf(o.col), o.col, f);
+    if (o.key === this.over) c = towards(c, WHITE, 0.2);
+    return c;
+  }
+
+  /* ---- the hand ---- */
+  get reach() { return clamp(Math.min(this.W, this.H) * 0.14, 38, 84); }
+  get gap() { return clamp(this.W / 46, 15, 34); }
+  listen() {
+    const c = this.canvas;
+    const pos = (e) => { const b = c.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
+    c.addEventListener('pointerdown', (e) => {
+      if (e.button) return;
+      const p = pos(e);
+      this.down = { ...p, x0: p.x, y0: p.y, far: 0, id: e.pointerId, touch: e.pointerType !== 'mouse' };
+      this.hand = { ...p }; this.path = []; this.glide = null; this.dir = this.dir || [1, 0];
+      if (!this.down.touch) try { c.setPointerCapture(e.pointerId); } catch { /* a test pointer has no capture */ }
+      this.wake();
+    });
+    c.addEventListener('pointermove', (e) => {
+      const p = pos(e);
+      this.lampTo = [0.42 + 0.5 * p.x / this.W, 0.12 + 0.4 * p.y / this.H];
+      this.showNeedle(p, e.pointerType);
+      const d = this.down;
+      if (d && d.id === e.pointerId) {
+        d.far += Math.hypot(p.x - d.x, p.y - d.y); d.x = p.x; d.y = p.y;
+        if (d.far > 6) {
+          if (!d.moved) { d.moved = true; this.stop(); this.point(null); this.onStir?.(); }
+          this.path.push(p);
+        }
+      } else if (e.pointerType === 'mouse') this.look = p;
+      this.wake();
+    });
+    const up = (e) => {
+      const d = this.down;
+      if (!d || d.id !== e.pointerId) return;
+      this.down = null;
+      if (e.type === 'pointercancel') { this.path = []; this.hideNeedle(); return; }
+      if (!d.moved) this.tap(d.x, d.y, d.touch);
+      else if (this.speed && !calmMotion.matches) this.glide = { vx: this.speed[0], vy: this.speed[1] };
+      if (d.touch) this.hideNeedle();
+      this.wake();
+    };
+    c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+    c.addEventListener('pointerleave', () => { if (!this.down) { this.point(null); this.hideNeedle(); } });
+    c.addEventListener('keydown', (e) => {
+      const step = { ArrowLeft: [-24, 0], ArrowRight: [24, 0], ArrowUp: [0, -24], ArrowDown: [0, 24] }[e.key];
+      const k = this.keyed = this.keyed || { x: this.W / 2, y: this.H / 2 };
+      if (step) {
+        e.preventDefault(); this.stop(); this.onStir?.();
+        const to = { x: clamp(k.x + step[0], 8, this.W - 8), y: clamp(k.y + step[1], 8, this.H - 8) };
+        this.hand = { ...k }; this.path.push(to); this.keyed = to; this.showNeedle(to, 'mouse'); this.look = to; this.wake();
+      } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.tap(k.x, k.y, false); }
+    });
+    c.addEventListener('blur', () => { this.keyed = null; this.hideNeedle(); this.point(null); });
+  }
+  find(x, y, wide) {                   // with a finger, look a little around the point too
+    const good = (o) => o && !o.priv && o.key !== 'you';
+    const first = this.sheet.hit(x, y);
+    if (!wide || good(first)) return first;
+    for (const r of [7, 13]) for (let a = 0; a < 8; a++) {
+      const o = this.sheet.hit(x + Math.cos(a * TAU / 8) * r, y + Math.sin(a * TAU / 8) * r);
+      if (good(o)) return o;
+    }
+    return first;
+  }
+  tap(x, y, touch) {
+    if (this.tool === 'drop') return this.dropHere(x, y);
+    this.ripple(x, y, 0.5);
+    this.onTap?.(this.find(x, y, touch), x, y);
+  }
+  dropHere(x, y) {
+    this.stop();
+    const names = Object.keys(INKS), lang = this.nextInk || names[(this.dropped = (this.dropped || 0) + 1) * 5 % names.length];
+    this.onStir?.();
+    this.land(this.sheet, { x, y, n: this.story.total / 150, key: 'you', lang, seed: this.nextId, splash: 1 }, !calmMotion.matches);
+    this.sheet.tidy(); this.inkDirty = true; this.wake();
+  }
+  point(o, p) {
+    const key = o ? o.key : null;
+    if (key !== this.over) { this.over = key; this.inkDirty = true; }
+    this.onPoint?.(o, p);
+  }
+  ripple(x, y, amp) { if (!calmMotion.matches) this.ripples.push({ x, y, age: 0, amp }); this.ripples = this.ripples.slice(-4); }
+  showNeedle(p, type) {
+    if (!this.needle) return;
+    this.needle.hidden = false; this.needle.dataset.tool = this.tool;
+    const a = this.dir ? Math.atan2(this.dir[1], this.dir[0]) : 0;
+    this.needle.style.transform = `translate(${p.x}px, ${p.y}px) rotate(${this.tool === 'comb' ? a : 0}rad)`;
+  }
+  hideNeedle() { if (this.needle) this.needle.hidden = true; }
+
+  move(to) {                           // carry the stick from where it is towards "to"
+    const h = this.hand, dx = to.x - h.x, dy = to.y - h.y, L = Math.hypot(dx, dy);
+    if (L < 0.4) return 0;
+    const comb = this.tool === 'comb', R = comb ? this.gap * 0.5 : this.reach, stepL = R * (comb ? 0.5 : 0.24);
+    const n = Math.min(8, Math.ceil(L / stepL)), sx = dx / L * Math.min(stepL, L / n), sy = dy / L * Math.min(stepL, L / n);
+    const e = Math.min(1, L / 30);
+    const nx = this.dir[0] + dx / L * e, ny = this.dir[1] + dy / L * e, nl = Math.hypot(nx, ny) || 1;
+    if (nl > 0.05) this.dir = [nx / nl, ny / nl];
+    for (let i = 0; i < n; i++) {
+      if (comb) this.sheet.teeth(h.x, h.y, sx, sy, R, this.W < 700 ? 7 : 11, this.gap, -this.dir[1], this.dir[0]);
+      else this.sheet.stir(h.x, h.y, sx * 0.94, sy * 0.94, R);
+      h.x += sx; h.y += sy;
+    }
+    this.inkDirty = true;
+    return n;
+  }
+  work(dt) {
+    if (this.tool === 'drop') {
+      for (const p of this.path) if (!this.lastDrop || Math.hypot(p.x - this.lastDrop.x, p.y - this.lastDrop.y) > this.reach * 1.1) { this.dropHere(p.x, p.y); this.lastDrop = p; }
+      this.path = []; if (!this.down) this.lastDrop = null;
+      return;
+    }
+    if (this.path.length) {
+      const x0 = this.hand.x, y0 = this.hand.y;
+      let budget = Math.min(36, Math.ceil(dt * 560));
+      while (this.path.length && budget > 0) {
+        const to = this.path[0]; budget -= Math.max(1, this.move(to));
+        if (Math.hypot(to.x - this.hand.x, to.y - this.hand.y) < 1) this.path.shift();
+      }
+      if (this.path.length > 40) this.path.splice(0, this.path.length - 40);
+      const vx = (this.hand.x - x0) / dt, vy = (this.hand.y - y0) / dt, v = Math.hypot(vx, vy), lim = Math.min(1, 700 / (v + 1));
+      this.speed = [vx * lim, vy * lim]; this.dent = 1;
+    } else if (this.down) this.speed = null;
+    if (this.glide && !this.down) {
+      const g = this.glide;
+      this.move({ x: this.hand.x + g.vx * dt, y: this.hand.y + g.vy * dt });
+      const k = Math.exp(-dt * 5.5); g.vx *= k; g.vy *= k;
+      if (Math.hypot(g.vx, g.vy) < 14) this.glide = null;
+    }
+  }
+
+  /* ---- one frame ---- */
+  wake() { this.stay = 6; if (!this.raf && this.frame) this.raf = requestAnimationFrame(this.frame); }
+  frame(now) {
+    this.raf = 0;
+    if (document.hidden || this.seen === false) { this.last = 0; return; }
+    if (!this.printer.free) { this.raf = requestAnimationFrame(this.frame); return; }
+    const ms = this.last ? now - this.last : 16, dt = Math.min(0.5, ms / 1000);   // true time, also when frames are slow
+    this.last = now;
+    const t0 = performance.now(), still = calmMotion.matches;
+    this.moving = !!(this.playing || this.strokes.length || this.growing.length || this.path.length || this.glide || this.auto || this.fading || this.down?.moved);
+    if (this.moving) { if (this.rest === 0) this.judge(ms); this.rest = 0; this.setLevel(this.slowBy); }
+    else { this.rest += dt; if (this.rest > 0.2) this.setLevel(0); }
+
+    if (this.playing) {
+      const p = this.playing;
+      if (still) { p.wait -= dt; if (p.wait <= 0) { p.p = Math.min(1, p.p + 0.2); p.wait = 1.1; this.goTo(Math.round(p.pace(p.p)), false); } }
+      else { p.p = Math.min(1, p.p + dt / (p.time || 14)); this.goTo(Math.round(p.pace(p.p)), ms < 90); }   // very slow frames: drops land at once
+      if (p.p >= 1) this.stop();
+    }
+    for (const s of this.strokes) { const add = Math.min(1 - s.done, dt / 0.6); this.sheet[s.op.type](s.op, add); s.done += add; this.inkDirty = true; }
+    this.strokes = this.strokes.filter((s) => s.done < 1);
+    for (const g of this.growing) {
+      g.t += dt * 1000;
+      if (g.t < 0) continue;
+      const m = this.sheet.marks['~' + g.id];
+      if (g.splash && !g.wet) { g.wet = true; this.ripple(m.x, m.y, g.splash); }
+      const u = Math.min(1, g.t / g.ms), e = 1 - Math.pow(1 - u, 3), to = Math.max(g.done, g.size * e);
+      this.sheet.push(m.x, m.y, to - g.done, g.id);
+      this.sheet.swell(g.id, m.x, m.y, Math.sqrt(to / g.done));
+      g.done = to; g.over = u >= 1; this.inkDirty = true;
+      if (g.over) { for (const o of this.sheet.polys) if (o.drop === g.id) o.live = false; delete this.sheet.marks['~' + g.id]; }
+    }
+    this.growing = this.growing.filter((g) => !g.over);
+    if (this.path.length || this.glide || this.down) this.work(dt);
+    if (this.auto && !this.down) { const p = this.auto(dt); if (p) this.path.push(p); }
+    if (this.inkDirty) this.sheet.tidy();
+    if (this.look && !this.down) { const o = this.find(this.look.x, this.look.y); this.point(o, this.look); this.look = null; }
+    if (this.fading) this.fade(dt);
+
+    if (this.inkDirty) { this.printer.ink(this.sheet, (o) => this.colour(o)); this.inkDirty = false; }
+    this.stay -= dt;
+    if (this.slowBy > 1) this.stay = Math.min(this.stay, 0.4);        // no idle shimmer on a slow computer
+    this.calm += ((this.stay > 1.5 && !still ? 1 : 0) - this.calm) * Math.min(1, dt * 1.6);
+    this.time += dt * this.calm;
+    this.dent *= Math.exp(-dt * 4);
+    const e = Math.min(1, dt * 4);
+    if (!still) this.lamp = this.lamp.map((v, i) => v + (this.lampTo[i] - v) * e);
+    for (const r of this.ripples) r.age += dt;
+    this.ripples = this.ripples.filter((r) => r.age < 3);
+    this.printer.light(this.lights());
+    this.cost = performance.now() - t0;
+    this.onFrame?.(dt);
+    const busy = this.playing || this.strokes.length || this.growing.length || this.path.length || this.glide || this.down || this.ripples.length || this.fading || this.auto;
+    if (busy || this.level || this.rest < 0.25 || (this.stay > 0 && !still)) this.raf = requestAnimationFrame(this.frame);
+    else this.last = 0;
+  }
+  lights() {
+    const h = this.hand || { x: 0, y: 0 };
+    return { time: this.time, wet: 1, quiet: 1 - (this.focus.priv ?? 1), lamp: this.lamp, ripples: this.ripples, dent: [h.x, h.y, this.reach * 0.9, this.dent] };
+  }
+
+  /* ---- paper ---- */
+  /* Paint a sheet, dry, on a small press of its own. The bath is not touched. */
+  static paper(sheet, W, H, out, colour, scale = Math.min(1.5, devicePixelRatio || 1)) {
+    const press = Bath.press = Bath.press || new Printer(document.createElement('canvas'), LOOK);
+    if (press.W !== W || press.H !== H || press.scale !== scale) press.size(W, H, scale);
+    press.ink(sheet, colour || ((o) => o.col));
+    press.light({ time: 3, wet: 0.35, quiet: 0, lamp: [0.75, 0.2] });
+    out.width = press.canvas.width; out.height = press.canvas.height;
+    out.getContext('2d').drawImage(press.canvas, 0, 0);
+  }
+  /* Marble a separate little sheet from its own story, in small bites so the page stays quick.
+     stops = [{ day, canvas }] also prints the sheet as it was on those days. */
+  static async sample(story, W, H, out, rings, spot, cover = 1.25, stops = []) {
+    W = Math.max(40, Math.round(W)); H = Math.max(40, Math.round(H));
+    const mini = { W, H, story, cover, nextId: 1, rings, spot, radius2: Bath.prototype.radius2 }, sheet = new Sheet(W, H, 40000), left = stops.slice();
+    let t = performance.now();
+    for (const op of story) {
+      while (left.length && op.day > left[0].day) { Bath.paper(sheet, W, H, left[0].canvas); left.shift(); }
+      if (op.type === 'drop') { Bath.prototype.land.call(mini, sheet, op, false); sheet.tidy(); } else sheet[op.type](op, 1);
+      if (performance.now() - t > 14) { await new Promise((r) => setTimeout(r)); t = performance.now(); }
+    }
+    for (const o of left) Bath.paper(sheet, W, H, o.canvas);
+    if (out) Bath.paper(sheet, W, H, out);
+  }
+}
+
+/* ------------------------------------------------------------------
+   THE PAGE OF ONE PROJECT
+------------------------------------------------------------------- */
+const tag = $('#tag'), hint = $('#hint'), line = $('#line');
+const FIRST = 'sanjeevnode.github.io', finger = matchMedia('(pointer: coarse)').matches;
+let p, days, bath = null, places = [];
+const idFromHash = () => { let h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch { /* a broken link: show the first one */ } return byId[h] ? h : FIRST; };
+
+function write() {
+  p = byId[idFromHash()]; days = Object.keys(p.by).sort();
+  document.title = nameOf(p);
+  const fact = (k, v) => [el('dt', {}, k), el('dd', {}, v)];
+  const veins = p.langs.length ? p.langs : ['Other'];
+  $('#words').replaceChildren(
+    el('div', { class: 'title' }, el('h1', { id: 'name', tabindex: '-1' }, ...softName(p)), textOf(p) ? el('p', { class: 'say' }, textOf(p)) : null),
+    el('dl', { class: 'facts' }, ...fact('Commits', num(p.n)), ...fact('Lines added', num(p.add)),
+      ...(p.from === p.to ? fact('Made on', longDate(p.from)) : [...fact('First commit', longDate(p.from)), ...fact('Last commit', longDate(p.to)), ...fact('Days with commits', num(days.length))])),
+    el('ul', { class: 'veins', 'aria-label': 'Languages, each one is an ink in the sheet' }, ...veins.map((l, i) => {
+      const chip = el('span', { class: 'chip' });
+      chip.innerHTML = i ? `<svg width="14" height="14" viewBox="-7 -7 14 14" aria-hidden="true"><path d="${dropShape(6, i * 7 + 3)}" fill="${VEINS[l] || '#8a8f98'}"/></svg>` : dropSvg(9, p.lang, 4);
+      return el('li', i ? {} : { class: 'first' }, chip, i ? l : p.lang === 'Other' ? 'No main language' : el('a', { class: 'go', href: skillPage(p.lang) }, `${p.lang}, the main ink`));
+    })),
+    el('div', { class: 'doors' },
+      liveOf(p) ? el('a', { class: 'main', href: liveOf(p), ...away }, 'Live site') : null,
+      el('a', { class: liveOf(p) ? 'quiet' : 'main', href: repoOf(p), ...away }, liveOf(p) ? 'Code' : 'See the code')),
+    others());
+
+  // Previous and next, in the order the projects were started.
+  const at = D.projects.indexOf(p), n = D.projects.length;
+  $('#turn').replaceChildren(...[[-1, 'Project before this', 'prev'], [1, 'Project after this', 'next']].map(([d, words, cls]) => {
+    const o = D.projects[(at + d + n) % n];
+    return el('a', { class: 'cover ' + cls, href: '#' + o.id }, el('canvas', { 'aria-hidden': 'true', 'data-id': o.id }), el('span', {}, words, el('b', {}, ...softName(o))));
+  }));
+}
+
+/* A few more projects in the same ink. */
+function others() {
+  const same = D.projects.filter((o) => o.lang === p.lang && o !== p).sort((a, b) => b.n - a.n), top = same.slice(0, 4), rest = same.length - top.length;
+  if (!same.length || p.lang === 'Other') return '';
+  const out = el('p', { class: 'kin' }, el('b', {}, `More in ${p.lang}`));
+  top.forEach((o, i) => out.append(i ? ', ' : '', el('a', { href: '#' + o.id }, ...softName(o))));
+  if (rest) out.append(' and ', el('a', { href: skillPage(p.lang) }, `${rest} more`));
+  return out;
+}
+
+/* ---- The line of days ---- */
+function drawLine() {
+  const W = line.clientWidth, base = 56, c = SHADES[p.lang], top = Math.max(...Object.values(p.by));
+  const lone = days.length === 1;            // one day: show where it sits in all the years
+  const start = lone ? '2022-10-01' : days[0], stop = lone ? '2026-12-31' : days.at(-1), day0 = Date.parse(start), span = Date.parse(stop) - day0, k = Math.min(11, 34 / Math.sqrt(top)), pad = 40;
+  places = days.map((d) => pad + (W - pad * 2) * (Date.parse(d) - day0) / span);
+  let s = `<path d="M0 ${base}H${W}" stroke="${cssOf(c[2])}" stroke-width="3"/>`;
+  // Month names only where they have room.
+  let free = -1;
+  const months = [], end = Date.parse(stop);
+  for (let t = new Date(Date.UTC(+start.slice(0, 4), +start.slice(5, 7) - 1, 1)); t <= end; t.setUTCMonth(t.getUTCMonth() + 1)) if (!lone || !t.getUTCMonth()) months.push(new Date(t));
+  for (const m of months) {
+    const x = Math.max(0, pad + (W - pad * 2) * (m - day0) / span), year = m.getUTCFullYear();
+    const words = lone ? String(year) : m.getUTCMonth() && m !== months[0] ? MONTHS[m.getUTCMonth()] : `${MONTHS[m.getUTCMonth()]} ${year}`, w = words.length * 8 + 20;
+    if (x < free || x + w > W + 8) continue;
+    s += `<text x="${x}" y="108">${words}</text>`; free = x + w;
+  }
+  s += days.map((d, i) => `<g data-i="${i}" transform="translate(${places[i]} ${base})">${dropSvg(Math.max(4, Math.sqrt(p.by[d]) * k), p.lang, i + 5).replace('<svg ', '<svg x="-60" y="-60" ').replace(/width="\d+" height="\d+" viewBox="[^"]+"/, 'width="120" height="120" viewBox="-60 -60 120 120"')}</g>`).join('');
+  s += `<circle class="now" r="0"/>`;
+  line.innerHTML = `<svg aria-hidden="true">${s}</svg>`;
+  line.classList.toggle('one', days.length === 1);
+  const slider = { role: 'slider', tabindex: '0', 'aria-label': 'Commit day', 'aria-valuemin': 1, 'aria-valuemax': days.length };
+  for (const a in slider) if (days.length > 1) line.setAttribute(a, slider[a]); else line.removeAttribute(a);
+  if (days.length === 1) { line.removeAttribute('aria-valuenow'); line.removeAttribute('aria-valuetext'); }
+}
+function showDay(i) {
+  if (!places.length) return;
+  const j = clamp(i, -1, days.length - 1), d = days[j];
+  let sum = 0; for (let k = 0; k <= j; k++) sum += p.by[days[k]];
+  $('#when').textContent = d ? longDate(d) + '.' : 'Clean water.';
+  $('#count').textContent = !d ? `${many(p.n, 'commit')} to come.` : days.length === 1 ? (p.n === 1 ? 'One commit.' : `${num(p.n)} commits, all on this day.`) : `${many(p.by[d], 'commit')} on this day, ${num(sum)} of ${num(p.n)} so far.`;
+  $$('g[data-i]', line).forEach((g, k) => g.classList.toggle('dim', k > j));
+  const ring = $('.now', line);
+  if (d) { ring.setAttribute('cx', places[j]); ring.setAttribute('cy', 56); ring.setAttribute('r', Math.max(4, Math.sqrt(p.by[d]) * Math.min(11, 34 / Math.sqrt(Math.max(...Object.values(p.by))))) + 7); }
+  ring.style.display = d ? '' : 'none';
+  if (days.length > 1) { line.setAttribute('aria-valuenow', j + 1); line.setAttribute('aria-valuetext', $('#when').textContent + ' ' + $('#count').textContent); }
+}
+const pickDay = (i) => { if (!bath) return; bath.stop(); i = clamp(i, 0, days.length - 1); if (i !== bath.day) bath.goTo(i, i > bath.day && i - bath.day < 4 && !calmMotion.matches); };
+{
+  let held = false;
+  const near = (e) => { const x = e.clientX - line.getBoundingClientRect().left; let b = 0; places.forEach((v, i) => { if (Math.abs(v - x) <= Math.abs(places[b] - x)) b = i; }); pickDay(b); };
+  line.addEventListener('pointerdown', (e) => { if (days.length < 2) return; held = true; if (e.pointerType === 'mouse') line.setPointerCapture(e.pointerId); near(e); });
+  line.addEventListener('pointermove', (e) => { if (held) near(e); });
+  for (const t of ['pointerup', 'pointercancel']) line.addEventListener(t, () => { held = false; });
+  line.addEventListener('keydown', (e) => {
+    const to = { ArrowLeft: bath?.day - 1, ArrowDown: bath?.day - 1, ArrowRight: bath?.day + 1, ArrowUp: bath?.day + 1, Home: 0, End: days.length - 1 }[e.key];
+    if (to !== undefined && days.length > 1) { e.preventDefault(); pickDay(to); }
+  });
+}
+
+/* ---- The sheet ---- */
+const hints = finger ? { stir: 'Swipe sideways to stir this paper.', comb: 'Swipe sideways to comb it.' } : { stir: 'Drag to stir. Each commit day is one drop.', comb: 'Drag the comb through the paper.' };
+hint.textContent = hints.stir;
+function paint() {
+  const story = projectStory(p);
+  if (!bath) {
+    try {
+      bath = new Bath({
+        canvas: $('#water'), needle: $('#needle'), story, rings: projectRings, spot: spotFor, cover: 1.35,
+        onDay: (d) => showDay(d), onStir: () => hint.classList.add('gone'),
+        onPlay: (on) => { $('#again').textContent = on ? 'Stop' : 'Drop the ink again'; },
+        onPoint: (o, at) => { if (o && !o.water) say(o, at); else tag.hidden = true; },
+        onTap: (o, x, y) => { if (o) say(o, { x, y }); if (o && finger) setTimeout(() => { tag.hidden = true; }, 2600); },
+      });
+      setTeeth(bath);
+    } catch (err) { $('#bath').hidden = true; console.warn('The bath could not start:', err.message); }
+  } else { bath.stop(); bath.day = undefined; bath.setStory(story); bath.wake(); }
+  showDay(days.length - 1);
+}
+function say(o, at) {
+  const d = o.key.slice(2); if (!p.by[d]) return;
+  tag.replaceChildren(el('b', {}, longDate(d)), many(p.by[d], 'commit')); tag.hidden = false;
+  const w = tag.offsetWidth, h = tag.offsetHeight;
+  tag.style.transform = `translate(${clamp(at.x + 24, 8, bath.W - w - 8)}px, ${clamp(at.y - h - 24, 8, bath.H - h - 8)}px)`;
+}
+async function covers() {
+  if (!bath) return;
+  const me = p;
+  for (const c of $$('#turn canvas')) { const o = byId[c.dataset.id], b = c.getBoundingClientRect(); await Bath.sample(projectStory(o), b.width, b.height, c, projectRings, spotFor, 1.35); }
+  if (me !== p) return;
+  const end = document.createElement('canvas'); await Bath.sample(projectStory(p), 1400, 260, end, projectRings, spotFor, 1.4);
+  $('#foot').style.backgroundImage = `url(${end.toDataURL('image/jpeg', 0.86)})`;
+}
+$('#again').addEventListener('click', () => {
+  if (!bath) return;
+  hint.classList.add('gone');
+  if (days.length === 1 || calmMotion.matches) { bath.rebuild(-1); setTimeout(() => bath.goTo(days.length - 1, !calmMotion.matches), 350); bath.wake(); return; }
+  const speed = Math.max(0.22, Math.min(1, days.length / 16));      // short stories play faster
+  bath.play((q) => (q >= 1 ? days.length - 1 : Math.floor(q / speed * 1 * days.length * 0.999) >= days.length ? days.length - 1 : Math.floor(q / speed * days.length)));
+});
+$('#reset').addEventListener('click', () => bath?.reset());
+$$('[data-tool]', $('.tools')).forEach((b) => b.addEventListener('click', () => {
+  if (!bath) return;
+  bath.tool = b.dataset.tool; $$('[data-tool]', $('.tools')).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  hint.textContent = hints[bath.tool]; hint.classList.remove('gone');
+}));
+
+function show(moved) {
+  write(); drawLine(); tag.hidden = true; paint();
+  setTimeout(covers, 60);
+  if (moved) { scrollTo({ top: 0, behavior: 'instant' }); $('#name').focus({ preventScroll: true }); }
+}
+show(false);
+addEventListener('hashchange', () => show(true));
+let sizeTimer; addEventListener('resize', () => { clearTimeout(sizeTimer); sizeTimer = setTimeout(() => { drawLine(); showDay(bath ? bath.day : days.length - 1); if (bath) setTeeth(bath); }, 260); });
+</script>
+</body>
+</html>

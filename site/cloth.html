@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Woven work days</title>
+<meta name="claude:search" content="Sanjeev’s GitHub work since 2022, woven into one big moving cloth with a thread for each day. Hot pink silk with gold brocade for private work and one yarn colour for each programming language.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%23e5096c' d='M0 0h8v8H0z'/%3E%3Cpath stroke='%23ffc93c' stroke-dasharray='2 2' d='M0 1h8M1 3h8M0 5h8M1 7h8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<style>
+/* Letters: Anek Latin, drawn by the Ek Type studio in India. */
+@font-face {
+  font-family: "Anek Latin"; font-weight: 100 800; font-display: swap;
+  src: url("https://cdn.jsdelivr.net/npm/@fontsource-variable/anek-latin@6.0.2/files/anek-latin-latin-wght-normal.woff2") format("woff2");
+}
+:root {
+  color-scheme: light;
+  --color-rani: #e5096c;         /* the cloth */
+  --color-rani-deep: #b3004f;
+  --color-blush: #ffd3e3;        /* the wall behind it */
+  --color-blush-deep: #ffb9d3;
+  --color-wine: #430a30;         /* borders and words */
+  --color-border: #640d49;       /* the woven borders */
+  --color-ivory: #fff8ec;        /* sewn labels */
+  --color-gold: #e6a51c;
+  --color-gold-pale: #ffc93c;
+  --color-shadow: rgb(67 10 48 / .32);
+  /* one yarn for each language */
+  --yarn-typescript: #1c6dff;
+  --yarn-dart: #00c9bd;
+  --yarn-python: #1fae46;
+  --yarn-javascript: #ff6a13;
+  --yarn-java: #fff0d2;
+  --yarn-cpp: #5a22c8;
+  --yarn-autohotkey: #c3ee1c;
+  --yarn-rust: #74230c;
+  --yarn-go: #8adcff;
+  --yarn-kotlin: #c79bff;
+  --yarn-html: #ffb59c;
+  --yarn-other: #8f9a97;
+  --font-body: "Anek Latin", "Mukta", "Segoe UI", sans-serif;
+  /* five sizes, two weights, one spacing scale */
+  --text-s: 14px; --text-m: 17px; --text-l: 22px; --text-xl: 32px; --text-xxl: 48px;
+  --plain: 480; --strong: 740;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 64px; --space-9: 96px; --space-10: 128px;
+  --edge: var(--space-7);
+}
+@media (max-width: 1100px) { :root { --edge: var(--space-5); } }
+@media (max-width: 600px) { :root { --edge: var(--space-4); --text-xxl: 32px; --text-xl: 22px; } }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: clip; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { background: var(--color-blush); color: var(--color-wine); font: var(--plain) var(--text-m)/1.5 var(--font-body); }
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1, h2, h3, b, dt { font-weight: var(--strong); }
+h1, h2, h3 { font-family: var(--font-body); line-height: 1.12; letter-spacing: -0.01em; text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
+h1 { font-size: var(--text-xl); }
+h2 { font-size: var(--text-xxl); }
+h3 { font-size: var(--text-l); }
+p { max-width: 62ch; }
+a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 2px; }
+a:hover { text-decoration-thickness: 4px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+canvas, svg { display: block; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--color-wine); outline-offset: 3px; box-shadow: 0 0 0 3px var(--color-ivory); }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.small { font-size: var(--text-s); }
+.num { font-variant-numeric: tabular-nums; }
+
+/* the one button: a woven label with a running stitch */
+.tag {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: var(--space-2) var(--space-5);
+  border: 0; border-radius: 0; background: var(--color-wine); color: var(--color-ivory); font-weight: var(--strong); line-height: 1.2; text-align: center; text-decoration: none; white-space: nowrap;
+}
+.tag::after { content: ""; position: absolute; inset: 4px; border: 1.5px dashed var(--color-gold-pale); pointer-events: none; opacity: .75; }
+.tag:hover { background: var(--color-rani-deep); }
+.tag:active { transform: translateY(2px); }
+.tag:disabled { opacity: .5; cursor: default; background: var(--color-wine); }
+
+/* the bar that every page shares */
+.bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-6); padding: var(--space-3) var(--edge); }
+.bar nav { display: flex; gap: var(--space-5); margin: 0 calc(var(--space-2) * -1); }
+.bar nav a { display: grid; place-items: center; min-height: 44px; min-width: 44px; padding: 0 var(--space-2); text-decoration: none; }
+.bar nav a:hover { text-decoration: underline; }
+.bar nav a[aria-current] { font-weight: var(--strong); text-decoration: underline; text-decoration-thickness: 4px; text-decoration-color: var(--color-rani); }
+
+/* spools of yarn: the more commits, the more yarn is wound on */
+.spools { display: flex; padding: 0 var(--edge); }
+.spools > * {
+  position: relative; flex: 1 1 auto; min-width: 72px; min-height: 72px; padding: var(--space-1) var(--space-2) 0; border: 0; background: none; color: inherit; text-decoration: none;
+  display: grid; justify-items: center; align-content: start; gap: var(--space-1); line-height: 1.2; white-space: nowrap;
+}
+.spools canvas { transition: transform .25s cubic-bezier(.2, .9, .3, 1.3); }
+.spools > :hover canvas { transform: translateY(-3px) rotate(-3deg); }
+.spools > :active canvas { transform: translateY(1px); }
+.spools > [aria-pressed="true"] canvas, .spools > [aria-current] canvas { transform: translateY(-6px) scale(1.12); }
+.spools > [aria-pressed="true"] .name, .spools > [aria-current] .name { font-weight: var(--strong); text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 3px; text-decoration-color: var(--color-rani); }
+.spools.picked > :not([aria-pressed="true"]):not([aria-current]):not(:hover) canvas { opacity: .5; }
+.spools > :focus-visible { outline-offset: -3px; box-shadow: none; }
+
+/* a sewn label: a quiet place for words on the cloth */
+.label { position: relative; background: var(--color-ivory); color: var(--color-wine); box-shadow: 0 8px 24px var(--color-shadow); }
+.label::after { content: ""; position: absolute; inset: 6px; border: 2px dashed var(--color-blush-deep); pointer-events: none; }
+.reading { position: absolute; left: 0; top: 0; z-index: 3; width: max-content; max-width: min(340px, calc(100% - 32px)); padding: var(--space-4) var(--space-5); line-height: 1.35; pointer-events: none; }
+.reading li { display: flex; gap: var(--space-2); align-items: baseline; }
+.reading i { flex: none; width: 16px; height: 10px; background: var(--yarn); box-shadow: inset 0 0 0 1px var(--color-shadow); }
+
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-6); padding: var(--space-6) var(--edge); background: var(--color-wine); color: var(--color-ivory); }
+.foot div { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); }
+.foot a { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; }
+.foot :focus-visible { outline-color: var(--color-gold-pale); box-shadow: none; }
+
+@media (max-width: 1300px) {
+  .spools { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-padding: 0 var(--edge); }
+  .spools > * { flex: 1 0 auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+.back { min-height: 44px; display: inline-flex; align-items: center; }
+
+.loom { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; min-height: 100svh; }
+.loom .bar { align-items: center; }
+.loom .bar p { margin-top: var(--space-1); }
+.stage { position: relative; min-height: 340px; overflow: clip; }
+#cloth, #still { position: absolute; inset: 0; width: 100%; height: 100%; }
+#cloth { cursor: grab; touch-action: pan-y; }
+#cloth.pull { cursor: grabbing; }
+#cloth.thread { cursor: pointer; }
+#cloth:focus-visible { outline-offset: -8px; outline-color: var(--color-ivory); box-shadow: none; }
+#still { object-fit: cover; object-position: 100% 50%; }
+.hint { position: absolute; left: var(--edge); bottom: 21%; z-index: 2; padding: var(--space-3) var(--space-5); font-weight: var(--strong); pointer-events: none; transition: opacity .4s; }
+.hint.gone { opacity: 0; }
+
+.spools { margin-top: var(--space-2); }
+.time { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; gap: var(--space-1) var(--space-5); align-items: center; padding: var(--space-4) var(--edge) var(--space-4); }
+.length { position: relative; height: 44px; background: var(--color-blush-deep); }
+.length canvas { width: 100%; height: 100%; }
+.length input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.length:focus-within { outline: 3px solid var(--color-wine); outline-offset: 5px; }
+.length:not(:has(:focus-visible)) { outline: 0; }
+.unwoven { position: absolute; inset: 0; background: repeating-linear-gradient(var(--color-rani) 0 1.5px, var(--color-blush) 1.5px 5px); transform-origin: 100% 50%; pointer-events: none; }
+.shuttle { position: absolute; left: 0; top: -8px; pointer-events: none; }
+.years { grid-column: 2; display: grid; grid-template-columns: minmax(56px, 76fr) 365fr 366fr 365fr 365fr; }
+.years button { min-height: 44px; min-width: 44px; padding: 0; border: 0; background: none; text-align: left; line-height: 1.2; white-space: nowrap; }
+.years b { font-weight: var(--plain); }
+.years button:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.years button:active { transform: translateY(1px); }
+.years [aria-pressed="true"] b { font-weight: var(--strong); text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 3px; text-decoration-color: var(--color-rani); }
+.years span { display: block; margin-top: var(--space-1); }
+.sum { text-align: right; }
+
+/* a project opens as its own piece of cloth, laid on the big one, with a sewn label */
+.piece { position: absolute; z-index: 4; top: 50%; translate: 0 -50%; width: min(880px, 100% - var(--edge) * 2); display: grid; grid-template-columns: 320px minmax(0, 1fr); align-items: center; }
+.piece { left: var(--edge); }
+.piece.right { left: auto; right: var(--edge); }
+.piece > canvas { width: 320px; height: auto; filter: drop-shadow(0 12px 16px var(--color-shadow)); }
+.piece .label { padding: var(--space-6) var(--space-6) var(--space-5); margin-left: calc(var(--space-2) * -1); }
+.piece h2 { font-size: var(--text-xl); padding-right: var(--space-8); }
+.piece .says { margin-top: var(--space-2); }
+.facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-1) var(--space-4); margin-top: var(--space-4); line-height: 1.35; }
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); margin-top: var(--space-5); }
+.links a:not(.tag), .plain { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+.plain { border: 0; padding: 0; background: none; text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 2px; }
+.plain:hover { text-decoration-thickness: 4px; }
+.piece .shut { position: absolute; z-index: 1; right: var(--space-5); top: var(--space-4); }
+.piece > *, .patches li { animation: laid .32s cubic-bezier(.2, .9, .3, 1.1) backwards; }
+@keyframes laid { from { opacity: 0; transform: translateY(-14px) rotate(-1.5deg); } }
+
+/* the proof: a patch for each project, pinned along the lower edge of the cloth */
+.proof { position: absolute; z-index: 3; left: 0; right: 0; bottom: var(--space-6); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); pointer-events: none; }
+.proof > * { pointer-events: auto; }
+.proof header { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-5); width: max-content; max-width: calc(100% - var(--edge) * 2); margin-left: var(--edge); padding: var(--space-2) var(--space-5); }
+.proof h2 { font-size: var(--text-l); }
+.patches { display: flex; gap: var(--space-3); overflow-x: auto; overscroll-behavior-x: contain; padding: var(--space-2) var(--edge) var(--space-3); scroll-padding: var(--edge); scrollbar-width: thin; scrollbar-color: var(--color-ivory) transparent; }
+.patches li { flex: 0 0 176px; }
+.patches button { width: 100%; height: 100%; display: grid; grid-template-rows: auto 1fr; padding: 0; border: 0; text-align: left; background: var(--color-ivory); box-shadow: 0 6px 16px var(--color-shadow); line-height: 1.3; transition: transform .2s; }
+.patches .year { padding: var(--space-3) var(--space-4); background: var(--color-ivory); box-shadow: 0 6px 16px var(--color-shadow); }
+.patches .year b { font-size: var(--text-xl); line-height: 1.1; }
+.patches canvas { width: 100%; height: 72px; object-fit: cover; }
+.patches button > span { padding: var(--space-2) var(--space-3) var(--space-3); min-width: 0; }
+.patches b, .patches .small { display: block; overflow-wrap: anywhere; }
+.patches button:hover { transform: translateY(-6px) rotate(-1deg); }
+.patches button:active { transform: none; }
+.patches :focus-visible { outline-offset: -5px; }
+
+body > section { padding: var(--space-9) var(--edge); }
+body > section > h2 + p { margin-top: var(--space-4); }
+.stitches canvas { width: 100%; height: auto; margin-top: var(--space-6); }
+.legend { display: flex; justify-content: space-between; gap: var(--space-5); margin-top: var(--space-4); }
+.legend b { display: block; font-size: var(--text-xl); line-height: 1.1; }
+.legend div:last-child { text-align: right; }
+
+.cuttings { background: var(--color-rani-deep); color: var(--color-ivory); }
+.cuttings ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(256px, 1fr)); gap: var(--space-7) var(--space-6); margin-top: var(--space-7); }
+.cuttings a { display: block; text-decoration: none; }
+.cuttings canvas { width: 100%; height: auto; aspect-ratio: 4 / 3; margin-bottom: var(--space-4); filter: drop-shadow(0 8px 8px var(--color-shadow)); transition: transform .3s cubic-bezier(.2, .9, .3, 1.2); }
+.cuttings a:hover canvas { transform: rotate(-2deg) skewX(-2deg) scale(1.03); }
+.cuttings a:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+.cuttings :focus-visible { outline-color: var(--color-gold-pale); outline-offset: 8px; box-shadow: none; }
+
+.all h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-5); margin-top: var(--space-8); font-size: var(--text-xl); }
+.all h3 span { font-size: var(--text-m); font-weight: var(--plain); letter-spacing: 0; }
+.all ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: var(--space-5) var(--space-7); margin-top: var(--space-4); }
+.all li { display: grid; grid-template-columns: 12px minmax(0, 1fr) max-content; column-gap: var(--space-3); align-content: start; line-height: 1.4; }
+.all li::before { content: ""; align-self: center; height: 12px; background: var(--yarn); box-shadow: inset 0 0 0 1px var(--color-shadow); }
+.all li > a { font-weight: var(--strong); min-height: 44px; display: flex; align-items: center; overflow-wrap: anywhere; }
+.all .n { min-height: 44px; display: flex; align-items: center; font-variant-numeric: tabular-nums; }
+.all .says, .all .meta { grid-column: 2 / 4; }
+.all .meta { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-4); font-size: var(--text-s); }
+.all .meta a { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; }
+
+@media (max-width: 1100px) {
+  .time { grid-template-columns: 1fr 1fr; align-items: stretch; gap: var(--space-3) var(--space-4); }
+  .length, .years { grid-column: 1 / -1; order: -1; }
+  .years { grid-template-columns: repeat(5, 1fr); }
+  .sum { display: none; }
+  .piece { grid-template-columns: 240px minmax(0, 1fr); }
+  .piece > canvas { width: 240px; }
+}
+@media (max-width: 720px) {
+  .loom .bar { display: grid; justify-items: start; }
+  .loom .bar nav { order: -1; }
+  .loom .bar p { display: none; }
+  .time { padding-top: var(--space-3); }
+  .time .tag { padding: var(--space-2) var(--space-3); white-space: normal; }
+  .piece, .piece.right { left: var(--edge); right: var(--edge); width: auto; grid-template-columns: minmax(0, 1fr); }
+  .piece > canvas { width: 100%; height: 48px; object-fit: cover; }
+  .piece .label { margin: 0; padding: var(--space-4); }
+  .piece .label::after { inset: 4px; }
+  .piece h2 { padding-right: var(--space-7); }
+  .piece .says { margin-top: var(--space-1); line-height: 1.35; }
+  .facts, .links { margin-top: var(--space-3); }
+  .links { column-gap: var(--space-4); }
+  .links .tag { padding: var(--space-2) var(--space-4); }
+  .facts { gap: 0 var(--space-4); }
+  .piece .shut { top: var(--space-2); right: var(--space-4); }
+  .patches li { flex-basis: 152px; }
+  .proof { bottom: var(--space-5); }
+  body > section { padding-block: var(--space-8); }
+  .cuttings ul { grid-template-columns: 1fr 1fr; gap: var(--space-6) var(--space-4); }
+  .all ul { gap: var(--space-4); }
+}
+
+@media (max-width: 600px) {
+  .hint { right: var(--edge); text-align: center; bottom: var(--space-6); }
+  .all .meta { column-gap: var(--space-3); }
+}
+</style>
+</head>
+<body>
+<div class="loom">
+  <header class="bar">
+    <div>
+      <h1>Sanjeev’s work, one thread for each day</h1>
+      <p>Gold is private work. Every other colour is a language in public code.</p>
+    </div>
+    <nav aria-label="Pages"><a href="cloth.html" aria-current="page">Cloth</a><a href="cloth-skill.html">Skills</a><a href="cloth-project.html">Projects</a></nav>
+  </header>
+  <main class="stage" id="stage">
+    <canvas id="still" hidden></canvas>
+    <canvas id="cloth" tabindex="0" role="application" aria-label="Cloth woven from daily work. Use the left and right arrow keys to read one day after another, Enter to open its project."></canvas>
+    <p class="hint label" id="hint">Pull the cloth, or pick a coloured thread</p>
+    <div class="reading label" id="reading" hidden></div>
+    <p class="vh" id="say" aria-live="polite"></p>
+    <section class="proof" id="proof" aria-labelledby="proof-title" hidden></section>
+    <article class="piece" id="piece" role="dialog" aria-labelledby="piece-title" hidden></article>
+  </main>
+  <div class="spools" id="spools" role="group" aria-label="Pick a yarn"></div>
+  <div class="time">
+    <button class="tag" id="play" type="button">Weave from 2022</button>
+    <div class="length">
+      <canvas id="length"></canvas>
+      <div class="unwoven" id="unwoven"></div>
+      <svg class="shuttle" id="shuttle" width="20" height="60" viewBox="0 0 20 60" aria-hidden="true"><use href="#shuttle-shape"/></svg>
+      <input id="when" type="range" min="0" max="1536" value="1536" step="1" aria-label="Woven until">
+    </div>
+    <button class="tag" id="demo" type="button">New commit (demo)</button>
+    <div class="years" id="years" role="group" aria-label="Year"></div>
+  </div>
+</div>
+
+<section class="stitches">
+  <h2>Most of the cloth is private</h2>
+  <p>One stitch here is one contribution since October 2022. I can show how much private work there is, but not what it is.</p>
+  <canvas id="stitches" role="img"></canvas>
+  <div class="legend" id="legend"></div>
+</section>
+
+<section class="cuttings">
+  <h2>A cutting from each larger project</h2>
+  <p>Every flower is one commit. Flowers on one dark patch were made on the same day.</p>
+  <ul id="cuttings"></ul>
+</section>
+
+<section class="all" id="all">
+  <h2>All 68 public projects</h2>
+  <div id="list"></div>
+</section>
+
+<footer class="foot">
+  <div><a href="https://sanjeevnode.in">sanjeevnode.in</a><a href="https://github.com/sanjeevnode">github.com/sanjeevnode</a></div>
+  <p>Updated 31 December 2026</p>
+</footer>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="shuttle-shape" viewBox="0 0 20 60">
+  <path d="M10 0C15 10 19 18 19 30S15 50 10 60C5 50 1 42 1 30S5 10 10 0Z" fill="#c8743a" stroke="#430a30" stroke-width="1.5"/>
+  <path d="M10 5C13 13 15 20 15 30" fill="none" stroke="#ffd9a8" stroke-width="1.5" opacity=".7"/>
+  <rect x="6" y="18" width="8" height="24" rx="4" fill="#430a30"/><rect x="7.5" y="20" width="5" height="20" rx="2.5" fill="#e5096c"/>
+</symbol></svg>
+<script src="data.js"></script>
+<script src="about.js"></script>
+<script>
+'use strict';
+// ================================================================ data
+const $ = (s, el = document) => el.querySelector(s);
+const START = Date.parse(D.days[0][0] + 'T00:00Z');
+const dayOf = (iso) => Math.round((Date.parse(iso + 'T00:00Z') - START) / 864e5);
+const slug = (s) => s.toLowerCase().replace(/\+/g, 'p').replace(/[^a-z0-9._-]/g, '-');
+const PROJECTS = D.projects.map((p, i) => {
+  const about = ABOUT[p.id] || [p.id, ''];
+  return { ...p, i, name: about[0], text: about[1], url: about[2] || '', repo: 'https://github.com/sanjeevnode/' + p.id,
+    page: 'cloth-project.html#' + p.id, dates: Object.keys(p.by).sort(), first: dayOf(p.from), last: dayOf(p.to) };
+});
+const LANGS = Object.entries(PROJECTS.reduce((all, p) => ({ ...all, [p.lang]: (all[p.lang] || 0) + p.n }), {}))
+  .sort((a, b) => (a[0] === 'Other') - (b[0] === 'Other') || b[1] - a[1]).map(([name, n]) => ({ name, n, slug: slug(name) }));
+const TOTAL = Object.values(D.years).reduce((a, b) => a + b, 0);
+const PRIVATE = Object.values(D.priv).reduce((a, b) => a + b, 0);
+
+const num = (n) => n.toLocaleString('en-US');
+const count = (n, one, many = one + 's') => num(n) + ' ' + (n === 1 ? one : many);
+const longDate = (iso) => new Date(iso + 'T00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const span = (p) => { // "6 to 10 December 2026", without saying the same month or year twice
+  const [a, b] = [longDate(p.from), longDate(p.to)], x = a.split(' '), y = b.split(' ');
+  return a === b ? a : (x[2] !== y[2] ? a : x[1] !== y[1] ? x[0] + ' ' + x[1] : x[0]) + ' to ' + b;
+};
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const seed = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const STILL = matchMedia('(prefers-reduced-motion: reduce)');
+
+// ================================================================ colours (they all live in the CSS tokens)
+const css = getComputedStyle(document.documentElement);
+const hex = (token) => { const v = css.getPropertyValue(token).trim(); return [1, 3, 5].map((k) => parseInt(v.slice(k, k + 2), 16)); };
+const C = { rani: hex('--color-rani'), deep: hex('--color-rani-deep'), blush: hex('--color-blush'), wine: hex('--color-wine'), border: hex('--color-border'), ivory: hex('--color-ivory'), gold: hex('--color-gold'), pale: hex('--color-gold-pale') };
+const YARN = Object.fromEntries(LANGS.map((l) => [l.name, hex('--yarn-' + l.slug)]));
+const mix = (a, b, t) => a.map((v, k) => Math.round(v + (b[k] - v) * t));
+const light = (c) => (c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11) / 255;
+const yarn = (lang) => `--yarn:var(--yarn-${slug(lang)})`;
+
+// ================================================================ a woven grid: one texel is one crossing of two threads
+const PLAIN = 0, DAMASK = 85, SILK = 170, GOLD = 255;
+class Grid {
+  constructor(cols, lanes) {
+    this.cols = cols; this.lanes = lanes;
+    this.px = new Uint8Array(cols * lanes * 4);
+    this.owner = new Int16Array(cols * lanes).fill(-1); // project number, or -2 for gold
+  }
+  set(c, l, rgb, kind = SILK, owner = -1) {
+    if (c < 0 || l < 0 || c >= this.cols || l >= this.lanes) return;
+    const k = l * this.cols + c, p = k * 4;
+    this.px[p] = rgb[0]; this.px[p + 1] = rgb[1]; this.px[p + 2] = rgb[2]; this.px[p + 3] = kind; this.owner[k] = owner;
+  }
+  fill(c0, l0, w, h, rgb, kind = PLAIN, owner = -1) { for (let l = l0; l < l0 + h; l++) for (let c = c0; c < c0 + w; c++) this.set(c, l, rgb, kind, owner); }
+  who(c, l) { return c < 0 || l < 0 || c >= this.cols || l >= this.lanes ? -1 : this.owner[l * this.cols + c]; }
+}
+
+// 5 x 7 letters, for the words woven into the edges.
+const FONT = {};
+('A01110100011000111111100011000110001|B11110100011000111110100011000111110|C01111100001000010000100001000001111|D11110100011000110001100011000111110|E11111100001000011110100001000011111|F11111100001000011110100001000010000|G01111100001000010011100011000101111|H10001100011000111111100011000110001|I11111001000010000100001000010011111|J00111000100001000010000101001001100|K10001100101010011000101001001010001|L10000100001000010000100001000011111|M10001110111010110101100011000110001|N10001110011010110011100011000110001|O01110100011000110001100011000101110|P11110100011000111110100001000010000|Q01110100011000110001101011001001101|R11110100011000111110101001001010001|S01111100001000001110000010000111110|T11111001000010000100001000010000100|U10001100011000110001100011000101110|V10001100011000110001010100101000100|W10001100011000110101101011101110001|X10001010100010000100001000101010001|Y10001010100010000100001000010000100|Z11111000010001000100010001000011111|' +
+'001110100111010110101110011000101110|100100011000010000100001000010001110|201110100010000100110010001000011111|311110000010000101110000010000111110|400010001100101010010111110001000010|511111100001111000001000011000101110|601110100001000011110100011000101110|711111000010001000100010000100001000|801110100011000101110100011000101110|901110100011000101111000010000101110|-00000000000000011111000000000000000|_00000000000000000000000000000011111|.00000000000000000000000000110001100')
+  .split('|').forEach((g) => { FONT[g[0]] = g.slice(1); });
+const wordWidth = (word, scale = 1) => (word.length * 6 - 1) * scale;
+function weaveWord(grid, word, col, lane, rgb, scale = 1, owner = -1) {
+  [...word.toUpperCase()].forEach((ch, n) => {
+    const g = FONT[ch]; if (!g) return;
+    for (let k = 0; k < 35; k++) if (g[k] === '1') grid.fill(col + (n * 6 + (k % 5)) * scale, lane + ((k / 5) | 0) * scale, scale, scale, rgb, SILK, owner);
+  });
+}
+
+// ---------------------------------------------------------------- project cloths: one flower is one commit
+function flowerOf(id) { const s = seed(id); return { petals: [4, 5, 6, 8][s % 4], turn: ((s >>> 3) % 2) * 0.5, ring: (s >>> 5) % 3, a: (s >>> 7) % 4, b: (s >>> 9) % 3 }; }
+function flowerAt(shape, x, y) { // x, y from -1 to 1; gives 0 nothing, 1 petal, 2 petal edge or heart
+  const r = Math.hypot(x, y), t = Math.atan2(y, x) + shape.turn * (Math.PI * 2 / shape.petals);
+  const petal = 0.64 + 0.34 * Math.cos(t * shape.petals);
+  if (r < 0.2) return 2;
+  if (r < 0.32 && shape.ring) return shape.ring === 1 ? 0 : 1;
+  if (r < petal * 0.68) return 1;
+  return r < petal ? 2 : 0;
+}
+function coloursOf(p) { // the ground is the language; the flowers get two colours that stand clear of it
+  const ground = YARN[p.lang], s = flowerOf(p.id);
+  const clear = [C.rani, C.ivory, C.wine, C.blush].filter((c) => Math.hypot(...c.map((v, k) => v - ground[k])) > 150); // no yellow: gold means private work
+  const one = clear[s.a % clear.length], rest = clear.filter((c) => Math.hypot(...c.map((v, k) => v - one[k])) > 110);
+  const edge = light(ground) < 0.2 ? C.rani : C.border, two = rest.length ? rest[s.b % rest.length] : C.wine;
+  return { ground, one, two, edge, trim: light(one) > 0.5 || (edge === C.border && one === C.rani) ? one : light(two) > 0.5 ? two : C.ivory };
+}
+function weaveFlower(grid, p, look, cx, cy, size, owner = p.i) {
+  const shape = flowerOf(p.id), r = size / 2;
+  for (let l = Math.floor(cy - r); l <= cy + r; l++) for (let c = Math.floor(cx - r); c <= cx + r; c++) {
+    const dx = c + 0.5 - cx, dy = l + 0.5 - cy;
+    const flat = Math.abs(dx) + Math.abs(dy), part = size < 8 ? (flat < 1.1 ? 2 : flat <= r * 0.94 ? 1 : 0) : flowerAt(shape, dx / r, dy / r);
+    if (part) grid.set(c, l, part === 1 ? look.one : look.two, SILK, owner);
+  }
+}
+// Flowers are laid out like words in a text: day after day, line after line, as large as the cloth allows.
+// A longer break between two commit days leaves more plain cloth between their flowers.
+function layOut(p, width, lanes) {
+  const days = p.dates.map((date, k) => ({ date, n: p.by[date], gap: k ? 0.45 + Math.log2(dayOf(date) - dayOf(p.dates[k - 1])) * 0.16 : 0, runs: [] }));
+  const tryOut = (size) => {
+    const lines = [[]]; let x = 0;
+    days.forEach((d, k) => {
+      let room = d.gap * size;
+      for (let n = 0; n < d.n; n++) {
+        if (x + room + size > width && x) { lines.push([]); x = 0; }
+        if (x) x += room; room = 0;
+        lines[lines.length - 1].push({ x, day: k }); x += size;
+      }
+    });
+    return lines;
+  };
+  let size = Math.min(lanes * 0.72, width * 0.5), lines = tryOut(size);
+  while (size > 3 && lines.length * size * 1.22 > lanes) { size *= 0.97; lines = tryOut(size); }
+  const step = Math.min(size * 1.6, lanes / lines.length), top = (lanes - step * lines.length) / 2;
+  lines.forEach((line, m) => {
+    const shift = (width - (line[line.length - 1].x + size)) / 2, y = top + step * (m + 0.5);
+    for (const f of line) {
+      const runs = days[f.day].runs; let run = runs[runs.length - 1];
+      if (!run || run.line !== m) runs.push(run = { line: m, x0: f.x + shift, y0: y - size * 0.56, y1: y + size * 0.56, flowers: [] });
+      run.x1 = f.x + shift + size; run.flowers.push([f.x + shift + size / 2, y]);
+    }
+  });
+  return { days, size, lines: lines.map((line, m) => ({ y: top + step * (m + 0.5), day: line[0].day })) };
+}
+function weaveFlowers(grid, p, look, col, width, lane, lanes, owner = null) { // owner null: mark each spot with the number of its day
+  const plan = layOut(p, width, lanes), dark = mix(look.ground, light(look.ground) > 0.5 ? C.rani : C.wine, 0.2);
+  plan.days.forEach((d, k) => d.runs.forEach((r) => {
+    const own = owner ?? k; Object.assign(r, { x0: Math.round(col + r.x0), x1: Math.round(col + r.x1), y0: Math.round(lane + r.y0), y1: Math.round(lane + r.y1) });
+    for (let l = r.y0; l < r.y1; l++) for (let c = r.x0; c < r.x1; c++) grid.set(c, l, dark, (c + l) % 4 < 2 ? DAMASK : PLAIN, own);
+    for (const [x, y] of r.flowers) weaveFlower(grid, p, look, col + x, lane + y, plan.size * 0.94, own);
+  }));
+  return plan;
+}
+function triangles(grid, lane, down, rgb, size = 6, from = 0, to = grid.cols) { // the "temple" edge of south Indian saris
+  for (let c = from; c < to; c++) { const h = size - Math.abs(((c - from) % (size * 2)) - size + 0.5) - 0.5; for (let k = 0; k < h; k++) grid.set(c, down ? lane + k : lane - k, rgb, SILK); }
+}
+function swatchOf(p, cols = 64, lanes = 48) { // a small cutting of the project's own cloth
+  const g = new Grid(cols, lanes), look = coloursOf(p);
+  g.fill(0, 0, cols, lanes, look.ground);
+  weaveFlowers(g, p, look, 4, cols - 8, 4, lanes - 8, p.i);
+  return g;
+}
+
+// ================================================================ a flat picture of a weave (cuttings, spools, no WebGL)
+function paintWeave(canvas, grid, cell, { col = 0, cols = grid.cols, lane = 0, lanes = grid.lanes, across = false, pinked = 0 } = {}) {
+  const w = cols * cell, h = lanes * cell;
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext('2d'), img = ctx.createImageData(w, h), out = img.data;
+  const curve = Array.from({ length: cell }, (_, k) => { const t = ((k + 0.5) / cell - 0.4) * 2; return 1.14 - 0.42 * Math.abs(t) ** 2.4; });
+  for (let l = 0; l < lanes; l++) for (let c = 0; c < cols; c++) {
+    const p = ((l + lane) * grid.cols + c + col) * 4, kind = grid.px[p + 3];
+    const x = across ? l + lane : c + col, y = across ? c + col : l + lane;
+    let over = kind < DAMASK ? (x + y) % 2 === 1 : kind < SILK ? (x + y) % 4 === 0 : false;
+    const bind = kind >= SILK && (x * 2 + y) % 5 === 0, vary = 0.94 + 0.12 * (((x * 7919) % 97) / 97);
+    if (across) over = !over;
+    for (let j = 0; j < cell; j++) for (let i = 0; i < cell; i++) {
+      let s = (over ? curve[j] : curve[i]) * vary * (bind ? 0.84 : 1);
+      let glint = 0;
+      if (kind === GOLD) { glint = (0.5 + 0.5 * Math.sin((c + i / cell) * 0.13 + (l + j / cell) * 0.21 + ((x * 7919) % 97) / 60)) ** 5 * (bind ? 0.2 : 0.75) * curve[i] ** 3; s *= 0.86; }
+      const q = ((l * cell + j) * w + c * cell + i) * 4;
+      for (let m = 0; m < 3; m++) { const v = grid.px[p + m] * s; out[q + m] = v + (C.ivory[m] - v) * Math.min(0.9, glint); }
+      out[q + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  if (pinked) { // zigzag scissors, as on a fabric sample
+    ctx.globalCompositeOperation = 'destination-out'; ctx.beginPath();
+    const side = (len, put) => { const n = Math.round(len / (pinked * 2)), s = len / n; for (let k = 0; k < n; k++) { put(k * s, 0, true); put((k + 0.5) * s, s / 2); put((k + 1) * s, 0); } };
+    const go = (x, y, first) => (first ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
+    side(w, (a, b, f) => go(a, b, f)); side(w, (a, b, f) => go(a, h - b, f)); side(h, (a, b, f) => go(b, a, f)); side(h, (a, b, f) => go(w - b, a, f));
+    ctx.fill(); ctx.globalCompositeOperation = 'source-over';
+  }
+}
+function paintSpool(canvas, rgb, n, most, metal = false) { // more commits, more yarn on the spool
+  const W = 64, H = 44, k = 2, fat = 9 + 19 * Math.sqrt(n / most);
+  canvas.width = W * k; canvas.height = H * k; canvas.style.width = W + 'px'; canvas.style.height = H + 'px'; canvas.ariaHidden = 'true';
+  const x = canvas.getContext('2d'); x.scale(k, k);
+  const tone = (t, c = rgb) => `rgb(${(t < 0 ? mix(c, C.wine, -t) : mix(c, C.ivory, t)).join()})`;
+  const body = x.createLinearGradient(32 - fat, 0, 32 + fat, 0);
+  for (const [at, t] of [[0, -0.25], [0.2, 0.05], [0.36, metal ? 0.75 : 0.42], [0.5, 0.05], [0.78, -0.05], [1, -0.36]]) body.addColorStop(at, tone(t));
+  x.fillStyle = body; x.beginPath(); x.moveTo(32 - fat * 0.84, 7); x.quadraticCurveTo(32 - fat * 1.08, 22, 32 - fat * 0.84, 37); x.lineTo(32 + fat * 0.84, 37); x.quadraticCurveTo(32 + fat * 1.08, 22, 32 + fat * 0.84, 7); x.fill();
+  x.save(); x.clip(); x.lineWidth = 0.8;
+  for (let y = -6; y < 52; y += 2) { x.strokeStyle = `rgb(${C.wine.join(' ')} / .3)`; x.beginPath(); x.moveTo(2, y); x.quadraticCurveTo(32, y + 5, 62, y + 1.5); x.stroke(); }
+  x.lineWidth = 0.7; for (let y = -6; y < 52; y += 6) { x.strokeStyle = `rgb(${C.ivory.join(' ')} / .45)`; x.beginPath(); x.moveTo(2, y + 7); x.quadraticCurveTo(32, y + 5, 62, y - 3); x.stroke(); }
+  x.restore();
+  const wood = x.createLinearGradient(14, 0, 50, 0); for (const [at, t] of [[0, -0.35], [0.3, 0.45], [1, -0.45]]) wood.addColorStop(at, tone(t, [214, 128, 66]));
+  x.fillStyle = wood; for (const y of [1, 36]) { x.beginPath(); x.roundRect(18, y, 28, 7, 2); x.fill(); }
+}
+
+// ================================================================ WebGL: draws one bent sheet of a Grid
+const VERT = `#version 300 es
+in vec3 aPos; in vec3 aNor; in vec2 aCell; in float aDark;
+uniform vec2 uHalf; uniform float uEye; uniform vec3 uShift;
+out vec3 vPos; out vec3 vNor; out vec2 vCell; out float vDark;
+void main() {
+  vec3 p = aPos + uShift;
+  vPos = p; vNor = aNor; vCell = aCell; vDark = aDark;
+  float w = (uEye - p.z) / uEye;
+  gl_Position = vec4(p.xy / uHalf, -p.z / uEye * 0.5 * w, w);
+}`;
+const FRAG = `#version 300 es
+precision highp float;
+in vec3 vPos; in vec3 vNor; in vec2 vCell; in float vDark;
+uniform sampler2D uOld; uniform sampler2D uNew;
+uniform vec2 uSize;     // threads across and down
+uniform float uWipe;    // columns left of this are already woven again
+uniform float uFront;   // columns right of this are bare warp
+uniform float uPick;    // how far down the newest thread has gone, in lanes
+uniform vec4 uMark[3];  // marked spots: first column, first lane, last column, last lane
+uniform float uAcross;  // 1 when the pattern threads run left to right
+uniform float uShadow;
+uniform float uEye;
+uniform vec3 uLamp;     // a small light that follows the pointer
+uniform vec3 uBack; uniform vec3 uWarp;
+out vec4 color;
+float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+vec3 lin(vec3 c) { return c * c * (0.3 + 0.7 * c); }
+void main() {
+  if (uShadow > 0.0) { color = vec4(0.45, 0.02, 0.27, uShadow); return; }
+  vec2 c = vCell, fw = max(fwidth(c), vec2(1e-4));
+  vec2 cell = floor(c), f = c - cell;
+  vec3 N = normalize(vNor);
+  if (!gl_FrontFacing) N = -N;
+  vec3 L = normalize(vec3(-0.55, 0.6, 0.6));
+  float body = dot(N, L);
+
+  // Past the newest thread only the bare warp is on the loom.
+  if (c.x > uFront || (cell.x == uFront - 1.0 && c.y > uPick)) {
+    float d = abs(f.y - 0.5), soft = max(fw.y, 0.05);
+    float thread = 1.0 - smoothstep(0.26 - soft * 0.5, 0.26 + soft * 0.5, d);
+    vec3 back = uBack * (0.72 + 0.28 * smoothstep(0.0, 10.0, c.x - uFront + 1.0)) * (0.8 + 0.25 * vDark);
+    vec3 w = uWarp * (0.55 + 0.55 * max(body, 0.0)) * (1.15 - d * 1.5);
+    color = vec4(mix(back, w, thread), 1.0);
+    return;
+  }
+
+  // Crisp threads close up, averaged colour when a fold turns away.
+  vec2 q = c - 0.5, qi = floor(q);
+  vec2 uv = (qi + 0.5 + clamp((q - qi - 0.5) / fw + 0.5, 0.0, 1.0)) / uSize;
+  vec2 gx = dFdx(c) / uSize, gy = dFdy(c) / uSize;
+  bool fresh = c.x < uWipe;
+  vec4 tex = fresh ? textureGrad(uNew, uv, gx, gy) : textureGrad(uOld, uv, gx, gy);
+  ivec2 at = ivec2(clamp(cell, vec2(0.0), uSize - 1.0));
+  float kind = fresh ? texelFetch(uNew, at, 0).a : texelFetch(uOld, at, 0).a;
+  float near = 1.0 - smoothstep(0.3, 0.65, max(fw.x, fw.y));
+  kind = mix(tex.a, kind, near);
+
+  vec2 g = uAcross > 0.5 ? f.yx : f;          // x: across a pattern thread, y: along it
+  vec2 k = uAcross > 0.5 ? cell.yx : cell;
+  float floats = step(0.5, kind);
+  float metal = smoothstep(0.68, mix(0.86, 0.96, near), kind);
+  float over = floats > 0.5 ? 0.0 : kind > 0.17 ? step(mod(k.x + k.y, 4.0), 0.5) : mod(k.x + k.y, 2.0);
+  float bind = floats * step(mod(k.x * 2.0 + k.y, 5.0), 0.5);
+  float ax = g.x * 2.0 - 1.0, ay = g.y * 2.0 - 1.0;
+  float cross_ = mix(ax, ay, over), along = mix(ay, ax, over);
+  vec2 tilt = mix(vec2(ax * 0.8, ay * mix(0.3, 0.1 + 0.5 * bind, floats)), vec2(ax * 0.3, ay * 0.8), over);
+  float groove = 1.0 - 0.5 * cross_ * cross_ * cross_ * cross_ - 0.22 * (1.0 - floats) * along * along - 0.22 * bind;
+  tilt *= near; groove = mix(0.86, groove, near); over = mix(0.5 * (1.0 - floats), over, near);
+
+  vec3 T = normalize(vec3(1.0, 0.0, 0.0) - N * N.x), B = cross(N, T);
+  vec2 s = uAcross > 0.5 ? vec2(tilt.y, -tilt.x) : vec2(tilt.x, -tilt.y);
+  float r1 = hash(k + 7.0), rt = hash(vec2(k.x, 3.0));
+  vec3 n = normalize(N + T * (s.x + (r1 - 0.5) * 0.16 * metal * near) + B * (s.y + (fract(r1 * 57.0) - 0.5) * 0.26 * metal * near));
+
+  vec3 V = normalize(vec3(0.0, 0.0, uEye) - vPos);
+  vec3 H = normalize(L + V);
+  vec3 lampTo = uLamp - vPos; float lampFall = 1.0 / (1.0 + dot(lampTo, lampTo) / 52000.0);
+  vec3 HP = normalize(normalize(lampTo) + V);
+  float diff = max(0.0, dot(n, L) * 0.72 + 0.28);
+
+  // Silk: shot colour (warp and weft are two different pinks) and a long sheen along each thread.
+  vec3 alb = lin(tex.rgb);
+  float turn = clamp(N.x * 0.9 - N.y * 0.35, -1.0, 1.0);
+  alb *= mix(vec3(1.0), mix(vec3(0.72, 0.8, 1.12), vec3(1.22, 1.05, 0.95), clamp(over + turn * 0.55, 0.0, 1.0)), 1.0 - floats);
+  alb *= 0.93 + 0.14 * rt;
+  vec3 Dir = normalize(mix(uAcross > 0.5 ? T : B, uAcross > 0.5 ? B : T, over) + n * 0.02);
+  float th = dot(Dir, H), sheen = pow(max(0.0, 1.0 - th * th), 26.0) * smoothstep(-0.2, 0.6, body);
+  float tl = dot(Dir, HP), lampSheen = pow(max(0.0, 1.0 - tl * tl), 20.0) * lampFall;
+  vec3 silk = alb * (0.2 + 1.1 * diff) + (alb * 0.75 + 0.05) * (sheen * 0.62 + lampSheen * 0.5);
+
+  // Gold: a small made-up room reflected in every thread, plus sparks that come and go as the cloth moves.
+  vec3 R = reflect(-V, n);
+  float h = R.y * 0.62 - R.x * 0.38;
+  vec3 gold = mix(vec3(0.15, 0.035, 0.004), vec3(0.86, 0.42, 0.045), smoothstep(-0.55, 0.42, h));
+  gold += vec3(1.0, 0.72, 0.28) * smoothstep(0.34, 0.5, h) * (1.0 - smoothstep(0.62, 0.8, h)) * 0.95;
+  gold += vec3(0.9, 0.42, 0.1) * smoothstep(-0.72, -0.62, h) * (1.0 - smoothstep(-0.6, -0.42, h)) * 0.35;
+  float spark = pow(max(0.0, dot(n, H)), 90.0) * step(0.55, r1) + pow(max(0.0, dot(n, HP)), 60.0) * lampFall * 1.5;
+  gold += vec3(1.0, 0.86, 0.55) * spark * 1.6;
+  gold *= 0.6 + 0.5 * diff;
+
+  vec3 col = mix(silk, gold, metal) * groove * mix(1.0, vDark, 0.9);
+  for (int m = 0; m < 3; m++) if (all(greaterThanEqual(cell, uMark[m].xy)) && all(lessThan(cell, uMark[m].zw))) col = mix(col, vec3(1.0, 0.95, 0.85), 0.42);
+  col += vec3(1.0, 0.75, 0.5) * 0.7 * exp(-abs(c.x - uWipe) * 0.55);
+  col = col / (1.0 + max(max(col.r, col.g), col.b) * 0.16) * 1.12;
+  color = vec4(pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2)), 1.0);
+}`;
+
+class Sheet {
+  // nx, ny: squares of the mesh. A page writes .pos and .cell, then calls normals() and draw().
+  constructor(canvas, nx, ny, { across = false, back = C.blush, warp = C.rani, shadow = 0, drop = [26, -30, -60] } = {}) {
+    this.canvas = canvas; this.nx = nx; this.ny = ny; this.look = { across, back, warp, shadow, drop };
+    const n = (nx + 1) * (ny + 1);
+    this.pos = new Float32Array(n * 3); this.nor = new Float32Array(n * 3); this.cell = new Float32Array(n * 2); this.dark = new Float32Array(n).fill(1); this.scr = new Float32Array(n * 2);
+    this.u = { wipe: 1e6, front: 1e6, pick: 1e6, mark: [], lamp: [0, 0, 260] };
+    this.size = [1, 1]; this.eye = 2000; this.scale = 1; this.threads = [1, 1];
+    const gl = this.gl = canvas.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: false });
+    if (!gl) return;
+    canvas.addEventListener('webglcontextlost', () => this.onlost?.());
+    const prog = gl.createProgram();
+    for (const [type, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]]) {
+      const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.warn(gl.getShaderInfoLog(s)); this.gl = null; return; }
+      gl.attachShader(prog, s);
+    }
+    gl.linkProgram(prog); gl.useProgram(prog);
+    this.loc = {}; for (let k = gl.getProgramParameter(prog, gl.ACTIVE_UNIFORMS); k--;) { const name = gl.getActiveUniform(prog, k).name; this.loc[name] = gl.getUniformLocation(prog, name); }
+    this.buf = [['aPos', this.pos, 3], ['aNor', this.nor, 3], ['aCell', this.cell, 2], ['aDark', this.dark, 1]].map(([name, arr, size]) => {
+      const b = gl.createBuffer(), at = gl.getAttribLocation(prog, name);
+      gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, arr.byteLength, gl.DYNAMIC_DRAW);
+      gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, size, gl.FLOAT, false, 0, 0);
+      return [b, arr];
+    });
+    const idx = new Uint16Array(nx * ny * 6); let k = 0;
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + nx + 1; idx.set([a, b, a + 1, a + 1, b, b + 1], k); k += 6; }
+    this.count = k;
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+    gl.enable(gl.DEPTH_TEST);
+    const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
+    this.tex = [0, 1].map(() => {
+      const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+      for (const [a, b] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
+      if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 4);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      return t;
+    });
+  }
+  get ok() { return !!this.gl && !this.gl.isContextLost(); }
+  load(grid) { // the weave before this one stays in the second slot, for the change-over
+    if (!this.ok) return;
+    const gl = this.gl; this.tex.reverse();
+    gl.bindTexture(gl.TEXTURE_2D, this.tex[0]); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, grid.cols, grid.lanes, 0, gl.RGBA, gl.UNSIGNED_BYTE, grid.px);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    this.threads = [grid.cols, grid.lanes];
+  }
+  resize(eye) {
+    const w = this.canvas.clientWidth, h = this.canvas.clientHeight;
+    const dpr = +new URLSearchParams(location.search).get('dpr') /* for tests */ || Math.min(devicePixelRatio || 1, 1.5) * (this.sharp ? 1 : this.scale);
+    this.size = [w, h]; this.eye = eye;
+    const cw = Math.max(1, Math.round(w * dpr)), ch = Math.max(1, Math.round(h * dpr));
+    if (this.canvas.width !== cw || this.canvas.height !== ch) { this.canvas.width = cw; this.canvas.height = ch; }
+  }
+  normals() {
+    const { nx, ny, pos, nor } = this, row = nx + 1;
+    for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
+      const k = j * row + i, l = (i ? k - 1 : k) * 3, r = (i < nx ? k + 1 : k) * 3, t = (j ? k - row : k) * 3, b = (j < ny ? k + row : k) * 3;
+      const ax = pos[r] - pos[l], ay = pos[r + 1] - pos[l + 1], az = pos[r + 2] - pos[l + 2];
+      const bx = pos[t] - pos[b], by = pos[t + 1] - pos[b + 1], bz = pos[t + 2] - pos[b + 2];
+      const x = ay * bz - az * by, y = az * bx - ax * bz, z = ax * by - ay * bx, m = 1 / (Math.sqrt(x * x + y * y + z * z) || 1);
+      nor[k * 3] = x * m; nor[k * 3 + 1] = y * m; nor[k * 3 + 2] = z * m;
+    }
+  }
+  draw() {
+    if (!this.ok) return;
+    const gl = this.gl, u = this.u, l = this.loc, look = this.look, rgb = (c) => c.map((v) => v / 255);
+    gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    for (const [b, arr] of this.buf) { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, arr); }
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.tex[0]); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tex[1]);
+    gl.uniform1i(l.uOld, 0); gl.uniform1i(l.uNew, 1);
+    gl.uniform2f(l.uHalf, this.size[0] / 2, this.size[1] / 2); gl.uniform1f(l.uEye, this.eye); gl.uniform2f(l.uSize, ...this.threads);
+    gl.uniform1f(l.uWipe, u.wipe); gl.uniform1f(l.uFront, u.front); gl.uniform1f(l.uPick, u.pick); gl.uniform4fv(l['uMark[0]'], Object.assign(new Float32Array(12).fill(-9), u.mark.flat()));
+    gl.uniform1f(l.uAcross, +look.across); gl.uniform3f(l.uLamp, ...u.lamp); gl.uniform3f(l.uBack, ...rgb(look.back)); gl.uniform3f(l.uWarp, ...rgb(look.warp));
+    if (look.shadow) { // the same sheet once more, flat and dark on the wall
+      gl.uniform1f(l.uShadow, look.shadow); gl.uniform3f(l.uShift, ...look.drop);
+      gl.disable(gl.DEPTH_TEST); gl.drawElements(gl.TRIANGLES, this.count, gl.UNSIGNED_SHORT, 0); gl.enable(gl.DEPTH_TEST);
+    }
+    gl.uniform1f(l.uShadow, 0); gl.uniform3f(l.uShift, 0, 0, 0);
+    gl.drawElements(gl.TRIANGLES, this.count, gl.UNSIGNED_SHORT, 0);
+  }
+  project() { // every mesh point in canvas pixels, the same sum the graphics card does
+    const { pos, scr, eye, size } = this;
+    for (let p = 0, q = 0; p < pos.length; p += 3, q += 2) { const s = eye / (eye - pos[p + 2]); scr[q] = size[0] / 2 + pos[p] * s; scr[q + 1] = size[1] / 2 - pos[p + 1] * s; }
+  }
+  pick(x, y) { // which crossing of threads is under this point of the canvas
+    this.project();
+    const { nx, ny, scr, cell, pos } = this, row = nx + 1; let best = null, top = -1e9;
+    const tri = (a, b, c) => {
+      const ax = scr[a * 2], ay = scr[a * 2 + 1], bx = scr[b * 2] - ax, by = scr[b * 2 + 1] - ay, cx = scr[c * 2] - ax, cy = scr[c * 2 + 1] - ay;
+      const det = bx * cy - by * cx; if (!det) return;
+      const px = x - ax, py = y - ay; let s = (px * cy - py * cx) / det, t = (bx * py - by * px) / det;
+      if (s < 0 || t < 0 || s + t > 1) return;
+      const za = this.eye - pos[a * 3 + 2], zb = this.eye - pos[b * 3 + 2], zc = this.eye - pos[c * 3 + 2]; // perspective-true weights
+      const wa = (1 - s - t) / za, wb = s / zb, wc = t / zc, sum = wa + wb + wc, z = this.eye - 1 / sum;
+      if (z > top) { top = z; s = wb / sum; t = wc / sum; best = { c: cell[a * 2] * (1 - s - t) + cell[b * 2] * s + cell[c * 2] * t, l: cell[a * 2 + 1] * (1 - s - t) + cell[b * 2 + 1] * s + cell[c * 2 + 1] * t, a, z }; }
+    };
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const a = j * row + i, b = a + 1, c = a + row, d = c + 1, x0 = scr[a * 2], x1 = scr[b * 2], x2 = scr[c * 2], x3 = scr[d * 2];
+      if ((x < x0 && x < x1 && x < x2 && x < x3) || (x > x0 && x > x1 && x > x2 && x > x3)) continue;
+      tri(a, c, b); tri(b, c, d);
+    }
+    return best;
+  }
+  where(c, l) { // the canvas point of a crossing, from the nearest mesh square
+    this.project();
+    const { cell, scr, nx } = this, row = nx + 1; let best = 1e9, k = 0;
+    for (let q = 0; q < cell.length / 2; q++) { const d = (cell[q * 2] - c) ** 2 + (cell[q * 2 + 1] - l) ** 2; if (d < best) { best = d; k = q; } }
+    const r = (k + 1) % row ? k + 1 : k - 1, b = k + row < cell.length / 2 ? k + row : k - row;
+    const u = (c - cell[k * 2]) / (cell[r * 2] - cell[k * 2] || 1), v = (l - cell[k * 2 + 1]) / (cell[b * 2 + 1] - cell[k * 2 + 1] || 1);
+    return [0, 1].map((m) => scr[k * 2 + m] + u * (scr[r * 2 + m] - scr[k * 2 + m]) + v * (scr[b * 2 + m] - scr[k * 2 + m]));
+  }
+}
+
+// ================================================================ waves that run through a sheet
+class Ripple {
+  constructor(w, h) { this.w = w; this.h = h; this.a = new Float32Array(w * h); this.b = new Float32Array(w * h); this.live = false; this.time = 0; }
+  poke(x, y, amount, radius) { // x, y from 0 to 1; radius in cells
+    const { w, h } = this, cx = x * (w - 1), cy = y * (h - 1); this.live = true;
+    for (let j = Math.max(1, (cy - radius * 2) | 0); j < Math.min(h - 1, cy + radius * 2 + 1); j++) for (let i = Math.max(1, (cx - radius * 2) | 0); i < Math.min(w - 1, cx + radius * 2 + 1); i++)
+      this.a[j * w + i] += amount * Math.exp(-((i - cx) ** 2 + (j - cy) ** 2) / (radius * radius));
+  }
+  run(dt) { this.time = Math.min(this.time + dt, 0.051); while (this.time > 0) { this.step(); this.time -= 1 / 60; } }
+  step() {
+    if (!this.live) return;
+    const { w, h, a, b } = this; let most = 0;
+    for (let j = 1; j < h - 1; j++) for (let k = j * w + 1, e = k + w - 2; k < e; k++) {
+      const v = a[k], next = (v + (v - b[k]) * 0.988 + 0.235 * (a[k - 1] + a[k + 1] + a[k - w] + a[k + w] - 4 * v)) * 0.997;
+      b[k] = next; if (next > most) most = next; else if (-next > most) most = -next;
+    }
+    for (let i = 0; i < w; i++) { b[i] = b[i + w]; b[(h - 1) * w + i] = b[(h - 2) * w + i]; }
+    for (let j = 0; j < h; j++) { b[j * w] = b[j * w + 1]; b[j * w + w - 1] = b[j * w + w - 2]; }
+    this.a = b; this.b = a;
+    if (most < 0.2) { a.fill(0); b.fill(0); this.live = false; }
+  }
+  at(x, y) {
+    if (!this.live) return 0;
+    const w = this.w, fx = clamp(x, 0, 1) * (w - 1.001), fy = clamp(y, 0, 1) * (this.h - 1.001), i = fx | 0, j = fy | 0, u = fx - i, v = fy - j, k = j * w + i, a = this.a;
+    return (a[k] * (1 - u) + a[k + 1] * u) * (1 - v) + (a[k + w] * (1 - u) + a[k + w + 1] * u) * v;
+  }
+}
+
+// ================================================================ one drawing loop that never holds the page up
+// frame(dt, wind) gets the true seconds since the last picture, and its own clock for the breeze. It returns
+// true while something other than the breeze moves. Slow pictures get fewer pixels within half a second. When
+// nobody touches the page the breeze dies down and the loop stops.
+function animate(sheet, frame) {
+  let seen = true, id = 0, last = 0, drawn = 0, lost = 0, calm = 0, raises = 1, asked = true, wind = 0, breeze = 1, touched = performance.now(), odd = false;
+  const tick = (now) => {
+    id = 0; const gap = last ? now - last : 16; last = now;
+    if (gap > 30) { lost += Math.min(gap, 400); calm = 0; } else { lost = Math.max(0, lost - gap * 2); calm += gap; }
+    if (lost > 260 && now - touched0 > 500 && sheet.scale > 0.34) { sheet.scale = Math.max(0.34, sheet.scale * 0.72); lost = 0; }
+    const slow = sheet.scale < 0.6, rest = now - touched > (slow ? 2500 : 20000);
+    const busy = asked || moving; odd = !odd;
+    if (!busy && odd && gap < 24) return go(); // the breeze alone needs only every second picture
+    if (calm > 5000 && !moving && raises && sheet.scale < 1) { raises--; // one second chance, in case the page was only busy starting
+      calm = 0; sheet.scale = Math.min(1, sheet.scale / 0.72); }
+    const dt = Math.min(0.5, drawn ? (now - drawn) / 1000 : 0.016); drawn = now; asked = false;
+    breeze = clamp(breeze + (rest ? -dt / 2 : dt * 2), 0, 1); wind += Math.min(dt, 0.1) * breeze;
+    moving = frame(dt, wind);
+    if (!moving && !breeze && sheet.scale < 1) { sheet.sharp = true; frame(0, wind); sheet.sharp = false; last = drawn = 0; } // at rest, even a slow computer gets the sharp picture
+    go();
+  };
+  let moving = false, touched0 = performance.now();
+  const go = () => { if (!id && seen && !document.hidden && (asked || (!STILL.matches && (moving || breeze > 0)))) id = requestAnimationFrame(tick); else if (!id) last = drawn = 0; };
+  const ask = () => { touched = performance.now(); asked = true; if (!STILL.matches) breeze = Math.max(breeze, 0.01); go(); };
+  new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; last = drawn = 0; if (seen) ask(); }).observe(sheet.canvas);
+  document.addEventListener('visibilitychange', () => { last = drawn = 0; ask(); });
+  for (const type of ['pointermove', 'pointerdown', 'keydown']) sheet.canvas.addEventListener(type, ask);
+  new ResizeObserver(() => { touched0 = performance.now(); ask(); }).observe(sheet.canvas);
+  STILL.addEventListener('change', ask);
+  ask();
+  return ask; // call it whenever something changed
+}
+
+// ================================================================ shared pieces of page
+function spools(box, make) { // one spool for each language
+  const most = Math.max(...LANGS.map((l) => l.n));
+  for (const l of LANGS) {
+    const el = make(l); el.dataset.lang = l.slug;
+    el.innerHTML = `<canvas></canvas><span class="name">${esc(l.name)} <span class="num">${l.n}</span></span>`;
+    el.setAttribute('aria-label', `${l.name}, ${count(l.n, 'public commit')}`);
+    paintSpool($('canvas', el), YARN[l.name], l.n, most); box.append(el);
+  }
+}
+const wrapName = (s) => esc(s).replace(/([_.-])(?=\w)/g, '$1<wbr>'); // long repo names may break after a hyphen
+
+// ================================================================ the big cloth: which thread is what
+const DAYS = D.days.length, LEAD = 8, SPARE = 24, COLS = LEAD + DAYS + SPARE;
+const LANES = 160, EDGE = 24, TEMPLE = 6, BODY = LANES - 2 * (EDGE + TEMPLE), HALF = BODY / 2, REPEAT = 28;
+const colOf = (day) => day + LEAD;
+const byDay = D.days.map(([date, all, open]) => ({ date, all, open, gold: all - open, projects: [] }));
+PROJECTS.forEach((p) => p.dates.forEach((d) => byDay[dayOf(d)].projects.push(p)));
+byDay.forEach((d) => d.projects.sort((a, b) => b.by[d.date] - a.by[d.date]));
+let extra = []; // threads added by the demo
+
+// A brocade of pointed ovals. Each spot of the pattern has a rank from 0 to 1. A day fills its thread in
+// that order, so few contributions show only the seeds and many show the whole flower.
+const ORDER = (() => {
+  const inside = (a, b) => { let lo = 0.001, hi = 1.6; for (let k = 0; k < 16; k++) { const r = (lo + hi) / 2; if (Math.abs(a) / r <= 0.5 * (1 + Math.cos(Math.PI * Math.min(1, Math.abs(b) / r)))) hi = r; else lo = r; } return hi; };
+  const rank = (col, v) => {
+    let a = (((col % REPEAT) + REPEAT) % REPEAT + 0.5) / (REPEAT / 2) - 1, b = v / (HALF * 0.56), other = false;
+    b = ((b + 1) % 2 + 2) % 2 - 1;
+    let r = inside(a, b);
+    if (r > 1) { a = a > 0 ? a - 1 : a + 1; b = b > 0 ? b - 1 : b + 1; r = inside(a, b); other = true; }
+    const t = Math.atan2(b * 1.9, a), n = other ? 8 : 6;
+    const petal = 0.47 + 0.15 * Math.cos(t * n);
+    if (r < 0.17) return r * 0.5;
+    if (r < 0.24) return 0.82 + r;
+    if (r < petal) return 0.1 + r * 0.42;
+    if (r < 0.66) return 0.8 + 0.2 * Math.abs(Math.cos(t * n));
+    if (r < 0.77) return 0.36 + (r - 0.66);
+    if (r < 0.85) return 0.9 + r * 0.1;
+    return 0.52 + 0.22 * Math.abs(Math.cos(b * (other ? 24 : 18))) + (r - 0.85);
+  };
+  return Array.from({ length: REPEAT }, (_, c) => Array.from({ length: BODY }, (_, l) => ({ l, r: rank(c, Math.abs(l + 0.5 - HALF)) })).sort((a, b) => a.r - b.r || a.l - b.l));
+})();
+const cover = (n) => (n ? 0.06 + 0.86 * (Math.min(n, 72) / 72) ** 0.44 : 0);
+
+// Projects that ran for two weeks or more also run as a stripe in the border.
+const STRIPES = (() => {
+  const ends = Array(6).fill(-99);
+  return PROJECTS.filter((p) => p.last - p.first >= 14).sort((a, b) => a.first - b.first).map((p) => {
+    let slot = ends.findIndex((e) => e < p.first - 6); if (slot < 0) slot = ends.indexOf(Math.min(...ends));
+    ends[slot] = p.last; return { p, slot };
+  });
+})();
+
+// keep: null for everything, or { lang }, { gold: true }, { id }
+const keeps = (keep, p) => !keep || keep.lang === p.lang || keep.id === p.i;
+function weaveAll(keep) {
+  const g = new Grid(COLS, LANES);
+  const tone = mix(C.rani, C.ivory, 0.13), quiet = mix(C.rani, C.deep, 0.55), ghost = mix(C.border, C.rani, 0.3);
+  g.fill(0, 0, COLS, LANES, C.rani);
+  // body
+  const total = [...byDay, ...extra];
+  for (let c = 0; c < COLS; c++) {
+    const order = ORDER[c % REPEAT], day = total[c - LEAD];
+    const shade = keep ? quiet : tone;
+    for (let k = 0; k < BODY * 0.34; k++) g.set(c, EDGE + TEMPLE + order[k].l, shade, DAMASK);
+    if (!day || !day.all) continue;
+    let mine = day.projects, gold = day.gold, size = cover(day.all) * BODY;
+    if (keep) {
+      const full = Math.round(size);
+      for (let k = 0; k < full; k++) g.set(c, EDGE + TEMPLE + order[k].l, quiet, DAMASK);
+      mine = mine.filter((p) => keeps(keep, p)); if (!keep.gold) gold = 0;
+      const n = mine.reduce((s, p) => s + p.by[day.date], 0) + gold;
+      if (!n) continue;
+      size = (keep.gold ? cover(n) : 0.42 + 0.5 * Math.sqrt(Math.min(n, 46) / 46)) * BODY;
+    }
+    const sum = mine.reduce((s, p) => s + p.by[day.date], 0) + gold;
+    let k = 0, done = 0;
+    for (const p of mine) { // coloured silk sits in the heart of the flower, gold around it
+      done += p.by[day.date]; const to = Math.max(k + 2, Math.round((size * done) / sum));
+      for (; k < to && k < BODY; k++) g.set(c, EDGE + TEMPLE + order[k].l, YARN[p.lang], SILK, p.i);
+    }
+    if (gold) for (const to = Math.max(k + 2, Math.round(size)); k < to && k < BODY; k++) g.set(c, EDGE + TEMPLE + order[k].l, C.gold, GOLD, -2);
+  }
+  // borders, mirrored
+  for (const up of [true, false]) {
+    const at = (l) => (up ? l : LANES - 1 - l);
+    for (let l = 0; l < EDGE; l++) for (let c = 0; c < COLS; c++) g.set(c, at(l), l === 0 || l === 10 || l === EDGE - 1 ? C.rani : C.border, l === 0 || l === 10 ? SILK : PLAIN);
+    triangles(g, at(EDGE), up, C.border, TEMPLE);
+    for (const { p, slot } of STRIPES) {
+      if (slot % 2 !== +up) continue;
+      const lane = 11 + (slot >> 1) * 4, on = keeps(keep, p) && !(keep && keep.gold);
+      for (let c = colOf(p.first); c <= colOf(p.last); c++) for (let k = 0; k < 3; k++) {
+        const near = p.by[D.days[c - LEAD][0]];
+        if (near || k === 1 || c % 4 === 1) g.set(c, at(lane + k), !on ? ghost : near && k === 1 ? C.ivory : YARN[p.lang], SILK, p.i);
+      }
+    }
+    for (let y = 2022; y <= 2026; y++) for (let m = 0; m < 12; m++) {
+      const c = colOf(dayOf(`${y}-${String(m + 1).padStart(2, '0')}-01`)); if (c < 0 || c >= LEAD + DAYS) continue;
+      const word = m ? ['', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][m] : String(y);
+      weaveWord(g, word, c + 1, up ? 2 : LANES - 9, m ? mix(C.rani, C.ivory, 0.55) : C.ivory);
+      g.fill(c - 1, up ? 2 : LANES - 9, 1, 7, C.rani, SILK);
+    }
+  }
+  return g;
+}
+
+// ================================================================ state
+const canvas = $('#cloth'), stage = $('#stage'), reading = $('#reading'), piece = $('#piece'), proof = $('#proof');
+const sheet = new Sheet(canvas, 208, 64), ripple = new Ripple(150, 56);
+let grid = weaveAll(null), keep = null;
+let woven = DAYS - 1;             // the newest day on the loom
+let cam = null, camTo = null;     // first visible column, and where it is going; null follows the newest day
+let zoom = 1, zoomTo = 1, wipeAt = 0, playing = false, glide = null, demo = null;
+let hover = -1, cursor = -1, pointer = null, pull = { x: 0, y: 0, z: 0, at: [0, 0], vx: 0, vy: 0, vz: 0, held: false };
+let box = { pitch: 5, lane: 4, top: 0, cols: 380 };
+sheet.load(grid);
+
+const front = () => colOf(woven) + 1 + (woven === DAYS - 1 ? extra.length : 0);
+const follow = () => clamp(front() - box.cols * 0.965, 0, COLS);
+
+function measure() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  sheet.resize(Math.max(1500, w * 1.05));
+  const cols = Math.min(385, w / (w < 700 ? 3.8 : 4.4));
+  box = { pitch: w / cols, cols: cols / zoom, lane: (h - 22) / LANES, w, h };
+}
+
+// Where every mesh point of the cloth is right now: long folds, a slow breeze, waves and the visitor's pull.
+function shape(t) {
+  const { nx, ny, pos, cell, dark } = sheet, { w, h } = box, still = STILL.matches ? 3 : t;
+  const pitch = box.pitch * zoom, lane = box.lane * zoom, pad = 0.07 * w;
+  const mid = zoom > 1 ? LANES / 2 : (h / 2 + 3) / lane;
+  const l0 = Math.max(0, mid - (h / 2 + 70) / lane), l1 = Math.min(LANES, mid + (h / 2 + 70) / lane);
+  const size = clamp(h / 620, 0.55, 1.15) * (w < 700 ? 0.75 : 1), wave = w < 700 ? 1.5 : 1;
+  const gx = pull.at[0], gy = pull.at[1], reach = 2 * (Math.min(w, h) * 0.2) ** 2, moved = Math.abs(pull.x) + Math.abs(pull.y) + Math.abs(pull.z) > 0.3;
+  let k = 0;
+  for (let j = 0; j <= ny; j++) {
+    const l = l0 + ((l1 - l0) * j) / ny, y0 = (mid - l) * lane, v = l / LANES, y = (LANES / 2 - l) * box.lane * wave;
+    for (let i = 0; i <= nx; i++, k++) {
+      const x0 = -w / 2 - pad + ((w + 2 * pad) * i) / nx, c = cam + (x0 + w / 2) / pitch, x = c * box.pitch * wave; // folds belong to the cloth, not to the window
+      const warp = x * 0.0146 + y * 0.0034 + 0.8 * Math.sin(x * 0.0031 + y * 0.0045 + still * 0.13) + 0.35 * Math.sin(y * 0.0085 - still * 0.21);
+      const s = Math.sin(warp - still * 0.3), fold = s + 0.3 * Math.sin(2 * warp + 0.9 - still * 0.44) + 0.42 * Math.sin(x * 0.0071 - y * 0.0098 + still * 0.24 + 1.3);
+      const amp = 33 * size * (0.62 + 0.5 * v);
+      let z = fold * amp + 9 * size * Math.sin(x * 0.031 + y * 0.012 + still * 0.5) * (0.4 + 0.6 * v);
+      z += ripple.at((x0 + w / 2) / w, 0.5 - y0 / h);
+      let px = x0 - Math.cos(warp - still * 0.3) * 7 * size, py = y0 + (v > 0.5 ? (v - 0.5) * 2 : 0) * 9 * size * Math.sin(warp - still * 0.3 + 0.7);
+      if (moved) { const near = Math.exp(-((x0 - gx) ** 2 + (y0 - gy) ** 2) / reach); px += pull.x * near; py += pull.y * near; z += pull.z * near; }
+      pos[k * 3] = px; pos[k * 3 + 1] = py; pos[k * 3 + 2] = z;
+      cell[k * 2] = c; cell[k * 2 + 1] = l;
+      dark[k] = clamp(0.8 + 0.3 * fold, 0.42, 1.08);
+    }
+  }
+  sheet.normals();
+}
+
+function frame(dt, t) { // dt: true seconds since the last picture, so a slow computer skips pictures and not time
+  measure();
+  const still = STILL.matches;
+  // time
+  if (glide) { glide.t = still ? 1 : Math.min(1, glide.t + dt / glide.d); const e = glide.t < 0.5 ? 2 * glide.t ** 2 : 1 - 2 * (1 - glide.t) ** 2; woven = Math.round(glide.a + (glide.b - glide.a) * e); if (glide.t === 1) glide = null; showTime(); }
+  if (playing && !glide) { playing.at += dt * (DAYS / 17); woven = Math.min(DAYS - 1, Math.floor(playing.at)); showTime(); if (woven === DAYS - 1) stopPlay(); }
+  // camera
+  zoom += (zoomTo - zoom) * (still ? 1 : 1 - Math.exp(-dt * 5)); if (Math.abs(zoom - zoomTo) < 0.002) zoom = zoomTo;
+  const goal = camTo === null ? follow() : camTo;
+  cam = cam === null || still || playing || (glide && camTo === null) || zoom !== zoomTo ? goal : cam + (goal - cam) * (1 - Math.exp(-dt * 5));
+  // change of yarn, from left to right
+  if (sheet.u.wipe < 1e5) { sheet.u.wipe += (box.cols / 1.1) * dt; if (still || sheet.u.wipe > cam + box.cols + 30) sheet.u.wipe = 1e6; }
+  // the visitor's pull springs back
+  if (!pull.held) for (let left = Math.min(dt, 0.1); left > 0; left -= 0.017) for (const [a, v] of [['x', 'vx'], ['y', 'vy'], ['z', 'vz']]) { const dt = 0.017; pull[v] += (-pull[a] * 95 - pull[v] * 5.5) * dt; pull[a] += pull[v] * dt; if (Math.abs(pull[a]) + Math.abs(pull[v]) < 0.4) pull[a] = pull[v] = 0; }
+  if (!still) ripple.run(dt);
+  const lamp = sheet.u.lamp, to = pointer ? [pointer.x - box.w / 2, box.h / 2 - pointer.y] : [Math.sin(t * 0.31) * box.w * 0.36, Math.cos(t * 0.23) * box.h * 0.3];
+  lamp[0] += (to[0] - lamp[0]) * Math.min(1, dt * 6); lamp[1] += (to[1] - lamp[1]) * Math.min(1, dt * 6);
+  sheet.u.front = front(); sheet.u.pick = demo ? demo.pick : 1e6;
+  shape(t);
+  if (demo) demo.run(dt);
+  if (flat) { const now = [woven, camTo, keep && JSON.stringify(keep), extra.length].join(); if (now !== flatNow) { flatNow = now; paintStill(); } }
+  const mark = hover >= 0 ? hover : cursor; sheet.u.mark = mark >= 0 ? [[colOf(mark), 0, colOf(mark) + 1, LANES]] : [];
+  sheet.draw();
+  drawLength();
+  return !!(glide || playing || demo || pull.held || pull.x || pull.y || ripple.live || zoom !== zoomTo || Math.abs(goal - cam) > 0.05 || sheet.u.wipe < 1e5);
+}
+
+// ================================================================ time
+const input = $('#when'), lengthCanvas = $('#length'), yearsBox = $('#years');
+let lengthFor = '';
+function drawLength() { // the whole cloth, four years on one strip
+  const w = lengthCanvas.clientWidth, key = [w, keep && JSON.stringify(keep), extra.length].join(); if (key === lengthFor || !w) return; lengthFor = key;
+  const flat = new OffscreenCanvas(DAYS, LANES), fx = flat.getContext('2d'), img = fx.createImageData(DAYS, LANES);
+  for (let l = 0; l < LANES; l++) for (let c = 0; c < DAYS; c++) { const p = (l * COLS + c + LEAD) * 4, q = (l * DAYS + c) * 4; img.data[q] = grid.px[p]; img.data[q + 1] = grid.px[p + 1]; img.data[q + 2] = grid.px[p + 2]; img.data[q + 3] = 255; }
+  fx.putImageData(img, 0, 0);
+  lengthCanvas.width = w * 2; lengthCanvas.height = 88; const x = lengthCanvas.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(flat, 0, 0, w * 2, 88);
+}
+function showTime() {
+  const [date] = D.days[woven], year = date.slice(0, 4), part = (woven + 1) / DAYS;
+  input.value = woven; input.setAttribute('aria-valuetext', longDate(date));
+  $('#unwoven').style.transform = `scaleX(${1 - part})`;
+  $('#shuttle').style.transform = `translateX(${part * lengthCanvas.clientWidth - 10}px)`;
+  for (const b of yearsBox.children) b.setAttribute('aria-pressed', b.dataset.year === year);
+}
+function goTo(day, seconds = 1.1) { stopPlay(); hideHint(); camTo = null; glide = { a: woven, b: day, t: 0, d: seconds }; ask(); }
+function stopPlay() { playing = false; $('#play').textContent = 'Weave from 2022'; }
+for (const [year, n] of Object.entries(D.years)) {
+  const b = document.createElement('button'); b.type = 'button'; b.dataset.year = year; b.innerHTML = `<b>${year}</b><span class="small num">${num(n)}</span>`;
+  b.setAttribute('aria-label', `${year}, ${count(n, 'contribution')}, ${num(D.priv[year])} of them private`);
+  b.onclick = () => { closePiece(); goTo(Math.min(DAYS - 1, dayOf(year + '-12-31'))); say(`${year}: ${count(n, 'contribution')}, ${num(D.priv[year])} private`); }; yearsBox.append(b);
+}
+input.oninput = () => { stopPlay(); hideHint(); glide = null; camTo = null; closePiece(); woven = +input.value; showTime(); ask(); };
+$('#play').onclick = () => {
+  if (playing) return stopPlay();
+  closePiece(); hideHint(); camTo = null; glide = null;
+  if (STILL.matches) return goTo(woven === DAYS - 1 ? dayOf('2022-12-31') : Math.min(DAYS - 1, woven + 365));
+  playing = { at: 0 }; $('#play').textContent = 'Stop weaving'; ask();
+};
+
+// ================================================================ yarns, and the projects that prove them
+const spoolBox = $('#spools');
+function rethread(next) {
+  const same = JSON.stringify(next) === JSON.stringify(keep); if (same) return;
+  keep = next; grid = weaveAll(keep); sheet.load(grid); sheet.u.wipe = STILL.matches ? 1e6 : (cam ?? 0) - 12; ask();
+}
+function lookAt(days, room = 0.5) { // move to the window that holds most of these days
+  if (woven < Math.max(...days)) { woven = DAYS - 1; stopPlay(); glide = null; showTime(); }
+  const cols = box.cols || 380; let best = -1, at = days[0];
+  for (const d of days) { const n = days.filter((x) => x >= d && x < d + cols * 0.8).length; if (n >= best) { best = n; at = d; } }
+  const inside = days.filter((x) => x >= at && x < at + cols * 0.8), mid = (inside[0] + inside[inside.length - 1]) / 2;
+  camTo = clamp(colOf(mid) - cols * room, 0, front() - cols * 0.965);
+}
+let chosen = null; // { lang } or { gold: true }
+function choose(next) {
+  closePiece(true); hideHint();
+  chosen = next && JSON.stringify(next) === JSON.stringify(chosen) ? null : next;
+  for (const b of spoolBox.children) b.setAttribute('aria-pressed', !!chosen && b.dataset.lang === (chosen.gold ? 'gold' : slug(chosen.lang)));
+  spoolBox.classList.toggle('picked', !!chosen);
+  rethread(chosen);
+  if (!chosen) { proof.hidden = true; camTo = null; say('All yarns are back'); return; }
+  if (chosen.gold) {
+    camTo = null;
+    proof.innerHTML = `<header class="label"><h2 id="proof-title">Private work: ${num(PRIVATE)} of ${num(TOTAL)} contributions</h2><button class="plain" type="button" data-clear>Show all yarns</button></header>
+      <ul class="patches" tabindex="0" aria-label="Private contributions for each year">${Object.entries(D.priv).map(([y, n]) => `<li class="year"><span><b class="num">${num(n)}</b><span class="small">private in ${y}</span></span></li>`).join('')}</ul>`;
+  } else {
+    const list = PROJECTS.filter((p) => p.lang === chosen.lang).sort((a, b) => b.n - a.n), name = chosen.lang;
+    lookAt(list.flatMap((p) => p.dates.map(dayOf)));
+    proof.innerHTML = `<header class="label"><h2 id="proof-title">${name === 'Other' ? 'Other languages' : esc(name)} in ${count(list.length, 'project')}</h2><a class="plain" href="cloth-skill.html#${slug(name)}">All ${esc(name)} work</a><button class="plain" type="button" data-clear>Show all yarns</button></header>
+      <ul class="patches">${list.map((p, k) => `<li style="animation-delay:${Math.min(k, 9) * 35}ms"><button type="button" data-open="${p.i}"><canvas></canvas><span><b>${wrapName(p.name)}</b><span class="small num">${count(p.n, 'commit')}, ${p.from.slice(0, 4)}${p.to.slice(0, 4) === p.from.slice(0, 4) ? '' : ' to ' + p.to.slice(0, 4)}</span></span></button></li>`).join('')}</ul>`;
+    proof.querySelectorAll('canvas').forEach((el, k) => paintWeave(el, swatchOf(list[k], 58, 24), 3, { across: true }));
+  }
+  proof.hidden = false;
+  say($('#proof-title').textContent);
+}
+{
+  const b = document.createElement('button'); b.type = 'button'; b.dataset.lang = 'gold'; b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', `Private work, ${count(PRIVATE, 'contribution')}`);
+  b.innerHTML = `<canvas></canvas><span class="name">Private <span class="num">${num(PRIVATE)}</span></span>`; b.onclick = () => choose({ gold: true });
+  paintSpool($('canvas', b), C.gold, 1, 1, true); spoolBox.append(b);
+}
+spools(spoolBox, (l) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.onclick = () => choose({ lang: l.name }); return b; });
+proof.onclick = (e) => {
+  const open = e.target.closest('[data-open]');
+  if (open) openPiece(PROJECTS[open.dataset.open], open);
+  else if (e.target.closest('[data-clear]')) { const back = spoolBox.querySelector('[aria-pressed="true"]'); choose(null); back?.focus({ preventScroll: true }); }
+};
+
+// ================================================================ one project, opened on the cloth
+let opener = null;
+function openPiece(p, from) {
+  hideHint(); hideReading(); stopPlay(); opener = from; proof.hidden = true;
+  rethread({ id: p.i }); lookAt(p.dates.map(dayOf), 0.5);
+  const langs = p.langs.length ? p.langs.join(', ') : 'Not detected';
+  piece.innerHTML = `<canvas aria-hidden="true"></canvas><div class="label">
+    <h2 id="piece-title" tabindex="-1">${wrapName(p.name)}</h2>
+    ${p.text ? `<p class="says">${esc(p.text)}</p>` : ''}
+    <dl class="facts"><dt>${p.langs.length > 1 ? 'Languages' : 'Language'}</dt><dd>${esc(langs)}</dd><dt>Commits</dt><dd class="num">${num(p.n)}</dd><dt>Lines added</dt><dd class="num">${num(p.add)}</dd>
+    <dt>First commit</dt><dd>${longDate(p.from)}</dd><dt>Last commit</dt><dd>${longDate(p.to)}</dd></dl>
+    <div class="links"><a class="tag" href="${p.page}">See its own cloth</a><a href="${p.repo}">Code</a>${p.url ? `<a href="${p.url}">Live site</a>` : ''}</div>
+    <button class="plain shut" type="button">Close</button></div>`;
+  paintWeave($('canvas', piece), innerWidth > 720 ? swatchOf(p, 80, 84) : swatchOf(p, 112, 16), 5, { across: true, pinked: 9 });
+  piece.classList.toggle('right', canvas.clientWidth > 900 && colOf((p.first + p.last) / 2) - camTo < box.cols * 0.5);
+  if (canvas.clientWidth > 900) camTo = clamp(camTo + (piece.classList.contains('right') ? 0.22 : -0.22) * box.cols, 0, front() - box.cols * 0.9);
+  piece.hidden = false; $('#piece-title').focus({ preventScroll: true });
+  $('.shut', piece).onclick = () => closePiece();
+}
+function closePiece(quiet = false) {
+  if (piece.hidden) return;
+  piece.hidden = true; rethread(chosen); camTo = null;
+  if (chosen) { proof.hidden = false; if (chosen.lang) lookAt(PROJECTS.filter((p) => p.lang === chosen.lang).flatMap((p) => p.dates.map(dayOf))); }
+  if (!quiet) { const back = opener && opener.isConnected ? opener : canvas; back.focus({ preventScroll: true }); }
+  opener = null; ask();
+}
+addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (!piece.hidden) closePiece(); else if (chosen) { const back = spoolBox.querySelector('[aria-pressed="true"]'); choose(null); back?.focus({ preventScroll: true }); } else { cursor = -1; hideReading(); ask(); }
+});
+
+// ================================================================ reading a day
+const hideHint = () => $('#hint').classList.add('gone');
+const say = (s) => { $('#say').textContent = s; };
+function showReading(day, x, y, stripe = null) {
+  const d = byDay[day];
+  reading.innerHTML = stripe
+    ? `<b>${esc(stripe.name)}</b><p>This stripe runs from its first commit to its last: ${span(stripe)}.</p>`
+    : `<b>${longDate(d.date)}</b>${d.all ? `<ul>${d.projects.map((p) => `<li><i style="${yarn(p.lang)}"></i>${esc(p.name)}, ${count(p.by[d.date], 'commit')}</li>`).join('')}${d.gold ? `<li><i style="--yarn:var(--color-gold)"></i>${num(d.gold)} private and other work</li>` : ''}</ul>` : '<p>A day off. The thread stays plain.</p>'}`;
+  place(reading, x, y);
+}
+function place(el, x, y) {
+  el.hidden = false; const w = el.offsetWidth, h = el.offsetHeight, W = box.w || canvas.clientWidth, H = box.h || canvas.clientHeight;
+  const left = x + 24 + w > W - 16 ? x - 24 - w : x + 24;
+  el.style.transform = `translate(${Math.round(clamp(left, 16, Math.max(16, W - w - 16)))}px, ${Math.round(clamp(y - h - 16, 16, Math.max(16, H - h - 16)))}px)`;
+}
+function hideReading() { reading.hidden = true; hover = -1; }
+function hit(x, y) { // canvas point to { day, project }
+  const at = sheet.ok ? sheet.pick(x, y) : flatHit(x, y); if (!at) return null;
+  const c = Math.floor(at.c), l = Math.floor(at.l), day = c - LEAD; if (day < 0 || day > woven || day >= DAYS) return null;
+  const who = grid.who(c, l), border = l < EDGE || l >= LANES - EDGE;
+  return { day, c, l, border, project: who >= 0 ? PROJECTS[who] : null };
+}
+
+let down = null;
+const local = (e) => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+canvas.addEventListener('pointerdown', (e) => {
+  const p = local(e); pointer = p; down = { ...p, moved: 0, id: e.pointerId }; cursor = -1;
+  pull.at = [p.x - box.w / 2, box.h / 2 - p.y]; pull.x = pull.y = pull.z = 0; pull.held = true; canvas.classList.add('pull');
+  if (e.pointerType === 'mouse') canvas.setPointerCapture(e.pointerId);
+  ask();
+});
+canvas.addEventListener('pointermove', (e) => {
+  const p = local(e), was = pointer || p, speed = Math.hypot(p.x - was.x, p.y - was.y); pointer = p;
+  if (!STILL.matches) { // the pointer pushes the cloth away from the visitor
+    const steps = Math.min(6, Math.ceil(speed / 22)); for (let k = 1; k <= steps; k++) ripple.poke((was.x + ((p.x - was.x) * k) / steps) / box.w, (was.y + ((p.y - was.y) * k) / steps) / box.h, -Math.min(6, speed * 0.28), 5);
+    if (down) { down.moved = Math.max(down.moved, Math.hypot(p.x - down.x, p.y - down.y)); if (down.moved > 5) { const f = 190 / (190 + down.moved); pull.x = (p.x - down.x) * f; pull.y = (down.y - p.y) * f; pull.z = Math.min(75, down.moved * 0.6); hideHint(); } }
+  } else if (down) down.moved = Math.max(down.moved, Math.hypot(p.x - down.x, p.y - down.y));
+  if (down && down.moved > 5) { hideReading(); return; }
+  if (e.pointerType === 'mouse') read(p);
+});
+function read(p) {
+  const h = piece.hidden && !demo ? hit(p.x, p.y) : null;
+  canvas.classList.toggle('thread', !!(h && (h.project || byDay[h.day].projects.length)));
+  if (!h) { hideReading(); ask(); return null; }
+  hover = h.day; showReading(h.day, p.x, p.y, h.border ? h.project : null); ask(); return h;
+}
+const release = (e, click) => {
+  if (!down) return; const was = down; down = null; pull.held = false; canvas.classList.remove('pull');
+  if (was.moved > 5) { if (!STILL.matches) ripple.poke(was.x / box.w, was.y / box.h, 18, 6); return; }
+  if (!click) return;
+  const p = local(e); hideHint();
+  if (!STILL.matches) ripple.poke(p.x / box.w, p.y / box.h, -46, 4.5); // pluck
+  if (!piece.hidden) return closePiece();
+  let h = hit(p.x, p.y); if (!h || demo) return;
+  let to = h.project || (!h.border && byDay[h.day].projects[0]);
+  if (!to && e.pointerType !== 'mouse' && !h.border) for (const k of [1, -1, 2, -2, 3, -3]) { const d = byDay[h.day + k]; if (d && d.projects.length && h.day + k <= woven) { to = d.projects[0]; break; } } // fingers are wider than threads
+  if (to && keeps(chosen, to)) openPiece(to, canvas); else { hover = h.day; showReading(h.day, p.x, p.y); if (e.pointerType !== 'mouse') say(reading.innerText); ask(); }
+};
+canvas.addEventListener('pointerup', (e) => release(e, true));
+canvas.addEventListener('pointercancel', (e) => { release(e, false); pointer = null; hideReading(); });
+canvas.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { pointer = null; hideReading(); ask(); } });
+canvas.addEventListener('keydown', (e) => {
+  const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+  if (step) {
+    e.preventDefault(); hideHint(); let d = cursor < 0 ? woven + 1 : cursor; do d += step; while (d >= 0 && d <= woven && !byDay[d].all);
+    if (d < 0 || d > woven) return; cursor = d; hover = -1; closePiece(true);
+    camTo = clamp(colOf(d) - box.cols * 0.6, 0, follow()); cam = STILL.matches ? camTo : cam; ask();
+    const x = (colOf(d) - camTo) * box.pitch; showReading(d, x, box.h * 0.6); say(reading.innerText);
+  } else if (e.key === 'Enter' && cursor >= 0 && byDay[cursor].projects.length) { const p = byDay[cursor].projects[0]; cursor = -1; openPiece(p, canvas); }
+});
+canvas.addEventListener('blur', () => { if (cursor >= 0) { cursor = -1; hideReading(); ask(); } });
+
+// ================================================================ demo: a new commit arrives
+const DEMO = ['emergent-world', 'vanishcam', 'secure_note', 'authforge-server'].map((id) => PROJECTS.find((p) => p.id === id));
+let demos = 0;
+$('#demo').onclick = () => {
+  if (demo) return;
+  closePiece(true); if (chosen) choose(null); stopPlay(); glide = null; hideHint(); hideReading(); woven = DAYS - 1; camTo = null; showTime();
+  if (extra.length >= SPARE - 4) extra = [];
+  const p = DEMO[demos++ % DEMO.length], note = `<b>Demo: 6 new commits in ${esc(p.name)}</b><p>Each new day adds one thread to this edge. The real site will do this every hour.</p>`;
+  const button = $('#demo'); button.disabled = true;
+  const add = () => { extra.push({ date: 'demo', all: 6, open: 6, gold: 0, projects: [{ ...p, by: { demo: 6 } }] }); grid = weaveAll(null); sheet.load(grid); sheet.u.wipe = 1e6; };
+  const done = () => { demo = null; button.disabled = false; zoomTo = 1; hideReading(); shuttle.remove(); ask(); };
+  const shuttle = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  if (STILL.matches) { add(); reading.innerHTML = note; place(reading, box.w * 0.9, box.h * 0.5); say(reading.innerText); demo = { pick: 1e6, run() {} }; ask(); setTimeout(done, 5000); return; }
+  shuttle.setAttribute('viewBox', '0 0 20 60'); shuttle.setAttribute('width', '44'); shuttle.setAttribute('height', '132'); shuttle.style.cssText = 'position:absolute;left:0;top:0;z-index:2;pointer-events:none;transform:translateY(-200px)';
+  shuttle.innerHTML = '<use href="#shuttle-shape"/>'; stage.append(shuttle);
+  zoomTo = 2.6; let t = 0, beaten = false; add();
+  demo = { pick: 0, run(dt) {
+    t += dt; const go = clamp((t - 0.9) / 1.1, 0, 1), y = -140 + (box.h + 160) * go, lane = box.lane * zoom, x = (front() - 0.5 - cam) * box.pitch * zoom;
+    shuttle.style.transform = `translate(${x - 22}px, ${y}px)`;
+    this.pick = go >= 1 ? 1e6 : LANES / 2 + (y + 20 - box.h / 2) / lane;
+    if (go >= 1 && !beaten) { beaten = true; for (let k = 0; k <= 10; k++) ripple.poke(Math.min(0.97, x / box.w), k / 10, 26, 5); reading.innerHTML = note; place(reading, x - 20, box.h * 0.55); say(reading.innerText); }
+    if (t > 6.2) done();
+  } };
+  ask();
+};
+
+// ================================================================ still picture, when there is no WebGL
+let flat = false, flatFrom = 0, flatNow = '';
+function paintStill() {
+  const el = $('#still'), cols = Math.min(400, Math.ceil(canvas.clientWidth / 4)); flat = true; el.hidden = false; canvas.style.opacity = 0;
+  $('#hint').textContent = 'Pick a coloured thread';
+  flatFrom = Math.round(clamp(camTo ?? front() - cols, 0, COLS - cols)); paintWeave(el, grid, 5, { col: flatFrom, cols });
+}
+function flatHit(x, y) { // the picture is fitted with "cover", kept to its right edge
+  const el = $('#still'), s = Math.max(canvas.clientWidth / el.width, canvas.clientHeight / el.height), w = el.width * s, h = el.height * s;
+  return { c: flatFrom + (x + w - canvas.clientWidth) / (5 * s), l: (y + (h - canvas.clientHeight) / 2) / (5 * s) };
+}
+sheet.onlost = paintStill;
+measure(); if (!sheet.ok) paintStill();
+const ask = animate(sheet, frame);
+showTime(); addEventListener('resize', showTime);
+if (!STILL.matches) setTimeout(() => ripple.poke(0.3, 0.6, -40, 7), 900);
+
+// ================================================================ lower on the page
+{ // one stitch for each contribution
+  const el = $('#stitches');
+  const paint = () => {
+    const lanes = el.clientWidth > 700 ? 26 : 74, cols = Math.ceil(TOTAL / lanes), g = new Grid(cols, lanes); g.fill(0, 0, cols, lanes, C.blush);
+    for (let k = 0; k < TOTAL; k++) { const c = (k / lanes) | 0, l = k % lanes; if (k < PRIVATE) g.set(c, l, C.gold, GOLD); else g.set(c, l, C.rani, SILK); }
+    paintWeave(el, g, el.clientWidth > 700 ? 11 : 9);
+  };
+  paint(); let was = el.clientWidth > 700; addEventListener('resize', () => { if (was !== el.clientWidth > 700) { was = !was; paint(); } });
+  el.setAttribute('aria-label', `${num(PRIVATE)} gold stitches for private contributions and ${num(TOTAL - PRIVATE)} pink stitches for public ones`);
+  $('#legend').innerHTML = `<div><b class="num">${num(PRIVATE)}</b>private</div><div><b class="num">${num(TOTAL - PRIVATE)}</b>public</div>`;
+}
+{
+  const big = PROJECTS.filter((p) => p.n >= 10).sort((a, b) => b.n - a.n);
+  $('#cuttings').innerHTML = big.map((p) => `<li><a href="${p.page}"><canvas width="4" height="3"></canvas><h3>${esc(p.name)}</h3><p class="num">${count(p.n, 'commit')} on ${count(p.dates.length, 'day')}</p></a></li>`).join('');
+  const see = new IntersectionObserver((all) => all.forEach((e) => { if (e.isIntersecting) { see.unobserve(e.target); paintWeave($('canvas', e.target), swatchOf(big[e.target.dataset.k], 80, 60), 5, { across: true, pinked: 9 }); } }), { rootMargin: '400px' });
+  [...$('#cuttings').children].forEach((li, k) => { li.dataset.k = k; see.observe(li); });
+  $('#list').innerHTML = Object.keys(D.years).reverse().map((y) => {
+    const list = PROJECTS.filter((p) => p.from.startsWith(y)).reverse();
+    return `<h3>${y} <span class="num">${count(list.length, 'project')} started</span></h3><ul>${list.map((p) => `<li style="${yarn(p.lang)}"><a href="${p.page}">${wrapName(p.name)}</a><span class="n">${count(p.n, 'commit')}</span>${p.text ? `<p class="says">${esc(p.text)}</p>` : ''}
+      <div class="meta"><span>${p.lang === 'Other' ? 'No main language' : esc(p.lang)}, ${span(p)}</span><a href="${p.repo}">Code</a>${p.url ? `<a href="${p.url}">Live site</a>` : ''}</div></li>`).join('')}</ul>`;
+  }).join('');
+}
+</script>
+</body>
+</html>

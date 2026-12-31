@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en" class="flat">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clay planet</title>
+<meta name="claude:search" content="A playable page about a software engineer's GitHub work, shown as a round planet of coloured plasticine with golden mountains on a tangerine clay table. Visitors spin and press the planet, pick a skill from clay sticks and roll a wooden pin through the years.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chango&family=Mukta:wght@500;700&display=swap">
+<style>
+
+:root {
+  color-scheme: light;
+  --tangerine: #f8781f; --plum: #3b0a26; --cream: #ffeed8; --milk: #fff7ec; --haze: rgb(251 130 48 / .62); --gold: #f4ae2b; --berry: #7a1748;
+  --display: 'Chango', 'Baloo 2', 'Arial Rounded MT Bold', system-ui, sans-serif; --plain: 'Mukta', 'Segoe UI', system-ui, sans-serif;
+  --t1: 15px; --t2: 17px; --t3: 22px; --t4: 32px; --t5: 44px;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px; --s9: 96px; --s10: 128px;
+  --edge: var(--s7); --round: 24px; --pill: 999px; --left: 300px; --right: 288px;
+  --relief: none; --bump: inset 2px 3px 3px rgb(255 255 255 / .38), inset -3px -4px 7px rgb(59 10 38 / .30); --drop: 3px 4px 4px rgb(90 20 10 / .30), 14px 18px 30px rgb(90 20 10 / .34);
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { overflow-x: clip; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { background: linear-gradient(var(--haze), var(--haze)), var(--relief) 0 0 / 868px, var(--tangerine); background-blend-mode: normal, hard-light; color: var(--plum); font: 500 var(--t2)/1.5 var(--plain); }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.1; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; touch-action: manipulation; }
+a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+ul, ol { list-style: none; padding: 0; }
+b, strong { font-weight: 700; }
+:focus-visible { outline: 3px solid var(--plum); outline-offset: 3px; box-shadow: 0 0 0 3px var(--milk); }
+.gone { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.num { font-variant-numeric: tabular-nums; text-align: right; }
+
+/* One piece of flat clay, used for every tablet, slab and button on the page */
+.clay { background: var(--c, var(--cream)) var(--relief) 0 0 / 620px; background-blend-mode: hard-light; color: var(--ink, var(--plum)); border-radius: var(--round); box-shadow: var(--bump), var(--drop); }
+.go { display: inline-flex; align-items: center; min-height: 48px; padding: var(--s2) var(--s5); border-radius: var(--pill); --c: var(--plum); --ink: var(--milk); font-weight: 700; text-decoration: none; transition: transform .18s; }
+.go:hover { transform: translateY(-2px); } .go:active { transform: scale(.96, .92); }
+.quiet { display: inline-flex; align-items: center; min-height: 48px; font-weight: 700; }
+.quiet:hover { text-decoration-thickness: 3px; }
+
+/* ---- The table: planet, sticks, rolling pin ---- */
+#stage { position: relative; isolation: isolate; display: grid; min-height: max(100svh, 832px); padding: var(--edge) var(--edge) var(--s6); grid-template: auto minmax(min-content, 1fr) / var(--left) minmax(0, 1fr) var(--right); row-gap: var(--s6); }
+#table { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; display: block; mask-image: linear-gradient(#000 calc(100% - 32px), transparent); }
+#still { display: none; }
+#say { grid-area: 1 / 1; width: 400px; position: relative; z-index: 2; pointer-events: none; }
+h1 { font-size: var(--t5); }
+h1 span { display: block; width: max-content; }
+#say p { margin-top: var(--s4); max-width: 340px; }
+#globe { position: absolute; left: 0; top: 0; border-radius: 50%; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#globe.holding { cursor: grabbing; } #globe.over { cursor: pointer; }
+#globe:focus-visible { outline-offset: -12px; box-shadow: none; }
+#flags { position: absolute; inset: 0; pointer-events: none; z-index: 1; overflow: clip; }
+.flag { position: absolute; left: 0; top: 0; padding: 0 var(--s3); border-radius: var(--s3); background: var(--milk); color: var(--plum); font: 700 var(--t1)/28px var(--plain); white-space: nowrap; box-shadow: inset -1px -2px 3px rgb(59 10 38 / .25), 2px 4px 6px rgb(60 10 20 / .45); opacity: 0; transition: opacity .2s; will-change: transform; }
+.flag.on { opacity: 1; }
+
+#sticks { grid-area: 2 / 1; display: grid; grid-auto-rows: 44px; row-gap: var(--s1); align-content: space-between; margin-left: calc(var(--edge) * -1); z-index: 1; }
+.stick { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); padding: 0 var(--s6) 0 var(--edge); border-radius: 0 var(--s4) var(--s4) 0; }
+.stick b { font-size: var(--t2); }
+.stick .num { font-size: var(--t1); }
+.stick:focus-visible { outline-offset: 0; }
+
+#side { grid-area: 1 / 3 / 3 / 4; display: flex; flex-direction: column; gap: var(--s6); z-index: 1; transition: opacity .2s; }
+#side[inert] { opacity: 0; }
+.fact { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: var(--s4); align-items: center; min-height: 72px; border-radius: var(--round); }
+.fact b { display: block; font-size: var(--t3); line-height: 1.2; }
+.fact:hover b { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
+#years { flex: 1; display: flex; flex-direction: column; gap: var(--s6); min-height: 0; }
+#yearsay { display: flex; justify-content: space-between; align-items: center; gap: var(--s4); min-height: 48px; }
+#yearsay b { display: block; font-size: var(--t2); line-height: 1.3; } #yearsay span { font-size: var(--t1); }
+#play { flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; --c: var(--plum); --ink: var(--milk); transition: transform .18s; }
+#play .sq, #play.on .tri { display: none; } #play.on .sq { display: block; } #play:hover { transform: scale(1.06); } #play:active { transform: scale(.94); }
+#slab { position: relative; flex: 1; display: grid; grid-auto-rows: minmax(0, 1fr); border-radius: var(--round); color: var(--cream); }
+.year { display: flex; align-items: center; justify-content: space-between; padding: 0 var(--s5); min-height: 48px; border-radius: var(--s4); --ink: var(--cream); }
+.year b { font: 400 var(--t4)/1 var(--display); }
+.year:focus-visible, #pin:focus-visible { outline-color: var(--milk); box-shadow: 0 0 0 6px var(--plum); outline-offset: -3px; }
+#pin { position: absolute; left: calc(var(--s5) * -1); right: calc(var(--s5) * -1); height: 56px; top: -28px; cursor: ns-resize; touch-action: none; border-radius: var(--round); }
+
+/* A tablet of pressed clay with the facts of one project */
+#tablet { position: absolute; z-index: 3; top: var(--edge); bottom: var(--s6); right: calc(var(--edge) * 2 + var(--right)); width: 400px; padding: var(--s6); display: flex; flex-direction: column; gap: var(--s5); transform-origin: 100% 40%; transition: transform .36s cubic-bezier(.2, 1.4, .4, 1), opacity .2s, visibility 0s .36s; opacity: 0; visibility: hidden; transform: scale(.7, .3) rotate(3deg); height: fit-content; max-height: calc(100% - var(--edge) - var(--s6)); }
+#tablet.open { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+#tablet header { display: flex; justify-content: space-between; align-items: center; gap: var(--s4); min-height: 48px; }
+#tablet h2 { font-size: var(--t4); } #tablet h2:focus { outline: none; box-shadow: none; }
+#tablet .shut { flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; --c: var(--plum); --ink: var(--milk); }
+#tablet .shut:hover { transform: scale(1.06); }
+#tablet .body { overflow: auto; overscroll-behavior: contain; display: grid; gap: var(--s5); min-height: 0; scrollbar-color: currentColor transparent; scrollbar-width: thin; }
+#tablet dl { display: grid; grid-template-columns: auto 1fr; gap: var(--s2) var(--s5); } #tablet dd { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+#tablet .links { display: flex; flex-wrap: wrap; gap: var(--s4) var(--s5); }
+#tablet table { border-collapse: collapse; width: 100%; } #tablet th, #tablet td { padding: var(--s2) 0; text-align: right; font-variant-numeric: tabular-nums; } #tablet th:first-child { text-align: left; } #tablet tr + tr > * { border-top: 2px solid color-mix(in srgb, currentColor 28%, transparent); }
+.rows button { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: var(--s3); align-items: center; width: 100%; min-height: 56px; border-radius: var(--s4); padding-right: var(--s3); }
+.rows button:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
+.rows b { overflow-wrap: anywhere; line-height: 1.25; }
+
+/* Small portraits of the clay things, all cut from one picture made on this page */
+.thing { display: block; width: var(--w, 48px); aspect-ratio: 1; background: var(--sheet, none) no-repeat calc(var(--x) * 100% / 11) calc(var(--y) * 100% / (var(--rows) - 1)) / 1200% calc(var(--rows) * 100%); }
+.flat .thing { border-radius: 42% 58% 52% 48% / 56% 44% 58% 42%; background: var(--c); box-shadow: var(--bump); scale: .8; }
+
+/* ---- Lower page ---- */
+.part { padding: var(--s9) var(--edge) 0; }
+.part > h2 { font-size: var(--t4); } .part > p { margin-top: var(--s3); max-width: 60ch; }
+#live { display: grid; grid-template-columns: repeat(auto-fill, minmax(256px, 1fr)); gap: var(--s7) var(--s6); margin-top: var(--s6); }
+#live li { display: flex; flex-direction: column; align-items: flex-start; }
+#live .thing { --w: 192px; margin-left: calc(var(--s4) * -1); }
+#live h3 { font-size: var(--t3); margin-top: var(--s3); } #live p { margin-top: var(--s2); max-width: 34ch; } #live .quiet { margin-top: auto; }
+#lands { columns: 4 380px; column-gap: var(--s6); margin-top: var(--s6); }
+.land { break-inside: avoid; padding: var(--s5); margin-bottom: var(--s6); }
+.land h3 { font-size: var(--t3); display: flex; justify-content: space-between; align-items: baseline; gap: var(--s4); margin-bottom: var(--s3); }
+.land h3 span { font: 500 var(--t1)/1.5 var(--plain); }
+.land li { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; column-gap: var(--s3); padding: var(--s2) 0; align-items: start; }
+.land li + li { border-top: 2px solid color-mix(in srgb, currentColor 24%, transparent); }
+.land .thing { --w: 56px; } .land .num { font-weight: 700; line-height: 48px; }
+.land a { display: flex; align-items: center; min-height: 48px; font-weight: 700; overflow-wrap: anywhere; line-height: 1.25; } .land p { font-size: var(--t1); }
+footer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4) var(--s6); padding: var(--s9) var(--edge) var(--s8); }
+footer p { margin-left: auto; }
+
+@media (max-width: 1699px) { #tablet { right: var(--edge); width: 376px; } }
+@media (max-width: 1599px) and (min-width: 1100px) { :root { --left: 248px; --right: 248px; } }
+
+/* ---- Phones and narrow windows: planet first, then the pin, then the sticks ---- */
+@media (max-width: 1099px) {
+  :root { --edge: var(--s5); --t5: 32px; }
+  #stage { grid-template: none / minmax(0, 1fr) minmax(0, 1fr); min-height: 0; padding-bottom: var(--s7); gap: var(--s6) var(--s5); }
+  #stage > * { grid-area: auto / 1 / auto / -1; } #stage > :is(#table, #still, #globe, #flags, #tablet) { grid-area: auto; }
+  #say { width: auto; } #say p { max-width: 46ch; margin-top: var(--s2); }
+  #space { height: clamp(330px, 92vw, 640px); margin: calc(var(--s5) * -1) 0; }
+  #side { display: contents; }
+  #years { order: 1; gap: var(--s5); } #sticks { order: 2; margin: 0 calc(var(--edge) * -1); }
+  #gold { order: 3; } #pinch { order: 4; }
+  #sticks { grid-template-columns: 1fr 1fr; grid-auto-rows: 48px; gap: var(--s2) var(--s5); }
+  .stick:nth-child(even) { padding: 0 var(--edge) 0 var(--s5); border-radius: var(--s4) 0 0 var(--s4); } .stick { padding-right: var(--s5); }
+  #slab { grid: 80px / auto-flow minmax(0, 1fr); flex: none; }
+  .year { flex-direction: column; justify-content: center; gap: var(--s2); padding: 0; } .year b { font: 700 var(--t2)/1 var(--plain); } .year .num { font-size: var(--t1); line-height: 1; }
+  #pin { top: calc(var(--s4) * -1); bottom: calc(var(--s4) * -1); height: auto; left: 0; right: auto; width: 48px; cursor: ew-resize; touch-action: pan-y; }
+  #tablet { position: fixed; z-index: 9; top: auto; right: var(--s2); left: var(--s2); bottom: var(--s2); width: auto; max-height: 58svh; padding: var(--s5); gap: var(--s4); transform: translateY(40%) scale(.9, .5); transform-origin: 50% 100%; }
+  #lands { columns: 2 330px; } .part { padding-top: var(--s8); } footer p { margin-left: 0; }
+}
+/* A phone held sideways: planet on the left, words and years on the right */
+@media (max-width: 1099px) and (max-height: 520px) and (orientation: landscape) {
+  #stage > #space { grid-area: 1 / 1 / 3 / 2; height: calc(100svh - var(--s7)); margin: 0; } #stage > #say, #stage > #years { grid-column: 2; } #years { align-self: end; }
+  #tablet { left: auto; width: 50vw; max-height: calc(100svh - var(--s4)); }
+}
+@media (max-width: 599px) {
+  :root { --edge: var(--s4); } #live { grid-template-columns: 1fr 1fr; gap: var(--s6) var(--s4); } #live .thing { --w: 128px; margin-left: calc(var(--s2) * -1); } #live p { font-size: var(--t1); }
+  .fact { grid-template-columns: minmax(0, 1fr); gap: var(--s2); align-content: start; justify-items: start; } .fact .lump { width: 72px; height: 64px; } #tablet .body > .thing { --w: 112px !important; } .stick { gap: var(--s2); } #sticks { column-gap: var(--s3); } .stick, .stick:nth-child(even) { padding-inline: var(--s4); }
+  footer { flex-direction: column; align-items: flex-start; }
+}
+.lump { display: block; height: 72px; }
+
+/* With the 3D table running, the letters are pressed into the clay itself; the real text stays for reading aloud and selecting */
+.table [data-press] { color: transparent; }
+/* No 3D: the same table in flat clay, with a still picture of the planet */
+.flat #table { display: none; } .flat .stick, .flat #slab { background: var(--c) ; color: var(--ink); box-shadow: var(--bump), var(--drop); } .flat #slab { --c: var(--berry); }
+.flat .stick[aria-pressed=true] { padding-left: calc(var(--edge) + var(--s4)); text-decoration: underline; } .flat .year[aria-current] { box-shadow: inset 0 0 0 3px var(--cream); }
+.flat #still { display: block; position: absolute; object-fit: contain; } .flat #globe, .flat #pin, .flat #flags, .flat #pinch, .flat #play { display: none; }
+.flat .lump { border-radius: 50%; background: var(--gold); box-shadow: var(--bump); width: 64px; height: 64px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <section id="stage" aria-label="The clay planet">
+    <canvas id="table" aria-hidden="true"></canvas>
+    <img id="still" alt="A round planet of blue clay with coloured lands, small clay objects and tall golden mountains.">
+    <div id="say">
+      <h1><span data-press>Sanjeev's code,</span> <span data-press>made of clay</span></h1>
+      <p>Each pinch of clay is one contribution on GitHub. Spin the planet, press it, tap a thing to open it.</p>
+    </div>
+    <div id="space"></div>
+    <div id="globe" tabindex="0" role="group" aria-label="Clay planet. Arrow keys spin it, Enter opens the project in front, P presses the clay."></div>
+    <div id="flags" aria-hidden="true"></div>
+    <div id="sticks" role="group" aria-label="Pick a skill"></div>
+    <div id="side">
+      <button id="gold" class="fact" type="button"><span class="lump"></span><span><b></b> Gold is private work</span></button>
+      <div id="years">
+        <div id="yearsay"><p><b></b><span></span></p><button id="play" class="clay" type="button" aria-label="Play the years"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path class="tri" d="M5 2.5v15l12-7.500z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><rect class="sq" x="4" y="4" width="12" height="12" rx="2" fill="currentColor"/></svg></button></div>
+        <div id="slab"></div>
+      </div>
+      <button id="pinch" class="fact" type="button"><span class="lump"></span><span><b>Add a commit</b> Demo, not saved</span></button>
+    </div>
+    <aside id="tablet" class="clay" role="dialog" aria-labelledby="tabletname"></aside>
+    <p id="news" class="gone" role="status"></p>
+  </section>
+  <section class="part" aria-labelledby="h-live">
+    <h2 id="h-live"></h2>
+    <p>These projects run on the web today. Each clay thing is on the planet too.</p>
+    <ul id="live"></ul>
+  </section>
+  <section class="part" aria-labelledby="h-all">
+    <h2 id="h-all"></h2>
+    <p>Sorted by main language. The number is the count of public commits.</p>
+    <div id="lands"></div>
+  </section>
+</main>
+<footer>
+  <a class="go clay" href="https://sanjeevnode.in">sanjeevnode.in</a>
+  <a class="quiet" href="https://github.com/sanjeevnode">github.com/sanjeevnode</a>
+  <p id="updated"></p>
+</footer>
+<script src="data.js"></script>
+<script src="about.js"></script>
+<script>
+'use strict';
+// Everything the page says about numbers, years, languages and dates is worked out here from D, which is rebuilt every hour.
+// ---------- 0. Data ---------------------------------------------------------------------------
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const nf = (n) => Math.round(n).toLocaleString('en-US'), many = (n, w) => `${nf(n)} ${w}${Math.round(n) === 1 ? '' : 's'}`;
+const niceDate = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const YEARS = Object.keys(D.years).map(Number), TOTAL = YEARS.reduce((a, y) => a + D.years[y], 0), PRIVATE = YEARS.reduce((a, y) => a + D.priv[y], 0);
+const END = YEARS.length * 12, monthOf = (d) => (+d.slice(0, 4) - YEARS[0]) * 12 + (+d.slice(5, 7) - 1);
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// One clay colour per language, and the ink that reads best on it.
+const CLAYS = {
+  TypeScript: ['#dc2354', 0], Dart: ['#2fc4b2', 1], Python: ['#4db848', 1], JavaScript: ['#b5dc2c', 1], Java: ['#7d3c20', 0], 'C++': ['#6f3cc4', 0], AutoHotkey: ['#ff9ccb', 1], Rust: ['#b3261e', 0], Go: ['#fff0dc', 1], Kotlin: ['#c9a2f5', 1], HTML: ['#8fd6ff', 1], Other: ['#4a3b46', 0],
+};
+// A language that is not in the list yet gets the next free clay.
+const SPARE = [['#ff8f6b', 1], ['#1f7a6d', 0], ['#ffd1e3', 1], ['#5a63d6', 0], ['#d6c27a', 1], ['#a3306f', 0], ['#b7e3c0', 1], ['#5b4a8a', 0]];
+const SECOND = { TypeScript: '#ffd9a0', Dart: '#ff7a5c', Python: '#ffc7dc', JavaScript: '#e8305f', Java: '#ffb067', 'C++': '#7fe0d0', AutoHotkey: '#7b46cf', Rust: '#ffc27a', Go: '#2f86e8', Kotlin: '#2f9e44', HTML: '#e8305f', Other: '#ff9ccb' };
+[...new Set(D.projects.map((p) => p.lang))].filter((l) => !CLAYS[l]).forEach((l, i) => { CLAYS[l] = SPARE[i % SPARE.length]; });
+const linear = (hex) => [1, 3, 5].map((i) => Math.pow(parseInt(hex.slice(i, i + 2), 16) / 255, 2.2));
+const inkOf = (lang) => (CLAYS[lang][1] ? 'var(--plum)' : 'var(--milk)');
+const projects = D.projects.map((p) => {
+  const about = ABOUT[p.id] || [], cum = new Float32Array(END + 1);
+  for (const d in p.by) cum[monthOf(d) + 1] += p.by[d];
+  for (let i = 1; i <= END; i++) cum[i] += cum[i - 1];
+  for (let i = 1; i <= END; i++) cum[i] *= p.n / (cum[END] || 1);
+  return { ...p, name: about[0] || p.id, text: about[1] || '', live: about[2] || '', cum, extra: 0 };
+});
+const LANGS = Object.keys(CLAYS).map((name) => ({ name, list: projects.filter((p) => p.lang === name).sort((a, b) => b.n - a.n) })).map((l) => ({ ...l, n: l.list.reduce((a, p) => a + p.n, 0) })).filter((l) => l.list.length).sort((a, b) => b.n - a.n);
+// Months are only used to share out the true yearly totals.
+const share = (pick, yearly) => { const m = new Float32Array(END + 1); for (const day of D.days) m[monthOf(day[0]) + 1] += pick(day); YEARS.forEach((y, i) => { const s = m.slice(i * 12 + 1, i * 12 + 13).reduce((a, b) => a + b, 0); if (!s) m[i * 12 + 1] = yearly[y]; else for (let k = 1; k <= 12; k++) m[i * 12 + k] *= yearly[y] / s; }); for (let i = 1; i <= END; i++) m[i] += m[i - 1]; return m; };
+const allBy = share((d) => d[1], D.years), goldBy = share((d) => Math.max(0, d[1] - d[2]), D.priv);
+const at = (cum, t) => { const i = Math.min(END - 1, Math.floor(t)); return t >= END ? cum[END] : cum[i] + (cum[i + 1] - cum[i]) * (t - i); };
+
+// ---------- 1. Shaders -------------------------------------------------------------------------
+// One light, one clay, used by everything on the table.
+const CLAY_GLSL = `
+const vec3 L = normalize(vec3(-.50, .56, .66));
+const vec3 KEY = vec3(1.0, .93, .82) * 2.15;
+float sat(float x){ return clamp(x, 0., 1.); }
+// Gradient of the pressed relief (fingerprints, smears, grain) on a surface that faces n, sampled from three sides.
+vec3 relief(sampler2D tile, vec3 p, vec3 n, out float high, out float marble){
+  vec3 w = pow(abs(n), vec3(6.)); w /= w.x + w.y + w.z;
+  vec4 a = texture(tile, p.yz), b = texture(tile, p.zx + .37), c = texture(tile, p.xy + .71);
+  vec2 ga = a.xy * 2. - 1., gb = b.xy * 2. - 1., gc = c.xy * 2. - 1.;
+  high = dot(w, vec3(a.z, b.z, c.z)); marble = dot(w, vec3(a.w, b.w, c.w));
+  return w.x * vec3(0., ga) + w.y * vec3(gb.y, 0., gb.x) + w.z * vec3(gc, 0.);
+}
+vec3 clay(vec3 alb, vec3 N, vec3 Ng, float shadow, vec3 bounce, float rough){
+  float nl = dot(N, L), ng = dot(Ng, L);
+  float lit = sat((nl + .12) / 1.12) * shadow;
+  vec3 V = vec3(0., 0., 1.), H = normalize(L + V);
+  vec3 sky = mix(vec3(.60, .56, .66), vec3(.86, .84, .92), sat(dot(N, normalize(vec3(-.4, .5, .6)))));
+  vec3 amb = mix(bounce, sky, sat(.5 + .62 * N.z)) * .62;
+  // Light that travels a little way inside the clay: the edge of a shadow gets more colour, not less.
+  float edge = smoothstep(-.42, .10, ng) * (1. - smoothstep(.05, .55, ng));
+  vec3 inside = alb * sqrt(alb + .02) * vec3(1.15, .75, .6) * edge * .42 * (.35 + .65 * shadow);
+  float a = rough * rough, nh = sat(dot(N, H)), d = nh * nh * (a * a - 1.) + 1.;
+  float spec = a * a / (3.1416 * d * d) * .045 * (.25 + .75 * shadow) * sat(nl * 2.);
+  float grease = pow(sat(dot(N, H)), 9.) * .055 * (.3 + .7 * shadow);
+  float rim = pow(1. - sat(N.z), 3.) * .10 * sat(.6 + N.y);
+  return alb * (KEY * lit * .60 + amb) + inside + KEY * (spec + grease) + rim * sky * (.3 + alb);
+}
+vec3 goldClay(vec3 alb, vec3 N, vec3 Ng, vec3 p, float shadow, vec3 bounce){
+  vec3 V = vec3(0., 0., 1.), R = reflect(-V, N), H = normalize(L + V);
+  float nl = sat((dot(N, L) + .10) / 1.1);
+  // A window at the upper left, a warm room, a dark table edge.
+  float win = smoothstep(.45, .98, dot(R, normalize(vec3(-.55, .62, .55))));
+  float room = smoothstep(-.7, .9, R.y * .6 + R.z * .5 - R.x * .3);
+  vec3 env = mix(bounce * .30 + vec3(.02, .01, .03), vec3(1.0, .92, .78), room) * .62 + vec3(1., .97, .9) * win * 1.9 * (.3 + .7 * shadow);
+  vec3 f0 = alb;
+  vec3 col = f0 * env * .66 + alb * (KEY * nl * shadow * .42 + bounce * .06 + .03);
+  col += alb * alb * vec3(1.1, .6, .3) * smoothstep(-.4, .1, dot(Ng, L)) * (1. - smoothstep(.05, .5, dot(Ng, L))) * .5;
+  // Mica: tiny flakes that each face their own way.
+  vec3 q = p * 150.; vec3 id = floor(q); vec3 r = fract(sin(vec3(dot(id, vec3(12.7, 31.1, 74.7)), dot(id, vec3(26.9, 18.3, 24.6)), dot(id, vec3(11.3, 27.2, 12.4)))) * 43758.5453);
+  float inDot = smoothstep(.42, .16, length(fract(q) - .5));
+  float flake = pow(sat(dot(normalize(r - .5 + N * .55), H)), 26.) * step(.45, r.x) * inDot;
+  col += vec3(1., .88, .55) * flake * 2.6 * (.25 + .75 * shadow);
+  return col;
+}
+vec3 finish(vec3 c){ c *= 1.04; vec3 x = max(c - .62, 0.); c = min(c, .62) + x / (1. + x * 1.5) ; return pow(clamp(c, 0., 1.), vec3(1. / 2.2)); }
+`;
+
+const SHADOW_GLSL = `
+uniform highp sampler2DShadow uShadow; uniform mat3 uLight; uniform float uShadowR; uniform float uShadowOn; uniform int uTaps;
+float planetShadow(vec3 q, float nl, float spread){
+  if (uShadowOn < .5) return 1.;
+  vec3 s = uLight * q / uShadowR; if (max(abs(s.x), abs(s.y)) > .98) return 1.;
+  vec3 c = vec3(s.xy * .5 + .5, .5 - s.z * .33 - mix(.0045, .0016, nl) - spread * .004); c.z = min(c.z, .9999);
+  float ang = fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(.0671, .00584)))) * 6.283, sum = 0.;
+  for (int i = 0; i < uTaps; i++){ float r = sqrt((float(i) + .5) / float(uTaps)), t = float(i) * 2.4 + ang; sum += texture(uShadow, c + vec3(cos(t), sin(t), 0.) * r * spread); }
+  return sum / float(uTaps);
+}
+`;
+
+const PLANET_VS = `#version 300 es
+precision highp float; precision highp sampler2D;
+layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor; layout(location=2) in vec2 aInfo;
+uniform sampler2D uObj; uniform mat3 uRot; uniform float uR; uniform vec3 uCen; uniform vec4 uClip; uniform float uPersp, uTexR;
+uniform vec3 uSqueezeDir; uniform float uSqueeze; uniform float uSway; uniform float uAsShadow; uniform mat3 uLight; uniform float uShadowR;
+uniform vec4 uDent[10]; uniform float uDentA[10]; uniform int uDents;
+out vec3 vP; out vec3 vN; out vec3 vQ; flat out vec3 vCol; flat out vec3 vMat; out float vPress;
+vec4 T(int k){ return texelFetch(uObj, ivec2(k, int(aInfo.x + .5)), 0); }
+// A finger pushes clay down and the same amount rises around it: (1 - u) e^-u has no net volume.
+float dent(vec3 d, out vec3 g){ float h = 0.; g = vec3(0.);
+  for (int i = 0; i < uDents; i++){ float A = uDentA[i]; vec3 e = d - uDent[i].xyz; float r2 = uDent[i].w * uDent[i].w, u = dot(e, e) / r2;
+    if (u < 9.){ float k = exp(-u); h -= A * (1. - u) * k; g += A * k * (2. - u) * 2. * e / r2; } }
+  return h; }
+void main(){
+  vec4 t0 = T(0), t1 = T(1), t2 = T(2), t3 = T(3), t4 = T(4);
+  float kind = t2.w; vec3 P, N, g; float seed = t4.z; vPress = 0.;
+  if (kind < 1.5){
+    P = aPos; N = aNor;
+    if (kind > .5){ vec3 d = normalize(P); float h = length(P) - 1.; float sink = 1. - smoothstep(0., .12, t0.w); d = normalize(mix(t0.xyz, d, max(t0.w, .01))); P = d * (1. + h * mix(1., .25, t1.w) - sink * .06); N = normalize(mix(N, d, t1.w * .7)); }
+    vec3 d = normalize(P); float h = dent(d, g); g -= d * dot(g, d); P += d * h; N = normalize(N - g * .9); vPress = clamp(-h * 9., 0., 1.);
+  } else {
+    float flatn = t1.w, zs = t1.z * mix(1., .09, flatn), xs = inversesqrt(max(t1.z, .2)) * mix(1., 1.28, flatn), sc = t0.w;
+    float cs = cos(t1.y), sn = sin(t1.y); mat2 sp = mat2(cs, sn, -sn, cs);
+    vec3 p = vec3(sp * aPos.xy, aPos.z) * sc; vec3 n = vec3(sp * aNor.xy, aNor.z);
+    p *= vec3(xs, xs, zs); n = normalize(n / vec3(xs, xs, zs)); p.x += p.z * uSway; 
+    vec3 D = t0.xyz, X = normalize(cross(vec3(0., 1., 0.), D)), Y = cross(D, X); float le = t1.x * (1. - flatn), cl = cos(le), sl = sin(le);
+    vec3 Z = D * cl + Y * sl; Y = Y * cl - D * sl;
+    P = D * (1. + t4.x * (1. - .75 * flatn) - t3.w * sc * (1. - flatn) + (.012 - dot(p.xy, p.xy) * .52) * flatn) + X * p.x + Y * p.y + Z * p.z; N = X * n.x + Y * n.y + Z * n.z;
+  }
+  vec3 q = uRot * P;
+  float al = dot(q, uSqueezeDir); q += uSqueezeDir * al * -uSqueeze + (q - uSqueezeDir * al) * uSqueeze * .55;
+  q *= uR; vQ = q; vP = P * uTexR / 620. + seed; vN = N;
+  int slot = int(aInfo.y + .5); vec3 main = t2.xyz;
+  vCol = slot == 0 ? main : slot == 1 ? vec3(1., .86, .66) : slot == 2 ? vec3(.055, .010, .032) : slot == 3 ? t3.xyz : main * .52;
+  vCol = mix(vCol, mix(vCol, vec3(.10, .27, .62), .45), t4.w); vMat = vec3((kind > 2.5) ? 1. : 0., t4.y, kind);
+  if (uAsShadow > .5){ vec3 s = uLight * q / uShadowR; gl_Position = vec4(s.xy, -s.z * .66, 1.); return; }
+  float f = uPersp > 0. ? uPersp * uR / (uPersp * uR - q.z) : 1.;
+  vec3 w = vec3(q.xy * f, q.z) + uCen; gl_Position = vec4(w.x * uClip.x - 1., w.y * uClip.y + 1., 1. - 2. * (w.z + 60.) * uClip.z, 1.);
+}`;
+
+const PLANET_FS = `#version 300 es
+precision highp float; precision highp sampler2D;
+in vec3 vP; in vec3 vN; in vec3 vQ; flat in vec3 vCol; flat in vec3 vMat; in float vPress; out vec4 o;
+uniform sampler2D uTile; uniform mat3 uRot; uniform vec3 uBounce; uniform float uR;
+${CLAY_GLSL}${SHADOW_GLSL}
+void main(){
+  vec3 Ng = normalize(vN); float high, marble; vec3 g = relief(uTile, vP, Ng, high, marble);
+  float amt = vMat.x > .5 ? .42 : (vMat.z < .5 ? .62 : .60); amt *= 1. + vPress * .9;
+  vec3 N = normalize(Ng - amt * (g - Ng * dot(g, Ng))); vec3 n = uRot * N, ng = uRot * Ng;
+  float sh = planetShadow(vQ + ng * uR * .020, max(dot(ng, L), 0.), .011); vec3 alb = vCol, c;
+  // Two shades of the same clay that were never fully kneaded together.
+  float streak = smoothstep(.52, .78, marble);
+  if (vMat.x > .5){ alb = mix(vec3(.90, .46, .055), vec3(1., .60, .13), streak); c = goldClay(alb, n, ng, vP, sh, uBounce); }
+  else { alb = mix(alb, vMat.z < .5 ? vec3(.10, .40, .86) : alb * .72 + .10 * sqrt(alb), streak * (vMat.z < .5 ? .75 : .55)); alb *= .90 + .20 * high;
+    c = clay(alb, n, ng, sh, uBounce, .46); }
+  c += alb * vMat.y * .22;
+  o = vec4(finish(c), 1.);
+}`;
+
+const TABLE_VS = `#version 300 es
+precision highp float;
+layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor;
+uniform vec4 uClip; uniform vec3 uOff; uniform mat3 uTurn; uniform vec3 uScale;
+out vec3 vW; out vec3 vN; out vec3 vO; out vec3 vON;
+void main(){ vO = aPos; vON = normalize(aNor / uScale); vec3 w = uTurn * (aPos * uScale) + uOff; vN = uTurn * vON; vW = w;
+  gl_Position = vec4(w.x * uClip.x - 1., w.y * uClip.y + 1., 1. - 2. * (w.z + 60.) * uClip.z, 1.); }`;
+
+const TABLE_FS = `#version 300 es
+precision highp float; precision highp sampler2D;
+in vec3 vW; in vec3 vN; in vec3 vO; in vec3 vON; out vec4 o;
+uniform sampler2D uTile, uPress; uniform vec3 uColor, uColor2, uBounce; uniform vec2 uStage, uShift; uniform float uType, uSeed, uHot, uRolled, uAxis;
+${CLAY_GLSL}
+// 0 table, 1 stick, 2 rolled slab, 3 rolling pin, 4 loose lump, 5 gold lump
+float lumps(vec2 p){ return sin(p.x * .061 + sin(p.y * .047) * 1.7) * sin(p.y * .073 + sin(p.x * .039) * 1.3); }
+void main(){
+  vec3 Ng = normalize(vN); vec3 bounce = uBounce; float high, marble;
+  vec3 rest = vec3(vW.xy - uShift, vW.z);
+  if (uType == 3.){ // turned beech with painted handles
+    float along = uAxis < .5 ? vO.x : vO.y; vec2 ring = uAxis < .5 ? vO.yz : vO.xz; float body = step(abs(along), uHot);
+    float an = atan(ring.y, ring.x), gr = texture(uTile, vec2(an * .16, along * .0009)).w * .6 + texture(uTile, vec2(an * 1.3, along * .0016)).w * .4;
+    float fine = sin((an * 9. + gr * 16.) * 2.); vec3 wood = mix(vec3(.80, .47, .20), vec3(.52, .24, .075), sat(gr * 1.25 - .15 + fine * .10));
+    float smear = smoothstep(.62, .72, texture(uTile, vec2(along * .0036 + .1, an * .159 + .3)).w) * body; wood = mix(wood, uColor2, smear * .75);
+    vec3 alb = mix(uColor, wood, body); float sh = 1.;
+    vec3 c = clay(alb, Ng, Ng, sh, bounce, mix(.24, .40, body)); o = vec4(finish(c), 1.); return; }
+  vec3 tp = rest / 620. + uSeed; vec3 g = relief(uTile, tp, normalize(vON), high, marble);
+  vec3 alb = uColor; float amt = .62;
+  if (uType == 0.){ vec4 big = textureLod(uTile, vW.yx * .37 / 620. + .2, 3.5); g = g * .62 + vec3(big.yx * 2. - 1., 0.) * 2.2; marble = big.w; high = big.z; amt = .30; }
+  if (uType == 6.){ vec3 M = normalize(vec3(0., 0., 1.) - .34 * g); o = vec4(vec3(.5 + (dot(M, L) - L.z) * .62 + (high - .5) * .06), 1.); return; } // grey relief for the HTML clay
+  float ink = 0.; vec3 pg = vec3(0.);
+  if (uType < 2.5 && Ng.z > .5){
+    vec2 uv = vec2(rest.x, -rest.y) / uStage; vec2 px = 1.1 / uStage; vec4 t = texture(uPress, uv); ink = t.a; vec3 ic = ink > .01 ? t.rgb / t.a : vec3(0.);
+    float a0 = textureLod(uPress, uv - vec2(px.x, 0.), 1.2).a, a1 = textureLod(uPress, uv + vec2(px.x, 0.), 1.2).a, b0 = textureLod(uPress, uv - vec2(0., px.y), 1.2).a, b1 = textureLod(uPress, uv + vec2(0., px.y), 1.2).a;
+    g *= 1. - .85 * smoothstep(.0, .10, textureLod(uPress, uv, 4.5).a); // smooth clay around letters
+    pg = vec3(a0 - a1, b1 - b0, 0.) * 1.1 * (1. - ink * .65); alb = mix(alb, pow(ic, vec3(2.2)), ink);
+  }
+  if (uType == 2.){
+    float along = uAxis < .5 ? vW.y : -vW.x, un = smoothstep(-6., 14., along - uRolled); vec2 e = vec2(1.5, 0.); float l0 = lumps(vW.xy);
+    pg += vec3(lumps(vW.xy + e.xy) - l0, lumps(vW.xy + e.yx) - l0, 0.) * 5.5 * un * (1. - ink * .6); alb = mix(alb, mix(alb, uColor2, 1. - ink), un); amt = mix(.30, .70, un); }
+  if (uType == 4. || uType == 1. || uType == 2.) alb = mix(alb, alb * .74 + .09 * sqrt(alb), smoothstep(.52, .80, marble) * .6 * (1. - ink));
+  if (uType == 0.) alb = mix(alb, uColor2, smoothstep(.45, .85, marble) * .55 * (1. - ink));
+  alb *= .92 + .16 * high;
+  vec3 N = normalize(Ng - amt * (1. - ink * .8) * (g - Ng * dot(g, Ng)) + pg * .55);
+  float sh = 1.;
+  vec3 c = uType == 5. ? goldClay(vec3(.97, .56, .09), N, Ng, vO * 9., sh, bounce) : clay(alb, N, Ng, sh, bounce, mix(.46, .75, ink));
+  c = mix(c, alb * (KEY * .40 * (.45 + .55 * sh) + .42), ink * .9); // letters are matt, so they stay easy to read
+  if (uType == 1. || uType == 4. || uType == 5.) c += alb * uHot * .16;
+  o = vec4(finish(c), 1.);
+}`;
+
+// Soft shadow of a rounded shape that lies on the table.
+const CAST_VS = `#version 300 es
+precision highp float; layout(location=0) in vec3 aPos; uniform vec4 uClip, uRect; uniform float uPad; out vec2 vL;
+void main(){ vL = aPos.xy * (uRect.zw + uPad); vec2 w = uRect.xy + vL; gl_Position = vec4(w.x * uClip.x - 1., w.y * uClip.y + 1., 1. - 2. * 61. * uClip.z, 1.); }`;
+const CAST_FS = `#version 300 es
+precision highp float; in vec2 vL; out vec4 o; uniform vec4 uRect; uniform float uRad, uHigh;
+void main(){ vec2 p = vL - vec2(.55, -.62) * uHigh; vec2 q = abs(p) - uRect.zw + uRad; float d = length(max(q, 0.)) + min(max(q.x, q.y), 0.) - uRad;
+  float s = 1. - smoothstep(-uHigh * .35, uHigh * .75, d); o = vec4(mix(vec3(1.), vec3(.60, .36, .34), s), 1.); }`;
+
+const FULL_VS = `#version 300 es
+layout(location=0) in vec3 aPos; out vec2 vUv; void main(){ vUv = aPos.xy * .5 + .5; gl_Position = vec4(aPos.xy, 0., 1.); }`;
+
+// The relief of handled clay: prints of fingertips, smears, grain. Tiles without a seam.
+const TILE_FS = `#version 300 es
+precision highp float; in vec2 vUv; out vec4 o;
+vec4 hash(vec2 p){ vec4 q = fract(vec4(p.xyxy) * vec4(.1031, .1030, .0973, .1099)); q += dot(q, q.wzxy + 33.33); return fract((q.xxyz + q.yzzw) * q.zywx); }
+float noise(vec2 p, float m){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(mod(i, m)).x, hash(mod(i + vec2(1, 0), m)).x, f.x), mix(hash(mod(i + vec2(0, 1), m)).x, hash(mod(i + 1., m)).x, f.x), f.y); }
+float fbm(vec2 p, float m){ float s = 0., a = .5; for (int i = 0; i < 5; i++){ s += a * noise(p, m); p *= 2.; m *= 2.; a *= .5; } return s; }
+float height(vec2 uv){
+  float G = 6., h = 0.; vec2 cell = floor(uv * G);
+  h += (fbm(uv * 4., 4.) - .5) * .030;                                   // uneven hand pressure
+  vec2 sm = uv + .05 * vec2(noise(uv * 3. + 7., 3.), noise(uv * 3. + 3., 3.)); h += (fbm(sm * vec2(4., 28.), 4.) - .5) * .011 * smoothstep(.4, .7, noise(uv * 4. + 19., 4.)); // smears
+  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++){
+    vec2 c = cell + vec2(x, y); vec4 r = hash(mod(c, G) + 11.), r2 = hash(mod(c, G) + 57.); if (r2.x < .22) continue;
+    vec2 q = uv * G - c - .5 - (r.xy - .5) * .62; float t = r.z * 6.283; q = mat2(cos(t), sin(t), -sin(t), cos(t)) * q; q /= vec2(.33, .45) * (.82 + .4 * r.w);
+    float d = length(q), m = smoothstep(1., .62, d); if (m <= 0.) continue;
+    vec2 k = q; k.y += .30 + .25 * r2.y; k.x += .10 * sin(k.y * 3. + r.x * 6.); float f = length(vec2(k.x * (1.05 + .35 * k.y), k.y * .82)); f += .035 * (noise(uv * 22. + c * 0., 22.) - .5);
+    float ridge = sin(f * 6.283 * 8.6); ridge = ridge * .5 + .5; ridge = smoothstep(.12, .9, ridge);
+    float worn = smoothstep(.36, .74, noise(uv * 14. + 5., 14.) * .62 + r2.z * .42);
+    h += -m * .016 * (1. - d * d * .5) + (ridge - .5) * .0042 * m * worn;
+  }
+  h += (noise(uv * 170., 170.) - .5) * .0011 + (noise(uv * 64., 64.) - .5) * .0016;
+  float nick = noise(uv * 38. + 3., 38.); h -= smoothstep(.86, .97, nick) * .006;
+  return h; }
+void main(){
+  float e = 1. / 1024.; float h = height(vUv), hx = height(fract(vUv + vec2(e, 0.))), hy = height(fract(vUv + vec2(0., e)));
+  vec2 g = clamp(vec2(hx - h, hy - h) / e * .55, -1., 1.);
+  vec2 w = vUv + .16 * vec2(fbm(vUv * 3. + 1., 3.), fbm(vUv * 3. + 9., 3.)); float marble = fbm(fract(w) * vec2(3., 12.) , 3.);
+  marble = mix(marble, fbm(vUv * vec2(3., 12.), 3.), smoothstep(.40, .5, max(abs(vUv.x - .5), abs(vUv.y - .5))));
+  o = vec4(g * .5 + .5, clamp(.5 + h * 9., 0., 1.), marble); }`;
+
+// Creases get darker: how much of the sky a point can see, from the depth picture.
+const AO_FS = `#version 300 es
+precision highp float; precision highp sampler2D; in vec2 vUv; out vec4 o; uniform sampler2D uDepth; uniform vec2 uPx; uniform float uRange, uRad;
+float z(vec2 uv){ return (1. - textureLod(uDepth, uv, 0.).r) * uRange; }
+void main(){ float z0 = z(vUv); vec2 e = uPx; float l = z0 - z(vUv - vec2(e.x, 0.)), r = z(vUv + vec2(e.x, 0.)) - z0, b = z0 - z(vUv - vec2(0., e.y)), t = z(vUv + vec2(0., e.y)) - z0;
+  float dx = abs(l) < abs(r) ? l : r, dy = abs(b) < abs(t) ? b : t; vec3 n = normalize(vec3(-dx, -dy, 1.));
+  float ang = fract(52.98 * fract(dot(floor(gl_FragCoord.xy), vec2(.0671, .00584)))) * 6.283, sum = 0.;
+  for (int i = 0; i < 12; i++){ float k = (float(i) + .5) / 12., rr = uRad * (.08 + .92 * k * k), a = ang + float(i) * 2.4; vec2 d = vec2(cos(a), sin(a)) * rr; vec3 v = vec3(d, z(vUv + d * uPx) - z0);
+    float len = length(v); sum += max(0., dot(v, n) / len - .12) / (1. + pow(max(v.z, 0.) / (uRad * 1.6), 2.) * 2.); }
+  o = vec4(vec3(clamp(1. - sum / 12. * 1.75, 0., 1.)), 1.); }`;
+// What the planet takes away from the table: its soft shadow and the piece of sky it hides. Small, because it is blurry anyway.
+const DIM_FS = `#version 300 es
+precision highp float; precision highp sampler2D; in vec2 vUv; out vec4 o; uniform vec3 uCen; uniform vec2 uStage; uniform float uR;
+${SHADOW_GLSL}
+void main(){ vec3 rel = vec3(vUv.x * uStage.x, (vUv.y - 1.) * uStage.y, 6.) - uCen; float dist = length(rel), under = clamp(-rel.z / dist * pow(uR / dist, 2.) * 1.25, 0., 1.);
+  vec3 c = mix(vec3(.80, .58, .52), vec3(1.), planetShadow(rel, 1., .055)) * mix(vec3(1.), vec3(.70, .50, .50), under); o = vec4(mix(vec3(1.), c, smoothstep(0., 90., vUv.y * uStage.y)), 1.); }`;
+const CREASE = `uniform sampler2D uAo; uniform vec2 uAoPx; uniform float uUseAo;
+vec3 crease(vec2 uv){ if (uUseAo < .5) return vec3(1.); float a = (texture(uAo, uv + vec2(-1., -1.) * uAoPx).r + texture(uAo, uv + vec2(1., -1.) * uAoPx).r + texture(uAo, uv + vec2(-1., 1.) * uAoPx).r + texture(uAo, uv + uAoPx).r) * .25; return pow(vec3(a), vec3(.62, 1.02, .92)); }`;
+const TABLE_OUT_FS = `#version 300 es
+precision highp float; in vec2 vUv; out vec4 o; uniform sampler2D uPic; ${CREASE}
+void main(){ o = vec4(texture(uPic, vUv).rgb * crease(vUv), 1.); }`;
+const LAY_FS = `#version 300 es
+precision highp float; in vec2 vUv; out vec4 o; uniform sampler2D uPic, uDim; void main(){ o = vec4(texture(uPic, vUv).rgb * texture(uDim, vUv).rgb, 1.); }`;
+const BALL_VS = `#version 300 es
+layout(location=0) in vec3 aPos; uniform vec4 uBox; out vec2 vUv; void main(){ vUv = aPos.xy * .5 + .5; gl_Position = vec4(uBox.xy + vUv * uBox.zw, 0., 1.); }`;
+const BALL_FS = `#version 300 es
+precision highp float; in vec2 vUv; out vec4 o; uniform sampler2D uPic; ${CREASE}
+void main(){ vec4 c = texture(uPic, vUv); o = vec4(c.rgb * crease(vUv), c.a); }`;
+
+// ---------- 2. Sculpting: every project gets its own small thing, built from balls, rolls and slabs ---------------
+// Local space: x right, z up, the front looks to -y, the ground is z = 0. Slots: 0 clay of the language, 1 cream, 2 dark, 3 second colour, 4 darker main.
+const rand = (seed) => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const hashOf = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+const V = { dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], norm: (a) => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, mix: (a, b, t) => a.map((v, i) => v + (b[i] - v) * t) };
+
+const icoCache = [];
+function ico(level) {
+  if (icoCache[level]) return icoCache[level];
+  const t = (1 + Math.sqrt(5)) / 2; let v = [[-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0], [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t], [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]].map(V.norm);
+  let f = [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]];
+  for (let i = 0; i < level; i++) {
+    const mid = new Map(), out = [];
+    const m = (a, b) => { const k = a < b ? a * 1e6 + b : b * 1e6 + a; if (!mid.has(k)) { mid.set(k, v.length); v.push(V.norm(V.mix(v[a], v[b], .5))); } return mid.get(k); };
+    for (const [a, b, c] of f) { const x = m(a, b), y = m(b, c), z = m(c, a); out.push([a, x, z], [b, y, x], [c, z, y], [x, y, z]); }
+    f = out;
+  }
+  return (icoCache[level] = { v, f });
+}
+
+class Lump {
+  constructor(seed, level) { this.p = []; this.s = []; this.f = []; this.rnd = rand(seed); this.level = level; }
+  add(verts, faces, slot) { const o = this.p.length; for (const q of verts) { this.p.push(q); this.s.push(slot); } for (const [a, b, c] of faces) this.f.push([a + o, b + o, c + o]); return this; }
+  place(q, at, rot) {
+    let [x, y, z] = q; if (rot) { const [a, b, c] = rot; let t; if (a) { const s = Math.sin(a), k = Math.cos(a); t = y * k - z * s; z = y * s + z * k; y = t; } if (b) { const s = Math.sin(b), k = Math.cos(b); t = x * k + z * s; z = -x * s + z * k; x = t; } if (c) { const s = Math.sin(c), k = Math.cos(c); t = x * k - y * s; y = x * s + y * k; x = t; } }
+    return [x + at[0], y + at[1], z + at[2]];
+  }
+  // Any shape that can be said as "how far is the skin in this direction".
+  skin(at, radius, slot, { rot, small, shape } = {}) { const g = ico(Math.max(1, this.level - (small ? 2 : 0))); return this.add(g.v.map((d) => { const r = radius(d); const q = [d[0] * r, d[1] * r, d[2] * r]; return this.place(shape ? shape(q) : q, at, rot); }), g.f, slot); }
+  // A ball rolled between two palms: never quite round, with flat spots from fingers.
+  ball(x, y, z, r, slot = 0, { squash = 1, flat = .06, ...o } = {}) {
+    const n = Array.from({ length: 7 }, () => V.norm([this.rnd() - .5, this.rnd() - .5, this.rnd() - .5])), k = n.map(() => 1 - flat * (.3 + this.rnd()));
+    return this.skin([x, y, z], (d) => { let c = 1; for (let i = 0; i < 7; i++) { const a = V.dot(d, n[i]); if (a > .5) { const lim = k[i] / a, t = lim / c; c = c * t / Math.pow(1 + Math.pow(t, 14), 1 / 14); } } return r * c; }, slot, { shape: (q) => [q[0], q[1], q[2] * squash], ...o });
+  }
+  box(x, y, z, hx, hy, hz, slot = 0, { p = 9, ...o } = {}) { return this.skin([x, y, z], (d) => Math.pow(Math.abs(d[0]) ** p + Math.abs(d[1]) ** p + Math.abs(d[2]) ** p, -1 / p), slot, { shape: (q) => [q[0] * hx, q[1] * hy, q[2] * hz], ...o }); }
+  // A flat coin; `petals` turns it into a flower, star or gear.
+  coin(x, y, z, r, h, slot = 0, { p = 6, petals = 0, deep = .2, turn = 0, sharp = 1, ...o } = {}) {
+    return this.skin([x, y, z], (d) => Math.pow(Math.pow(d[0] * d[0] + d[1] * d[1], p / 2) + Math.abs(d[2]) ** p, -1 / p), slot, { shape: (q) => { const w = petals ? 1 - deep + deep * Math.pow(Math.abs(Math.cos((Math.atan2(q[1], q[0]) + turn) * petals / 2)), sharp) : 1; return [q[0] * r * w, q[1] * r * w, q[2] * h]; }, ...o });
+  }
+  hull(x, y, z, planes, slot = 0, { p = 9, ...o } = {}) { const n = planes.map(([a, b, c, d]) => [...V.norm([a, b, c]), d]); return this.skin([x, y, z], (d) => { let s = 0; for (const q of n) { const a = d[0] * q[0] + d[1] * q[1] + d[2] * q[2]; if (a > 0) s += Math.pow(a / q[3], p); } return Math.pow(s, -1 / p); }, slot, o); }
+  // A rolled snake of clay along a path.
+  roll(path, r0, r1 = r0, slot = 0, { sides = this.level > 3 ? 14 : 10, step = 4, closed = false } = {}) {
+    if (this.level < 3) { sides = 6; step = Math.max(1, step >> 1); }
+    const n = path.length, pts = [], P = (i) => closed ? path[(i + n) % n] : path[Math.max(0, Math.min(n - 1, i))], segs = closed ? n : n - 1;
+    for (let i = 0; i < segs; i++) for (let j = 0; j < step; j++) { const t = j / step, a = P(i - 1), b = P(i), c = P(i + 1), d = P(i + 2); pts.push([0, 1, 2].map((k) => .5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t))); }
+    if (!closed) pts.push(path[n - 1]);
+    const verts = [], faces = [], m = pts.length; let up = null; const rings = [];
+    for (let i = 0; i < m; i++) {
+      const a = pts[closed ? (i - 1 + m) % m : Math.max(0, i - 1)], b = pts[closed ? (i + 1) % m : Math.min(m - 1, i + 1)], t = V.norm([b[0] - a[0], b[1] - a[1], b[2] - a[2]]);
+      if (!up) up = Math.abs(t[2]) < .8 ? [0, 0, 1] : [0, 1, 0];
+      const k = V.dot(up, t); up = V.norm([up[0] - t[0] * k, up[1] - t[1] * k, up[2] - t[2] * k]); const s = V.cross(t, up), r = r0 + (r1 - r0) * i / (m - 1);
+      const ring = (off, rr) => rings.push({ c: [0, 1, 2].map((q) => pts[i][q] + t[q] * off), s, u: up, r: rr });
+      if (!closed && i === 0) { ring(-r * .98, r * .12); ring(-r * .8, r * .6); ring(-r * .45, r * .9); }
+      ring(0, r);
+      if (!closed && i === m - 1) { ring(r * .45, r * .9); ring(r * .8, r * .6); ring(r * .98, r * .12); }
+    }
+    rings.forEach((g) => { for (let j = 0; j < sides; j++) { const a = j / sides * Math.PI * 2, x = Math.cos(a) * g.r, y = Math.sin(a) * g.r; verts.push([0, 1, 2].map((q) => g.c[q] + g.s[q] * x + g.u[q] * y)); } });
+    const R = rings.length; for (let i = 0; i < (closed ? R : R - 1); i++) for (let j = 0; j < sides; j++) { const a = i * sides + j, b = i * sides + (j + 1) % sides, c = ((i + 1) % R) * sides + j, d = ((i + 1) % R) * sides + (j + 1) % sides; faces.push([a, c, b], [b, c, d]); }
+    return this.add(verts, faces, slot);
+  }
+  eyes(x, y, z, r, gap) { for (const s of [-1, 1]) { this.ball(x + s * gap, y, z, r, 1, { small: 1, flat: 0 }); this.ball(x + s * gap, y - r * .75, z, r * .5, 2, { small: 1, flat: 0 }); } return this; }
+}
+const circle = (r, n, f) => Array.from({ length: n }, (_, i) => f(Math.cos(i / n * Math.PI * 2) * r, Math.sin(i / n * Math.PI * 2) * r));
+const spiral = (turns, n, r0, r1, z0, z1) => Array.from({ length: n }, (_, i) => { const t = i / (n - 1), a = t * turns * Math.PI * 2, r = r0 + (r1 - r0) * t; return [Math.cos(a) * r, Math.sin(a) * r, z0 + (z1 - z0) * t]; });
+
+const MODELS = {
+  // first the ones that say something about the project
+  house: (b) => b.box(0, 0, .42, .62, .5, .55).hull(0, 0, .98, [[-.72, 0, .7, .40], [.72, 0, .7, .40], [0, 1, 0, .60], [0, -1, 0, .60], [0, 0, -1, .14]], 3).box(0, -.5, .28, .15, .07, .30, 2, { small: 1 }).box(.34, -.5, .50, .12, .06, .12, 1, { small: 1 }).box(-.34, -.5, .50, .12, .06, .12, 1, { small: 1 }).box(.34, .08, 1.36, .10, .10, .26, 4, { small: 1 }),
+  notebook: (b) => { b.box(0, 0, .72, .62, .20, .80, 0).box(.05, 0, .72, .60, .13, .74, 1).box(0, -.17, .72, .62, .07, .80, 0); for (const z of [.2, .55, .9, 1.25]) b.roll(circle(.13, 6, (x, y) => [-.62 + x, -.02 + y * 1.5, z]), .045, .045, 2, { closed: true, step: 2, sides: 7 }); b.coin(.08, -.27, .86, .20, .05, 1, { rot: [Math.PI / 2, 0, 0], small: 1 }).ball(.08, -.32, .90, .075, 2, { small: 1 }).box(.08, -.32, .74, .035, .03, .11, 2, { small: 1 }); return b; },
+  pencil: (b) => { const t = [0, .14, 0]; return b.hull(0, 0, .62, [[1, 0, 0, .31], [-1, 0, 0, .31], [.5, .87, 0, .31], [-.5, .87, 0, .31], [.5, -.87, 0, .31], [-.5, -.87, 0, .31], [0, 0, 1, .52], [0, 0, -1, .8]], 0, { rot: t }).roll([[.07, 0, 1.08], [.11, 0, 1.36], [.16, 0, 1.66]], .33, .10, 1, { sides: 14 }).ball(.175, 0, 1.70, .115, 2, { small: 1 }).coin(.01, 0, .22, .35, .09, 3, { rot: t, small: 1 }); },
+  padlock: (b) => b.roll([[-.36, 0, .8], [-.36, 0, 1.25], [-.22, 0, 1.52], [0, 0, 1.6], [.22, 0, 1.52], [.36, 0, 1.25], [.36, 0, .8]], .115, .115, 1).box(0, 0, .48, .62, .34, .56, 0, { p: 6 }).ball(0, -.33, .60, .15, 2, { small: 1, squash: 1 }).box(0, -.34, .38, .06, .08, .20, 2, { small: 1 }),
+  key: (b) => b.roll(circle(.40, 10, (x, y) => [x, 0, 1.28 + y]), .16, .16, 0, { closed: true, step: 3 }).roll([[0, 0, .95], [0, 0, .5], [0, 0, -.1]], .15, .15, 0).box(.24, 0, .24, .20, .11, .09, 0, { small: 1 }).box(.22, 0, .52, .16, .11, .08, 0, { small: 1 }).ball(0, 0, .92, .19, 3, { small: 1, squash: .5 }),
+  pane: (b) => { b.box(0, 0, .72, .84, .15, .74, 0, { p: 8 }).box(0, -.07, .74, .66, .12, .55, 1); for (const [x, z, r, s] of [[-.32, 1.0, .15, 3], [.05, 1.04, .10, 2], [.30, .98, .13, 3], [-.05, .66, .20, 2], [-.36, .52, .12, 2], [.34, .54, .15, 3]]) b.ball(x, -.17, z, r, s, { squash: .8, small: 1, flat: .2 }); return b.box(0, 0, .04, .98, .26, .10, 4); },
+  world: (b) => { b.ball(0, 0, .78, .74, 3, { flat: .03 }); const spots = [[0, -.4, .9, .36], [.72, -.35, .25, .30], [-.78, -.3, .2, .28], [.1, -.75, -.35, .26], [-.2, .2, .96, .22]]; for (const [x, y, z, r] of spots) { const n = V.norm([x, y, z]); b.ball(n[0] * .60, n[1] * .60, .78 + n[2] * .60, r, 0, { flat: .02 }); } for (const [x, y, z, r, s] of [[-.12, -.45, .92, .17, 1], [.62, -.72, .3, .15, 3], [-.62, -.62, .42, .14, 1]]) { const n = V.norm([x, y, z]), c = [n[0] * .92, n[1] * .92, .78 + n[2] * .92]; b.ball(c[0], c[1], c[2] + .04, r, s, { small: 1 }); b.eyes(c[0], c[1] - r * .85, c[2] + .10, r * .34, r * .42); } return b; },
+  harp: (b) => { b.roll([[-.72, 0, .0], [-.70, 0, .8], [-.55, 0, 1.45], [-.15, 0, 1.62], [.30, 0, 1.40], [.75, 0, 1.52]], .14, .11, 0).roll([[-.72, 0, .02], [-.2, 0, .12], [.35, 0, .62], [.75, 0, 1.5]], .19, .13, 0); [-.45, -.18, .09, .36].forEach((x, i) => b.roll([[x, -.02, [.10, .16, .42, .72][i]], [x, -.02, [1.52, 1.60, 1.48, 1.40][i]]], .035, .035, i % 2 ? 3 : 1, { sides: 6, step: 3 })); return b.ball(-.55, 0, 1.50, .19, 3, { small: 1 }); },
+  bubble: (b) => { b.box(0, 0, .92, .80, .26, .52, 0, { p: 5 }).hull(-.30, 0, .36, [[-.9, 0, .2, .14], [.75, 0, -.6, .16], [0, 1, 0, .18], [0, -1, 0, .18], [0, 0, 1, .4], [-.2, 0, -1, .40]], 0); b.roll([[-.45, -.27, 1.10], [.45, -.27, 1.10]], .065, .065, 1, { step: 2 }).roll([[-.45, -.27, .86], [.15, -.27, .86]], .065, .065, 1, { step: 2 }); return b; },
+  letter: (b) => b.roll([[-.62, 0, 0], [-.31, 0, .82], [0, 0, 1.62]], .20, .17, 0).roll([[.62, 0, 0], [.31, 0, .82], [0, 0, 1.62]], .20, .17, 0).roll([[-.30, -.04, .58], [.30, -.04, .58]], .14, .14, 0).ball(.72, -.25, .22, .22, 3, { small: 1 }),
+  toolbox: (b) => b.box(0, 0, .42, .84, .46, .46, 0).box(0, 0, .86, .88, .49, .14, 3).roll([[-.42, 0, .94], [-.38, 0, 1.28], [0, 0, 1.38], [.38, 0, 1.28], [.42, 0, .94]], .085, .085, 2).box(-.38, -.48, .72, .10, .06, .15, 1, { small: 1 }).box(.38, -.48, .72, .10, .06, .15, 1, { small: 1 }).box(0, -.46, .36, .34, .05, .10, 1, { small: 1 }),
+  camera: (b) => b.box(0, 0, .60, .82, .32, .52, 0, { p: 7 }).box(-.35, 0, 1.14, .26, .22, .13, 4, { small: 1 }).coin(.10, -.36, .58, .38, .20, 1, { rot: [Math.PI / 2, 0, 0] }).coin(.10, -.55, .58, .26, .10, 2, { rot: [Math.PI / 2, 0, 0], small: 1 }).ball(.03, -.64, .66, .07, 1, { small: 1 }).ball(.56, -.02, 1.14, .13, 3, { small: 1 }),
+  gear: (b) => b.coin(0, 0, .82, .82, .24, 0, { petals: 8, deep: .26, sharp: .45, rot: [Math.PI / 2, 0, 0], p: 8 }).coin(0, -.18, .82, .40, .14, 3, { rot: [Math.PI / 2, 0, 0] }).ball(0, -.30, .82, .17, 2, { small: 1 }),
+  hammer: (b) => b.roll([[-.1, 0, 0], [0, 0, .7], [.06, 0, 1.3]], .15, .12, 1).box(.08, 0, 1.36, .56, .24, .25, 0, { p: 6, rot: [0, .06, 0] }),
+  bell: (b) => b.coin(0, 0, .22, .72, .14, 0).ball(0, 0, .56, .56, 0, { squash: 1.15 }).ball(0, 0, 1.25, .15, 3, { small: 1 }).ball(.05, -.18, .10, .18, 2, { small: 1 }),
+  server: (b) => { [0, 1, 2].forEach((i) => { b.box((i % 2 ? .05 : -.04), 0, .25 + i * .50, .72, .48, .22, i === 1 ? 4 : 0, { p: 8, rot: [0, 0, i % 2 ? .08 : -.05] }); b.ball(-.45, -.50, .25 + i * .5, .075, 1, { small: 1 }).ball(-.24, -.50, .25 + i * .5, .075, 3, { small: 1 }).roll([[.08, -.48, .25 + i * .5], [.48, -.47, .25 + i * .5]], .045, .045, 2, { step: 2, sides: 7 }); }); return b; },
+  window: (b) => { b.box(0, 0, .72, .82, .14, .70, 0).box(0, -.08, .60, .70, .11, .44, 1).box(0, -.18, .56, .44, .06, .11, 3, { small: 1 }).ball(0, -.18, .84, .13, 3, { small: 1 }); [-.58, -.36, -.14].forEach((x) => b.ball(x, -.14, 1.22, .07, 1, { small: 1 })); return b; },
+  bridge: (b) => b.roll([[-.95, 0, -.05], [-.72, 0, .62], [0, 0, .98], [.72, 0, .62], [.95, 0, -.05]], .22, .22, 0).roll([[-.95, -.02, .95], [0, -.02, 1.22], [.95, -.02, .95]], .11, .11, 3).ball(-.95, 0, .98, .18, 1, { small: 1 }).ball(.95, 0, .98, .18, 1, { small: 1 }),
+  discs: (b) => { [0, 1, 2].forEach((i) => b.coin(.03 * (i % 2 ? 1 : -1), 0, .20 + i * .42, .62 + (i === 1 ? .04 : 0), .20, i === 1 ? 3 : 0)); return b; },
+  drop: (b) => b.ball(0, 0, .52, .56, 0).roll([[0, 0, .75], [.02, 0, 1.12], [.10, 0, 1.50]], .40, .05, 0).ball(-.20, -.42, .66, .12, 1, { small: 1 }),
+  mango: (b) => b.ball(0, 0, .62, .62, 0, { squash: 1.12, rot: [0, .35, 0] }).ball(.38, -.12, .82, .34, 3).roll([[.10, 0, 1.22], [.14, 0, 1.48]], .07, .06, 2, { step: 2 }).ball(.40, 0, 1.46, .28, 4, { squash: .34, rot: [0, -.3, 0], small: 1 }),
+  tree: (b) => { b.ball(0, 0, 1.36, .28, 3); for (const [x, z, s] of [[-.48, .78, 0], [.48, .78, 0]]) { b.roll([[0, 0, 1.3], [x, 0, z]], .08, .08, 1, { step: 2 }); b.ball(x, 0, z, .26, s); for (const k of [-.26, .26]) { b.roll([[x, 0, z], [x + k, 0, .20]], .07, .07, 1, { step: 2 }); b.ball(x + k, 0, .20, .20, k < 0 ? 4 : 0, { small: 1 }); } } return b; },
+  grid: (b) => { b.box(0, .06, .74, .82, .12, .76, 1); for (let i = 0; i < 9; i++) b.ball((i % 3 - 1) * .50, -.14, .26 + Math.floor(i / 3) * .48, .19, [0, 3, 0, 4, 0, 3, 0, 4, 0][i], { small: 1, squash: 1 }); return b; },
+  tictactoe: (b) => { b.box(0, .06, .74, .84, .12, .78, 1); for (const k of [-.26, .26]) { b.roll([[k, -.10, .06], [k, -.10, 1.42]], .06, .06, 2, { step: 3 }); b.roll([[-.70, -.12, .74 + k], [.70, -.12, .74 + k]], .06, .06, 2, { step: 3 }); } b.roll([[-.66, -.18, 1.40], [-.38, -.18, 1.10]], .07, .07, 0, { step: 2 }).roll([[-.38, -.18, 1.40], [-.66, -.18, 1.10]], .07, .07, 0, { step: 2 }); b.roll(circle(.15, 8, (x, y) => [x, -.18, .74 + y]), .07, .07, 3, { closed: true, step: 2 }); b.roll(circle(.15, 8, (x, y) => [.52 + x, -.18, .24 + y]), .07, .07, 3, { closed: true, step: 2 }); return b; },
+  snake: (b) => b.roll(spiral(2.3, 22, .66, .18, .20, .95), .21, .17, 0, { step: 2 }).roll([[.16, 0, .92], [.05, -.10, 1.25], [-.02, -.38, 1.40]], .17, .20, 0).ball(-.02, -.46, 1.40, .24, 0, { squash: .85 }).eyes(-.02, -.62, 1.52, .075, .12).roll([[-.02, -.66, 1.32], [-.02, -.92, 1.24]], .035, .03, 3, { step: 2, sides: 6 }),
+  ladder: (b) => { for (const x of [-.36, .36]) b.roll([[x, .1, 0], [x, 0, .8], [x * .94, -.05, 1.65]], .10, .10, 0); [.28, .66, 1.04, 1.40].forEach((z) => b.roll([[-.36, 0, z], [.36, 0, z]], .075, .075, 1, { step: 2 })); return b.roll([[.62, -.2, .10], [.40, -.25, .45], [.10, -.22, .72], [-.22, -.2, .95], [-.12, -.25, 1.25]], .13, .10, 3).ball(-.05, -.27, 1.34, .15, 3, { small: 1 }); },
+  invader: (b) => { const rows = ['00100000100', '00010001000', '00111111100', '01101110110', '11111111111', '10111111101', '10100000101', '00011011000']; rows.forEach((r, j) => { let i = 0; while (i < 11) { if (r[i] === '1') { let k = i; while (r[k + 1] === '1') k++; const w = (k - i + 1) * .085; b.box((i + k) / 2 * .17 - .85, 0, 1.36 - j * .175, w + .012, .15, .097, 0, { small: 1, p: 6 }); i = k + 1; } else i++; } }); return b.box(-.34, -.06, .84, .08, .14, .08, 2, { small: 1 }).box(.34, -.06, .84, .08, .14, .08, 2, { small: 1 }); },
+  bank: (b) => { b.box(0, 0, .10, .88, .52, .13, 1); [-.55, -.18, .18, .55].forEach((x) => b.roll([[x, -.18, .2], [x, -.18, .88]], .115, .10, 1)); return b.box(0, .1, .5, .70, .26, .42, 4).hull(0, 0, 1.12, [[-.42, 0, .9, .26], [.42, 0, .9, .26], [0, 1, 0, .54], [0, -1, 0, .54], [0, 0, -1, .16], [1, 0, 0, .92], [-1, 0, 0, .92]], 0).ball(0, -.50, 1.16, .11, 3, { small: 1 }); },
+  basket: (b) => b.hull(0, 0, .44, [[1, 0, -.22, .62], [-1, 0, -.22, .62], [0, 1, -.22, .44], [0, -1, -.22, .44], [0, 0, 1, .40], [0, 0, -1, .46]], 0).roll([[-.58, 0, .8], [-.45, 0, 1.30], [0, 0, 1.50], [.45, 0, 1.30], [.58, 0, .8]], .08, .08, 1).ball(-.24, -.08, .92, .26, 3, { small: 1 }).ball(.24, .02, .94, .24, 1, { small: 1 }).box(.02, .16, 1.0, .12, .12, .30, 4, { small: 1 }),
+  dots: (b) => { b.box(0, .05, .76, .66, .14, .82, 2); for (let i = 0; i < 9; i++) b.ball((i % 3 - 1) * .38, -.12, .34 + Math.floor(i / 3) * .42, .11, [0, 0, 1, 1, 0, 1, 0, 0, 0][i] ? 1 : 0, { small: 1 }); return b.roll([[-.38, -.2, 1.18], [-.38, -.2, .76], [0, -.2, .76], [.38, -.2, .34]], .05, .05, 3, { step: 2, sides: 7 }); },
+  briefcase: (b) => b.box(0, 0, .55, .84, .28, .55, 0, { p: 7 }).box(0, -.02, .62, .86, .29, .06, 2, { small: 1 }).roll([[-.26, 0, 1.08], [-.22, 0, 1.30], [.22, 0, 1.30], [.26, 0, 1.08]], .07, .07, 2).box(0, -.30, .60, .13, .05, .12, 1, { small: 1 }),
+  plus: (b) => b.box(0, 0, .82, .26, .24, .80, 0, { p: 7 }).box(0, 0, .86, .80, .24, .26, 0, { p: 7 }).ball(0, -.24, .86, .14, 1, { small: 1 }),
+  burger: (b) => b.coin(0, 0, .20, .78, .20, 0).coin(0, 0, .46, .86, .10, 3, { petals: 9, deep: .10 }).coin(0, 0, .66, .78, .14, 4).coin(.02, 0, .84, .80, .07, 1, { petals: 4, deep: .16 }).ball(0, 0, .98, .76, 0, { squash: .62 }).ball(-.25, -.42, 1.34, .05, 1, { small: 1 }).ball(.15, -.40, 1.38, .05, 1, { small: 1 }).ball(.38, -.12, 1.34, .05, 1, { small: 1 }).ball(-.05, -.08, 1.45, .05, 1, { small: 1 }),
+  sprout: (b) => b.ball(0, 0, .10, .55, 4, { squash: .6 }).roll([[0, 0, .3], [.04, 0, .7], [0, 0, 1.1]], .10, .08, 0).ball(-.38, 0, 1.20, .42, 0, { squash: .34, rot: [0, .5, 0] }).ball(.40, 0, 1.36, .46, 0, { squash: .34, rot: [0, -.6, 0] }),
+  books: (b) => b.box(0, 0, .17, .80, .52, .17, 0).box(.06, -.02, .51, .72, .48, .16, 1, { rot: [0, 0, .12] }).box(-.05, 0, .84, .76, .50, .16, 3, { rot: [0, 0, -.14] }).box(.02, 0, 1.14, .62, .44, .13, 4, { rot: [0, 0, .2] }),
+  envelope: (b) => b.box(0, 0, .56, .88, .16, .56, 1).roll([[-.80, -.17, 1.04], [0, -.19, .52], [.80, -.17, 1.04]], .06, .06, 0, { step: 3 }).coin(0, -.22, .56, .20, .07, 0, { rot: [Math.PI / 2, 0, 0], small: 1 }),
+  crate: (b) => b.box(0, 0, .60, .64, .60, .62, 0, { rot: [0, 0, .5] }).box(0, 0, .62, .66, .13, .645, 1, { rot: [0, 0, .5] }),
+  spool: (b) => b.coin(0, 0, .12, .60, .12, 1).coin(0, 0, 1.24, .60, .12, 1).roll(spiral(5, 40, .40, .40, .30, 1.06), .13, .13, 0, { step: 2, sides: 8 }).roll([[.40, -.05, .4], [.75, -.35, .12], [.55, -.8, .08]], .06, .05, 0, { sides: 7 }),
+  page: (b) => { b.box(.10, .10, .70, .58, .09, .76, 3, { rot: [0, .10, 0] }).box(0, -.06, .70, .58, .09, .76, 1); [1.12, .88, .64].forEach((z, i) => b.roll([[-.34, -.17, z], [[.34, .20, .30][i], -.17, z]], .05, .05, 0, { step: 2, sides: 7 })); return b.box(0, 0, .02, .74, .28, .10, 0); },
+  calendar: (b) => { b.box(0, 0, .62, .74, .16, .66, 1).box(0, -.03, 1.12, .76, .17, .20, 0); [-.36, .36].forEach((x) => b.roll([[x, -.05, 1.18], [x, -.05, 1.48]], .06, .06, 2, { step: 2 })); return b.coin(.12, -.18, .54, .24, .06, 3, { petals: 5, deep: .5, rot: [Math.PI / 2, 0, 0], small: 1 }); },
+  star: (b) => b.coin(0, 0, .86, .92, .24, 0, { petals: 5, deep: .52, turn: Math.PI / 2, rot: [Math.PI / 2, 0, 0], p: 5 }),
+  dumbbell: (b) => b.roll([[-.6, 0, .55], [.6, 0, .55]], .12, .12, 1).coin(-.62, 0, .55, .50, .16, 0, { rot: [0, Math.PI / 2, 0] }).coin(.62, 0, .55, .50, .16, 0, { rot: [0, Math.PI / 2, 0] }).coin(-.90, 0, .55, .34, .12, 3, { rot: [0, Math.PI / 2, 0], small: 1 }).coin(.90, 0, .55, .34, .12, 3, { rot: [0, Math.PI / 2, 0], small: 1 }),
+  arrow: (b) => b.roll([[0, 0, 1.62], [0, 0, .9]], .22, .22, 0).hull(0, 0, .60, [[.78, 0, -.62, .40], [-.78, 0, -.62, .40], [0, 0, 1, .22], [0, 1, 0, .24], [0, -1, 0, .24]], 0).box(0, 0, .02, .74, .30, .11, 1),
+  tick: (b) => b.roll([[-.62, 0, .78], [-.18, 0, .24], [.72, 0, 1.40]], .21, .21, 0, { step: 5 }),
+  record: (b) => b.coin(0, 0, .80, .80, .11, 2, { rot: [Math.PI / 2, 0, 0] }).coin(0, -.08, .80, .34, .09, 3, { rot: [Math.PI / 2, 0, 0] }).ball(0, -.17, .80, .08, 1, { small: 1 }),
+  bounce: (b) => b.ball(0, 0, .74, .74, 0, { flat: .02 }).roll(circle(.735, 14, (x, y) => [x, y * .96, .74 + y * .28]), .07, .07, 1, { closed: true, step: 2 }).ball(0, 0, .02, .5, 4, { squash: .12 }),
+  // then the plain ones, also for projects this page has never heard of
+  spring: (b) => b.coin(0, 0, .08, .56, .10, 1).roll(spiral(4, 34, .42, .42, .22, 1.30), .10, .10, 0, { step: 2 }).coin(0, 0, 1.44, .56, .10, 3),
+  scissors: (b) => { for (const s of [-1, 1]) { b.roll(circle(.27, 9, (x, y) => [s * .34 + x, s * .06, .30 + y]), .13, .13, s < 0 ? 0 : 3, { closed: true, step: 3 }); b.roll([[s * .20, s * .06, .52], [0, s * .06, .86], [-s * .34, s * .06, 1.60]], .19, .10, 1); } return b.ball(0, -.16, .86, .12, 2, { small: 1 }); },
+  pebbles: (b) => b.ball(0, 0, .30, .62, 0, { squash: .58, flat: .1 }).ball(.05, 0, .78, .46, 3, { squash: .62, flat: .1 }).ball(-.03, 0, 1.14, .30, 0, { squash: .7, flat: .1 }).ball(.02, 0, 1.40, .17, 1, { small: 1 }),
+  mushroom: (b) => b.roll([[0, 0, 0], [.03, 0, .5], [0, 0, .85]], .26, .20, 1).ball(0, 0, .92, .68, 0, { squash: .62 }).ball(-.28, -.44, 1.12, .12, 1, { small: 1, squash: .7 }).ball(.22, -.36, 1.24, .10, 1, { small: 1, squash: .7 }).ball(.44, -.40, .98, .09, 1, { small: 1, squash: .7 }),
+  hat: (b) => b.roll([[0, 0, -.1], [0, 0, .5], [.05, 0, 1.0], [.26, 0, 1.42]], .60, .10, 0, { sides: 16 }).ball(.30, 0, 1.52, .17, 3, { small: 1 }),
+  cactus: (b) => b.roll([[0, 0, 0], [0, 0, .8], [0, 0, 1.45]], .27, .24, 0).roll([[-.15, 0, .55], [-.55, 0, .62], [-.58, 0, 1.05]], .15, .14, 0).roll([[.15, 0, .78], [.52, 0, .84], [.54, 0, 1.22]], .14, .13, 0).coin(0, -.04, 1.70, .20, .09, 3, { petals: 6, deep: .4, small: 1 }),
+  pop: (b) => b.roll([[0, 0, 0], [0, 0, .75]], .11, .11, 1, { step: 3 }).coin(0, 0, 1.12, .56, .20, 0, { rot: [Math.PI / 2, 0, 0] }).roll(spiral(1.9, 16, .40, .03, 0, 0).map(([x, y]) => [x, -.20, 1.12 + y]), .06, .05, 1, { step: 2, sides: 7 }),
+  stack: (b) => { [0, 1, 2, 3].forEach((i) => b.ball((i % 2 ? .07 : -.05), 0, .30 + i * .40, .38 - i * .055, [0, 1, 3, 0][i], { squash: .85, flat: .08 })); return b; },
+};
+const PLAIN = ['pebbles', 'mushroom', 'hat', 'cactus', 'pop', 'stack', 'star'];
+const MODEL_OF = {
+  'sanjeevnode.github.io': 'house', portfolio: 'house', secure_note: 'notebook', 'The-Secure-Note': 'notebook', myblog: 'pencil', 'blog-app': 'pencil', myBlogApp: 'pencil', 'blog-api': 'server', Trimly: 'scissors', KManager: 'key', 'NEXT-Auth': 'key', authforge: 'padlock', hasspass: 'padlock', mypassword: 'padlock', 'authforge-server': 'server', 'authforge-client': 'window', 'emergent-world': 'world', privacyglass: 'pane', airtone: 'harp', win_rewrite_app: 'letter', 'droid-rewrite': 'letter', Locraft: 'toolbox', vanishcam: 'camera', handyman: 'hammer', autoflow: 'gear', terminal_error_sound: 'bell', easyrelay: 'bridge', 'easyrelay-ui': 'window', 'mysql-monitoring': 'discs', csr_data_correction: 'discs', diabetes_predict_api: 'drop', diabetes_predict_web_app: 'drop', 'mango-chat': 'mango', 'mango-chat-client': 'mango', Datastructures: 'tree', matrix_client: 'grid', TicTacToe: 'tictactoe', SnakeGame: 'snake', SnakeLadder: 'ladder', SpaceInvader: 'invader', BankManagementSystem: 'bank', SuperMarketBilling: 'basket', GraphicalPassword: 'dots', jobManager: 'briefcase', 'Patient-Management-System': 'plus', 'rms-microservices': 'burger', PlantDiseaseClassification: 'sprout', LMS: 'books', 'mail-service': 'envelope', 'pruduct-manager': 'crate', Threads: 'spool', 'notion-clone': 'page', kagazz: 'page', Evently: 'calendar', 'My-Gifphy': 'star', 'fitness-app': 'dumbbell', fetchnow: 'arrow', 'go-video-downloader': 'arrow', gotask: 'tick', Listenit: 'record', 'bounce-ball': 'bounce', 'prompt-master': 'bubble', 'Alice-Ai-Desktop-Assistance-': 'bubble', 'Rock-Paper-Scisors': 'pebbles', MERN: 'stack', IndiCraze: 'cactus', nort: 'hat', 'react-framer-motion': 'spring',
+};
+// A mountain pinched up with thumb and fingers: a few pressed faces, soft ridges between them.
+function mountain(b) {
+  const r = b.rnd, peak = (x, y, h, w, small) => { const n = 5 + Math.floor(r() * 2), a0 = r() * 6.28, pl = []; for (let i = 0; i < n; i++) { const a = a0 + (i + (r() - .5) * .5) / n * 6.283, steep = .42 + r() * .22; pl.push([Math.cos(a), Math.sin(a), steep, w * (.52 + r() * .12)]); } pl.push([r() * .3 - .15, r() * .3 - .15, 1, h * .74], [0, 0, -1, h * .55]); b.hull(x, y, h * .26, pl, 0, { p: 7.5, small }); };
+  peak(0, 0, 1.36, 1); if (r() < .8) { const a = r() * 6.28; peak(Math.cos(a) * .48, Math.sin(a) * .48, .75 + r() * .35, .72); }
+  return b;
+}
+
+// ---------- 3. The planet: where every thing sits, and one mesh for all of it ------------------------------------------
+const PINCH = .823 / TOTAL;            // clay per contribution on a planet of radius 1: the same for gold and colour, and the world never outgrows the screen
+const GOLD_PEAKS = 46, NORTH = [0, 1, 0];
+const LAND_AT = { TypeScript: [0, 30], Dart: [-12, -44], Python: [12, 104], JavaScript: [6, -112], Java: [-6, 168], 'C++': [46, -34], AutoHotkey: [-50, -4], Rust: [48, 66], Go: [-46, 76], Kotlin: [-48, -80], HTML: [46, -118], Other: [-46, 142] };
+const GOLD_AT = [[78, 0], [80, 120], [78, -110], [62, 8], [56, 14], [40, -4], [30, -8], [18, -10], [4, -12], [-10, -12], [-24, -14], [-34, -22], [-34, 20], [-38, 34], [-30, 54], [26, 66], [12, 68], [-4, 70], [-18, 72], [-20, 92], [-16, 110], [58, 100], [44, 126], [30, 138], [14, 140], [0, 138], [-14, 134], [-32, 118], [-62, 110], [-74, 30], [-76, -120], [-66, -40], [-28, -74], [-10, -78], [8, -78], [24, -74], [34, -82], [60, -76], [28, -148], [12, -150], [-4, -148], [-18, -140], [-30, -120], [-40, -140], [-30, -168], [40, 176]];
+// A new language settles where the others leave the most room.
+const dirOf = (lat, lon) => { lat *= Math.PI / 180; lon *= Math.PI / 180; return [Math.cos(lat) * Math.sin(lon), Math.sin(lat), Math.cos(lat) * Math.cos(lon)]; };
+for (const { name } of LANGS) if (!LAND_AT[name]) {
+  let best = null, far = -1; for (let lat = -30; lat <= 40; lat += 10) for (let lon = -180; lon < 180; lon += 10) { const d = dirOf(lat, lon), near = Math.min(...Object.values(LAND_AT).map((l) => { const o = dirOf(...l); return Math.hypot(d[0] - o[0], d[1] - o[1], d[2] - o[2]); })); if (near > far) { far = near; best = [lat, lon]; } }
+  LAND_AT[name] = best;
+}
+let world = null;
+const pause = () => new Promise((ok) => setTimeout(ok, 0));
+const buildWorld = async () => {
+  let since = performance.now(); const breathe = async () => { if (performance.now() - since > 24) { await pause(); since = performance.now(); } }; // never hold the page for long
+  const pos = [], nor = [], inf = [], idx = [], low = [], things = [];
+  let count = 0;
+  const push = (p, n, obj, slot) => { for (const c of [0, 1, 2]) { pos.push(p[c]); nor.push(n[c]); } inf.push(obj, slot); return count++; };
+  const normals = (P, F) => { const N = P.map(() => [0, 0, 0]); for (const [a, b, c] of F) { const A = P[a], B = P[b], C = P[c], n = V.cross([B[0] - A[0], B[1] - A[1], B[2] - A[2]], [C[0] - A[0], C[1] - A[1], C[2] - A[2]]); for (const i of [a, b, c]) for (const k of [0, 1, 2]) N[i][k] += n[k]; } return N.map(V.norm); };
+  const wob = (p, f, a) => a * (Math.sin(p[0] * f + p[1] * f * .7 + 1.3) * Math.sin(p[1] * f * 1.1 - p[2] * f * .8 + .4) + .5 * Math.sin(p[2] * f * 2.1 + p[0] * f * 1.4 + 2.) * Math.sin(p[1] * f * 1.9 + 4.));
+  const mesh = (P, F, S, obj, into = [idx]) => { const N = normals(P, F), o = count, from = into[0].length; P.forEach((p, i) => push(p, N[i], obj, S ? S[i] : 0)); for (const [a, b, c] of F) if (obj <= LANGS.length || Math.max(P[a][2], P[b][2], P[c][2]) > (S ? -.22 : -.5)) for (const l of into) l.push(a + o, b + o, c + o); return [from, into[0].length - from]; };
+
+  // The bare ball
+  const ball = []; for (const [level, into] of [[5, idx], [4, low]]) { const g = ico(level); ball.push(mesh(g.v.map((d) => { const h = 1 + wob(d, 4.2, .009) + wob(d, 9, .004); return [d[0] * h, d[1] * h, d[2] * h]; }), g.f, null, 0, [into])); } things.push({ kind: 0, range: ball[0], rough: ball[1] });
+  LANGS.forEach((l) => things.push({ kind: 1, lang: l.name, land: l }));
+
+  // Sculpt, then scale so that every thing holds exactly as much clay as it has commits
+  const knead = (seed, level, make) => { const b = new Lump(seed, level); make(b); for (const p of b.p) { const w = wob([p[0] + seed % 7, p[1], p[2]], 2.6, .018); p[0] += w; p[1] += w * .7; } return b; };
+  const sculpt = (seed, level, make, coarse = 2) => {
+    const b = knead(seed, level, make), light = knead(seed, coarse, make);
+    let vol = 0; const z = (p) => Math.max(0, p[2]);
+    for (const [i, j, k] of b.f) { const A = b.p[i], B = b.p[j], C = b.p[k]; vol += (A[0] * (B[1] * z(C) - z(B) * C[1]) - A[1] * (B[0] * z(C) - z(B) * C[0]) + z(A) * (B[0] * C[1] - B[1] * C[0])) / 6; }
+    const s = Math.cbrt(1 / Math.abs(vol)); let wide = 0, tall = 0, deep = 0;
+    for (const p of b.p) { p[0] *= s; p[1] *= s; p[2] *= s; wide = Math.max(wide, Math.hypot(p[0], p[1])); tall = Math.max(tall, p[2]); }
+    for (const p of b.p) if (p[2] < tall * .3 && p[2] > 0) deep = Math.max(deep, -p[1]);
+    for (const p of light.p) { p[0] *= s; p[1] *= s; p[2] *= s; }
+    return { b, light, wide, tall, deep };
+  };
+  const shapes = [];
+  for (const [i, p] of projects.entries()) {
+    await breathe(); const m = sculpt(hashOf(p.id), p.n >= 60 ? 4 : 3, MODELS[MODEL_OF[p.id] || PLAIN[hashOf(p.id) % PLAIN.length]], p.n > 4 ? 2 : 1);
+    things.push({ kind: 2, project: p, lang: p.lang, wide: m.wide, tall: m.tall, lean: 1.0, sink: m.deep * .72, spin: ((hashOf(p.id) % 100) / 100 - .5) * .5, size: Math.cbrt(p.n * PINCH), target: dirOf(...LAND_AT[p.lang]), sheet: i }); shapes.push(m);
+  }
+  const rnd = rand(20), weights = Array.from({ length: GOLD_PEAKS }, (_, i) => i < 2 ? .35 : .55 + rnd() * 1.1), sum = weights.reduce((a, b) => a + b, 0); let filled = 0;
+  // The first years sit on the front ridge, so the growth starts where the visitor looks
+  const order = [7, 24, 40, 9, 16, 33, 3, 12, 27, 30, 36, 20, 42, 5].concat(Array.from({ length: GOLD_PEAKS }, (_, i) => i)).filter((v, i, a) => a.indexOf(v) === i);
+  for (const [i, spot] of order.entries()) {
+    await breathe();
+    const m = sculpt(991 + spot * 17, 3, mountain), n = PRIVATE * weights[i] / sum;
+    things.push({ kind: 3, gold: true, from: filled, n, wide: m.wide, tall: m.tall, lean: .72, sink: .12, spin: rnd() * 6.28, size: Math.cbrt(n * PINCH), target: dirOf(...GOLD_AT[spot]) }); filled += n; shapes.push(m);
+  }
+
+  // Let the things push each other apart until all of them have room
+  const bodies = things.filter((t) => t.kind > 1); { const r = rand(5); for (const t of bodies) { const j = t.gold ? .03 : .20; t.dir = V.norm(t.target.map((v) => v + (r() - .5) * j)); t.r = t.size * (t.gold ? Math.min(t.wide, 1.0) * .86 : Math.max(t.wide * .92, t.tall * .60)); } }
+  for (let step = 0; step < 420; step++) {
+    if (step % 20 === 0) await breathe();
+    const pull = step < 300 ? .018 : .002;
+    for (const a of bodies) a.dir = V.norm(V.mix(a.dir, a.target, a.gold ? pull * .8 : pull * (.5 + Math.min(4, a.project.n / 14)))); // big things pull harder, so they end up in the middle of their land
+    for (let i = 0; i < bodies.length; i++) for (let j = i + 1; j < bodies.length; j++) {
+      const a = bodies[i], b = bodies[j], d = [b.dir[0] - a.dir[0], b.dir[1] - a.dir[1], b.dir[2] - a.dir[2]], l = Math.hypot(...d) || .001;
+      const want = (a.r + b.r) * (a.gold && b.gold ? .62 : a.lang === b.lang ? .96 : a.gold || b.gold ? 1.02 : 1.12); if (l >= want) continue;
+      const k = (want - l) / l * .5, wa = b.r / (a.r + b.r) * 2 * k, wb = a.r / (a.r + b.r) * 2 * k;
+      a.dir = V.norm([a.dir[0] - d[0] * wa * .5, a.dir[1] - d[1] * wa * .5, a.dir[2] - d[2] * wa * .5]); b.dir = V.norm([b.dir[0] + d[0] * wb * .5, b.dir[1] + d[1] * wb * .5, b.dir[2] + d[2] * wb * .5]);
+    }
+  }
+  for (const t of bodies) { t.mid = t.dir; t.lean = t.gold ? Math.max(.05, Math.min(.95, .66 - Math.asin(t.dir[1]) * .7)) : Math.max(.75, Math.min(1.32, 1 - Math.asin(t.dir[1]) * .7)); const off = t.size * t.tall * .36 * Math.sin(t.lean); t.dir = V.norm([t.dir[0], t.dir[1] - off, t.dir[2]]); } // things lean north, so their foot stands a little south
+
+  // Lands: one flat, thick patch per language, drawn around its things. Their clay is the public work that belongs to no listed project.
+  const SEG = 112; let area = 0;
+  LANGS.forEach((l, li) => {
+    const own = bodies.filter((t) => t.lang === l.name), c = V.norm(own.reduce((a, t) => a.map((v, k) => v + t.mid[k] * t.r), [0, 0, 0])), X = V.norm(V.cross(NORTH, c)), Y = V.cross(c, X);
+    let edge = Array.from({ length: SEG }, (_, s) => { const th = s / SEG * Math.PI * 2; let far = .05; for (const t of own) { const cs = Math.min(1, V.dot(c, t.mid)), de = Math.acos(cs), be = Math.atan2(V.dot(t.mid, Y), V.dot(t.mid, X)), r = t.r + .03, h = de * Math.sin(th - be); if (Math.abs(h) < r) far = Math.max(far, de * Math.cos(th - be) + Math.sqrt(r * r - h * h)); } return far; });
+    for (let k = 0; k < 5; k++) edge = edge.map((v, i) => Math.max(v * .97, (edge[(i + SEG - 1) % SEG] + edge[(i + 1) % SEG] + v) / 3));
+    edge = edge.map((v, i) => v * (1 + .035 * Math.sin(i / SEG * 6.283 * 5 + li * 2) + .02 * Math.sin(i / SEG * 6.283 * 11 + li)));
+    Object.assign(things[1 + li], { dir: c, edge, X, Y, reach: Math.max(...edge) }); area += edge.reduce((a, r) => a + (1 - Math.cos(r)), 0) * Math.PI * 2 / SEG;
+  });
+  const thick = Math.max(.007, (TOTAL - PRIVATE - projects.reduce((a, p) => a + p.n, 0)) * PINCH / area);
+  for (const [li] of LANGS.entries()) {
+    await breathe(); const t = things[1 + li], P = [], F = [], h0 = thick * (1 + (li % 4) * .05), e = Math.max(h0, .016), rings = [0, .2, .4, .58, .74, .87].map((f) => [f, 0]).concat([.12, .4, .7, 1, 1.35, 1.75, 2.2].map((a) => [1, a]));
+    rings.forEach(([f, a]) => { for (let s = 0; s < SEG; s++) { const th = s / SEG * Math.PI * 2, flat = t.edge[s] - e, r = a ? flat + Math.sin(a) * e : flat * f, d = [0, 1, 2].map((k) => t.dir[k] * Math.cos(r) + (t.X[k] * Math.cos(th) + t.Y[k] * Math.sin(th)) * Math.sin(r)); const h = 1 + h0 - (a ? (1 - Math.cos(a)) * e : 0) + wob(d, 11, .0035) + wob(d, 4.2, .009); P.push([d[0] * h, d[1] * h, d[2] * h]); } });
+    for (let i = 0; i < rings.length - 1; i++) for (let s = 0; s < SEG; s++) { const a = i * SEG + s, b = i * SEG + (s + 1) % SEG; F.push([a, a + SEG, b], [b, a + SEG, b + SEG]); }
+    t.range = mesh(P, F, null, 1 + li);
+    { const keep = [0, 2, 4, 5, 6, 8, 9, 10, 12], half = SEG / 2, p2 = [], f2 = []; keep.forEach((k) => { for (let s = 0; s < half; s++) p2.push(P[k * SEG + s * 2]); }); for (let i = 0; i < keep.length - 1; i++) for (let s = 0; s < half; s++) { const a = i * half + s, b = i * half + (s + 1) % half; f2.push([a, a + half, b], [b, a + half, b + half]); } t.rough = mesh(p2, f2, null, 1 + li, [low]); }
+  }
+  for (const [i, t] of bodies.entries()) { await breathe(); const m = shapes[i], n = things.indexOf(t); t.base = t.gold ? 0 : thick * .9; const slots = t.gold ? null : m.b.s; t.range = mesh(m.b.p, m.b.f, slots, n); t.rough = mesh(m.light.p, m.light.f, slots && m.light.s, n, [low]); }
+  return { pos: new Float32Array(pos), nor: new Int8Array(nor.map((v) => v * 127)), inf: new Uint16Array(inf), idx: new Uint32Array(idx), low: new Uint32Array(low), things, bodies, thick, area, lands: things.slice(1, 1 + LANGS.length) };
+};
+
+// ---------- 4. The table: a small renderer without any library ---------------------------------------------------
+// Everything is measured in CSS pixels, seen straight from above, so clay and real HTML text share one ruler.
+// Two layers: the table with its sticks, slab and letters is drawn once and kept; only the planet is drawn again while it moves.
+const LEVELS = [ // how finely the planet is drawn; a slow computer walks down this list within a second
+  { q: 1.5, msaa: 4, ao: 1, taps: 9, dim: 16, low: 0 }, { q: 1, msaa: 4, ao: 1, taps: 9, dim: 12, low: 0 }, { q: .8, msaa: 4, ao: 1, taps: 6, dim: 9, low: 1 },
+  { q: .62, msaa: 2, ao: 0, taps: 4, dim: 6, low: 1 }, { q: .46, msaa: 0, ao: 0, taps: 2, dim: 4, low: 1 }, { q: .33, msaa: 0, ao: 0, taps: 1, dim: 4, low: 1 }];
+class Table {
+  constructor(canvas) {
+    const gl = this.gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' }); if (!gl) throw new Error('no webgl2');
+    this.canvas = canvas; this.W = this.H = 1; this.scale = 0; this.keys = []; this.balls = new Map();
+    const info = gl.getExtension('WEBGL_debug_renderer_info'); this.soft = /swiftshader|llvmpipe|software|basic render/i.test(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '');
+    // The graphics driver mixes the shaders by itself while the clay things are being built
+    this.p = Object.fromEntries(Object.entries({ planet: [PLANET_VS, PLANET_FS], table: [TABLE_VS, TABLE_FS], cast: [CAST_VS, CAST_FS], tile: [FULL_VS, TILE_FS], ao: [FULL_VS, AO_FS], dim: [FULL_VS, DIM_FS], tableOut: [FULL_VS, TABLE_OUT_FS], lay: [FULL_VS, LAY_FS], ball: [BALL_VS, BALL_FS], shade: [PLANET_VS, '#version 300 es\nprecision mediump float; void main(){}'] }).map(([k, v]) => [k, this.program(...v)]));
+  }
+  setup() {
+    const gl = this.gl; for (const k in this.p) this.check(this.p[k]);
+    this.quad = this.solid({ pos: new Float32Array([-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0]), nor: new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1]), idx: new Uint32Array([0, 1, 2, 2, 1, 3]) });
+    const nor4 = new Int8Array(world.nor.length / 3 * 4); for (let i = 0, j = 0; i < world.nor.length; i += 3, j += 4) { nor4[j] = world.nor[i]; nor4[j + 1] = world.nor[i + 1]; nor4[j + 2] = world.nor[i + 2]; }
+    const data = [[world.pos, 3, gl.FLOAT, false], [nor4, 4, gl.BYTE, true], [world.inf, 2, gl.UNSIGNED_SHORT, false]].map(([d, ...how]) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); return [b, ...how]; });
+    [this.fine, this.light0] = [world.idx, world.low].map((idx) => { const vao = gl.createVertexArray(); gl.bindVertexArray(vao); data.forEach(([b, size, type, norm], i) => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, size, type, norm, 0, 0); }); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW); gl.bindVertexArray(null); return { vao, n: idx.length }; });
+    this.state = new Float32Array(world.things.length * 20); this.objTex = this.texture(5, world.things.length, gl.RGBA32F, gl.RGBA, gl.FLOAT, this.state, gl.NEAREST);
+    // fingerprints, made once
+    this.tile = this.texture(1024, 1024, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, null, gl.LINEAR_MIPMAP_LINEAR, gl.REPEAT);
+    const f = this.frame(this.tile); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.viewport(0, 0, 1024, 1024); this.full(this.p.tile, {}); gl.deleteFramebuffer(f);
+    gl.bindTexture(gl.TEXTURE_2D, this.tile); gl.generateMipmap(gl.TEXTURE_2D); const an = !this.soft && gl.getExtension('EXT_texture_filter_anisotropic'); if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 4);
+    this.SH = 1024; this.shadow = this.texture(this.SH, this.SH, gl.DEPTH_COMPONENT24, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
+    this.shadowF = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, this.shadowF); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, this.shadow, 0); gl.drawBuffers([gl.NONE]);
+    const l = V.norm([-.50, .56, .66]), r = V.norm(V.cross([0, 1, 0], l)), u = V.cross(l, r); this.light = new Float32Array([r[0], u[0], l[0], r[1], u[1], l[1], r[2], u[2], l[2]]);
+    this.bounce = [.62, .15, .02]; if (gl.getError()) throw new Error('webgl setup');
+  }
+  program(vs, fs) { const gl = this.gl, p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); gl.attachShader(p, o); } gl.linkProgram(p); return { p }; }
+  check(o) { const gl = this.gl, p = o.p; if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) + gl.getAttachedShaders(p).map((s) => gl.getShaderInfoLog(s)).join()); o.u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const a = gl.getActiveUniform(p, i); o.u[a.name.replace('[0]', '')] = { at: gl.getUniformLocation(p, a.name), type: a.type, many: a.size > 1 }; } }
+  texture(w, h, inner, format, type, data, min, wrap = this.gl.CLAMP_TO_EDGE) { const gl = this.gl, t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, inner, w, h, 0, format, type, data); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, min); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, min === gl.NEAREST ? gl.NEAREST : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap); return t; }
+  picture(w, h, min = this.gl.LINEAR) { const gl = this.gl; return this.texture(w, h, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, null, min); }
+  frame(color, depth) { const gl = this.gl, f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); if (color) gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, color, 0); if (depth) gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, depth, 0); return f; }
+  // A canvas with smooth edges, its plain copy, its depth and a half-size picture of the creases
+  target(w, h, msaa, ao) {
+    const gl = this.gl, t = { w, h, aw: Math.max(1, w >> 1), ah: Math.max(1, h >> 1) }; t.pic = this.picture(w, h); t.depth = this.texture(w, h, gl.DEPTH_COMPONENT24, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null, gl.NEAREST); t.flat = this.frame(t.pic, t.depth);
+    t.ms = gl.createFramebuffer(); t.rb = [gl.RGBA8, gl.DEPTH_COMPONENT24].map((k, i) => { const r = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, r); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, Math.min(msaa, gl.getParameter(gl.MAX_SAMPLES)), k, w, h); gl.bindFramebuffer(gl.FRAMEBUFFER, t.ms); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, i ? gl.DEPTH_ATTACHMENT : gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, r); return r; });
+    if (ao) { t.ao = this.picture(t.aw, t.ah); t.aoF = this.frame(t.ao); } return t;
+  }
+  drop(t) { const gl = this.gl; if (!t) return; [t.pic, t.depth, t.ao].forEach((x) => x && gl.deleteTexture(x)); t.rb.forEach((x) => gl.deleteRenderbuffer(x)); [t.ms, t.flat, t.aoF].forEach((x) => x && gl.deleteFramebuffer(x)); }
+  use(prog, values) {
+    const gl = this.gl; gl.useProgram(prog.p); let unit = 0;
+    for (const k in values) { const u = prog.u[k], v = values[k]; if (!u) continue;
+      if (u.type === gl.FLOAT) u.many ? gl.uniform1fv(u.at, v) : gl.uniform1f(u.at, v); else if (u.type === gl.INT) gl.uniform1i(u.at, v); else if (u.type === gl.FLOAT_VEC2) gl.uniform2fv(u.at, v); else if (u.type === gl.FLOAT_VEC3) gl.uniform3fv(u.at, v); else if (u.type === gl.FLOAT_VEC4) gl.uniform4fv(u.at, v); else if (u.type === gl.FLOAT_MAT3) gl.uniformMatrix3fv(u.at, false, v);
+      else { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, v); gl.uniform1i(u.at, unit++); } }
+    gl.activeTexture(gl.TEXTURE0);
+  }
+  solid({ pos, nor, idx }, old) { const gl = this.gl, s = old || { vao: gl.createVertexArray(), b: [gl.createBuffer(), gl.createBuffer(), gl.createBuffer()] }; gl.bindVertexArray(s.vao); [pos, nor].forEach((d, i) => { gl.bindBuffer(gl.ARRAY_BUFFER, s.b[i]); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 0, 0); }); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, s.b[2]); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW); s.n = idx.length; gl.bindVertexArray(null); return s; }
+  draw(s) { const gl = this.gl; gl.bindVertexArray(s.vao); gl.drawElements(gl.TRIANGLES, s.n, gl.UNSIGNED_INT, 0); }
+  full(prog, values) { const gl = this.gl; gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); this.use(prog, values); this.draw(this.quad); }
+  // The table keeps its full sharpness on every computer: it is drawn once, not in every frame
+  size(W, H) {
+    const gl = this.gl, scale = this.soft ? 1 : Math.min(1.5, devicePixelRatio || 1); if (this.W === W && this.H === H && this.scale === scale) return false; Object.assign(this, { W, H, scale, pw: Math.round(W * scale), ph: Math.round(H * scale) }); this.canvas.width = this.pw; this.canvas.height = this.ph;
+    this.drop(this.desk); this.desk = this.target(this.pw, this.ph, this.soft ? 2 : 4, true); for (const t of [this.kept, this.dim, this.press]) if (t) gl.deleteTexture(t); for (const f of [this.keptF, this.dimF]) if (f) gl.deleteFramebuffer(f);
+    this.kept = this.picture(this.pw, this.ph); this.keptF = this.frame(this.kept); this.dw = Math.ceil(W / 5); this.dh = Math.ceil(H / 5); this.dim = this.picture(this.dw, this.dh); this.dimF = this.frame(this.dim); gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+    this.press = this.picture(this.pw, this.ph, gl.LINEAR_MIPMAP_LINEAR); this.keys = []; return true;
+  }
+  pressed(ctx, x, y, w, h) { const gl = this.gl; x = Math.max(0, x); y = Math.max(0, y); w = Math.min(this.pw - x, w); h = Math.min(this.ph - y, h); if (w < 1 || h < 1) return; gl.bindTexture(gl.TEXTURE_2D, this.press); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texSubImage2D(gl.TEXTURE_2D, 0, x, y, gl.RGBA, gl.UNSIGNED_BYTE, ctx.getImageData(x, y, w, h)); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.generateMipmap(gl.TEXTURE_2D); }
+  // Lay things on the table. Only the pieces of the table that look different from last time are painted again.
+  lay(things, axis, fresh) {
+    const gl = this.gl, old = this.keys; this.keys = things.map((o) => ({ id: o.id, key: o.key, box: o.box })); let dirty = [];
+    if (fresh || !old.length) dirty = [[0, 0, this.W, this.H]]; else { const was = new Map(old.map((k) => [k.id, k])); for (const k of this.keys) { const w = was.get(k.id); was.delete(k.id); if (w && w.key === k.key) continue; dirty.push(w ? [Math.min(w.box[0], k.box[0]), Math.min(w.box[1], k.box[1]), Math.max(w.box[2], k.box[2]), Math.max(w.box[3], k.box[3])] : k.box); } for (const w of was.values()) dirty.push(w.box); }
+    if (!dirty.length) return false;
+    const touch = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]; const sum = []; for (let d of dirty) { d = d.slice(); for (let i = sum.length - 1; i >= 0; i--) if (touch(sum[i], d)) { const s = sum.splice(i, 1)[0]; d = [Math.min(s[0], d[0]), Math.min(s[1], d[1]), Math.max(s[2], d[2]), Math.max(s[3], d[3])]; i = sum.length; } sum.push(d); }
+    const clip = [2 / this.W, 2 / this.H, 1 / 200, 0], base = { uClip: clip, uTile: this.tile, uPress: this.press, uStage: [this.W, this.H], uBounce: this.bounce, uTurn: UNIT, uScale: [1, 1, 1], uHot: 0, uRolled: 0, uAxis: axis, uSeed: 0 }, d = this.desk, k = this.scale;
+    gl.enable(gl.SCISSOR_TEST);
+    for (const r of sum) {
+      const x = Math.max(0, Math.floor(r[0] * k)), y = Math.max(0, Math.floor(this.ph - r[3] * k)), w = Math.min(this.pw, Math.ceil(r[2] * k)) - x, h = Math.min(this.ph, Math.ceil(this.ph - r[1] * k)) - y; if (w < 1 || h < 1) continue; const inside = things.filter((o) => touch(o.box, r));
+      gl.scissor(x, y, w, h); gl.bindFramebuffer(gl.FRAMEBUFFER, d.ms); gl.viewport(0, 0, this.pw, this.ph); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.clear(gl.DEPTH_BUFFER_BIT);
+      for (const o of inside) this.table(base, o); this.table(base, { solid: this.quad, type: 0, off: [this.W / 2, -this.H / 2, 0], size: [this.W / 2, this.H / 2, 1], color: TANGERINE, color2: TANGERINE2, seed: .13 });
+      gl.enable(gl.BLEND); gl.blendFunc(gl.DST_COLOR, gl.ZERO); gl.depthMask(false); for (const o of inside) if (o.cast) { this.use(this.p.cast, { uClip: clip, uRect: o.cast, uPad: o.high * 2, uHigh: o.high, uRad: o.rad }); this.draw(this.quad); } gl.depthMask(true); gl.disable(gl.BLEND);
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, d.ms); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, d.flat); gl.blitFramebuffer(0, 0, this.pw, this.ph, 0, 0, this.pw, this.ph, gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT, gl.NEAREST);
+      gl.scissor((x >> 1) - 1, (y >> 1) - 1, (w >> 1) + 3, (h >> 1) + 3); gl.bindFramebuffer(gl.FRAMEBUFFER, d.aoF); gl.viewport(0, 0, d.aw, d.ah); this.full(this.p.ao, { uDepth: d.depth, uPx: [1 / this.W, 1 / this.H], uRange: 200, uRad: 26 });
+      gl.scissor(x, y, w, h); gl.bindFramebuffer(gl.FRAMEBUFFER, this.keptF); gl.viewport(0, 0, this.pw, this.ph); this.full(this.p.tableOut, { uPic: d.pic, uAo: d.ao, uAoPx: [1 / d.aw, 1 / d.ah], uUseAo: 1 });
+    }
+    gl.disable(gl.SCISSOR_TEST); return true;
+  }
+  // Leave out what does not exist yet and what stands on the far side
+  some(rough, look) { const gl = this.gl, out = []; for (const t of world.things) { const o = t.i * 20; if (t.kind && this.state[o + 3] < .004) continue; if (t.kind > 1 && t.dir[0] * look[0] + t.dir[1] * look[1] + t.dir[2] * look[2] < -.42) continue; const r = rough ? t.rough : t.range, z = out[out.length - 1]; if (z && z[0] + z[1] === r[0]) z[1] += r[1]; else out.push([r[0], r[1]]); } gl.bindVertexArray((rough ? this.light0 : this.fine).vao); for (const [a, n] of out) gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_INT, a * 4); }
+  // view: { rot, R, texR, cen, squeezeDir, squeeze, sway, dent, dentA, dents }
+  ball(view, level) {
+    const gl = this.gl, L = LEVELS[level], q = Math.min(L.q, this.scale), side = Math.ceil(view.texR * 3.1), px = Math.ceil(side * q); let t = this.balls.get(level);
+    if (!t || t.w !== px) { this.drop(t); this.balls.forEach((o, k) => { if (k !== level && k !== this.rest) { this.drop(o); this.balls.delete(k); } }); t = this.target(px, px, L.msaa, L.ao); this.balls.set(level, t); }
+    const x0 = Math.round((view.cen[0] - side / 2) * this.scale) / this.scale, y0 = Math.round((-view.cen[1] - side / 2) * this.scale) / this.scale, cen = [view.cen[0] - x0, view.cen[1] + y0, view.cen[2]], zr = 1 / (view.cen[2] + view.R * 2 + 60), shadowR = view.R * 1.52;
+    gl.bindTexture(gl.TEXTURE_2D, this.objTex); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 5, world.things.length, gl.RGBA, gl.FLOAT, this.state);
+    const common = { uObj: this.objTex, uRot: view.rot, uR: view.R, uTexR: view.texR, uCen: cen, uClip: [2 / side, 2 / side, zr, 0], uPersp: 4.4, uSqueezeDir: view.squeezeDir, uSqueeze: view.squeeze, uSway: view.sway, uDent: view.dent, uDentA: view.dentA, uDents: view.dents, uLight: this.light, uShadowR: shadowR, uShadowOn: 1, uTaps: L.taps, uBounce: this.bounce };
+    gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.disable(gl.BLEND);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.shadowF); gl.viewport(0, 0, this.SH, this.SH); gl.clear(gl.DEPTH_BUFFER_BIT); this.use(this.p.shade, { ...common, uAsShadow: 1 }); { const m = view.rot, l = [-.50, .56, .66]; this.some(true, [0, 1, 2].map((k) => m[k * 3] * l[0] + m[k * 3 + 1] * l[1] + m[k * 3 + 2] * l[2])); }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, t.ms); gl.viewport(0, 0, px, px); gl.clearColor(0, 0, 0, 0); gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT); this.use(this.p.planet, { ...common, uAsShadow: 0, uTile: this.tile, uShadow: this.shadow }); this.some(L.low, [view.rot[2], view.rot[5], view.rot[8]]);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, t.ms); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, t.flat); gl.blitFramebuffer(0, 0, px, px, 0, 0, px, px, gl.COLOR_BUFFER_BIT | (L.ao ? gl.DEPTH_BUFFER_BIT : 0), gl.NEAREST);
+    if (L.ao) { gl.bindFramebuffer(gl.FRAMEBUFFER, t.aoF); gl.viewport(0, 0, t.aw, t.ah); this.full(this.p.ao, { uDepth: t.depth, uPx: [1 / side, 1 / side], uRange: 1 / zr, uRad: Math.max(16, view.R * .085) }); }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.dimF); gl.viewport(0, 0, this.dw, this.dh); this.full(this.p.dim, { uCen: view.cen, uStage: [this.W, this.H], uR: view.R, uShadow: this.shadow, uLight: this.light, uShadowR: shadowR, uShadowOn: 1, uTaps: L.dim });
+    this.now = { t, ao: L.ao, box: [x0 / this.W * 2 - 1, 1 - (y0 + side) / this.H * 2, side / this.W * 2, side / this.H * 2] };
+  }
+  show(over) {
+    const gl = this.gl, n = this.now; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.pw, this.ph); this.full(this.p.lay, { uPic: this.kept, uDim: this.dim }); if (!n) return;
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); this.full(this.p.ball, { uPic: n.t.pic, uAo: n.t.ao || this.dim, uAoPx: [1 / n.t.aw, 1 / n.t.ah], uUseAo: n.ao, uBox: n.box }); gl.disable(gl.BLEND);
+    if (over) { gl.enable(gl.CULL_FACE); this.table({ uClip: [2 / this.W, 2 / this.H, 1 / 4000, 0], uTile: this.tile, uPress: this.press, uStage: [1e6, 1e6], uBounce: this.bounce, uAxis: 0 }, over); }
+  }
+  table(base, o) { this.use(this.p.table, { ...base, uType: o.type, uOff: o.off, uScale: o.size || [1, 1, 1], uTurn: o.turn || UNIT, uColor: o.color, uColor2: o.color2 || o.color, uSeed: o.seed || 0, uHot: o.hot || 0, uRolled: o.rolled || 0, uShift: o.shift || [0, 0] }); this.draw(o.solid); }
+  // Draw into a small picture of its own. The result is fetched when the graphics card is ready, so the page never waits for it.
+  async shot(w, h, paint) {
+    const gl = this.gl, t = this.target(w, h, 4, false); gl.bindFramebuffer(gl.FRAMEBUFFER, t.ms); gl.viewport(0, 0, w, h); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); paint(gl);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, t.ms); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, t.flat); gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, t.flat);
+    const b = gl.createBuffer(); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, b); gl.bufferData(gl.PIXEL_PACK_BUFFER, w * h * 4, gl.STREAM_READ); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, 0); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); gl.bindFramebuffer(gl.FRAMEBUFFER, null); const done = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush();
+    while (gl.clientWaitSync(done, 0, 0) === gl.TIMEOUT_EXPIRED) await new Promise((ok) => setTimeout(ok, 40));
+    const px = new Uint8Array(w * h * 4), im = new ImageData(w, h); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, b); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, px); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); gl.deleteBuffer(b); gl.deleteSync(done); this.drop(t);
+    for (let y = 0; y < h; y++) im.data.set(px.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4); for (let i = 0; i < im.data.length; i += 4) { const a = im.data[i + 3]; if (a && a < 255) for (let k = 0; k < 3; k++) im.data[i + k] = Math.min(255, im.data[i + k] * 255 / a); } // edges were mixed with nothing
+    return im;
+  }
+}
+const addressOf = (canvas) => new Promise((ok) => canvas.toBlob((b) => ok(`url(${URL.createObjectURL(b)})`), 'image/png'));
+const UNIT = new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]), TANGERINE = linear('#ff6806'), TANGERINE2 = linear('#ff8018');
+
+// Shapes that lie on the table, measured in pixels
+function bake(P, F) { const N = P.map(() => [0, 0, 0]); for (const [a, b, c] of F) { const A = P[a], B = P[b], C = P[c], n = V.cross([B[0] - A[0], B[1] - A[1], B[2] - A[2]], [C[0] - A[0], C[1] - A[1], C[2] - A[2]]); for (const i of [a, b, c]) for (const k of [0, 1, 2]) N[i][k] += n[k]; } return { pos: new Float32Array(P.flat()), nor: new Float32Array(N.map(V.norm).flat()), idx: new Uint32Array(F.flat()) }; }
+// A stick from the packet: ribbed along its length, pressed flat where the name goes, cut round at the end
+function stickMesh(w, h, seed) {
+  const P = [], F = [], nx = 64, ny = 44, r = rand(seed), a = r() * 6, rad = h * .34, high = h * .56;
+  for (let i = 0; i <= nx; i++) for (let j = 0; j <= ny; j++) {
+    const u = i / nx, x = -40 + (w + 40) * (u < .72 ? u / .72 * .86 : .86 + (u - .72) / .28 * .14), left = Math.max(0, 1 - (w - x) / rad), k = Math.pow(Math.max(0, 1 - Math.pow(left, 2.6)), 1 / 2.6);
+    const t = Math.PI * (1.12 - 1.24 * j / ny), c = Math.cos(t), s = Math.sin(t), p = 2 / 5, yy = Math.sign(c) * Math.pow(Math.abs(c), p), zz = Math.sign(s) * Math.pow(Math.abs(s), p);
+    const end = Math.min(1, Math.max(0, (w - x - 6) / 60)), ribs = .035 * Math.cos(yy * 15) * (1 - Math.min(1, Math.max(0, (x - 24) / 24)) * Math.min(1, end * 2.2) * .86) * (s > .2 ? 1 : 0);
+    const bend = 1.6 * Math.sin(x * .017 + a) + .8 * Math.sin(x * .041 + a * 2);
+    P.push([x - (1 - k) * 2, -h / 2 + bend - yy * h * .5 * (.35 + .65 * k) * .96, high * (.5 + (zz + ribs) * .5 * (.25 + .75 * k)) - 1 + .8 * Math.sin(x * .03 + yy * 2 + a)]);
+  }
+  for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const q = i * (ny + 1) + j; F.push([q, q + 1, q + ny + 1], [q + 1, q + ny + 2, q + ny + 1]); }
+  return bake(P, F);
+}
+// A slab with a soft, hand-cut edge. Origin at its top left corner.
+function slabMesh(w, h, rad, high, seed) {
+  const r = rand(seed), a = r() * 6, line = []; const corner = (cx, cy, from) => { for (let i = 0; i <= 10; i++) { const t = from + i / 10 * Math.PI / 2; line.push([cx + Math.cos(t) * rad, cy + Math.sin(t) * rad]); } }; const edge = (x0, y0, x1, y1) => { for (let i = 1; i < 24; i++) line.push([x0 + (x1 - x0) * i / 24, y0 + (y1 - y0) * i / 24]); };
+  corner(w - rad, -rad, 0); edge(w - rad, 0, rad, 0); corner(rad, -rad, Math.PI / 2); edge(0, -rad, 0, -h + rad); corner(rad, -h + rad, Math.PI); edge(rad, -h, w - rad, -h); corner(w - rad, -h + rad, Math.PI * 1.5); edge(w, -h + rad, w, -rad);
+  const n = line.length, P = [], F = [], rows = 9, e = high * .75; const norm = line.map((_, i) => { const A = line[(i + n - 1) % n], B = line[(i + 1) % n]; return V.norm([B[1] - A[1], -(B[0] - A[0]), 0]); });
+  for (let k = 0; k <= rows; k++) { const t = k / rows * Math.PI * .62, inset = e - Math.sin(Math.PI * .62 - t) * e, z = high - e + Math.cos(Math.PI * .62 - t) * e; line.forEach(([x, y], i) => { const wv = 1.4 * Math.sin(i / n * 6.283 * 9 + a) + 1.1 * Math.sin(i / n * 6.283 * 17 + a * 3); P.push([x + norm[i][0] * (wv - inset), y + norm[i][1] * (wv - inset), z]); }); }
+  for (let k = 0; k < rows; k++) for (let i = 0; i < n; i++) { const p = k * n + i, q = k * n + (i + 1) % n; F.push([p, q, p + n], [q, q + n, p + n]); }
+  P.push([w / 2, -h / 2, high]); for (let i = 0; i < n; i++) F.push([rows * n + i, rows * n + (i + 1) % n, P.length - 1]);
+  return bake(P, F);
+}
+// The rolling pin, turned on a lathe. `along` 0 lies left to right, 1 lies up and down.
+function pinMesh(len, r, along) {
+  const b = len / 2 - 40, prof = [[-len / 2, .02], [-len / 2 + 2, .30], [-len / 2 + 6, .42], [-len / 2 + 16, .46], [-b - 8, .38], [-b - 5, .34], [-b - 2, .34], [-b, .80], [-b + 2, .94], [-b + 6, 1], [0, 1.01], [b - 6, 1], [b - 2, .94], [b, .80], [b + 2, .34], [b + 5, .34], [b + 8, .38], [len / 2 - 16, .46], [len / 2 - 6, .42], [len / 2 - 2, .30], [len / 2, .02]], S = 40, P = [], F = [];
+  prof.forEach(([x, k]) => { for (let j = 0; j < S; j++) { const t = j / S * Math.PI * 2, y = Math.cos(t) * r * k, z = Math.sin(t) * r * k; P.push(along ? [-y, x, z] : [x, y, z]); } });
+  for (let i = 0; i < prof.length - 1; i++) for (let j = 0; j < S; j++) { const p = i * S + j, q = i * S + (j + 1) % S; F.push([p, p + S, q], [q, p + S, q + S]); }
+  return { ...bake(P, F), body: b - 1 };
+}
+
+// ---------- 5. The page: buttons, lists, tablets (works without the 3D table) ----------------------------------------
+const el = { stage: $('#stage'), canvas: $('#table'), globe: $('#globe'), flags: $('#flags'), sticks: $('#sticks'), side: $('#side'), slab: $('#slab'), tablet: $('#tablet'), news: $('#news'), say: $('#yearsay'), gold: $('#gold'), pinch: $('#pinch'), play: $('#play'), still: $('#still'), space: $('#space') };
+const wide = matchMedia('(min-width: 1100px)'), roomy = matchMedia('(min-width: 1700px)');
+const app = { t: END, goal: END, lang: '', open: null, opener: null, table: null };
+const face = (p, w) => { const i = projects.indexOf(p); return `<span class="thing" aria-hidden="true" style="--x:${i % 12};--y:${Math.floor(i / 12)};--c:${CLAYS[p.lang][0]}${w ? `;--w:${w}px` : ''}"></span>`; };
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const skin = (lang) => `--c:${CLAYS[lang][0]};--ink:${inkOf(lang)}`;
+
+el.sticks.innerHTML = LANGS.map((l) => `<button class="stick" type="button" aria-pressed="false" data-lang="${l.name}" style="${skin(l.name)}"><b data-press>${l.name}</b><span class="num" data-press></span></button>`).join('');
+el.slab.insertAdjacentHTML('afterbegin', (wide.matches ? [...YEARS].reverse() : YEARS).map(yearRow).join('') + `<div id="pin" role="slider" tabindex="0" aria-label="Rolling pin: travel through the years" aria-orientation="${wide.matches ? 'vertical' : 'horizontal'}" aria-valuemin="0" aria-valuemax="${YEARS.length}"></div>`);
+function yearRow(y) { return `<button class="year" type="button" data-year="${y}" aria-label="${y}, ${nf(D.years[y])} contributions"><b data-press>${y}</b><span class="num" data-press>${nf(D.years[y])}</span></button>`; }
+const pin = $('#pin');
+wide.addEventListener('change', () => { stickNumbers(); $$('.year', el.slab).reverse().forEach((b) => el.slab.insertBefore(b, pin)); pin.setAttribute('aria-orientation', wide.matches ? 'vertical' : 'horizontal'); });
+
+const live = projects.filter((p) => p.live).sort((a, b) => b.n - a.n), numbers = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen'];
+$('b', el.gold).textContent = `${nf(PRIVATE)} of ${nf(TOTAL)}`; $('#updated').textContent = `Updated ${niceDate(D.updated)}`; document.documentElement.style.setProperty('--rows', Math.max(2, Math.ceil(projects.length / 12)));
+$('#h-live').textContent = `${numbers[live.length] || live.length} you can open now`; $('#h-all').textContent = `All ${projects.length} public projects`;
+$('#live').innerHTML = live.map((p) => `<li>${face(p)}<h3>${esc(p.name)}</h3>${p.text ? `<p>${esc(p.text)}</p>` : ''}<a class="quiet" href="${p.live}">Open ${esc(p.name)}</a></li>`).join('');
+$('#lands').innerHTML = LANGS.map((l) => `<section class="land clay" style="${skin(l.name)}"><h3>${l.name} <span class="num">${many(l.n, 'commit')}</span></h3><ul>${l.list.map((p) => `<li>${face(p)}<div><a href="https://github.com/sanjeevnode/${p.id}">${esc(p.name)}</a>${p.text ? `<p>${esc(p.text)}</p>` : ''}</div><span class="num">${p.n}</span></li>`).join('')}</ul></section>`).join('');
+
+const SHUT = '<button class="shut clay" type="button" aria-label="Close"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></button>';
+function tablet(what, html, style, opener) {
+  if (!app.open) app.opener = opener || document.activeElement; app.open = what;
+  el.tablet.style.cssText = style; el.tablet.innerHTML = html; el.tablet.classList.add('open');
+  el.side.inert = wide.matches && !roomy.matches; const h = $('h2', el.tablet); h.tabIndex = -1; h.focus({ preventScroll: true }); $('.body', el.tablet).scrollTop = 0; wake();
+}
+function openProject(p, opener) {
+  tablet(p, `<header><h2 id="tabletname">${esc(p.name)}</h2>${SHUT}</header><div class="body">${app.table ? face(p, 176) : ''}${p.text ? `<p>${esc(p.text)}</p>` : ''}
+    <dl><dt>Main language</dt><dd>${p.lang}</dd><dt>Public commits</dt><dd>${nf(p.n)}</dd><dt>First commit</dt><dd>${niceDate(p.from)}</dd><dt>Last commit</dt><dd>${niceDate(p.to)}</dd></dl>
+    <div class="links">${p.live ? `<a class="go clay" href="${p.live}">Open the live site</a>` : ''}<a class="quiet" href="https://github.com/sanjeevnode/${p.id}">Code on GitHub</a></div>
+    ${app.lang ? `<button class="quiet" type="button" data-back>Back to ${app.lang}</button>` : ''}</div>`, skin(p.lang), opener);
+  if (app.table) app.table.show(p);
+}
+function openLang(name, opener) {
+  const l = LANGS.find((x) => x.name === name);
+  tablet('lang', `<header><h2 id="tabletname">${name}</h2>${SHUT}</header><div class="body"><p>${many(l.list.length, 'project')} with ${many(l.n, 'public commit')}.</p><ul class="rows">${l.list.map((p) => `<li><button type="button" data-id="${p.id}">${face(p, 48)}<b>${esc(p.name)}</b><span class="num" aria-label="${many(p.n, 'commit')}">${p.n}</span></button></li>`).join('')}</ul></div>`, skin(name), opener);
+}
+function openGold(opener) {
+  tablet('gold', `<header><h2 id="tabletname">Private work</h2>${SHUT}</header><div class="body"><p>${nf(PRIVATE)} of ${nf(TOTAL)} contributions are in private repositories. That is ${Math.round(PRIVATE / TOTAL * 100)} of every 100, so the gold is ${Math.round(PRIVATE / TOTAL * 100)} percent of the clay.</p>
+    <table><tr><th scope="col">Year</th><th scope="col">Private</th><th scope="col">All</th></tr>${YEARS.map((y) => `<tr><th scope="row">${y}</th><td>${nf(D.priv[y])}</td><td>${nf(D.years[y])}</td></tr>`).join('')}</table><p>This page knows only the amount. It has no names and no code.</p></div>`, '--c:var(--gold)', opener);
+}
+function shut(keepLang) {
+  if (!app.open) return; app.open = null; el.tablet.classList.remove('open'); el.side.inert = false; if (!keepLang && app.lang) pickLang('');
+  const o = app.opener; app.opener = null; if (o && o.isConnected) o.focus({ preventScroll: true }); wake();
+}
+function pickLang(name, opener) {
+  app.lang = name; $$('.stick').forEach((s) => s.setAttribute('aria-pressed', s.dataset.lang === name)); if (app.table) app.table.filter(name);
+  if (name) { if (app.open) app.opener = opener || app.opener; openLang(name, opener); } else if (app.open === 'lang') shut(true); stickNumbers();
+}
+el.tablet.addEventListener('click', (e) => {
+  if (e.target.closest('.shut')) return shut(); if (e.target.closest('[data-back]')) return openLang(app.lang);
+  const row = e.target.closest('[data-id]'); if (row) openProject(projects.find((p) => p.id === row.dataset.id));
+});
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && app.open) { e.preventDefault(); shut(); } });
+el.sticks.addEventListener('click', (e) => { const s = e.target.closest('.stick'); if (!s || s.getAttribute('aria-disabled') === 'true') return; pickLang(app.lang === s.dataset.lang ? '' : s.dataset.lang, s); });
+el.gold.addEventListener('click', () => openGold(el.gold));
+
+// ---- Time. `t` counts months from January of the first year; the pin rests at the end of a year.
+function stickNumbers() {
+  LANGS.forEach((l, i) => { const s = el.sticks.children[i], n = Math.round(l.list.reduce((a, p) => a + at(p.cum, app.goal), 0)), on = app.lang === l.name; $('.num', s).textContent = on ? 'Show all' : !n ? 'Not yet' : wide.matches ? many(n, 'commit') : nf(n); s.setAttribute('aria-disabled', !n && !on); });
+  pressLetters();
+}
+function saySoFar() {
+  const t = app.goal, all = Math.round(at(allBy, t)), m = Math.min(END - 1, Math.max(0, Math.ceil(t) - 1)), y = YEARS[Math.floor(m / 12)], today = t >= END && !D.updated.endsWith('12-31'), atEnd = Math.abs(t / 12 - Math.round(t / 12)) < .01;
+  $('b', el.say).textContent = t < .5 ? 'Before the first commit' : today ? `Until ${niceDate(D.updated)}` : atEnd ? `End of ${y}` : `${MONTHS[m % 12]} ${y}`; $('span', el.say).textContent = `${many(all, 'contribution')} so far`;
+  pin.setAttribute('aria-valuenow', Math.round(t / 12)); pin.setAttribute('aria-valuetext', $('b', el.say).textContent + ', ' + $('span', el.say).textContent);
+  $$('.year').forEach((b) => { if (atEnd && t > .5 && +b.dataset.year === y) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+}
+function goTo(t, settled = true) { app.goal = Math.max(0, Math.min(END, t)); if (calm || !app.table) app.t = app.goal; saySoFar(); if (settled) stickNumbers(); if (app.table) app.table.idle = 0; wake(!settled); }
+el.slab.addEventListener('click', (e) => { const b = e.target.closest('.year'); if (b) { stopPlay(); goTo((+b.dataset.year - YEARS[0] + 1) * 12); } });
+pin.addEventListener('keydown', (e) => { const now = Math.round(app.goal / 12), to = { ArrowUp: now + 1, ArrowRight: now + 1, ArrowDown: now - 1, ArrowLeft: now - 1, Home: 0, End: YEARS.length }[e.key]; if (to === undefined) return; e.preventDefault(); stopPlay(); goTo(to * 12); });
+let playing = 0;
+const stopPlay = () => { if (!playing) return; clearInterval(playing); playing = 0; showPlay(); }, showPlay = () => { el.play.setAttribute('aria-label', playing ? 'Stop' : `Play the years from ${YEARS[0]} to ${YEARS.at(-1)}`); el.play.classList.toggle('on', !!playing); };
+el.play.addEventListener('click', () => {
+  if (playing) { stopPlay(); return goTo(Math.round(app.goal / 12) * 12); }
+  if (calm) { let y = 1; goTo(12); playing = setInterval(() => { goTo(++y * 12); if (y >= YEARS.length) stopPlay(); }, 1100); return showPlay(); }
+  goTo(0); app.t = 0; const t0 = performance.now() + 500; playing = setInterval(() => { const k = Math.min(1, Math.max(0, (performance.now() - t0) / 7500)); goTo(k * END, k >= 1); if (k >= 1) stopPlay(); }, 40); showPlay();
+});
+let wake = () => {}, pressLetters = () => {};
+
+// ---------- 6. The living table -----------------------------------------------------------------------------------
+async function startTable() {
+  const T = new Table(el.canvas); world = await buildWorld(); T.setup();
+  const S = T.state, things = world.things, bodies = world.bodies;
+  const spring = (v) => ({ v, to: v, s: 0 }), pull = (o, k, c, dt) => { o.s += ((o.to - o.v) * k - o.s * c) * dt; o.v += o.s * dt; return Math.abs(o.to - o.v) + Math.abs(o.s) * .1; };
+  const cam = { yaw: -.12, pitch: .04, vy: 0, vp: 0, aim: null, x: spring(0), y: spring(0), z: spring(1), R: 300, squeeze: spring(0), squeezeDir: [1, 0, 0], sway: spring(0) };
+  const dents = Array.from({ length: 10 }, () => ({ dir: [0, 0, 1], r: .2, a: 0, s: 0, to: 0, held: false })), rot = new Float32Array(9);
+  const me = { idle: 0, filter, show, T };
+  let box = { W: 1, H: 1 }, hover = null, held = null, sticks = [], slab, pinM, pinBox, lumps = [], flying = null, flags = [], mouse = null, last = 0, busyUntil = 0, level = T.soft ? 4 : matchMedia('(pointer: coarse)').matches ? 2 : devicePixelRatio > 1 ? 0 : 1, slow = 0, seen = true, keepFree = [], fresh = 2, placed = '', grown = -1;
+
+  things.forEach((t, i) => {
+    Object.assign(t, { i, sc: spring(0), sq: spring(1), flat: spring(0), hot: spring(0) }); const c = t.gold ? [1, .6, .1] : linear(CLAYS[t.lang || 'Other'][0]).map((v) => t.kind === 1 ? v * .68 : v); // the land is a deeper shade than the things on it
+    S.set([...(t.dir || [0, 0, 1]), 0, t.lean || 0, t.spin || 0, 1, 0, ...(t.kind ? c : linear('#1f6fe0')), t.kind, ...linear(SECOND[t.lang] || '#ffffff'), t.sink || 0, t.base || 0, 0, (t.i * .137) % 1, 0], i * 20);
+  });
+  const sizeAt = (t, m) => t.kind === 1 ? (() => { const n = t.land.list.reduce((a, p) => a + at(p.cum, m), 0); return n < .01 ? 0 : .5 + .5 * Math.sqrt(n / t.land.n); })() : Math.cbrt(Math.max(0, t.gold ? Math.min(t.n, at(goldBy, m) - t.from) : at(t.project.cum, m) + t.project.extra) * PINCH);
+
+  function turn() { const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch); rot.set([cy, sp * sy, -cp * sy, 0, cp, sp, sy, -sp * cy, cp * cy]); }
+  const spinTo = (v) => [rot[0] * v[0] + rot[3] * v[1] + rot[6] * v[2], rot[1] * v[0] + rot[4] * v[1] + rot[7] * v[2], rot[2] * v[0] + rot[5] * v[1] + rot[8] * v[2]];
+  const spinBack = (v) => [rot[0] * v[0] + rot[1] * v[1] + rot[2] * v[2], rot[3] * v[0] + rot[4] * v[1] + rot[5] * v[2], rot[6] * v[0] + rot[7] * v[1] + rot[8] * v[2]];
+  const R = () => cam.R * cam.z.v;
+  function onScreen(t, up) { const X = V.norm(V.cross(NORTH, t.dir)), Y = V.cross(t.dir, X), l = t.lean * (1 - t.flat.v), h = t.sc.v * t.tall * up * t.sq.v; const p = t.dir.map((d, k) => d * (1 + t.base - t.sink * t.sc.v) + (d * Math.cos(l) + Y[k] * Math.sin(l)) * h), q = spinTo(p), f = 4.4 / (4.4 - q[2]); return [cam.x.v + q[0] * f * R(), cam.y.v - q[1] * f * R(), q[2]]; }
+  // The point of the ball under the pointer, or null beside it
+  function onBall(x, y) { const u = (x - cam.x.v) / R(), v = -(y - cam.y.v) / R(); let z = 1, a = u, b = v; for (let i = 0; i < 6; i++) { const f = 4.4 / (4.4 - z); a = u / f; b = v / f; const d = 1 - a * a - b * b; if (d < 0) return null; z = Math.sqrt(d); } return spinBack([a, b, z]); }
+  function thingAt(x, y, slack = 0) {
+    let best = null, score = 1e9;
+    for (const t of bodies) { if (t.sc.v < .02 || t.flat.v > .5) continue; const [px, py, z] = onScreen(t, .5); if (z < .12) continue; const r = Math.max(14, Math.max(t.wide * .85, t.tall * .5) * t.sc.v * R()) + slack, d = Math.hypot(px - x, py - y) / r; if (d < 1 && d - z * 1.2 < score) { score = d - z * 1.2; best = t; } }
+    return best;
+  }
+
+  // ---- Where everything lies
+  function layout() {
+    const s = el.stage.getBoundingClientRect(); box = { W: s.width, H: s.height, left: s.left, top: s.top };
+    const at = (e) => { const r = e.getBoundingClientRect(); return { x: r.left - s.left, y: r.top - s.top, w: r.width, h: r.height }; };
+    if (wide.matches) {
+      const L = at(el.sticks), Rr = at(el.side), l = L.x + L.w + 24, r = Rr.x - 24, open = !!app.open, cut = open ? (roomy.matches ? Rr.x - 48 - 400 : box.W - 48 - 376) - 32 : r;
+      cam.R = Math.min(box.H * .384, (r - l) * .395); const free = open ? Math.min(cam.R, (cut - l) * .405) : cam.R; cam.z.to = free / cam.R; cam.x.to = open ? (l + cut) / 2 : (l + r) / 2; cam.y.to = box.H * .515;
+    } else { const m = at(el.space); cam.R = Math.min(m.w * .375, m.h * .385); cam.z.to = 1; cam.x.to = m.x + m.w / 2; cam.y.to = m.y + m.h * .52; }
+    if (!last || calm) for (const k of ['x', 'y', 'z']) cam[k].v = cam[k].to;
+    keepFree = [$('#say'), ...(wide.matches ? [el.sticks, el.side, app.open && el.tablet] : [])].filter(Boolean).map((e) => { const r = at(e); return [r.x - 8, r.y - 8, r.x + r.w + 8, r.y + r.h + 8]; }); // name tags stay away from these
+    const bigger = T.size(Math.round(box.W), Math.round(box.H)), now = JSON.stringify([box.W, box.H, at(el.sticks), at(el.slab), at(el.gold), at(el.pinch), at($('#say'))].map((v) => typeof v === 'number' ? Math.round(v) : Object.values(v).map(Math.round))); placeGlobe(); fresh = Math.max(fresh, 1); busy(.3); if (now === placed && !bigger) return; placed = now; // the things on the table did not move
+    sticks = $$('.stick').map((e, i) => { const b = at(e), old = sticks[i], right = !wide.matches && i % 2; const m = !old || old.w !== b.w || old.h !== b.h ? T.solid(stickMesh(b.w, b.h, i * 7 + 3), old && old.solid) : old.solid; return { ...b, solid: m, right, color: linear(CLAYS[e.dataset.lang][0]), e, x0: b.x, slide: old ? old.slide : spring(0), press: old ? old.press : spring(1), hot: old ? old.hot : 0 }; });
+    const sl = at(el.slab); slab = { ...sl, solid: T.solid(slabMesh(sl.w, sl.h, 24, 16, 4), slab && slab.solid) }; pinBox = at(pin); const long = wide.matches ? pinBox.w : pinBox.h, fat = wide.matches ? 27 : 20, pm = pinMesh(long, fat, wide.matches ? 0 : 1); pinM = { solid: T.solid(pm, pinM && pinM.solid), body: pm.body, r: fat };
+    if (!lumps.length) { const lump = (seed, make) => { const b = new Lump(seed, 4); make(b); return T.solid(bake(b.p, b.f)); }; lumps = [{ solid: lump(42, mountain), type: 5, color: [1, .6, .1], turn: tilt(-.62, .5), k: 25, dy: .45, spin: 0 }, { solid: lump(9, (b) => b.ball(0, 0, 0, 1, 0, { flat: .16 })), type: 4, color: linear(CLAYS.TypeScript[0]), k: 30, dy: 0 }]; }
+    [el.gold, el.pinch].forEach((e, i) => { const b = at($('.lump', e)); Object.assign(lumps[i], { x: b.x + 36, y: b.y + b.h / 2, e }); });
+    pressNow(); fresh = 2; busy(.4);
+  }
+  function tilt(a, b) { const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b); return new Float32Array([cb, 0, -sb, sa * sb, ca, sa * cb, ca * sb, -sa, ca * cb]); }
+  function placeGlobe() { const r = R() * 1.26; el.globe.style.cssText = `width:${2 * r}px;height:${2 * r}px;transform:translate(${cam.x.v - r}px,${cam.y.v - r}px)`; }
+
+  // ---- Letters: drawn once, then pressed into the clay by the shader
+  const pad = document.createElement('canvas'), ctx = pad.getContext('2d', { willReadFrequently: true }); let inked = false;
+  function pressNow(only) {
+    const s = el.stage.getBoundingClientRect(), k = T.scale; if (pad.width !== T.pw || pad.height !== T.ph) { pad.width = T.pw; pad.height = T.ph; } let area = [0, 0, T.pw, T.ph]; if (only) { const b = only.getBoundingClientRect(); area = [b.left - s.left, b.top - s.top, b.width, b.height].map((v) => Math.floor(v * k)); }
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(...area); ctx.setTransform(k, 0, 0, k, 0, 0); ctx.textBaseline = 'alphabetic';
+    for (const e of $$('[data-press]', only || el.stage)) { const r = document.createRange(); r.selectNodeContents(e); const b = r.getBoundingClientRect(), c = getComputedStyle(e); if (!b.width) continue; const ink = getComputedStyle(e.closest('.stick,.year') || el.stage).getPropertyValue('--ink').trim(); ctx.font = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`; ctx.fillStyle = !ink || ink.includes('plum') || ink === '#3b0a26' ? '#3b0a26' : '#fff7ec'; const m = ctx.measureText(e.textContent), a = m.fontBoundingBoxAscent, d = m.fontBoundingBoxDescent; ctx.fillText(e.textContent, b.left - s.left, b.top - s.top + (b.height - a - d) / 2 + a); }
+    T.pressed(ctx, ...area); inked = true; if (only) { inkCount++; busy(.2); } else fresh = 2;
+  }
+  let inkCount = 0; pressLetters = () => { if (inked) pressNow(el.sticks); };
+
+  // ---- Fingers
+  const local = (e) => [e.clientX - el.stage.getBoundingClientRect().left, e.clientY - el.stage.getBoundingClientRect().top];
+  function newDent(dir, r) { const d = dents.slice(1).filter((o) => !o.held).sort((a, b) => Math.abs(a.a) - Math.abs(b.a))[0]; Object.assign(d, { dir, r, s: 0, to: 0, held: true }); if (Math.abs(d.a) > .01) d.a *= .3; return d; }
+  const pointers = new Map(); let apart = 0;
+  el.globe.addEventListener('pointerdown', (e) => {
+    if (e.button) return; const [x, y] = local(e); pointers.set(e.pointerId, [x, y]); el.globe.setPointerCapture(e.pointerId); me.idle = 0; cam.aim = null;
+    if (pointers.size === 2) { const [a, b] = [...pointers.values()]; apart = Math.hypot(a[0] - b[0], a[1] - b[1]); if (held && held.dent) { held.dent.held = false; held.dent = null; } return; }
+    const t = thingAt(x, y, e.pointerType === 'touch' ? 8 : 0), dir = onBall(x, y); held = { x, y, lx: x, ly: y, t0: performance.now(), t, moved: false, dent: dir ? newDent(t ? t.dir : dir, .20) : null, trail: [] }; cam.vy = cam.vp = 0; if (t) t.sq.to = .52; el.globe.classList.add('holding'); busy(1);
+  });
+  el.globe.addEventListener('pointermove', (e) => {
+    const [x, y] = local(e); mouse = e.pointerType === 'mouse' ? [x, y] : null; if (pointers.has(e.pointerId)) pointers.set(e.pointerId, [x, y]); busy(.3);
+    if (pointers.size === 2) { const [a, b] = [...pointers.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); cam.squeezeDir = V.norm([a[0] - b[0], b[1] - a[1], .001]); cam.squeeze.to = Math.max(-.18, Math.min(.34, (apart - d) / apart * .6)); return; }
+    if (!held) return;
+    if (!held.moved && Math.hypot(x - held.x, y - held.y) > 7) { held.moved = true; if (held.t) held.t.sq.to = 1; if (held.dent) held.dent.held = false; }
+    if (held.moved) { const dx = x - held.lx, dy = y - held.ly, now = performance.now(); cam.yaw += dx / R(); cam.pitch = Math.max(-1, Math.min(1.1, cam.pitch + dy / R())); held.trail.push([now, dx, dy]); held.trail = held.trail.filter((q) => now - q[0] < 90); }
+    held.lx = x; held.ly = y;
+  });
+  function letGo(e, lost) {
+    pointers.delete(e.pointerId); if (pointers.size < 2) cam.squeeze.to = 0; if (!held || pointers.size) return; const h = held; held = null; el.globe.classList.remove('holding'); if (h.t) h.t.sq.to = 1; if (h.dent) h.dent.held = false; busy(1);
+    if (lost) return; if (h.moved) { if (!calm && h.trail.length > 1) { const span = Math.max(16, performance.now() - h.trail[0][0]); cam.vy = Math.max(-9, Math.min(9, h.trail.reduce((a, q) => a + q[1], 0) / span * 1000 / R())); cam.vp = Math.max(-4, Math.min(4, h.trail.reduce((a, q) => a + q[2], 0) / span * 1000 / R())); } return; }
+    if (h.dent && !h.t) { h.dent.a = Math.max(h.dent.a, .045); } if (h.t && performance.now() - h.t0 < 420) { if (h.t.gold) openGold(el.globe); else openProject(h.t.project, el.globe); }
+  }
+  el.globe.addEventListener('pointerup', (e) => letGo(e)); el.globe.addEventListener('pointercancel', (e) => letGo(e, true)); el.globe.addEventListener('pointerleave', () => { mouse = null; busy(.5); }); el.globe.addEventListener('contextmenu', (e) => e.preventDefault());
+  el.globe.addEventListener('keydown', (e) => {
+    const k = e.key, step = { ArrowLeft: [-.4, 0], ArrowRight: [.4, 0], ArrowUp: [0, -.25], ArrowDown: [0, .25] }[k]; if (step) { e.preventDefault(); me.idle = 0; cam.aim = { yaw: (cam.aim ? cam.aim.yaw : cam.yaw) + step[0], pitch: Math.max(-1, Math.min(1.1, (cam.aim ? cam.aim.pitch : cam.pitch) + step[1])) }; busy(1); }
+    if (k === 'Enter') { const t = front(); if (t) { e.preventDefault(); openProject(t.project, el.globe); } } if (k === 'p' || k === 'P') { thump(onBall(cam.x.v, cam.y.v), .13); }
+  });
+  const front = () => bodies.filter((t) => !t.gold && t.sc.v > .02 && t.flat.v < .5).map((t) => [t, spinTo(t.dir)]).sort((a, b) => Math.hypot(a[1][0], a[1][1] - .1) + (a[1][2] < 0 ? 9 : 0) - Math.hypot(b[1][0], b[1][1] - .1) - (b[1][2] < 0 ? 9 : 0))[0]?.[0];
+  function thump(dir, a) { const d = newDent(dir, .22); d.a = a; d.held = false; cam.squeezeDir = spinTo(dir); cam.squeeze.s += calm ? 0 : a * 9; busy(4); }
+  // the rolling pin
+  let grab = null;
+  pin.addEventListener('pointerdown', (e) => { stopPlay(); grab = { at: wide.matches ? e.clientY : e.clientX, from: app.goal, touch: e.pointerType === 'touch' }; pin.setPointerCapture(e.pointerId); });
+  pin.addEventListener('pointermove', (e) => { if (!grab) return; const d = wide.matches ? (grab.at - e.clientY) / slab.h : (e.clientX - grab.at) / slab.w; app.t = Math.max(0, Math.min(END, grab.from + d * END)); goTo(app.t, false); });
+  const drop = () => { if (!grab) return; grab = null; goTo(Math.round(app.goal / 12) * 12); }; pin.addEventListener('pointerup', drop); pin.addEventListener('pointercancel', drop);
+  el.sticks.addEventListener('pointerdown', (e) => { const s = sticks.find((q) => q.e === e.target.closest('.stick')); if (s && s.e.getAttribute('aria-disabled') !== 'true') { s.press.to = .62; busy(1); addEventListener('pointerup', () => { s.press.to = 1; busy(1); }, { once: true }); addEventListener('pointercancel', () => { s.press.to = 1; }, { once: true }); } });
+  el.sticks.addEventListener('pointerover', () => busy(1)); el.sticks.addEventListener('pointerout', () => busy(1)); el.side.addEventListener('pointerover', () => busy(.5));
+
+  // ---- Orders from the page
+  function face3(dir) { let yaw = -Math.atan2(dir[0], dir[2]); yaw += Math.round((cam.yaw - yaw) / (Math.PI * 2)) * Math.PI * 2; cam.aim = { yaw, pitch: Math.max(-.7, Math.min(.8, Math.asin(dir[1]) * .82)) }; me.idle = 0; if (calm) { cam.yaw = cam.aim.yaw; cam.pitch = cam.aim.pitch; } busy(2); }
+  function filter(name) { for (const t of things) if (t.kind) t.flat.to = name && t.lang !== name ? 1 : 0; if (name) face3(world.lands.find((l) => l.lang === name).dir); busy(2); }
+  function show(p) { const t = bodies.find((b) => b.project === p); if (app.lang && app.lang !== p.lang) return; if (spinTo(t.dir)[2] < .55 || app.lang) face3(t.mid); t.sq.s += calm ? 0 : 5; t.hot.v = 1; layoutSoon(); }
+  el.pinch.addEventListener('click', () => {
+    if (flying) return; stopPlay(); if (app.goal < END) goTo(END); const p = app.open && app.open.n ? app.open : app.lang ? LANGS.find((l) => l.name === app.lang).list[0] : projects.reduce((a, q) => (q.to > a.to || (q.to === a.to && q.n > a.n) ? q : a)), t = bodies.find((b) => b.project === p); face3(t.mid);
+    lumps[1].color = linear(CLAYS[p.lang][0]); flying = { t, k: calm ? 1 : -.35, x: lumps[1].x, y: lumps[1].y }; el.news.textContent = `Demo: one new commit flies to ${p.name}.`; busy(3);
+  });
+  function land(t) { flying = null; t.project.extra += 1; grown = -1; t.sq.v = calm ? 1 : .45; t.hot.v = 2.2; if (!calm) thump(t.dir, .10); me.plus = { t, until: performance.now() + 5200 }; el.news.textContent = `Demo: one pinch of clay was pressed into ${t.project.name}. The real numbers stay the same.`; busy(6); }
+
+  // ---- Name tags
+  for (let i = 0; i < 12; i++) { const f = document.createElement('div'); f.className = 'flag'; el.flags.append(f); flags.push({ f, t: null, w: 0 }); }
+  function tags() {
+    const max = app.lang ? 12 : wide.matches ? 6 : 4, list = []; if (me.plus && performance.now() < me.plus.until) list.push(me.plus.t); if (hover) list.push(hover); if (app.open && app.open.n) list.push(bodies.find((b) => b.project === app.open));
+    const some = bodies.filter((t) => !t.gold && t.flat.v < .4 && t.sc.v > (app.lang ? .03 : .135)).sort((a, b) => b.size - a.size); for (const t of some) if (!list.includes(t)) list.push(t);
+    const used = keepFree.slice(), show = new Map(); let n = 0;
+    for (const t of list) { if (n >= max) break; const [x, y, z] = onScreen(t, 1.05), must = t === hover || (me.plus && t === me.plus.t); if (t.sc.v < .02 || z < (must ? .05 : .45)) continue; const plus = me.plus && me.plus.t === t && performance.now() < me.plus.until, text = t.gold ? 'Private work' : plus ? `${t.project.name}: one pinch more` : t.project.name; const w = text.length * 8 + 24, r = [x - w / 2 - 6, y - 38, x + w / 2 + 6, y + 2]; if (used.some((u) => r[0] < u[2] && r[2] > u[0] && r[1] < u[3] && r[3] > u[1])) continue; used.push(r); n++; show.set(t, [x, y, text]); }
+    for (const g of flags) if (g.t && !show.has(g.t)) { g.t = null; g.f.classList.remove('on'); }
+    for (const [t, [x, y, text]] of show) { let g = flags.find((q) => q.t === t); if (!g) { g = flags.find((q) => !q.t); if (!g) continue; g.t = t; g.f.classList.add('on'); } if (g.text !== text) { g.f.textContent = g.text = text; g.w = g.f.offsetWidth; } g.f.style.transform = `translate(${Math.round(Math.max(8, Math.min(box.W - g.w - 8, x - g.w / 2)))}px,${Math.round(Math.max(16, y - 32))}px)`; }
+  }
+
+  const sag = (d) => { let h = 0; for (const q of dents) { if (q.a < .0004) continue; const u = ((d[0] - q.dir[0]) ** 2 + (d[1] - q.dir[1]) ** 2 + (d[2] - q.dir[2]) ** 2) / (q.r * q.r); if (u < 9) h -= q.a * (1 - u) * Math.exp(-u); } return h; }; // things sink with the clay they stand on
+
+  // ---- One step of time. Returns how much the planet still moves; `desk` tells the same about the table.
+  let desk = 0;
+  function step(dt) {
+    let e = 0; desk = 0; const near = Math.abs(app.goal - app.t); if (!grab) app.t = near < .02 ? app.goal : app.t + (app.goal - app.t) * (1 - Math.exp(-dt * 9)); e += near > .02 ? 1 : 0;
+    if (cam.aim) { const k = 1 - Math.exp(-dt * 5), dy = cam.aim.yaw - cam.yaw; cam.yaw += dy * k; cam.pitch += (cam.aim.pitch - cam.pitch) * k; e += Math.abs(dy); if (Math.abs(dy) + Math.abs(cam.aim.pitch - cam.pitch) < .002) cam.aim = null; }
+    else if (!held || !held.moved) { cam.yaw += cam.vy * dt; cam.pitch = Math.max(-1, Math.min(1.1, cam.pitch + cam.vp * dt)); const f = Math.exp(-dt * 1.5); cam.vy *= f; cam.vp *= Math.exp(-dt * 4); if (!calm && !held && !app.open && !app.lang && !hover && !playing && level < 3 && me.idle < 24) { me.idle += dt; e += 1; if (me.idle > 1.5) { cam.yaw += dt * .09 * Math.min(1, me.idle - 1.5, (24 - me.idle) / 3); cam.pitch += (.04 - cam.pitch) * dt * .3; e += 1; } } e += Math.abs(cam.vy) > .01 ? 1 : 0; }
+    const spinNow = held && held.moved && held.trail.length ? held.trail.at(-1)[1] / R() * 18 : cam.vy; cam.sway.to = calm ? 0 : Math.max(-.5, Math.min(.5, -(spinNow - (cam.was || 0)) * 1.6)); cam.was = (cam.was || 0) + (spinNow - (cam.was || 0)) * (1 - Math.exp(-dt * 7)); e += pull(cam.sway, 130, 9, dt); e += pull(cam.squeeze, 150, 9, dt);
+    for (const k of ['x', 'y', 'z']) e += pull(cam[k], 70, 15, dt) > .05 ? 1 : 0;
+    dents.forEach((d, i) => { if (!i) return; if (d.held) { const T0 = (performance.now() - held?.t0) / 1000 || 0; d.a += (.055 + .15 * (1 - Math.exp(-T0 * 1.1)) - d.a) * (1 - Math.exp(-dt * 11)); d.r = .17 + .10 * (1 - Math.exp(-T0 * .8)); e += 1; } else if (d.a > .0005) { d.a *= Math.exp(-dt * (d.a > .09 ? 1.6 : .55)); e += d.a > .002 ? .5 : 0; } else d.a = 0; });
+    const h0 = dents[0], hd = mouse && !held && !hover ? onBall(mouse[0], mouse[1]) : null; if (hd) { h0.dir = V.norm(V.mix(h0.dir, hd, 1 - Math.exp(-dt * 14))); h0.r = .15; } h0.a += ((hd ? .022 : 0) - h0.a) * (1 - Math.exp(-dt * 8)); e += h0.a > .001 ? .5 : 0;
+    if (grown !== app.t) { grown = app.t; for (const t of things) if (t.kind) t.full = sizeAt(t, app.t); }
+    for (const t of things) { if (!t.kind) continue; t.sc.to = t.full * (t.kind === 2 && app.lang === t.lang ? 1.12 : 1);
+      if (calm) { t.sc.v = t.sc.to; t.flat.v = t.flat.to; t.sq.v = t.sq.to; } else { e += pull(t.sc, t.kind === 1 ? 60 : 130, t.kind === 1 ? 14 : 12, dt) > .002 ? 1 : 0; e += pull(t.sq, 210, 10, dt) > .01 ? 1 : 0; e += pull(t.flat, 70, 15, dt) > .01 ? 1 : 0; }
+      t.hot.to = t === hover || (app.open && t.project === app.open) ? 1 : 0; e += pull(t.hot, 60, 15, dt) > .02 ? 1 : 0;
+      const o = t.i * 20; S[o + 3] = Math.max(0, t.sc.v); S[o + 6] = Math.max(.25, t.sq.v + (t === hover ? .06 : 0)); S[o + 7] = Math.max(0, t.flat.v); S[o + 16] = t.base + (t.kind > 1 ? sag(t.dir) : 0); S[o + 17] = t.hot.v; S[o + 19] = Math.max(0, Math.min(1, t.flat.v)); }
+    for (const s of sticks) { const on = s.e.getAttribute('aria-pressed') === 'true', off = s.e.getAttribute('aria-disabled') === 'true', over = !off && s.e.matches(':hover'); s.slide.to = (on ? 32 : over ? 12 : off ? -16 : 0); if (calm) s.slide.v = s.slide.to; desk += pull(s.slide, 160, 15, dt) > .1 ? 1 : 0; desk += pull(s.press, 260, 14, dt) > .01 ? 1 : 0; s.hot = on || over ? 1 : 0; }
+    if (flying) { flying.k += dt / .85; e += 1; if (flying.k >= 1) land(flying.t); }
+    return e;
+  }
+
+  // The things on the table. `key` is what they look like now, `box` the piece of table they and their shadow cover.
+  function lying() {
+    const lie = [], add = (id, o, x0, y0, x1, y1, ...look) => { o.id = id; o.key = look.map((v) => typeof v === 'number' ? Math.round(v * 200) : v).join(); o.box = [x0, y0, x1, y1]; lie.push(o); };
+    sticks.forEach((s, i) => { const dx = s.right ? -s.slide.v : s.slide.v, off = s.e.getAttribute('aria-disabled') === 'true', o = { solid: s.solid, type: 1, shift: [dx, 0], off: [s.x + dx, -s.y, 0], size: [1, 1, s.press.v * (off ? .45 : 1)], color: off ? s.color.map((c, i) => c * .45 + TANGERINE[i] * .55) : s.color, seed: s.y * .0137 % 1, hot: s.hot, cast: [s.x + dx + s.w / 2 - 20, -s.y - s.h / 2, s.w / 2 + 20, s.h / 2 - 1], high: s.h * .34, rad: s.h * .3 };
+      if (s.right) { o.turn = new Float32Array([-1, 0, 0, 0, -1, 0, 0, 0, 1]); o.off = [o.off[0] + s.w, o.off[1] - s.h, 0]; } add('s' + i, o, s.x + dx - 44, s.y - 12, s.x + dx + s.w + 44, s.y + s.h + 34, dx, s.press.v, off ? 1 : 0, s.hot, inkCount); });
+    if (el.side.inert) return lie;
+    const k = app.t / END, across = wide.matches, line = across ? -(slab.y + slab.h * (1 - k)) : slab.x + slab.w * k, a = (across ? -line : line) / pinM.r, ca = Math.cos(a), sa = Math.sin(a), pc = across ? [slab.x + slab.w / 2, line] : [line, -slab.y - slab.h / 2], lx = across ? pinBox.w / 2 : pinM.r, ly = across ? pinM.r : pinBox.h / 2;
+    add('slab', { solid: slab.solid, type: 2, off: [slab.x, -slab.y, 0], color: linear('#8a1c56'), color2: linear('#5c1240'), rolled: across ? line : -line, seed: .4, cast: [slab.x + slab.w / 2, -slab.y - slab.h / 2, slab.w / 2, slab.h / 2], high: 13, rad: 24 }, slab.x - 12, slab.y - 12, slab.x + slab.w + 32, slab.y + slab.h + 32); // rolling only changes the strip under the pin
+    add('pin', { solid: pinM.solid, type: 3, off: [...pc, 15 + pinM.r], turn: across ? new Float32Array([1, 0, 0, 0, ca, sa, 0, -sa, ca]) : new Float32Array([ca, 0, -sa, 0, 1, 0, sa, 0, ca]), color: linear('#2456d8'), color2: linear('#8a1c56'), hot: pinM.body, cast: [...pc, lx - 8, ly - 3], high: 30, rad: 12 }, pc[0] - lx - 12, -pc[1] - ly - 12, pc[0] + lx + 56, -pc[1] + ly + 60, line);
+    lumps.forEach((l, i) => { const over = l.e.matches(':hover'), r = l.k * (over ? 1.06 : 1); if (i && flying && flying.k > 0) return; add('l' + i, { solid: l.solid, type: l.type, off: [l.x, -l.y - l.dy * r * .4, i ? r * .8 : r * .3], size: [r, r, i ? r * .82 : r], turn: l.turn, color: l.color, hot: over ? 1 : 0, cast: [l.x, -l.y, r * .92, r * .92], high: r * .6, rad: r * .9 }, l.x - 48, l.y - 48, l.x + 74, l.y + 74, over ? 1 : 0, ...l.color); });
+    return lie;
+  }
+  function paint(moved, at = level) {
+    const axis = wide.matches ? 0 : 1, laid = T.lay(lying(), axis, fresh > 1), k = app.t / END; pin.style.transform = axis ? `translateX(${slab.w * k - 24}px)` : `translateY(${slab.h * (1 - k)}px)`;
+    if (moved || fresh) { turn(); const on = dents.filter((d) => d.a > .0004); T.ball({ rot, R: R(), texR: cam.R, cen: [cam.x.v, -cam.y.v, R() * .86], squeezeDir: cam.squeezeDir, squeeze: cam.squeeze.v, sway: cam.sway.v, dents: on.length, dent: new Float32Array(on.length ? on.flatMap((d) => [...d.dir, d.r]) : 4), dentA: new Float32Array(on.length ? on.map((d) => d.a) : 1) }, at); placeGlobe(); tags(); }
+    let over = null; if (flying && flying.k > 0) { const k = flying.k, s = k * k * (3 - 2 * k), [tx, ty] = onScreen(flying.t, .7), r = 30 * (1 - s) + Math.max(9, Math.cbrt(PINCH) * R() * .62) * s, lift = Math.sin(k * Math.PI); over = { solid: lumps[1].solid, type: 4, off: [flying.x + (tx - flying.x) * s, -(flying.y + (ty - flying.y) * s - lift * 120), 0], size: [r, r, r], color: lumps[1].color }; }
+    if (moved || fresh || laid || over || paint.over) { T.show(over); T.sent = T.gl.fenceSync(T.gl.SYNC_GPU_COMMANDS_COMPLETE, 0); T.gl.flush(); } paint.over = !!over; fresh = 0;
+  }
+
+  // ---- The loop sleeps when nothing moves, when the table is out of view and when the tab is hidden
+  // It keeps real time, watches how long frames take, and draws the planet more simply when they take too long.
+  let frame = 0, over = 0, rough = false; const busy = (s) => { busyUntil = Math.max(busyUntil, performance.now() + Math.min(s, .4) * 1000); if (!frame && seen && !document.hidden) { last = performance.now(); frame = requestAnimationFrame(tick); } };
+  function tick(now) {
+    frame = 0; now = performance.now(); if (T.sent && now - last < 1500 && T.gl.clientWaitSync(T.sent, 0, 0) === T.gl.TIMEOUT_EXPIRED) { frame = requestAnimationFrame(tick); return; } // the last picture is not finished: never queue up more work
+    if (T.sent) { T.gl.deleteSync(T.sent); T.sent = null; } const gap = now - last, dt = Math.min(.5, Math.max(.001, gap / 1000)); last = now;
+    hover = mouse && !held && !grab ? thingAt(mouse[0], mouse[1]) : null; el.globe.classList.toggle('over', !!hover);
+    let e = 0; const n = Math.ceil(dt / .034); for (let i = 0; i < n; i++) e = step(dt / n); if (n > 9 && !flying) for (const c of [cam.x, cam.y, cam.z]) { c.v = c.to; c.s = 0; }
+    const moving = e > .02, go = moving || desk || now < busyUntil || playing; paint(moving);
+    if (gap > 30 && moving) over += Math.min(gap, 260); else over = Math.max(0, over - 24);
+    if (over > 330 && level < LEVELS.length - 1) { level = Math.min(LEVELS.length - 1, level + (gap > 90 ? 2 : 1)); over = 0; }
+    if (moving) rough = level > 0;
+    if (go) { if (seen && !document.hidden) frame = requestAnimationFrame(tick); }
+    else if (rough) { rough = false; T.rest = T.soft ? 2 : Math.max(0, level - 2); fresh = 1; paint(true, T.rest); } // one finer picture when everything lies still
+  }
+  wake = (same) => { if (!same) layoutSoon(); busy(.3); }; let soon = 0; const layoutSoon = () => { if (!soon) soon = requestAnimationFrame(() => { soon = 0; layout(); }); };
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) busy(.2); }).observe(el.stage); document.addEventListener('visibilitychange', () => { fresh = 1; busy(.2); }); new ResizeObserver(layoutSoon).observe(el.stage); addEventListener('resize', layoutSoon);
+  el.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); app.table = null; seen = false; stopPlay(); flatPage(); });
+
+  // ---- Pictures of the clay things for the lists, and the relief for all HTML clay
+  me.pictures = async () => {
+    const C = T.soft || innerWidth < 700 ? 112 : 176, sheet = document.createElement('canvas'), pen = sheet.getContext('2d'), still = S.slice(), none = { uDent: new Float32Array(4), uDentA: new Float32Array(1), uDents: 0 }, own = T.texture(5, things.length, T.gl.RGBA32F, T.gl.RGBA, T.gl.FLOAT, null, T.gl.NEAREST); sheet.width = C * 12; sheet.height = C * Math.ceil(projects.length / 12);
+    bodies.forEach((t) => { if (t.gold) return; const o = t.i * 20; still[o + 3] = t.size; still[o + 6] = 1; still[o + 7] = still[o + 17] = still[o + 19] = 0; still[o + 16] = t.base; }); T.gl.bindTexture(T.gl.TEXTURE_2D, own); T.gl.texSubImage2D(T.gl.TEXTURE_2D, 0, 0, 0, 5, things.length, T.gl.RGBA, T.gl.FLOAT, still);
+    for (let part = 0; part * 6 < projects.length; part++) { // six at a time, so the page can answer in between
+      while (playing || held) await new Promise((ok) => setTimeout(ok, 300));
+      const six = bodies.filter((t) => !t.gold && Math.floor(t.sheet / 6) === part); if (!six.length) continue;
+      const im = await T.shot(C * 6, C, (gl) => six.forEach((t) => {
+        const X = V.norm(V.cross(NORTH, t.dir)), Y0 = V.cross(t.dir, X), cl = Math.cos(t.lean), sl = Math.sin(t.lean), Z = t.dir.map((d, k) => d * cl + Y0[k] * sl), Y = Y0.map((v, k) => v * cl - t.dir[k] * sl), cs = Math.cos(t.spin), sn = Math.sin(t.spin), fx = X.map((v, k) => v * cs + Y[k] * sn), fy = Y.map((v, k) => v * cs - X[k] * sn);
+        const see = V.norm(fx.map((v, k) => v * .34 - fy[k] * .86 + Z[k] * .40)), r = V.norm(V.cross(Z, see)), u = V.cross(see, r), m = new Float32Array([r[0], u[0], see[0], r[1], u[1], see[1], r[2], u[2], see[2]]), size = Math.max(t.wide * 1.86, t.tall * 1.26) * t.size, k = C * .92 / size, mid = t.dir.map((d, q) => d * (1 + t.base) + Z[q] * t.size * t.tall * .46 - d * t.sink * t.size), c = [0, 1, 2].map((q) => m[q] * mid[0] + m[q + 3] * mid[1] + m[q + 6] * mid[2]), x = (t.sheet % 6 + .5) * C;
+        gl.enable(gl.SCISSOR_TEST); gl.scissor(t.sheet % 6 * C, 0, C, C); T.use(T.p.planet, { ...none, uObj: own, uRot: m, uR: k, uTexR: k * .8, uCen: [x - c[0] * k, -C / 2 - c[1] * k, -c[2] * k], uClip: [2 / (C * 6), 2 / C, 1 / 1200, 0], uPersp: 0, uSqueezeDir: [1, 0, 0], uSqueeze: 0, uSway: 0, uAsShadow: 0, uShadowOn: 0, uTaps: 1, uLight: T.light, uShadowR: 1, uTile: T.tile, uShadow: T.shadow, uBounce: [.42, .30, .26] }); gl.bindVertexArray(T.fine.vao); gl.drawElements(gl.TRIANGLES, t.range[1], gl.UNSIGNED_INT, t.range[0] * 4); gl.disable(gl.SCISSOR_TEST);
+      })); pen.putImageData(im, part % 2 * C * 6, Math.floor(part / 2) * C);
+    }
+    T.gl.deleteTexture(own); document.documentElement.style.setProperty('--sheet', await addressOf(sheet));
+  };
+  me.relief = async () => { const im = await T.shot(620, 620, () => T.table({ uClip: [2 / 620, 2 / 620, 1 / 60, 0], uTile: T.tile, uPress: T.press, uStage: [1e6, 1e6], uBounce: T.bounce, uAxis: 0 }, { solid: T.quad, type: 6, off: [310, -310, 0], size: [310, 310, 1], color: [.21, .21, .21] })), c = document.createElement('canvas'); c.width = c.height = 620; c.getContext('2d').putImageData(im, 0, 0); document.documentElement.style.setProperty('--relief', await addressOf(c)); };
+  me.begin = () => {
+    turn(); for (const t of things) if (t.kind) t.sc.v = sizeAt(t, app.t) * (calm || t.kind === 1 ? 1 : .55); layout(); document.documentElement.classList.replace('flat', 'table'); layout(); fresh = 2; busy(.4);
+    me.relief().then(me.pictures); Promise.all([document.fonts.load("400 40px Chango"), document.fonts.load("700 17px Mukta"), document.fonts.load("500 15px Mukta")]).then(() => { placed = ''; layoutSoon(); }, () => {});
+  };
+  return me;
+}
+function flatPage() { document.documentElement.classList.remove('table'); document.documentElement.classList.add('flat'); if (!el.still.src) el.still.src = STILL; const place = () => { const s = el.stage.getBoundingClientRect(), l = wide.matches ? el.sticks.getBoundingClientRect().right + 24 : el.space.getBoundingClientRect().left, r = wide.matches ? el.side.getBoundingClientRect().left - 24 : el.space.getBoundingClientRect().right, m = el.space.getBoundingClientRect(), h = wide.matches ? s.height * .9 : m.height; el.still.style.cssText = `left:${l}px;width:${r - l}px;height:${h}px;top:${wide.matches ? s.height * .05 : m.top - s.top}px`; }; place(); addEventListener('resize', place); }
+const STILL = 'data:,';
+
+saySoFar(); stickNumbers(); showPlay(); flatPage();
+// The page is readable at once; the clay is mixed right after the first picture is on the screen.
+requestAnimationFrame(() => setTimeout(async () => { try { const t = await startTable(); app.table = t; t.begin(); } catch (err) { app.table = null; flatPage(); } }, 30));
+
+</script>
+</body>
+</html>

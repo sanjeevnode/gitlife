@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sanjeev's toy box</title>
+<meta name="claude:search" content="The work history of the developer Sanjeev, shown as a big box of glossy, colourful toys that you can grab, throw and shake on a bright green page. Every toy is a public project, and heavy steel balls show how much private work there is.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Golos+Text:wght@400;700&display=swap">
+<style>
+  /* Hallmark · custom · idea: "four years of commits are toys in one box, and size is the only chart" · vibe: glossy, loud toys in a calm frame · paper lime, accent plum, faces Bagel Fat One and Golos Text · hero: the box itself · nav: plain text row · footer: one line */
+  :root {
+    color-scheme: light;
+    /* ground and frame */
+    --ground: #93dd1f; --ground-deep: #6fbf0c; --shade: #1b4a00; --ink: #2b0a33; --white: #fdfcff;
+    --plum: #47115a; --plum-key: #74298a; --plum-line: #8f4aa3; --steel: #b9b6c6; --on-plum: #f3e3fb;
+    /* one colour for each language, the colour of the name printed on it, and the card it is packed on; the spare sets are for new languages */
+    --typescript: #2b40ff; --typescript-print: #ffffff; --typescript-card: #ffd91a; --typescript-card-ink: #2b0a33;
+    --python: #ff4598; --python-print: #43002a; --python-card: #2fc6f2; --python-card-ink: #2b0a33;
+    --javascript: #ff7d12; --javascript-print: #431500; --javascript-card: #2b40ff; --javascript-card-ink: #fdfcff;
+    --java: #ec2a20; --java-print: #ffffff; --java-card: #c3a2ff; --java-card-ink: #2b0a33;
+    --dart: #1fc0f2; --dart-print: #04283c; --dart-card: #ff8a2b; --dart-card-ink: #2b0a33;
+    --cpp: #b48cff; --cpp-print: #250a52; --cpp-card: #ff7ab5; --cpp-card-ink: #2b0a33;
+    --rust: #951840; --rust-print: #ffffff; --rust-card: #2fc6f2; --rust-card-ink: #2b0a33;
+    --go: #ffe01f; --go-print: #3a2a00; --go-card: #951840; --go-card-ink: #fdfcff;
+    --kotlin: #7b2be0; --kotlin-print: #ffffff; --kotlin-card: #ffd91a; --kotlin-card-ink: #2b0a33;
+    --autohotkey: #fbf4ff; --autohotkey-print: #47115a; --autohotkey-card: #7b2be0; --autohotkey-card-ink: #fdfcff;
+    --html: #ffb08f; --html-print: #4a1400; --html-card: #47115a; --html-card-ink: #fdfcff;
+    --other: #c5bfd8; --other-print: #2b0a33; --other-card: #ff8a2b; --other-card-ink: #2b0a33;
+    --spare-1: #00857a; --spare-1-print: #ffffff; --spare-1-card: #ffb08f; --spare-1-card-ink: #2b0a33;
+    --spare-2: #f39bff; --spare-2-print: #3d0a47; --spare-2-card: #2b40ff; --spare-2-card-ink: #fdfcff;
+    --spare-3: #7a3a12; --spare-3-print: #ffffff; --spare-3-card: #ffd91a; --spare-3-card-ink: #2b0a33;
+    --lang-a: #ff4598; --lang-b: #ffe01f; --lang-c: #1fc0f2;
+    /* type: two faces, five sizes, two weights */
+    --font-display: "Bagel Fat One", "Arial Rounded MT Bold", sans-serif; --font-body: "Golos Text", "Segoe UI", sans-serif;
+    --t1: 14px; --t2: 17px; --t3: 22px; --t4: 36px; --t5: 64px;
+    /* space */
+    --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px; --s9: 96px; --s10: 128px;
+    --margin: 48px; --left: clamp(320px, 26vw, 480px); --gap: 48px;
+    --r: 16px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; overflow-x: clip; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { background: var(--ground); color: var(--ink); font: 400 var(--t2)/1.5 var(--font-body); }
+  h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+  ul, ol { list-style: none; }
+  p { text-wrap: pretty; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 400; line-height: 1.12; text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
+  h1, h2 { font-size: var(--t4); }
+  h3 { font-size: var(--t3); line-height: 1.2; }
+  a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 2px; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: var(--s2); }
+  .on-plum :focus-visible, .years :focus-visible, .shelf :focus-visible { outline-color: var(--go); }
+  .num { font-variant-numeric: tabular-nums; }
+  .small { font-size: var(--t1); line-height: 1.45; }
+  .picture { display: block; width: var(--px); height: var(--px); }
+
+  /* same small menu on every page */
+  .menu { display: flex; flex-wrap: wrap; gap: 0 var(--s5); font-size: var(--t1); }
+  .menu a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; text-decoration: none; }
+  .menu a:hover { text-decoration: underline; }
+  .menu a[aria-current] { font-weight: 700; text-decoration: underline; }
+
+  /* one button, one quiet button */
+  .button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: var(--s2) var(--s4); border: 0; border-radius: var(--r); cursor: pointer; font-weight: 700; text-decoration: none;
+    background: var(--plum); color: var(--white); box-shadow: inset 0 2px 0 var(--plum-line), 0 4px 0 var(--ink); transition: transform .12s, box-shadow .12s, background-color .12s; }
+  .button:hover { background: var(--plum-key); }
+  .button:active { transform: translateY(3px); box-shadow: inset 0 2px 0 var(--plum-line), 0 1px 0 var(--ink); }
+  .button.quiet { background: transparent; color: inherit; box-shadow: inset 0 0 0 2px currentColor; }
+  .button.quiet:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
+  .button.quiet:active { transform: translateY(2px); }
+  .button:disabled { opacity: .5; cursor: default; transform: none; }
+
+  .tip { position: absolute; left: 0; top: 0; z-index: 6; pointer-events: none; display: grid; max-width: 280px; padding: var(--s2) var(--s4); border-radius: var(--s3); background: var(--ink); color: var(--white); font-size: var(--t1); line-height: 1.4; }
+  .tip[hidden] { display: none; }
+  .tip strong { font-size: var(--t2); font-weight: 700; }
+
+  /* the shelf: one toy for each language */
+  .shelf { min-width: 0; }
+  .shelf-row { display: grid; grid-template-columns: repeat(var(--n), minmax(min-content, 1fr)); padding: 0 var(--s1); position: relative; isolation: isolate; }
+  .shelf-row::before { content: ""; position: absolute; z-index: -1; inset: 52px 0 0; border-radius: var(--s3); background: linear-gradient(var(--plum-line), var(--plum-key) 5px, var(--plum) 12px, var(--plum)); box-shadow: 0 10px 18px -4px color-mix(in srgb, var(--shade) 55%, transparent); }
+  .shelf-toy { display: grid; justify-items: center; width: 100%; padding: 0 0 var(--s2); border: 0; background: none; color: var(--on-plum); text-decoration: none; cursor: pointer; font-size: var(--t1); line-height: 1.3; }
+  .shelf-toy .picture { transition: transform .28s cubic-bezier(.3, 1.7, .5, 1); margin-bottom: var(--s1); }
+  .shelf-toy:hover .picture { transform: translateY(-4px) rotate(-8deg); }
+  .shelf-toy:active .picture { transform: translateY(2px) scale(.95); }
+  .shelf.cut .shelf-row { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+  .shelf.cut li { min-width: 0; }
+  .shelf.cut .shelf-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; padding-inline: var(--s2); }
+  .shelf-name { padding: 0 var(--s1); border-radius: var(--s2) var(--s2) 0 0; white-space: nowrap; }
+  .shelf-count { padding: 0 var(--s2); border-radius: var(--s2); font-variant-numeric: tabular-nums; }
+  .shelf-toy:hover .shelf-name { text-decoration: underline; }
+  .shelf-toy[aria-pressed=true] .picture, .shelf-toy[aria-current] .picture { transform: translateY(-8px) scale(1.12); }
+  .shelf-toy[aria-pressed=true] .shelf-name, .shelf-toy[aria-current] .shelf-name { background: var(--white); color: var(--ink); font-weight: 700; border-radius: var(--s2); text-decoration: none; }
+
+  .foot { padding: var(--s8) var(--margin); background: var(--ink); color: var(--white); display: flex; flex-wrap: wrap; gap: var(--s4) var(--s7); align-items: center; }
+  .foot a { display: inline-flex; align-items: center; min-height: 44px; }
+  .foot p { margin-left: auto; }
+
+  @media (max-width: 1099px) {
+    :root { --margin: 24px; --gap: 24px; --left: 100%; }
+    .shelf { margin-inline: calc(var(--margin) * -1); }
+    .shelf-row, .shelf.cut .shelf-row { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 92px; overflow-x: auto; overflow-y: clip; overscroll-behavior-x: contain; scrollbar-width: none; padding: var(--s3) var(--margin) 0; }
+    .shelf-row::before { inset: 64px auto 0 0; width: max(100%, calc(var(--n) * 92px + 2 * var(--margin))); border-radius: 0; box-shadow: none; }
+    .shelf-row::-webkit-scrollbar { display: none; }
+  }
+  @media (max-width: 599px), (max-width: 1099px) and (max-height: 500px) { :root { --margin: 16px; --t4: 26px; --t5: 48px; } .foot p { margin-left: 0; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+  /* ----- first screen ----- */
+  .play { position: relative; height: 100svh; min-height: 680px; overflow: clip; display: grid; padding: var(--s5) var(--margin) 0; column-gap: var(--gap);
+    grid-template: "intro shelf" auto "proof ." minmax(0, 1fr) / var(--left) minmax(0, 1fr);
+    background: radial-gradient(120% 90% at 30% 0%, #b9f04a 0%, var(--ground) 46%, var(--ground-deep) 100%); }
+  .play > * { position: relative; z-index: 2; }
+  .stage { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .stage:focus-visible { outline-offset: -6px; border-radius: 0; }
+  .intro { grid-area: intro; pointer-events: none; }
+  .intro a { pointer-events: auto; }
+  .intro h1 { margin-top: var(--s4); }
+  .intro .how { margin-top: var(--s4); font-weight: 700; }
+  .intro .rule { margin-top: var(--s1); }
+  /* On a wide screen all controls are keys in the front of the box. The canvas draws the keys, these are the words on them. */
+  .acts { position: absolute; z-index: 3; left: calc(var(--margin) + var(--s4)); bottom: var(--s3); width: calc(var(--left) - var(--s4)); height: 72px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--s3); }
+  .play .acts { position: absolute; z-index: 3; }
+  .acts .button { height: 100%; padding-inline: var(--s2); background: none; box-shadow: none; color: var(--white); }
+  .acts .button:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .acts .button:active { transform: translateY(3px); }
+  .play .shelf { grid-area: shelf; align-self: start; }
+
+  .proof { grid-area: proof; align-self: start; margin-top: var(--s7); }
+  .proof[hidden] { display: none; }
+  .proof h2 { font-size: var(--t3); }
+  .proof .sum { margin-top: var(--s1); }
+  .proof ol { margin-top: var(--s3); border-top: 2px solid var(--ink); }
+  .proof li a { display: flex; justify-content: space-between; gap: var(--s4); min-height: 44px; align-items: center; border-bottom: 1px solid color-mix(in srgb, var(--ink) 45%, transparent); text-decoration: none; }
+  .proof li a:hover span:first-child { text-decoration: underline; }
+  .proof li span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .proof .more { display: flex; flex-wrap: wrap; gap: 0 var(--s5); margin-top: var(--s2); font-weight: 700; }
+  .proof .more > * { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 2px; font-weight: 700; }
+
+  .play > .count { position: absolute; z-index: 0; left: var(--margin); right: var(--margin); bottom: 330px; text-align: center; color: var(--shade); }
+  .count[hidden] { display: none; }
+  .count b { display: block; font: 400 var(--t5)/1.1 var(--font-display); }
+  .years { position: absolute; bottom: 0; left: var(--margin); right: var(--margin); height: 96px; padding: var(--s3) var(--s4) var(--s3) calc(var(--left) + var(--gap)); display: grid; grid-template-columns: 72px; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--s3); }
+  .years button { border: 0; background: none; color: var(--white); cursor: pointer; padding: 0; display: grid; align-content: center; justify-items: center; line-height: 1.25; min-width: 44px; border-radius: var(--r); }
+  .years b { font: 400 var(--t3)/1.2 var(--font-display); }
+  .years span { font-size: var(--t1); }
+  .years [aria-pressed=true] { color: var(--ink); transform: translateY(3px); }
+  .years [aria-pressed=true] span { font-weight: 700; }
+  .years button:hover span { text-decoration: underline; }
+  .years svg { width: 24px; height: 24px; fill: currentColor; }
+  .nogl .years { background: var(--plum); border-radius: var(--r) var(--r) 0 0; }
+  .nogl .years button, .nogl .acts .button { background: var(--plum-key); }
+  .nogl .years [aria-pressed=true] { background: var(--white); }
+
+  /* ----- the open toy: a toy packed on a printed card ----- */
+  .pack { width: min(920px, calc(100% - 32px)); max-width: none; max-height: calc(100% - 32px); padding: 0; border: 0; border-radius: var(--s5); background: var(--card); color: var(--card-ink); box-shadow: 0 32px 64px -16px color-mix(in srgb, var(--shade) 80%, transparent);
+    -webkit-mask: radial-gradient(circle 13px at 50% 28px, transparent 12px, #000 13px); mask: radial-gradient(circle 13px at 50% 28px, transparent 12px, #000 13px); }
+  .pack::backdrop { background: color-mix(in srgb, var(--shade) 62%, transparent); }
+  .pack :focus-visible { outline-color: currentColor; }
+  .pack-in { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: var(--s6); padding: var(--s8) var(--s7) var(--s7); }
+  .bubble { position: relative; align-self: start; height: 360px; display: grid; place-items: center; border-radius: 80px 80px var(--s6) var(--s6); background: linear-gradient(160deg, color-mix(in srgb, #fff 46%, transparent), color-mix(in srgb, #fff 12%, transparent) 46%, color-mix(in srgb, #fff 26%, transparent));
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, #fff 66%, transparent), inset 0 -14px 24px color-mix(in srgb, var(--ink) 18%, transparent), 0 0 0 10px color-mix(in srgb, #fff 20%, transparent), 0 14px 24px color-mix(in srgb, var(--ink) 26%, transparent); }
+  .bubble::after { content: ""; position: absolute; left: 28px; top: 40px; width: 26px; height: 150px; border-radius: 13px; background: linear-gradient(#fff, color-mix(in srgb, #fff 20%, transparent)); opacity: .75; transform: rotate(5deg); }
+  .pack[open] .bubble .picture { animation: land .5s cubic-bezier(.3, 1.6, .5, 1); }
+  @keyframes land { from { transform: translateY(-60px) rotate(-14deg); } }
+  .pack h2 { padding-right: var(--s7); }
+  .pack .what { margin-top: var(--s3); max-width: 46ch; }
+  .facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--s2) var(--s5); margin-top: var(--s5); }
+  .facts dt { font-size: var(--t1); line-height: 1.8; }
+  .facts dd { font-weight: 700; }
+  .links { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s6); }
+  .close { position: absolute; top: var(--s4); right: var(--s4); width: 48px; height: 48px; border: 0; border-radius: var(--r); background: none; display: grid; place-items: center; cursor: pointer; color: inherit; }
+  .close:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
+  .close svg { width: 22px; height: 22px; stroke: currentColor; stroke-width: 3.5; stroke-linecap: round; }
+
+  /* ----- lower sections: the same two lines of alignment as the first screen ----- */
+  .band { display: grid; grid-template-columns: var(--left) minmax(0, 1fr); gap: var(--s6) var(--gap); padding: var(--s9) var(--margin); }
+  .private { background: var(--plum); color: var(--white); }
+  .private p { margin-top: var(--s4); max-width: 44ch; }
+  .scales { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--s6) var(--s5); }
+  .scales .pair { display: flex; align-items: flex-end; }
+  .scales h3 { margin-top: var(--s4); }
+  .scales dl { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 0 var(--s3); font-size: var(--t1); }
+  .scales dd { text-align: right; font-weight: 700; grid-column: 1; }
+  .scales dt { grid-column: 2; grid-row: auto; }
+
+  .all { padding-bottom: var(--s10); }
+  .all > header { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: end; }
+  .all > header p { max-width: 60ch; }
+  .all .button { justify-self: start; }
+  .group { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; border-top: 2px solid var(--ink); padding-top: var(--s5); }
+  .group > div { align-self: start; position: sticky; top: var(--s5); }
+  .group > div p { margin-top: var(--s1); }
+  .rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: var(--s6) var(--gap); }
+  .row { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; column-gap: var(--s4); align-content: start; }
+  .row .hold { width: 64px; height: 64px; grid-row: span 3; }
+  .row:hover .picture { transform: rotate(-10deg) scale(1.08); }
+  .row .picture { transition: transform .28s cubic-bezier(.3, 1.7, .5, 1); }
+  .row button { justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer; text-align: left; font-weight: 700; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--ink) 40%, transparent); text-underline-offset: 3px; text-decoration-thickness: 2px; overflow-wrap: anywhere; min-width: 44px; }
+  .row button:hover { text-decoration-color: currentColor; }
+  .row .n { min-height: 44px; display: flex; align-items: center; font-weight: 700; }
+  .row .txt { grid-column: 2 / -1; }
+  .row .go { grid-column: 2 / -1; display: flex; gap: var(--s5); font-size: var(--t1); }
+  .row .go a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; }
+
+  @media (max-width: 1099px) {
+    .play { padding: var(--s3) var(--margin) 0; grid-template: "intro" auto "acts" auto "shelf" auto "proof" minmax(0, 1fr) / minmax(0, 1fr); }
+    .play .shelf { margin-top: var(--s4); }
+    .play .acts { grid-area: acts; position: relative; left: 0; bottom: 0; width: auto; height: auto; display: flex; gap: var(--s3); margin-top: var(--s4); }
+    .acts .button { height: auto; background: var(--plum); box-shadow: inset 0 2px 0 var(--plum-line), 0 4px 0 var(--ink); }
+    .acts .button.quiet { color: var(--ink); background: none; box-shadow: inset 0 0 0 2px var(--ink); }
+    .proof { margin-top: var(--s5); }
+    .proof ol { columns: 2; column-gap: var(--s6); }
+    .proof li { break-inside: avoid; }
+    .play > .count { left: var(--margin); right: var(--margin); bottom: 260px; }
+    .years { left: var(--margin); right: var(--margin); height: 88px; padding: var(--s3); gap: var(--s2); }
+    .band { grid-template-columns: minmax(0, 1fr); padding-block: var(--s8); }
+    .group, .all > header { grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
+    .group > div { position: static; }
+    .pack-in { grid-template-columns: 260px minmax(0, 1fr); padding: var(--s8) var(--s6) var(--s6); gap: var(--s6); }
+    .bubble { height: 280px; }
+  }
+  @media (max-width: 599px), (max-width: 1099px) and (max-height: 500px) {
+    /* phone: the box first, then years, languages and buttons near the thumb */
+    .play { height: calc(100svh - 0px); min-height: 700px; grid-template: "intro" auto "proof" minmax(0, 1fr) "years" 72px "shelf" auto "acts" auto / minmax(0, 1fr); padding-top: 0; }
+    .intro h1 { margin-top: 0; }
+    .intro .how { margin-top: var(--s2); }
+    .chosen .how, .chosen .rule { display: none; }        /* the list takes this place; the controls below do not move */
+    .menu { gap: 0 var(--s4); justify-content: space-between; }
+    .proof { margin-top: var(--s4); }
+    .proof ol { columns: 1; }
+    .play > .count { bottom: 350px; }
+    .years { grid-area: years; position: relative; left: 0; right: 0; height: auto; margin-inline: calc(var(--s2) * -1); padding: var(--s2); grid-template-columns: 44px; gap: var(--s1); }
+    .years button { min-width: 0; }
+    .years .old { display: none; }          /* six years fit, the older ones come with the play button */
+    .years b { font-size: var(--t2); }
+    .play .shelf, .play .acts { background: var(--ground); margin-inline: calc(var(--margin) * -1); }
+    .play .shelf { margin-top: 0; }
+    .play .acts { margin-top: 0; padding: var(--s3) var(--margin) var(--s4); }
+    .acts .button { flex: 1 1 auto; padding-inline: var(--s2); }
+    .pack-in { grid-template-columns: minmax(0, 1fr); padding: var(--s7) var(--s5) var(--s5); gap: var(--s5); }
+    .bubble { height: 190px; border-radius: 64px 64px var(--s5) var(--s5); }
+    .links .button { flex: 1 1 100%; }
+  }
+  /* a phone on its side: words, then the whole box, then the controls */
+  @media (max-width: 1099px) and (max-height: 500px) { .play { height: auto; min-height: 0; grid-template-rows: auto 330px 72px auto auto; } .proof ol { columns: 2; } }
+</style>
+</head>
+<body>
+<main>
+<section class="play" id="top" aria-label="The toy box">
+  <canvas class="stage" id="stage" tabindex="0" role="application" aria-label="A box full of toys. Arrow keys choose a toy, Enter opens it. The same projects are listed as text below."></canvas>
+  <p class="count" id="count" hidden></p>
+  <div class="intro">
+    <nav class="menu" aria-label="Pages">
+      <a href="pile.html" aria-current="page">Sanjeev's toys</a><a href="pile-skill.html">Languages</a><a href="#projects">All projects</a><a href="https://github.com/sanjeevnode" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <h1>I am Sanjeev. Every toy here is a project I built.</h1>
+    <p class="how" id="how">Grab a toy and throw it. Click one to open it.</p>
+    <p class="rule">More commits make a bigger toy. The steel balls are private work.</p>
+  </div>
+  <div class="acts">
+    <button class="button" type="button" id="shake">Shake the box</button>
+    <button class="button quiet" type="button" id="commit">Demo: new commit</button>
+  </div>
+  <section class="shelf" id="shelf" aria-label="Choose a language"></section>
+  <section class="proof" id="proof" aria-live="polite" hidden></section>
+  <div class="years" id="years" role="group" aria-label="Fill the box as it was at the end of a year"></div>
+</section>
+
+<section class="band private on-plum" aria-labelledby="private-title">
+  <div>
+    <h2 id="private-title">Most of my work is private</h2>
+    <p>You can see how much, never what. Each steel ball is one year of private work. The pink ball beside it is the public work of that year.</p>
+    <p>All balls and toys follow the same rule: ten times the work, ten times the volume.</p>
+  </div>
+  <ol class="scales" id="scales"></ol>
+</section>
+
+<section class="band all" id="projects" aria-labelledby="all-title">
+  <header><h2 id="all-title">All public projects</h2><div id="listed"><p>The number on the right is the commits in that project.</p></div></header>
+</section>
+</main>
+<footer class="foot">
+  <a href="https://sanjeevnode.in" target="_blank" rel="noopener">sanjeevnode.in</a>
+  <a href="https://github.com/sanjeevnode" target="_blank" rel="noopener">github.com/sanjeevnode</a>
+  <p id="updated"></p>
+</footer>
+<dialog class="pack" id="pack" aria-labelledby="pack-title"></dialog>
+
+<script src="data.js"></script>
+<script src="about.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js"></script>
+<script>
+/* ---------- 1. Small helpers and the data ---------- */
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+const el = (tag, props = {}, ...kids) => {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props)) {
+    if (value === undefined || value === null || value === false) continue;
+    if (key === 'class') node.className = value;
+    else if (key.startsWith('on')) node.addEventListener(key.slice(2), value);
+    else node.setAttribute(key, value === true ? '' : value);
+  }
+  node.append(...kids.filter((k) => k !== null && k !== undefined && k !== false));
+  return node;
+};
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const num = (n) => n.toLocaleString('en-US');
+const plural = (n, word) => `${num(n)} ${word}${n === 1 ? '' : 's'}`;
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const longDate = (d) => `${+d.slice(8)} ${MONTHS[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`;
+const shortDate = (d) => `${+d.slice(8)} ${MONTHS[+d.slice(5, 7) - 1].slice(0, 3)} ${d.slice(0, 4)}`;
+const monthYear = (d) => `${MONTHS[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`;
+const dayNumber = (d) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8)) / 864e5;
+const YEARS = Object.keys(D.years).map(Number).sort((a, b) => a - b);
+const FIRST_YEAR = YEARS[0], LAST_YEAR = YEARS.at(-1);
+const TOTAL = YEARS.reduce((s, y) => s + D.years[y], 0);
+const TOTAL_PRIVATE = YEARS.reduce((s, y) => s + D.priv[y], 0);
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TOUCH = matchMedia('(pointer: coarse)').matches;
+const isPhone = () => matchMedia('(max-width: 599px), (max-width: 1099px) and (max-height: 500px)').matches;     // same line as in the CSS
+
+const slug = (lang) => lang.toLowerCase().replace(/\+/g, 'p').replace(/[^a-z0-9]+/g, '-');
+const langName = (lang) => (lang === 'Other' ? 'No main language' : lang);
+const byId = new Map(D.projects.map((p) => [p.id, p]));
+const nameOf = (p) => (ABOUT[p.id] ? ABOUT[p.id][0] : p.id);
+const aboutOf = (p) => (ABOUT[p.id] && ABOUT[p.id][1]) || '';
+const liveOf = (p) => ABOUT[p.id] && ABOUT[p.id][2];
+const repoOf = (p) => `https://github.com/sanjeevnode/${p.id}`;
+const pageOf = (p) => `pile-project.html#${p.id}`;
+const skillPage = (lang) => `pile-skill.html#${slug(lang)}`;
+const commitsUntil = (p, year) => Object.entries(p.by).reduce((s, [d, n]) => s + (+d.slice(0, 4) <= year ? n : 0), 0);
+
+// Languages, most projects first.
+const LANGS = [...new Set(D.projects.map((p) => p.lang))]
+  .map((lang) => {
+    const projects = D.projects.filter((p) => p.lang === lang);
+    return { lang, slug: slug(lang), projects, commits: projects.reduce((s, p) => s + p.n, 0) };
+  })
+  .sort((a, b) => (a.lang === 'Other') - (b.lang === 'Other') || b.projects.length - a.projects.length || b.commits - a.commits);
+
+// Every colour lives in the CSS tokens at the top of the file. This reads them for the graphics.
+const rootStyle = getComputedStyle(document.documentElement);
+const cssVar = (name) => rootStyle.getPropertyValue(name).trim();
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+const FAMILY = {};
+let spare = 0;                         // a language without its own colours takes the next spare set
+for (const { lang, slug } of LANGS) { const s = cssVar(`--${slug}`) ? slug : `spare-${(spare++ % 3) + 1}`; FAMILY[lang] = { toy: cssVar(`--${s}`), print: cssVar(`--${s}-print`), card: cssVar(`--${s}-card`), cardInk: cssVar(`--${s}-card-ink`) }; }
+
+/* ---------- 2. The toy shapes, as distance functions (minus = inside) ---------- */
+const hyp = Math.hypot;
+const smin = (a, b, k) => { const h = clamp(0.5 + (0.5 * (b - a)) / k, 0, 1); return b + (a - b) * h - k * h * (1 - h); };
+const smax = (a, b, k) => -smin(-a, -b, k);
+const circle = (x, y, cx, cy, r) => hyp(x - cx, y - cy) - r;
+const capsule = (x, y, ax, ay, bx, by, r) => {
+  const px = x - ax, py = y - ay, dx = bx - ax, dy = by - ay;
+  const h = clamp((px * dx + py * dy) / (dx * dx + dy * dy), 0, 1);
+  return hyp(px - dx * h, py - dy * h) - r;
+};
+const box = (x, y, cx, cy, hw, hh, r) => {
+  const qx = Math.abs(x - cx) - hw + r, qy = Math.abs(y - cy) - hh + r;
+  return hyp(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r;
+};
+// A shape whose radius changes with the angle.
+const polar = (x, y, radius) => {
+  const t = Math.atan2(y, x), r = hyp(x, y) || 1e-6, e = 0.01;
+  const slope = ((radius(t + e) - radius(t - e)) / (2 * e)) * Math.exp(-((r - radius(t)) ** 2) * 60);
+  return (r - radius(t)) / Math.sqrt(1 + (slope * slope) / Math.max(r * r, 0.2));
+};
+const polygon = (x, y, v, r) => {
+  let d = 1e9, s = 1;
+  for (let i = 0, j = v.length - 1; i < v.length; j = i++) {
+    const ex = v[j][0] - v[i][0], ey = v[j][1] - v[i][1], wx = x - v[i][0], wy = y - v[i][1];
+    const h = clamp((wx * ex + wy * ey) / (ex * ex + ey * ey), 0, 1);
+    d = Math.min(d, hyp(wx - ex * h, wy - ey * h));
+    const a = y >= v[i][1], b = y < v[j][1], c = ex * wy > ey * wx;
+    if ((a && b && c) || (!a && !b && !c)) s = -s;
+  }
+  return s * d - r;
+};
+const ring = (n, r, start = 0) => Array.from({ length: n }, (_, i) => [Math.cos(start + (i * 2 * Math.PI) / n) * r, Math.sin(start + (i * 2 * Math.PI) / n) * r]);
+const wave = (from, to, count, amp, freq) => Array.from({ length: count + 1 }, (_, i) => { const x = from + ((to - from) * i) / count; return [x, amp * Math.sin(x * freq)]; });
+
+// Physics pieces: every toy is one or more convex pieces.
+const pc = (cx, cy, r, n = 10) => ring(n, r, 0.3).map(([x, y]) => [x + cx, y + cy]);
+const pbox = (cx, cy, hw, hh) => [[cx - hw, cy - hh], [cx + hw, cy - hh], [cx + hw, cy + hh], [cx - hw, cy + hh]];
+const pcap = (ax, ay, bx, by, r) => {
+  const a = Math.atan2(by - ay, bx - ax), out = [];
+  for (let i = -2; i <= 2; i++) out.push([bx + Math.cos(a + (i * Math.PI) / 4) * r, by + Math.sin(a + (i * Math.PI) / 4) * r]);
+  for (let i = 2; i <= 6; i++) out.push([ax + Math.cos(a + (i * Math.PI) / 4) * r, ay + Math.sin(a + (i * Math.PI) / 4) * r]);
+  return out;
+};
+const alongWave = (pts, r, step) => { const out = []; for (let i = 0; i + step < pts.length; i += step) out.push(pcap(...pts[i], ...pts[i + step], r)); return out; };
+
+const W1 = wave(-1, 1, 24, 0.36, 4.6), W2 = wave(-1.1, 1.1, 30, 0.26, 6.4);
+const waveSd = (pts, r) => (x, y) => { let d = 9; for (let i = 0; i + 1 < pts.length; i++) d = Math.min(d, capsule(x, y, ...pts[i], ...pts[i + 1], r)); return d; };
+const STAR = Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + (i * Math.PI) / 5, r = i % 2 ? 0.46 : 0.84; return [Math.cos(a) * r, Math.sin(a) * r]; });
+const TRI = [[-0.5, -0.68], [0.72, 0], [-0.5, 0.68]];
+const SHIELD = [[-0.6, -0.62], [0, -0.74], [0.6, -0.62], [0.56, 0.16], [0, 0.72], [-0.56, 0.16]];
+
+// d = shape, parts = physics (none: take the outline), label = [centre x, centre y, width, height] free for a name, edge = roundness of the rim.
+const SHAPES = {
+  ball: { d: (x, y) => hyp(x, y) - 1, label: [0, 0, 1.45, 0.9], edge: 1 },
+  blob: { d: (x, y) => polar(x, y, (t) => 0.92 + 0.08 * Math.cos(2 * t + 0.6) + 0.055 * Math.sin(3 * t)), label: [0, 0, 1.45, 0.85], edge: 0.62 },
+  flower: { d: (x, y) => { let d = circle(x, y, 0, 0, 0.5); for (const [a, b] of ring(6, 0.6, 0.52)) d = smin(d, circle(x, y, a, b, 0.37), 0.1); return d; }, parts: ring(6, 0.6, 0.52).map(([a, b]) => pc(a, b, 0.39, 8)), label: [0, 0, 1.36, 0.62], edge: 0.4 },
+  star: { d: (x, y) => polygon(x, y, STAR, 0.15), parts: [0, 2, 4, 6, 8].map((i) => [[0, 0], STAR[(i + 9) % 10].map((v) => v * 1.3), STAR[i].map((v) => v * 1.14), STAR[i + 1].map((v) => v * 1.3)]), label: [0, 0.05, 1.05, 0.42], edge: 0.42 },
+  pill: { d: (x, y) => capsule(x, y, -0.62, 0, 0.62, 0, 0.44), label: [0, 0, 1.6, 0.55], edge: 0.42 },
+  arch: { d: (x, y) => (y < 0.1 ? Math.abs(hyp(x, y - 0.1) - 0.62) - 0.27 : box(Math.abs(x), y, 0.62, 0.3, 0.27, 0.46, 0.1)), parts: [pbox(-0.62, 0.42, 0.27, 0.34), pbox(0.62, 0.42, 0.27, 0.34), ...[0, 1, 2, 3].map((i) => { const a = Math.PI + (i * Math.PI) / 4, b = a + Math.PI / 4, p = (t, r) => [Math.cos(t) * r, 0.1 + Math.sin(t) * r]; return [p(a, 0.36), p(a, 0.89), p(b, 0.89), p(b, 0.36)]; })], edge: 0.26 },
+  donut: { d: (x, y) => Math.abs(hyp(x, y) - 0.62) - 0.34, parts: [pc(0, 0, 0.96, 16)], edge: 0.34 },
+  squiggle: { d: waveSd(W1, 0.21), parts: alongWave(W1, 0.21, 4), edge: 0.21 },
+  worm: { d: waveSd(W2, 0.17), parts: alongWave(W2, 0.17, 3), edge: 0.17 },
+  moon: { d: (x, y) => smax(circle(x, y, 0, 0, 0.95), -circle(x, y, 0.5, -0.24, 0.72), 0.16), parts: [pc(-0.52, -0.44, 0.27, 8), pc(-0.6, 0.02, 0.35, 8), pc(-0.34, 0.45, 0.42, 8), pc(0.1, 0.65, 0.3, 8), pc(0.5, 0.62, 0.18, 8)], edge: 0.36 },
+  dome: { d: (x, y) => smax(circle(x, y, 0, 0.45, 1.05), y - 0.45, 0.22), label: [0, 0.03, 1.5, 0.55], edge: 0.42 },
+  gear: { d: (x, y) => polar(x, y, (t) => 0.84 + 0.1 * Math.tanh(2.6 * Math.cos(9 * t))), parts: [pc(0, 0, 0.92, 18)], label: [0, 0, 1.36, 0.8], edge: 0.26 },
+  cog: { d: (x, y) => smax(polar(x, y, (t) => 0.82 + 0.13 * Math.tanh(2.4 * Math.cos(7 * t))), 0.3 - hyp(x, y), 0.08), parts: [pc(0, 0, 0.9, 14)], edge: 0.24 },
+  cross: { d: (x, y) => smin(capsule(x, y, -0.58, -0.58, 0.58, 0.58, 0.29), capsule(x, y, -0.58, 0.58, 0.58, -0.58, 0.29), 0.1), parts: [pcap(-0.58, -0.58, 0.58, 0.58, 0.29), pcap(-0.58, 0.58, 0.58, -0.58, 0.29)], edge: 0.29 },
+  plus: { d: (x, y) => smin(box(x, y, 0, 0, 0.92, 0.34, 0.18), box(x, y, 0, 0, 0.34, 0.92, 0.18), 0.08), parts: [pbox(0, 0, 0.9, 0.33), pbox(0, 0, 0.33, 0.9)], label: [0, 0, 1.5, 0.4], edge: 0.3 },
+  drop: { d: (x, y) => { let d = 9; for (let i = 0; i <= 30; i++) { const t = i / 30; d = Math.min(d, circle(x, y, 0, 0.35 - 1.2 * t, 0.64 * Math.pow(1 - t, 0.72) + 0.09 * t)); } return d; }, label: [0, 0.36, 0.95, 0.5], edge: 0.55 },
+  triangle: { d: (x, y) => polygon(x, y, TRI, 0.24), label: [-0.12, 0, 0.95, 0.5], edge: 0.42 },
+  bone: { d: (x, y) => smin(capsule(x, y, -0.6, 0, 0.6, 0, 0.17), box(Math.abs(x), y, 0.74, 0, 0.24, 0.52, 0.2), 0.06), parts: [pbox(0, 0, 0.6, 0.17), pbox(-0.74, 0, 0.23, 0.5), pbox(0.74, 0, 0.23, 0.5)], edge: 0.24 },
+  heart: { d: (x, y) => { const a = Math.abs(x); return smin(circle(a, y, 0.42, -0.24, 0.45), polygon(a, y, [[0, -0.2], [0.6, -0.06], [0, 0.62]], 0.16), 0.12); }, parts: [pc(-0.42, -0.24, 0.45), pc(0.42, -0.24, 0.45), [[-0.8, -0.05], [0.8, -0.05], [0.1, 0.76], [-0.1, 0.76]]], label: [0, -0.12, 1.4, 0.5], edge: 0.5 },
+  cloud: { d: (x, y) => { let d = box(x, y, 0, 0.3, 0.98, 0.36, 0.34); d = smin(d, circle(x, y, -0.34, -0.1, 0.46), 0.08); return smin(d, circle(x, y, 0.36, -0.02, 0.42), 0.08); }, parts: [pbox(0, 0.3, 0.93, 0.35), pc(-0.34, -0.1, 0.45), pc(0.36, -0.02, 0.41)], label: [0, 0.14, 1.6, 0.6], edge: 0.44 },
+  clover: { d: (x, y) => { let d = circle(x, y, 0, 0, 0.36); for (const [a, b] of ring(4, 0.56, Math.PI / 4)) d = smin(d, circle(x, y, a, b, 0.46), 0.12); return d; }, parts: ring(4, 0.56, Math.PI / 4).map(([a, b]) => pc(a, b, 0.47, 9)), label: [0, 0, 1.45, 0.66], edge: 0.46 },
+  tile: { d: (x, y) => box(x, y, 0, 0, 0.86, 0.86, 0.34), label: [0, 0, 1.42, 0.9], edge: 0.34 },
+  slab: { d: (x, y) => box(x, y, 0, 0, 1.04, 0.74, 0.26), label: [0, 0, 1.75, 0.8], edge: 0.26 },
+  burst: { d: (x, y) => polar(x, y, (t) => 0.87 + 0.085 * Math.cos(12 * t)), parts: [pc(0, 0, 0.92, 16)], label: [0, 0, 1.42, 0.8], edge: 0.4 },
+  harp: { d: (x, y) => { const o = box(x, y, 0, 0, 0.8, 0.98, 0.62), i = box(x, y, 0, -0.08, 0.5, 0.66, 0.42); let d = smax(o, -i, 0.06); for (const s of [-0.3, -0.1, 0.1, 0.3]) d = Math.min(d, capsule(x, y, s, -0.8, s, 0.7, 0.026)); return d; }, parts: [[[-0.5, -0.92], [0.5, -0.92], [0.78, -0.5], [0.78, 0.5], [0.5, 0.92], [-0.5, 0.92], [-0.78, 0.5], [-0.78, -0.5]]], edge: 0.16 },
+  leaf: { d: (x, y) => { const a = (x + y) * 0.7071, b = (y - x) * 0.7071; return smax(circle(a, b, 0, 0.62, 1.12), circle(a, b, 0, -0.62, 1.12), 0.12); }, edge: 0.45 },
+  shield: { d: (x, y) => polygon(x, y, SHIELD, 0.24), label: [0, -0.42, 1.2, 0.36], edge: 0.34 },
+  bean: { d: (x, y) => { let d = 9; for (let i = 0; i <= 20; i++) { const t = i / 20, a = -0.5 + t * 1.9; d = Math.min(d, circle(x, y, 0.42 - Math.cos(a) * 0.62, Math.sin(a) * 0.62 - 0.26, 0.66 - 0.2 * t)); } return d; }, label: [-0.22, -0.2, 1.02, 0.6], edge: 0.55 },
+  invader: { d: (x, y) => { const a = Math.abs(x); return Math.min(box(a, y, 0, -0.05, 0.66, 0.42, 0.12), box(a, y, 0.8, 0.12, 0.17, 0.36, 0.1), box(a, y, 0.42, 0.52, 0.16, 0.3, 0.1), box(a, y, 0.36, -0.62, 0.13, 0.26, 0.1)); }, parts: [pbox(0, -0.05, 0.95, 0.42), pbox(0, 0.5, 0.56, 0.3), pbox(0, -0.6, 0.48, 0.26)], edge: 0.16 },
+  key: { d: (x, y) => { let d = Math.abs(hyp(x + 0.55, y) - 0.36) - 0.2; d = smin(d, box(x, y, 0.55, 0, 0.62, 0.16, 0.1), 0.06); return Math.min(d, box(x, y, 0.62, 0.26, 0.11, 0.24, 0.08), box(x, y, 0.98, 0.26, 0.11, 0.24, 0.08)); }, parts: [pc(-0.55, 0, 0.56, 12), pbox(0.55, 0.16, 0.56, 0.32)], edge: 0.18 },
+  speech: { d: (x, y) => smin(box(x, y, 0, -0.12, 1.02, 0.7, 0.42), polygon(x, y, [[-0.62, 0.3], [-0.1, 0.4], [-0.66, 0.86]], 0.07), 0.06), parts: [[[-0.7, -0.8], [0.7, -0.8], [1, -0.45], [1, 0.25], [0.7, 0.57], [-0.7, 0.57], [-1, 0.25], [-1, -0.45]], [[-0.66, 0.5], [-0.05, 0.5], [-0.7, 0.92]]], label: [0, -0.12, 1.75, 0.8], edge: 0.36 },
+  wrench: { d: (x, y) => { let d = smin(capsule(x, y, -0.5, 0, 0.62, 0, 0.19), circle(x, y, -0.68, 0, 0.42), 0.06); d = smin(d, circle(x, y, 0.72, 0, 0.3), 0.06); return smax(d, -box(x, y, -1.05, 0, 0.36, 0.17, 0.08), 0.05); }, parts: [pbox(0, 0, 0.7, 0.18), pc(-0.66, 0, 0.4), pc(0.72, 0, 0.29)], edge: 0.2 },
+};
+
+/* ---------- 3. Which toy each project is ---------- */
+// id: [shape, material, printed detail]. Materials: 0 glossy vinyl, 1 jelly, 2 soft rubber.
+const TOYS = {
+  'Rock-Paper-Scisors': ['blob', 0, 'dots'], Datastructures: ['clover', 1], 'Alice-Ai-Desktop-Assistance-': ['cloud', 2], SnakeGame: ['worm', 0, 'snake'], SnakeLadder: ['squiggle', 0, 'rungs'],
+  SpaceInvader: ['invader', 0, 'eyes'], TicTacToe: ['cross', 0], SuperMarketBilling: ['pill', 0, 'barcode'], BankManagementSystem: ['donut', 1], PlantDiseaseClassification: ['leaf', 0, 'vein'],
+  GraphicalPassword: ['tile', 2, 'nine'], myBlogApp: ['speech', 0, 'lines'], portfolio: ['flower', 1], MERN: ['clover', 0], IndiCraze: ['star', 0], LMS: ['dome', 0], 'NEXT-Auth': ['shield', 0, 'tick'],
+  'prompt-master': ['speech', 1, 'cursor'], Threads: ['squiggle', 1], 'blog-app': ['speech', 2, 'lines'], 'notion-clone': ['tile', 0, 'lines'], diabetes_predict_web_app: ['drop', 1], diabetes_predict_api: ['drop', 1],
+  Evently: ['burst', 0, 'tick'], 'My-Gifphy': ['triangle', 0], 'react-framer-motion': ['moon', 0], 'fitness-app': ['bone', 0], jobManager: ['arch', 0], 'The-Secure-Note': ['tile', 0, 'keyhole'],
+  matrix_client: ['cog', 0], nort: ['star', 1], 'bounce-ball': ['ball', 0, 'stripe'], 'Patient-Management-System': ['plus', 0], 'mail-service': ['slab', 0, 'envelope'], 'go-video-downloader': ['triangle', 0, 'play'],
+  gotask: ['pill', 2, 'tick'], 'sanjeevnode.github.io': ['flower', 0], fetchnow: ['drop', 0], 'rms-microservices': ['clover', 1], csr_data_correction: ['moon', 1], Trimly: ['burst', 0], hasspass: ['key', 0],
+  KManager: ['key', 0], 'pruduct-manager': ['blob', 1], 'mango-chat': ['bean', 0], 'mango-chat-client': ['bean', 1], secure_note: ['cloud', 0], terminal_error_sound: ['slab', 0, 'prompt'], 'mysql-monitoring': ['pill', 2, 'band'],
+  'blog-api': ['donut', 0, 'sprinkles'], win_rewrite_app: ['speech', 0], mypassword: ['shield', 0, 'keyhole'], myblog: ['heart', 0], 'authforge-server': ['gear', 0], authforge: ['burst', 1], 'authforge-client': ['slab', 1, 'code'],
+  kagazz: ['dome', 0], privacyglass: ['slab', 0, 'pane'], 'easyrelay-ui': ['arch', 1], easyrelay: ['squiggle', 0, 'rungs'], Listenit: ['moon', 2], 'droid-rewrite': ['speech', 0, 'cursor'], Locraft: ['gear', 0],
+  handyman: ['wrench', 0], airtone: ['harp', 0], 'emergent-world': ['blob', 0, 'creatures'], vanishcam: ['ball', 0, 'lens'], autoflow: ['donut', 0],
+};
+// A project that is not in this table gets a shape from its own name, always the same one.
+const PLAIN_SHAPES = ['blob', 'burst', 'tile', 'clover', 'star', 'dome', 'gear', 'cloud'];
+const toyShape = (id) => TOYS[id] || [PLAIN_SHAPES[[...id].reduce((s, c) => (s * 31 + c.charCodeAt(0)) >>> 0, 7) % PLAIN_SHAPES.length], 0];
+const SHORT = { win_rewrite_app: 'Rewrite', 'rms-microservices': 'RMS', 'authforge-server': 'AuthForge server', authforge: 'AuthForge' };
+
+function projectToy(p, extra = 0) {
+  const [shape, mat, print] = toyShape(p.id);
+  const f = FAMILY[p.lang];
+  return { key: p.id, kind: 'project', project: p, shape, mat, print, color: f.toy, ink: f.print, n: p.n + extra, name: nameOf(p), label: SHORT[p.id] || nameOf(p) };
+}
+const steelToy = (year, n) => ({ key: `steel-${year}`, kind: 'steel', year, n, shape: 'ball', mat: 9, color: cssVar('--steel'), ink: cssVar('--ink'), name: `Private work, ${year}`, label: num(n) });
+// One toy stands for each language on the shelf.
+const LANG_TOY = { TypeScript: 'flower', Python: 'worm', JavaScript: 'star', Java: 'clover', Dart: 'cloud', 'C++': 'plus', Rust: 'cog', Go: 'triangle', Kotlin: 'speech', AutoHotkey: 'tile', HTML: 'leaf', Other: 'pill' };
+const langToy = (lang) => ({ key: `lang-${lang}`, kind: 'lang', shape: LANG_TOY[lang] || ['heart', 'burst', 'moon'][lang.length % 3], mat: 0, color: FAMILY[lang].toy, ink: FAMILY[lang].print });
+
+/* ---------- 4. Shape data for the graphics: a small map of the surface direction and the distance ---------- */
+const PAD = 1.5;                       // the map covers -1.5 to 1.5 shape units, so soft shadows fit
+const GRID = 176;
+const shapeCache = new Map();
+function shapeOf(name) {
+  if (shapeCache.has(name)) return shapeCache.get(name);
+  const def = SHAPES[name], N = GRID, cell = (2 * PAD) / N;
+  const sd = new Float32Array(N * N);
+  let inside = 0;
+  for (let j = 0, k = 0; j < N; j++) for (let i = 0; i < N; i++, k++) {
+    const d = (sd[k] = def.d((i + 0.5) * cell - PAD, (j + 0.5) * cell - PAD));
+    inside += clamp(0.5 - d / cell, 0, 1);
+  }
+  // The surface leans outward at the rim and gets flat inside, like something blown up with air.
+  let gx = new Float32Array(N * N), gy = new Float32Array(N * N);
+  for (let j = 1; j < N - 1; j++) for (let i = 1; i < N - 1; i++) {
+    const k = j * N + i, dx = sd[k + 1] - sd[k - 1], dy = sd[k + N] - sd[k - N], m = Math.hypot(dx, dy) || 1;
+    const t = clamp(-sd[k] / def.edge, 0, 1), lean = Math.sqrt(1 - Math.pow(1 - Math.pow(1 - t, 1.25), 2));
+    gx[k] = (dx / m) * lean; gy[k] = (dy / m) * lean;
+  }
+  const soft = Math.max(2, Math.round((def.edge * 0.26) / cell));
+  const bx = blur(gx, N, soft), by = blur(gy, N, soft);
+  const fill = blur(blur(sd.map((d) => clamp(0.5 - d / cell, 0, 1)), N, 5), N, 5);          // a soft picture of the shape, for its shadow
+  const data = new Float32Array(N * N * 4);
+  for (let j = 0, k = 0; j < N; j++) for (let i = 0; i < N; i++, k++) {
+    const mix = smooth(0.02, def.edge * 0.42, -sd[k]), x = (i + 0.5) * cell - PAD, y = (j + 0.5) * cell - PAD, on = sd[k] < 0 ? 0.13 : 0;
+    data[k * 4] = gx[k] * (1 - mix) + bx[k] * mix + x * on;
+    data[k * 4 + 1] = gy[k] * (1 - mix) + by[k] * mix + y * on;
+    data[k * 4 + 2] = sd[k]; data[k * 4 + 3] = fill[k];
+  }
+  let reach = 0;
+  for (let j = 0, k = 0; j < N; j++) for (let i = 0; i < N; i++, k++) if (sd[k] < 0) reach = Math.max(reach, Math.abs((i + 0.5) * cell - PAD), Math.abs((j + 0.5) * cell - PAD));
+  const area = inside * cell * cell;
+  const shape = { name, ...def, data, reach, unit: 1 / (2 * Math.sqrt(area / Math.PI)) };   // unit: shape units -> diameter 1 for every shape
+  if (!def.parts) shape.parts = [Array.from({ length: 16 }, (_, i) => { const a = (i * Math.PI) / 8; let r = 1.4; while (r > 0.05 && def.d(Math.cos(a) * r, Math.sin(a) * r) > 0) r -= 0.01; return [Math.cos(a) * r, Math.sin(a) * r]; })];
+  shapeCache.set(name, shape);
+  return shape;
+}
+const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+function blur(src, N, r) {
+  let a = src, b = new Float32Array(N * N);
+  for (let pass = 0; pass < 4; pass++) {           // two passes each way
+    const across = pass % 2 === 0, step = across ? 1 : N, line = across ? N : 1;
+    for (let l = 0; l < N; l++) {
+      let sum = 0;
+      const at = (i) => a[l * line + clamp(i, 0, N - 1) * step];
+      for (let i = -r; i <= r; i++) sum += at(i);
+      for (let i = 0; i < N; i++) { b[l * line + i * step] = sum / (2 * r + 1); sum += at(i + r + 1) - at(i - r); }
+    }
+    [a, b] = [b, a === src ? new Float32Array(N * N) : a];
+  }
+  return a;
+}
+
+/* ---------- 5. What is printed on the toys: names and small details ---------- */
+const TOY_FONT = '"Bagel Fat One", "Arial Rounded MT Bold", sans-serif';
+function printToy(toy, px) {
+  // px = pixels for one shape unit. Returns a canvas or null when the toy is plain.
+  const named = toy.named && toy.label;
+  if (!named && !toy.print && toy.kind !== 'steel') return null;
+  const size = clamp(Math.round(2 * PAD * px), 64, 1100);
+  const c = el('canvas', { width: size, height: size }), g = c.getContext('2d');
+  const s = size / (2 * PAD);
+  g.setTransform(s, 0, 0, s, size / 2, size / 2);
+  g.fillStyle = g.strokeStyle = toy.ink; g.lineCap = g.lineJoin = 'round'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const dot = (x, y, r, color) => { if (color) g.fillStyle = color; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.fillStyle = toy.ink; };
+  const line = (w, ...pts) => { g.lineWidth = w; g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(...p) : g.moveTo(...p))); g.stroke(); };
+  const round = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+  const detail = {
+    dots: () => { for (const [x, y] of [[-0.4, -0.3], [0.35, -0.42], [0.05, 0.12], [-0.42, 0.42], [0.5, 0.32]]) dot(x, y, 0.12); },
+    snake: () => { dot(W2[30][0] - 0.04, W2[30][1] - 0.06, 0.075, cssVar('--white')); dot(W2[30][0] - 0.02, W2[30][1] - 0.06, 0.04, cssVar('--ink')); for (let i = 3; i < 27; i += 3) dot(W2[i][0], W2[i][1], 0.05); },
+    rungs: () => { for (let i = 2; i < 24; i += 2) { const [x, y] = W1[i], a = Math.atan2(W1[i + 1 > 24 ? 24 : i + 1][1] - W1[i - 1][1], W1[Math.min(24, i + 1)][0] - W1[i - 1][0]) + Math.PI / 2; line(0.05, [x - Math.cos(a) * 0.1, y - Math.sin(a) * 0.1], [x + Math.cos(a) * 0.1, y + Math.sin(a) * 0.1]); } },
+    eyes: () => { dot(-0.27, -0.08, 0.11); dot(0.27, -0.08, 0.11); },
+    barcode: () => { [0.06, 0.03, 0.08, 0.03, 0.05, 0.09, 0.03, 0.06].reduce((x, w) => { g.fillRect(x, -0.22, w, 0.44); return x + w + 0.045; }, -0.36); },
+    vein: () => { line(0.05, [-0.52, 0.52], [0.5, -0.5]); for (const t of [-0.25, 0, 0.25]) { line(0.035, [t, -t], [t + 0.02, -t - 0.26]); line(0.035, [t, -t], [t + 0.26, -t - 0.02]); } },
+    nine: () => { for (const x of [-0.42, 0, 0.42]) for (const y of [-0.42, 0, 0.42]) dot(x, y, 0.085); line(0.06, [-0.42, -0.42], [0, 0], [0.42, 0], [0.42, 0.42]); },
+    lines: () => { line(0.09, [-0.5, -0.32], [0.5, -0.32]); line(0.09, [-0.5, -0.06], [0.5, -0.06]); line(0.09, [-0.5, 0.2], [0.12, 0.2]); },
+    tick: () => line(0.13, [-0.28, 0.02], [-0.08, 0.22], [0.32, -0.2]),
+    cursor: () => { line(0.08, [0, -0.42], [0, 0.18]); line(0.08, [-0.13, -0.42], [0.13, -0.42]); line(0.08, [-0.13, 0.18], [0.13, 0.18]); },
+    keyhole: () => { const y = named ? 0.1 : -0.12; dot(0, y, 0.17); g.beginPath(); g.moveTo(-0.08, y + 0.08); g.lineTo(0.08, y + 0.08); g.lineTo(0.15, y + 0.46); g.lineTo(-0.15, y + 0.46); g.fill(); },
+    stripe: () => { g.lineWidth = 0.34; g.strokeStyle = toy.ink; g.beginPath(); g.ellipse(0, -0.5, 1.02, 0.62, 0, 0.12, Math.PI - 0.12); g.stroke(); },
+    envelope: () => { round(-0.7, -0.44, 1.4, 0.88, 0.1); g.lineWidth = 0.08; g.stroke(); line(0.08, [-0.66, -0.4], [0, 0.1], [0.66, -0.4]); },
+    play: () => { g.beginPath(); g.moveTo(-0.26, -0.3); g.lineTo(0.3, 0); g.lineTo(-0.26, 0.3); g.fill(); },
+    prompt: () => { line(0.11, [-0.62, -0.24], [-0.34, 0], [-0.62, 0.24]); line(0.11, [-0.1, 0.26], [0.42, 0.26]); },
+    code: () => { line(0.09, [-0.4, -0.24], [-0.66, 0], [-0.4, 0.24]); line(0.09, [0.4, -0.24], [0.66, 0], [0.4, 0.24]); line(0.09, [0.12, -0.3], [-0.12, 0.3]); },
+    band: () => { g.fillRect(-0.16, -0.6, 0.32, 1.2); },
+    sprinkles: () => { const colors = ['--lang-a', '--lang-b', '--white', '--lang-c'].map(cssVar); for (let i = 0; i < 26; i++) { const a = i * 2.4, r = 0.46 + ((i * 7) % 5) * 0.08; g.strokeStyle = colors[i % 4]; line(0.06, [Math.cos(a) * r, Math.sin(a) * r], [Math.cos(a) * r + Math.cos(i * 1.7) * 0.09, Math.sin(a) * r + Math.sin(i * 1.7) * 0.09]); } },
+    lens: () => { const w = cssVar('--white'), k = cssVar('--ink'); g.lineWidth = 0.1; g.strokeStyle = w; g.beginPath(); g.arc(0, 0, 0.7, 0, 7); g.stroke(); dot(0, 0, 0.5, k); dot(0, 0, 0.3, cssVar('--typescript')); dot(-0.14, -0.16, 0.1, w); },
+    creatures: () => { const w = cssVar('--white'), k = cssVar('--ink'); for (const [x, y, r, c] of [[-0.52, -0.42, 0.13, '--lang-a'], [0.3, -0.56, 0.1, '--white'], [0.62, 0.3, 0.12, '--lang-b'], [-0.6, 0.38, 0.11, '--white'], [0.06, 0.6, 0.14, '--lang-c'], [-0.12, -0.62, 0.08, '--lang-b'], [0.66, -0.2, 0.08, '--lang-c']]) { dot(x, y, r, cssVar(c)); dot(x - r * 0.35, y - r * 0.1, r * 0.3, w); dot(x + r * 0.35, y - r * 0.1, r * 0.3, w); dot(x - r * 0.3, y - r * 0.05, r * 0.16, k); dot(x + r * 0.4, y - r * 0.05, r * 0.16, k); } },
+    pane: () => { // a window with frosted glass: the names behind it cannot be read
+      g.save(); round(-0.86, -0.56, 1.72, 1.12, 0.16); g.clip(); g.fillStyle = '#e9e4ff'; g.fillRect(-1, -1, 2, 2);
+      for (let i = 0; i < 3; i++) { const y = -0.42 + i * 0.38, tint = ['#8d79e8', '#6fb6f2', '#f08bbd'][i]; for (let b = 6; b >= 0; b--) { g.globalAlpha = 0.11; g.fillStyle = tint; round(-0.72 - b * 0.014, y - b * 0.014, 0.22 + b * 0.028, 0.22 + b * 0.028, 0.12); g.fill(); round(-0.38 - b * 0.014, y + 0.03 - b * 0.014, [1, 0.72, 0.88][i] + b * 0.028, 0.15 + b * 0.028, 0.08); g.fill(); } }
+      g.globalAlpha = 0.35; g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(-0.2, -0.6); g.lineTo(0.2, -0.6); g.lineTo(-0.35, 0.6); g.lineTo(-0.75, 0.6); g.fill(); g.restore(); },
+  };
+  if (toy.kind === 'steel') {
+    g.font = `1px ${TOY_FONT}`;
+    const fit = Math.min(0.5, 1.2 / g.measureText(toy.label).width);
+    g.font = `${fit}px ${TOY_FONT}`; g.fillText(toy.label, 0, -0.1);
+    if (toy.size > 230) { g.font = `0.17px ${TOY_FONT}`; g.fillText(`private in ${toy.year}`, 0, -0.1 + fit * 0.5 + 0.12); }
+    return c;
+  }
+  if (toy.print && detail[toy.print]) detail[toy.print]();
+  if (named && shapeOf(toy.shape).label) {
+    let [cx, cy, w, h] = shapeOf(toy.shape).label;
+    if (toy.print === 'creatures') [w, h] = [1.12, 0.62];
+    const words = toy.label.split(/[ ]+/);
+    let best = null;
+    g.font = `1px ${TOY_FONT}`;
+    for (let cut = 0; cut < words.length; cut++) {
+      const lines = cut ? [words.slice(0, cut).join(' '), words.slice(cut).join(' ')] : [toy.label];
+      const wide = Math.max(...lines.map((l) => g.measureText(l).width)), fs = Math.min(w / wide, h / (lines.length * 0.95), 0.56);
+      if (!best || fs > best.fs * 1.12) best = { lines, fs };
+    }
+    g.font = `${best.fs}px ${TOY_FONT}`;
+    best.lines.forEach((l, i) => g.fillText(l, cx, cy + (i - (best.lines.length - 1) / 2) * best.fs * 0.92 + best.fs * 0.04));
+  }
+  return c;
+}
+// Is there room for a readable name on the toy at this size?
+function canCarryName(toy, D) {
+  const s = shapeOf(toy.shape);
+  if (!s.label || (toy.print && toy.print !== 'creatures' && !(toy.print === 'keyhole' && toy.shape === 'shield'))) return false;
+  const words = toy.label.split(' '), longest = words.length > 1 ? Math.max(...words.map((w) => w.length)) : toy.label.length;
+  return (s.label[2] * D * s.unit) / (longest * 0.56) > 15;
+}
+
+/* ---------- 6. The graphics card part: every toy is lit in a small shader ---------- */
+const VERT = `#version 300 es
+in vec2 p; uniform vec2 uC, uHalf, uRot, uRes; out vec2 q, w;
+void main() { q = p; vec2 l = p * uHalf; w = uC + vec2(l.x * uRot.x - l.y * uRot.y, l.x * uRot.y + l.y * uRot.x);
+  gl_Position = vec4(w.x / uRes.x * 2. - 1., 1. - w.y / uRes.y * 2., 0., 1.); }`;
+const FRAG = `#version 300 es
+precision highp float;
+in vec2 q, w; out vec4 o;
+uniform int uMode;                      // 0 toy, 1 ball, 2 bar, 3 shadow of a toy, 4 shadow of a bar, 5 outline, 6 fade to nothing
+uniform sampler2D uShape, uPrint, uScene;
+uniform vec3 uCol, uGround, uShadow; uniform vec4 uBox; uniform vec2 uRot, uLight, uC, uHalf, uRes;
+uniform float uPx, uMat, uPrinted, uAlpha, uBlur, uSteel, uPad;     // uPad: half size of the square, in shape units
+const float PAD = ${PAD.toFixed(1)};
+float boxSd(vec2 p, vec2 b, float r) { vec2 d = abs(p) - b + r; return length(max(d, 0.)) + min(max(d.x, d.y), 0.) - r; }
+float win(vec2 p, vec2 c, vec2 h, float s) { vec2 d = abs(p - c) - h; return 1. - smoothstep(-s, s, max(d.x, d.y)); }
+vec2 turn(vec2 v) { return vec2(v.x * uRot.x - v.y * uRot.y, v.x * uRot.y + v.y * uRot.x); }
+
+// Plastic, jelly and rubber under a big soft window on the upper left.
+vec3 plastic(vec3 n, vec3 c, float mat, float sd, float quiet) {
+  vec2 lp = vec2(-.5, -.62) + uLight * vec2(.5, .35);
+  vec3 L = normalize(vec3(lp, .72));
+  float d = dot(n, L), wrap = clamp(d * .62 + .42, 0., 1.);
+  float lum = dot(c, vec3(.3, .55, .15));
+  vec3 deep = c * c * mix(.62, .5, lum) + uGround * .05;
+  vec3 col = mix(deep, c, smoothstep(.08, .8, wrap));
+  col += (1. - col) * .26 * pow(max(d, 0.), 4.);
+  col += uGround * (.22 + .5 * c) * .55 * pow(max(n.y, 0.), 2.) * (1. - n.z * .4);          // light thrown back by the ground
+  float edge = pow(1. - clamp(n.z, 0., 1.), 2.6);
+  if (mat > .5 && mat < 1.5) {                                                              // jelly: light comes out on the far side
+    float through = pow(max(dot(n.xy, -normalize(lp)), 0.), 1.6);
+    col = mix(col, min(c * 1.25 + .16, 1.), through * .75);
+    col = mix(col, col * c + .02, .22 * (1. - edge));
+  }
+  vec2 p = n.xy / max(n.z, .16);
+  vec2 wc = lp * vec2(.86, .82);
+  vec2 wp = p - wc; wp = vec2(wp.x * .97 + wp.y * .24, wp.y * .97 - wp.x * .24);
+  if (mat > 1.5) {
+    col += vec3(1.) * .2 * smoothstep(.75, 0., length(p - wc * .8));
+    col = mix(col, col + .2, edge * .5 * step(n.y, .3));
+  } else {
+    float bars = 1. - .55 * (1. - smoothstep(.012, .03, abs(wp.x + .01)));                    // the window has one bar
+    float glass = win(wp, vec2(0.), vec2(.2, .155), .025) * bars;
+    float strip = win(p, vec2(1.25, .15) + uLight * .3, vec2(.1, .75), .09);
+    float low = win(p, vec2(-.25, 1.55), vec2(.8, .2), .25);
+    vec3 sky = mix(c * .8 + uGround * .22, vec3(1.), smoothstep(.15, -1., n.y) * .85);
+    col = mix(col, sky, edge * .45);
+    col = mix(col, vec3(1.), glass * .9 * quiet);
+    col = mix(col, vec3(1.), strip * .38 * quiet);
+    col += uGround * low * .22;
+  }
+  float lit = smoothstep(.0, .7, dot(n.xy, normalize(lp)));
+  col = mix(col, vec3(1.), smoothstep(.09, .015, -sd) * lit * .42);                          // thin light edge
+  col *= 1. - .3 * smoothstep(.12, .0, -sd) * (1. - lit) ;
+  return col;
+}
+// Polished steel: mirrors the room, the ground and the toys around it.
+vec3 steel(vec3 n, vec2 at, float R, float dull) {
+  vec3 r = vec3(2. * n.z * n.xy, 2. * n.z * n.z - 1.);
+  vec3 up = mix(vec3(.74, .74, .8), vec3(1.), smoothstep(-.1, -.8, r.y));
+  vec3 mid = vec3(.66, .65, .72), dark = uShadow * .35 + vec3(.13, .1, .17);
+  vec3 room = mix(mid, up, smoothstep(.1, -.45, r.y));
+  vec3 floorLight = mix(dark, uGround * .55 + .12, smoothstep(.42, .98, r.y));
+  room = mix(room, floorLight, smoothstep(.06, .3, r.y) * mix(.55, 1., smoothstep(.95, -.1, r.z)));
+  vec2 p = n.xy / max(n.z, .12), lp = vec2(-.46, -.56) + uLight * .3, wp = p - lp;
+  float a = length(n.xy); vec2 dir = n.xy / max(a, .001);
+  vec4 near = textureLod(uScene, vec2(0., 1.) + vec2(1., -1.) * (uC + dir * R * mix(1.5, 1.04, smoothstep(.72, 1., a))) / uRes, 0.);
+  vec3 seen = near.rgb / max(near.a, .001);
+  room = mix(room, seen * seen * .55 + seen * .28 + .05, near.a * smoothstep(.74, .9, a) * .9);
+  room *= 1. - .35 * smoothstep(.93, 1., a);
+  wp = vec2(wp.x * .97 + wp.y * .24, wp.y * .97 - wp.x * .24);
+  room = mix(room, vec3(1.), win(wp, vec2(0.), vec2(.24, .18), .02) * (1. - .75 * (1. - smoothstep(.01, .022, abs(wp.x)))));
+  room = mix(room, vec3(1.), win(p, vec2(1.35, -.1), vec2(.12, 1.), .08) * .6);
+  return mix(room, mid, dull);
+}
+void main() {
+  vec2 uv = q * uPad / PAD * .5 + .5;
+  if (uMode == 3) { float a = smoothstep(.5 - uBlur, .5 + uBlur, texture(uShape, uv).a); o = vec4(uShadow, 1.) * a * uAlpha; return; }
+  if (uMode == 4) { float sd = boxSd(q * uHalf, uBox.xy, uBox.z); float a = 1. - smoothstep(-uBlur, uBlur, sd); o = vec4(uShadow, 1.) * a * a * uAlpha; return; }
+  if (uMode == 5) { float sd = texture(uShape, uv).b * uPx; o = vec4(uCol, 1.) * (clamp(uBox.x - sd, 0., 1.)); return; }
+  if (uMode == 6) { o = vec4(0., 0., 0., smoothstep(1., -1., q.y)); return; }
+  vec2 l; float sd, px = 1.;
+  if (uMode == 0) { vec4 s = texture(uShape, uv); l = s.rg; sd = s.b; px = uPx; }
+  else if (uMode == 1) { vec2 b = q * uPad; l = b; sd = length(b) - 1.; px = uPx; }
+  else { vec2 b = q * uHalf; sd = boxSd(b, uBox.xy, uBox.z); vec2 e = vec2(.75, 0.);
+    vec2 g = vec2(boxSd(b + e.xy, uBox.xy, uBox.z) - boxSd(b - e.xy, uBox.xy, uBox.z), boxSd(b + e.yx, uBox.xy, uBox.z) - boxSd(b - e.yx, uBox.xy, uBox.z));
+    float t = clamp(-sd / uBox.w, 0., 1.); l = g / max(length(g), .01) * sqrt(1. - pow(1. - pow(1. - t, 1.25), 2.)) + b / uBox.xy * vec2(.02, .1); }
+  float cover = clamp(.5 - sd * px, 0., 1.);
+  if (cover <= 0.) { o = vec4(0.); return; }
+  float unit = uMode == 2 ? 1. / uBox.w : 1.;
+  vec4 ink = vec4(0.); float quiet = 1.;
+  if (uPrinted > .5) {                                                                       // printed parts stand up a little (or are cut into steel)
+    float e = 1.6 / (uPx * 2. * PAD);
+    ink = texture(uPrint, uv);
+    quiet = uMode == 0 ? smoothstep(-.44, -.3, sd) * (1. - smoothstep(.004, .1, texture(uPrint, uv, 5.).a)) : 1.;                       // no reflections across a name
+    vec2 g = vec2(texture(uPrint, uv + vec2(e, 0.)).a - texture(uPrint, uv - vec2(e, 0.)).a, texture(uPrint, uv + vec2(0., e)).a - texture(uPrint, uv - vec2(0., e)).a);
+    l -= g * (uSteel > .5 ? -.35 : .16);
+  }
+  float groove = 0.;
+  if (uSteel > .5) {                                                                         // a closed seam with bolts: sealed
+    float nz = sqrt(max(1. - dot(q, q) * uPad * uPad, 0.)), y = q.y * uPad * .96 - nz * .26, x = q.x * uPad, line = abs(y - .3);
+    float gw = .012 + .8 / uPx;
+    groove = 1. - smoothstep(gw * .4, gw, line);
+    l.y += smoothstep(gw * 2.2, 0., line) * sign(y - .3) * .35;
+    float a = asin(clamp(x / max(sqrt(1. - y * y * .9), .2), -1., 1.)) / .42; vec2 b = vec2((fract(a) - .5) * .42 * cos(a * .42), y - .43);
+    float bolt = length(b) - .034;
+    if (bolt < .012 && nz > .1) { l += b / .034 * .75 * step(bolt, 0.); groove = max(groove, smoothstep(.012, .0, abs(bolt)) * .8); }
+  }
+  float m = min(length(l), .996); l *= m / max(length(l), .0001);
+  vec3 n = vec3(turn(l), sqrt(1. - m * m)), col;
+  if (uSteel > .5) { col = steel(n, w, uPx, 0.); col *= 1. - .72 * groove; col = mix(col, ink.rgb / max(ink.a, .001), ink.a * .9); }
+  else { vec3 c = mix(uCol, ink.rgb / max(ink.a, .001), ink.a); col = plastic(n, c, uMat, sd * unit, quiet); col = mix(col, ink.rgb / max(ink.a, .001), ink.a * .82); }
+  o = vec4(clamp(col, 0., 1.), 1.) * cover * uAlpha;
+}`;
+
+class Painter {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'low-power' });
+    this.ok = !!this.gl;
+    this.w = this.h = this.dpr = this.scale = 1; this.light = [0, 0]; this.ground = [0, 0, 0]; this.shadowColor = [0, 0, 0];
+    if (this.ok) this.setup();
+  }
+  setup() {
+    const gl = this.gl, program = gl.createProgram();
+    for (const [type, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]]) {
+      const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) console.error(gl.getShaderInfoLog(s));
+      gl.attachShader(program, s);
+    }
+    gl.linkProgram(program); gl.useProgram(program);
+    this.u = {};
+    for (let i = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS) - 1; i >= 0; i--) { const { name } = gl.getActiveUniform(program, i); this.u[name] = gl.getUniformLocation(program, name); }
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(gl.getAttribLocation(program, 'p')); gl.vertexAttribPointer(gl.getAttribLocation(program, 'p'), 2, gl.FLOAT, false, 0, 0);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.uniform1i(this.u.uShape, 0); gl.uniform1i(this.u.uPrint, 1); gl.uniform1i(this.u.uScene, 2);
+    gl.getExtension('OES_texture_float_linear');
+    this.blank = this.texture((t) => gl.texImage2D(t, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)));
+    this.sceneTex = null;
+    this.maps = new Map(); this.prints = new Map();
+  }
+  texture(fill, mip) {
+    const gl = this.gl, t = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); fill(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
+    if (mip) gl.generateMipmap(gl.TEXTURE_2D);
+    return t;
+  }
+  shapeTexture(shape) {
+    const gl = this.gl;
+    if (!this.maps.has(shape)) this.maps.set(shape, this.texture((t) => gl.texImage2D(t, 0, gl.RGBA16F, GRID, GRID, 0, gl.RGBA, gl.FLOAT, shape.data)));
+    return this.maps.get(shape);
+  }
+  // Names are printed once and kept, so a new year or a new language does not print them again.
+  printTexture(toy, D) {
+    const gl = this.gl, want = Math.round(D * shapeOf(toy.shape).unit * this.dpr);          // dpr = sharpness of the print
+    const id = `${toy.key}|${toy.label}|${toy.named}|${toy.size > 230}`;
+    let print = this.prints.get(id);
+    if (!print || print.fonts !== Painter.fontsReady || Math.abs(print.px - want) > want * 0.35) {
+      if (print?.tex) gl.deleteTexture(print.tex);
+      const c = printToy(toy, want);
+      const tex = c && this.texture((t) => { gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(t, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); }, true);
+      this.prints.set(id, (print = { tex, px: want, fonts: Painter.fontsReady }));
+    }
+    return print.tex;
+  }
+  forgetPrints() { for (const p of this.prints.values()) if (p.tex) this.gl.deleteTexture(p.tex); this.prints.clear(); }
+  size(w, h, dpr) {
+    const cw = Math.round(w * dpr), ch = Math.round(h * dpr);
+    this.w = w; this.h = h; this.k = this.scale = dpr;
+    if (this.canvas.width === cw && this.canvas.height === ch) return;
+    this.canvas.width = cw; this.canvas.height = ch;
+    if (this.sceneTex) { this.gl.deleteTexture(this.sceneTex); this.gl.deleteFramebuffer(this.sceneFrame); this.sceneTex = null; }
+  }
+  target(w, h, k, frame = null) {
+    const gl = this.gl;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, frame); gl.viewport(0, 0, Math.round(w * k), Math.round(h * k)); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform2f(this.u.uRes, w, h); this.k = k;
+    gl.uniform3fv(this.u.uGround, this.ground); gl.uniform3fv(this.u.uShadow, this.shadowColor); gl.uniform2fv(this.u.uLight, this.light);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, frame ? this.blank : this.sceneTex || this.blank);
+  }
+  begin() { this.target(this.w, this.h, this.scale); }
+  // A small copy of the scene, for the reflections in the steel.
+  mirror(draw) {
+    const gl = this.gl, k = 0.25;
+    if (!this.sceneTex) {
+      this.sceneTex = this.texture((t) => gl.texImage2D(t, 0, gl.RGBA, Math.max(1, Math.round(this.w * k)), Math.max(1, Math.round(this.h * k)), 0, gl.RGBA, gl.UNSIGNED_BYTE, null));
+      this.sceneFrame = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, this.sceneFrame);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.sceneTex, 0);
+      gl.bindTexture(gl.TEXTURE_2D, this.blank);
+    }
+    this.target(this.w, this.h, k, this.sceneFrame); draw(); this.begin();
+  }
+  quad(mode, x, y, hw, hh, a, pad = PAD) {
+    const gl = this.gl, u = this.u;
+    gl.uniform1f(u.uPad, pad);
+    gl.uniform1i(u.uMode, mode); gl.uniform2f(u.uC, x, y); gl.uniform2f(u.uHalf, hw, hh); gl.uniform2f(u.uRot, Math.cos(a), Math.sin(a));
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+  toy(t, x = t.x, y = t.y, D = t.size, a = t.a, alpha = 1) {
+    const gl = this.gl, u = this.u, shape = shapeOf(t.shape), r = D * shape.unit, ball = t.shape === 'ball';
+    const print = t.plain ? null : this.printTexture(t, D), map = ball ? this.blank : this.shapeTexture(shape);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, map);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, print || this.blank);
+    gl.uniform1f(u.uPrinted, print ? 1 : 0); gl.uniform1f(u.uSteel, t.kind === 'steel' ? 1 : 0); gl.uniform1f(u.uMat, t.mat);
+    gl.uniform3fv(u.uCol, (t.rgb ??= rgb(t.color))); gl.uniform1f(u.uPx, r * this.k); gl.uniform1f(u.uAlpha, alpha);
+    const pad = shape.reach + 1.5 / r;
+    this.quad(ball ? 1 : 0, x, y, r * pad, r * pad, a, pad);
+  }
+  // Shadow on the wall (far) or on the toy behind (near).
+  shadow(t, dx, dy, soft, alpha, x = t.x, y = t.y, D = t.size, a = t.a) {
+    const gl = this.gl, u = this.u, shape = shapeOf(t.shape), r = D * shape.unit;
+    const map = this.shapeTexture(shape); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, map);
+    gl.uniform1f(u.uAlpha, alpha); gl.uniform1f(u.uBlur, clamp((soft / r) * 1.6, 0.12, 0.5));
+    const pad = Math.min(PAD, shape.reach + 0.2);
+    this.quad(3, x + dx, y + dy, r * pad, r * pad, a, pad);
+  }
+  outline(t, width, color) {
+    const gl = this.gl, u = this.u, shape = shapeOf(t.shape), r = t.size * shape.unit;
+    const map = this.shapeTexture(shape); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, map);
+    gl.uniform3fv(u.uCol, rgb(color)); gl.uniform1f(u.uPx, r * this.k); gl.uniform4f(u.uBox, width * this.k, 0, 0, 0);
+    this.quad(5, t.x, t.y, r * PAD, r * PAD, t.a);
+  }
+  bar(x, y, w, h, radius, edge, color, mat = 0) {     // x, y = top left, in page pixels
+    const gl = this.gl, u = this.u;
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.blank);
+    gl.uniform1f(u.uPrinted, 0); gl.uniform1f(u.uSteel, 0); gl.uniform1f(u.uMat, mat); gl.uniform1f(u.uAlpha, 1);
+    gl.uniform3fv(u.uCol, rgb(color)); gl.uniform1f(u.uPx, this.k); gl.uniform4f(u.uBox, w / 2, h / 2, radius, edge);
+    this.quad(2, x + w / 2, y + h / 2, w / 2 + 2, h / 2 + 2, 0);
+  }
+  // Wipe everything above a line, with a soft edge below it: words stand there.
+  wipe(x, w, y, soft) {
+    const gl = this.gl, k = this.k;
+    gl.enable(gl.SCISSOR_TEST); gl.scissor(Math.round(x * k), Math.round((this.h - y) * k), Math.round(w * k), Math.ceil(y * k) + 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.SCISSOR_TEST);
+    if (!soft) return;
+    gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_ALPHA); this.quad(6, x + w / 2, y + soft / 2, w / 2, soft / 2, 0); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  }
+  barShadow(x, y, w, h, radius, soft, alpha) {
+    const gl = this.gl, u = this.u;
+    gl.uniform1f(u.uAlpha, alpha); gl.uniform1f(u.uBlur, soft); gl.uniform4f(u.uBox, w / 2, h / 2, radius, 1);
+    this.quad(4, x + w / 2, y + h / 2, w / 2 + soft * 1.6, h / 2 + soft * 1.6, 0);
+  }
+}
+Painter.fontsReady = false;
+
+// Small still pictures of toys for lists, buttons and panels. They share one hidden painter.
+const studio = { painter: null };
+function picture(toy, px, { D = 0.62, a = -0.12, ground = '--ground', named = false, shadow = true } = {}) {
+  const dpr = Math.min(devicePixelRatio || 1, 2), out = el('canvas', { width: Math.round(px * dpr), height: Math.round(px * dpr), 'aria-hidden': 'true', class: 'picture' });
+  out.style.setProperty('--px', `${px}px`);
+  studio.painter ??= new Painter(document.createElement('canvas'));
+  const P = studio.painter;
+  if (!P.ok) return out;
+  P.size(px, px, dpr); P.dpr = dpr;
+  P.ground = rgb(cssVar(ground)); P.shadowColor = rgb(cssVar('--shade'));
+  const t = { ...toy, named, rgb: null, x: px / 2, y: px / 2, a, size: px * Math.min(D, 0.46 / (shapeOf(toy.shape).reach * shapeOf(toy.shape).unit)) };
+  P.begin();
+  if (shadow) { P.shadow(t, px * 0.05, px * 0.09, px * 0.1, 0.42); }
+  P.toy(t);
+  P.forgetPrints();
+  out.getContext('2d').drawImage(P.canvas, 0, 0);
+  return out;
+}
+
+/* ---------- 7. The stage: physics, hands and the drawing loop ---------- */
+const M = window.Matter;               // undefined when the library could not load: then the toys stand still
+class Stage {
+  // hooks: { draw(painter, stage), tap(toy), tip(toy) -> text, tick(stage) }
+  constructor(canvas, hooks) {
+    Object.assign(this, { canvas, hooks, toys: [], walls: [], drag: null, over: null, focus: null, w: 1, h: 1, light: [0, 0], wantLight: [0, 0], queue: [], time: 0, ms: 0, visible: true, still: REDUCED || !M });
+    this.painter = new Painter(canvas);
+    if (M) {
+      this.engine = M.Engine.create({ enableSleeping: true, positionIterations: 10, velocityIterations: 8 });
+      this.engine.gravity.scale = 0.0021;
+    }
+    this.tip = el('div', { class: 'tip', role: 'status', hidden: true });
+    canvas.after(this.tip);
+    this.hands();
+    new IntersectionObserver(([e]) => { this.visible = e.isIntersecting; this.wake(); }).observe(canvas);
+    document.addEventListener('visibilitychange', () => this.wake());
+    canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
+    canvas.addEventListener('webglcontextrestored', () => { this.painter.setup(); this.painter.sceneTex = null; this.wake(); });
+  }
+  resize() {
+    const b = this.canvas.parentElement.getBoundingClientRect();
+    this.w = Math.round(b.width); this.h = Math.round(b.height);
+    this.dpr = Math.min(devicePixelRatio || 1, 1.5); this.quality ??= TOUCH ? 0.7 : 1;
+    if (this.painter.ok) { this.painter.dpr = this.dpr; this.painter.size(this.w, this.h, this.dpr); }
+  }
+  /* walls: { x, y, w, h } from the top left. Toys rest on them. */
+  setWalls(list) {
+    this.walls = list;
+    if (!M) return;
+    if (this.wallBodies) M.Composite.remove(this.engine.world, this.wallBodies);
+    this.wallBodies = list.map((b) => M.Bodies.rectangle(b.x + b.w / 2, b.y + b.h / 2, b.w, b.h, { isStatic: true, friction: 0.6, restitution: 0.1, chamfer: b.r ? { radius: b.r } : undefined, collisionFilter: { category: b.only || 1 } }));
+    M.Composite.add(this.engine.world, this.wallBodies);
+  }
+  /* The roof keeps words readable: toys stay below it, on the left and on the right of a line. They come in from
+     behind it. soft = height of the fade, 0 where a shelf hides the edge. */
+  setRoof({ split = 0, left = 0, right = 0, softLeft = 28, softRight = 0 }) {
+    this.roof = { split, left, right, softLeft, softRight };
+    if (!M) return;
+    if (this.roofBodies) M.Composite.remove(this.engine.world, this.roofBodies);
+    const block = (x, w, bottom) => M.Bodies.rectangle(x + w / 2, bottom - 2000, w, 4000, { isStatic: true, collisionFilter: { category: 4 } });
+    this.roofBodies = [block(split, this.w + 600 - split, right), ...(split ? [block(-600, 600 + split, left)] : [])];
+    M.Composite.add(this.engine.world, this.roofBodies);
+    for (const t of this.toys) this.setMask(t);
+  }
+  // Is there room for a toy here? Toys that start inside each other would stick together.
+  isFree(x, y, size) { return !this.toys.some((t) => !t.leaving && Math.hypot(t.x - x, t.y - y) < (t.size + size) * 0.56); }
+  roofAt(x) { return this.roof ? (x < this.roof.split ? this.roof.left : this.roof.right) : 0; }
+  setMask(t) {
+    if (!t.body) return;
+    if (this.roof && t.y - t.size * 0.55 < Math.max(this.roofAt(t.x - t.size / 2), this.roofAt(t.x + t.size / 2))) t.entering = true;
+    t.body.collisionFilter.mask = t.leaving || t.move ? 0 : (t.mask ?? -1) & (t.entering ? ~4 : -1);
+  }
+  add(toy, x, y, a = 0, v = [0, 0]) {
+    Object.assign(toy, { x, y, a, look: toy.look ?? toy.size });
+    this.toys.push(toy);
+    if (M) { this.makeBody(toy); M.Body.setVelocity(toy.body, { x: v[0], y: v[1] }); }
+    this.wake();
+    return toy;
+  }
+  makeBody(t) {
+    const shape = shapeOf(t.shape), r = t.size * shape.unit, old = t.body;
+    const parts = shape.parts.map((v) => { const pts = M.Vertices.clockwiseSort(v.map(([x, y]) => ({ x: x * r, y: y * r }))); return M.Body.create({ position: M.Vertices.centre(pts), vertices: pts }); });
+    const body = parts.length > 1 ? M.Body.create({ parts }) : parts[0];
+    const steel = t.kind === 'steel';
+    Object.assign(body, { friction: steel ? 0.5 : 0.38, frictionStatic: 0.7, frictionAir: t.drag ?? 0.006, restitution: steel ? 0.05 : t.bounce ?? 0.32, slop: 0.4, sleepThreshold: 40 });
+    M.Body.setMass(body, (Math.PI / 4) * t.size * t.size * (steel ? 0.0045 : 0.001) * (t.weight || 1));
+    t.off = { x: body.position.x, y: body.position.y };
+    t.body = body; body.toy = t;
+    this.place(t, t.x, t.y, t.a);
+    if (old) { M.Body.setVelocity(body, old.velocity); M.Composite.remove(this.engine.world, old); if (this.drag?.toy === t) this.release(); }
+    this.setMask(t);
+    M.Composite.add(this.engine.world, body);
+  }
+  place(t, x, y, a) {
+    Object.assign(t, { x, y, a });
+    if (!t.body) return;
+    const c = Math.cos(a), s = Math.sin(a);
+    M.Body.setPosition(t.body, { x: x + t.off.x * c - t.off.y * s, y: y + t.off.x * s + t.off.y * c }); M.Body.setAngle(t.body, a);
+  }
+  resizeToy(t, size) { t.size = size; if (M) this.makeBody(t); this.wake(); }
+  drop(t) { t.leaving = true; if (t.body) this.setMask(t); else this.remove(t); }   // falls through the floor
+  remove(t) {
+    this.toys = this.toys.filter((o) => o !== t);
+    if (t.body) M.Composite.remove(this.engine.world, t.body);
+    if (this.over === t) this.point(null); if (this.focus === t) this.focus = null; if (this.drag?.toy === t) this.release();
+  }
+  clear() { for (const t of [...this.toys]) this.remove(t); this.queue = []; }
+  push(t, x, y, spin = 0) { if (!t.body) return; M.Sleeping.set(t.body, false); M.Body.setVelocity(t.body, { x: t.body.velocity.x + x, y: t.body.velocity.y + y }); M.Body.setAngularVelocity(t.body, t.body.angularVelocity + spin); this.wake(); }
+  rouse() { for (const t of this.toys) if (t.body && !t.asleep) M.Sleeping.set(t.body, false); this.wake(); }
+  shake(power = 1) {
+    this.rouse();
+    for (const t of this.toys) if (t.body && !t.leaving) { const k = (t.kind === 'steel' ? 0.35 : 1) * power; this.push(t, (Math.random() - 0.5) * 22 * k, -(8 + Math.random() * 15) * k, (Math.random() - 0.5) * 0.3 * k); }
+    this.quake = 1;
+  }
+  // Carry a toy through the air to a place, on a curve.
+  carry(t, x, y, a, ms, done) {
+    const full = Math.PI * 2, from = { x: t.x, y: t.y, a: t.a };
+    a += Math.round((t.a - a) / full) * full;
+    t.move = { from, to: { x, y, a }, start: this.time, ms, lift: Math.min(260, 80 + Math.abs(x - t.x) * 0.25), done };
+    if (t.body) { t.body.collisionFilter.mask = 0; M.Sleeping.set(t.body, false); }
+    this.wake();
+  }
+  step(ms) {
+    this.time += ms;
+    for (const t of this.toys) {
+      const m = t.move; if (!m) continue;
+      const k = clamp((this.time - m.start) / m.ms, 0, 1), e = k * k * (3 - 2 * k);
+      this.place(t, m.from.x + (m.to.x - m.from.x) * e, m.from.y + (m.to.y - m.from.y) * e - Math.sin(Math.PI * k) * m.lift, m.from.a + (m.to.a - m.from.a) * e);
+      if (t.body) { M.Sleeping.set(t.body, false); M.Body.setVelocity(t.body, { x: 0, y: 0 }); M.Body.setAngularVelocity(t.body, 0); }
+      if (k === 1) { t.move = null; this.setMask(t); m.done?.(t); }
+    }
+    while (this.queue.length && this.queue[0].at <= this.time) this.queue.shift().run();
+    this.hooks.tick?.(this);
+    if (M) {
+      if (this.drag && this.time % 160 < ms) this.rouse();
+      for (let i = 0; i < 2; i++) {
+        for (const t of this.toys) {
+          const b = t.body; if (b.isSleeping) continue;
+          if (t.named || t.kind === 'steel') b.torque -= Math.sin(b.angle) * b.inertia * 0.00009;      // names like to stay upright
+          t.force?.(t, b);
+        }
+        M.Engine.update(this.engine, ms / 2);
+      }
+      for (const t of [...this.toys]) {
+        const b = t.body, c = Math.cos(b.angle), s = Math.sin(b.angle);
+        t.x = b.position.x - t.off.x * c + t.off.y * s; t.y = b.position.y - t.off.x * s - t.off.y * c; t.a = b.angle;
+        if (t.entering && t.y - t.size * 0.55 > Math.max(this.roofAt(t.x - t.size / 2), this.roofAt(t.x + t.size / 2))) { t.entering = false; this.setMask(t); }
+        if (!b.isSleeping && b.speed > 46) M.Body.setSpeed(b, 46);
+        if (t.y > this.h + t.size + 60) { if (t.leaving) this.remove(t); else { this.place(t, clamp(t.x, 80, this.w - 80), this.roofAt(this.w * 0.6) - t.size, t.a); this.setMask(t); } }
+      }
+    }
+  }
+  awake() { return this.queue.length > 0 || !!this.drag || this.toys.some((t) => t.move || (t.body && !t.body.isSleeping)); }
+  // Run ahead without drawing, for the still picture.
+  settle(seconds = 9) { for (let i = 0; i < seconds * 60 && (i < 5 || this.awake()); i++) this.step(1000 / 60); this.wake(); }
+  wake() { if (!this.raf && this.visible && !document.hidden) { this.last = 0; this.raf = requestAnimationFrame((t) => this.frame(t)); } }
+  frame(now) {
+    this.raf = 0;
+    if (!this.visible || document.hidden) return;
+    const t0 = performance.now(), tick = 1000 / 60;
+    // On a slow graphics card, draw with fewer pixels while things move. The resting picture is always sharp.
+    const real = this.last ? now - this.last : 0;
+    this.slow = real > 30 ? (this.slow || 0) + real : Math.max(0, (this.slow || 0) - real * 2);
+    if (this.slow > 130 && this.quality > 0.34) { this.quality = Math.max(0.33, this.quality * (real > 70 ? 0.55 : 0.75)); this.slow = 0; }
+    this.lag = Math.min((this.lag || 0) + (this.last ? now - this.last : tick), 140); this.last = now;
+    let steps = 0;
+    while (this.lag >= tick - 0.5 && steps < 8) { if (!this.still || this.toys.some((t) => t.move)) this.step(tick); this.lag -= tick; steps++; }
+    let moving = !this.still && this.awake();
+    for (let i = 0; i < 2; i++) { const d = this.wantLight[i] - this.light[i]; this.light[i] += d * 0.1; if (Math.abs(d) > 0.004) moving = true; }
+    for (const t of this.toys) { const want = t.size * (t === this.over || t === this.drag?.toy ? 1.04 : 1), d = want - t.look; t.look = this.still ? want : t.look + d * 0.22; if (Math.abs(d) > 0.4 && !this.still) moving = true; if (t.pulse) { t.pulse *= 0.93; if (t.pulse < 0.02) t.pulse = 0; moving = true; } }
+    if (this.quake) { this.quake *= 0.9; if (this.quake < 0.02) this.quake = 0; moving = true; }
+    moving = moving || this.toys.some((t) => t.move);
+    if (this.painter.ok) { this.painter.size(this.w, this.h, this.dpr * (moving ? this.quality : 1)); this.painter.light = this.light; if (this.hooks.draw(this.painter, this)) moving = true; }
+    this.placeTip();
+    this.ms = this.ms * 0.95 + (performance.now() - t0) * 0.05;
+    if (moving) this.raf = requestAnimationFrame((t) => this.frame(t));
+  }
+  /* Drawing order: wall shadows, the bars, then every toy with its own near shadow. */
+  paint(P, back, front) {
+    P.ground = rgb(cssVar('--ground')); P.shadowColor = rgb(cssVar('--shade'));
+    const list = [...this.toys].sort((a, b) => (a === this.drag?.toy || a.move ? 1 : 0) - (b === this.drag?.toy || b.move ? 1 : 0));
+    const D = (t) => t.look * (1 + (t.pulse ? 0.3 * t.pulse * Math.abs(Math.sin(this.time * 0.012)) : 0));
+    // The reflections in the steel are a small picture. On a slow computer it is made again only now and then.
+    const lean = this.quality < 0.7; this.shots = (this.shots || 0) + 1;
+    if (list.some((t) => t.kind === 'steel') && (!lean || !P.sceneTex || this.shots % 6 === 0)) P.mirror(() => { back?.(P, true); for (const t of list) if (t.kind !== 'steel') { const plain = t.plain; t.plain = true; P.toy(t, t.x, t.y, D(t)); t.plain = plain; } });
+    else P.begin();
+    for (const t of list) P.shadow(t, 10 + t.look * 0.03, 16 + t.look * 0.05, 14 + t.look * 0.12, 0.34, t.x, t.y, D(t));
+    back?.(P);
+    for (const t of list) {
+      if (t === this.focus) P.outline(t, 5, cssVar('--ink'));
+      P.shadow(t, 2 + t.look * 0.012, 4 + t.look * 0.03, 5 + t.look * 0.05, 0.42, t.x, t.y, D(t));
+      P.toy(t, t.x, t.y, D(t));
+    }
+    front?.(P);
+    const f = this.roof;
+    if (f) { if (f.split) P.wipe(0, f.split, f.left - (f.softLeft ? 0 : 18), f.softLeft); P.wipe(f.split, this.w - f.split, f.right - (f.softRight ? 0 : 18), f.softRight); }
+  }
+
+  /* ----- hands: mouse, touch and keyboard ----- */
+  hit(x, y, slop) {
+    let best = null, near = slop;
+    for (let i = this.toys.length - 1; i >= 0; i--) {
+      const t = this.toys[i]; if (t.leaving || t.mute) continue;
+      const shape = shapeOf(t.shape), r = t.size * shape.unit, c = Math.cos(-t.a), s = Math.sin(-t.a), dx = (x - t.x) / r, dy = (y - t.y) / r;
+      if (Math.abs(dx) > 2 || Math.abs(dy) > 2) { if (Math.hypot(x - t.x, y - t.y) > t.size / 2 + slop) continue; }
+      const d = shape.d(dx * c - dy * s, dx * s + dy * c) * r;
+      if (d < near) { near = d; best = t; }
+    }
+    return best;
+  }
+  grab(t, x, y) {
+    if (this.still || !t?.body) return;
+    this.point(null);
+    const b = t.body, c = Math.cos(-b.angle), s = Math.sin(-b.angle), dx = x - b.position.x, dy = y - b.position.y;
+    const heavy = t.kind === 'steel';
+    const link = M.Constraint.create({ pointA: { x, y }, bodyB: b, pointB: { x: dx, y: dy }, length: 0, stiffness: heavy ? 0.012 : 0.16, damping: heavy ? 0.02 : 0.12 });
+    M.Composite.add(this.engine.world, link);
+    this.drag = { toy: t, link }; t.asleep = false; t.grabbed = true;
+    this.rouse(); this.canvas.style.cursor = 'grabbing'; this.hooks.grab?.(t);
+  }
+  release() {
+    const d = this.drag; if (!d) return;
+    this.drag = null; M.Composite.remove(this.engine.world, d.link); this.canvas.style.cursor = '';
+    if (d.toy.body.speed > 34) M.Body.setSpeed(d.toy.body, 34);
+    this.rouse(); this.hooks.release?.(d.toy);
+  }
+  point(t) {
+    if (this.over === t) return;
+    this.over = t; this.canvas.style.cursor = t ? (this.still ? 'pointer' : 'grab') : '';
+    this.showTip(t); if (this.quality > 0.7) this.wake();
+  }
+  showTip(t) { this.tipToy = t; this.tip.hidden = !t; if (t) { this.tip.replaceChildren(...[].concat(this.hooks.tip(t)).map((line, i) => el(i ? 'span' : 'strong', {}, line))); this.placeTip(); } }
+  placeTip() {
+    const t = this.tipToy; if (!t) return;
+    const w = this.tip.offsetWidth, h = this.tip.offsetHeight, top = t.y - t.size * 0.55 - h - 8;
+    this.tip.style.transform = `translate(${Math.round(clamp(t.x - w / 2, 8, this.w - w - 8))}px, ${Math.round(top < 8 ? Math.min(t.y + t.size * 0.55 + 8, this.h - h - 8) : top)}px)`;
+  }
+  hands() {
+    const c = this.canvas, at = (e) => { const b = c.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+    let down = null;
+    addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch' || !this.visible) return;
+      const [x, y] = at(e);
+      if (!REDUCED && this.quality > 0.7) { this.wantLight = [clamp(x / this.w - 0.5, -0.5, 0.5), clamp(y / this.h - 0.5, -0.5, 0.5)]; this.wake(); }
+      if (down) {
+        if (!this.drag && down.toy && Math.hypot(x - down.x, y - down.y) > 5) this.grab(down.toy, down.x, down.y);
+        if (this.drag) this.drag.link.pointA = { x, y };
+      } else this.point(e.target === c ? this.hit(x, y, 4) : null);
+    });
+    c.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch' || e.button) return;
+      const [x, y] = at(e); down = { x, y, toy: this.hit(x, y, 6) };
+      if (down.toy) { c.setPointerCapture(e.pointerId); }
+    });
+    const up = (e) => {
+      if (e.pointerType === 'touch' || !down) return;
+      const { toy } = down, dragged = !!this.drag; down = null; this.release();
+      if (toy && !dragged && e.type === 'pointerup') this.hooks.tap(toy);
+    };
+    c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+    c.addEventListener('pointerleave', () => { if (!down) this.point(null); });
+
+    // Touch: a quick swipe up or down scrolls the page. Hold a toy, or pull it sideways, to pick it up.
+    let finger = null;
+    c.addEventListener('touchstart', (e) => {
+      if (e.touches.length > 1) { clearTimeout(finger?.hold); finger = null; return; }
+      const [x, y] = at(e.touches[0]), toy = this.hit(x, y, 16);
+      finger = { x, y, nx: x, ny: y, toy, start: e.timeStamp };
+      if (toy) finger.hold = setTimeout(() => { if (finger && !this.drag) this.grab(finger.toy, finger.x, finger.y); }, 180);
+    }, { passive: true });
+    c.addEventListener('touchmove', (e) => {
+      if (!finger) return;
+      const [x, y] = at(e.touches[0]), dx = Math.abs(x - finger.x), dy = Math.abs(y - finger.y);
+      if (!this.drag) {
+        if (dy > 9 && dy >= dx) { clearTimeout(finger.hold); finger = null; return; }
+        if (dx > 9 && finger.toy) { clearTimeout(finger.hold); this.grab(finger.toy, finger.x, finger.y); }
+      }
+      if (this.drag) { if (e.cancelable) e.preventDefault(); this.drag.link.pointA = { x, y }; finger.moved = finger.moved || dx + dy > 10; }
+    }, { passive: false });
+    const lift = (e) => {
+      if (!finger) return;
+      clearTimeout(finger.hold);
+      const { toy, moved, start } = finger; finger = null; this.release();
+      if (toy && !moved && e.type === 'touchend' && e.timeStamp - start < 450) { e.preventDefault(); this.hooks.tap(toy); }
+    };
+    c.addEventListener('touchend', lift); c.addEventListener('touchcancel', lift);
+    c.addEventListener('contextmenu', (e) => { if (TOUCH) e.preventDefault(); });
+
+    // Keyboard: arrows choose a toy, Enter opens it.
+    c.addEventListener('keydown', (e) => {
+      const list = this.toys.filter((t) => !t.leaving && !t.mute).sort((a, b) => a.x - b.x); if (!list.length) return;
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (step) { e.preventDefault(); const i = list.indexOf(this.focus); this.focus = list[(i + step + list.length) % list.length] || list[0]; this.showTip(this.focus); this.wake(); }
+      else if ((e.key === 'Enter' || e.key === ' ') && this.focus) { e.preventDefault(); this.hooks.tap(this.focus); }
+    });
+    c.addEventListener('focus', () => { if (!c.matches(':focus-visible') || this.focus) return; this.focus = this.toys.filter((t) => !t.leaving && !t.mute).sort((a, b) => a.x - b.x)[0] || null; this.showTip(this.focus); this.wake(); });
+    c.addEventListener('blur', () => { this.focus = null; this.showTip(null); this.wake(); });
+  }
+  // Without the physics library: push circles apart until they rest. A still pile.
+  stack() {
+    const list = this.toys.map((t) => ({ t, r: t.size * 0.5, m: t.kind === 'steel' ? 40 : 1 }));
+    for (let n = 0; n < 900; n++) {
+      for (const o of list) o.t.y += 5 * (1 - n / 950);
+      for (let i = 0; i < list.length; i++) {
+        const a = list[i];
+        for (let j = i + 1; j < list.length; j++) {
+          const b = list[j], dx = b.t.x - a.t.x, dy = b.t.y - a.t.y, d = Math.hypot(dx, dy) || 1, over = a.r + b.r - d;
+          if (over > 0) { const k = (over / d) * 0.9, wa = b.m / (a.m + b.m); a.t.x -= dx * k * wa; a.t.y -= dy * k * wa; b.t.x += dx * k * (1 - wa); b.t.y += dy * k * (1 - wa); }
+        }
+        for (const w of this.walls) {
+          const cx = clamp(a.t.x, w.x, w.x + w.w), cy = clamp(a.t.y, w.y, w.y + w.h), dx = a.t.x - cx, dy = a.t.y - cy, d = Math.hypot(dx, dy);
+          if (!d) a.t.y = w.y - a.r; else if (d < a.r) { a.t.x += (dx / d) * (a.r - d); a.t.y += (dy / d) * (a.r - d); }
+        }
+        a.t.x = clamp(a.t.x, a.r, this.w - a.r);
+      }
+    }
+    this.wake();
+  }
+}
+
+/* ---------- 8. Parts every page shares ---------- */
+$('#updated').textContent = `Updated ${longDate(D.updated)}`;
+// Fonts arrive later than the first picture: print the names again when they are here.
+function whenFontsReady(run) {
+  Promise.race([document.fonts.load('20px "Bagel Fat One"', 'Sanjeev 0123'), new Promise((r) => setTimeout(r, 4000))]).then(() => { Painter.fontsReady = document.fonts.check('20px "Bagel Fat One"'); run(); });
+}
+const linkOut = (href, text, cls = 'button') => el('a', { class: cls, href, target: '_blank', rel: 'noopener' }, text);
+// The shelf: small toys in a row. Each is a link (href) or a button (press).
+function buildShelf(root, items) {
+  const list = el('ul', { class: 'shelf-row', style: `--n: ${items.length}` });
+  for (const it of items) {
+    const inside = [picture(it.toy, 56, { D: 0.74, a: 0 }), el('span', { class: 'shelf-name' }, it.name), el('span', { class: 'shelf-count' }, it.sub)];
+    list.append(el('li', {}, it.href
+      ? el('a', { class: 'shelf-toy', href: it.href, 'data-key': it.key, 'aria-label': it.say, 'aria-current': it.here && 'page' }, ...inside)
+      : el('button', { class: 'shelf-toy', type: 'button', 'data-key': it.key, 'aria-pressed': 'false', 'aria-label': it.say, onclick: it.press }, ...inside)));
+  }
+  root.replaceChildren(list);
+}
+const langItem = ({ lang, slug: s, projects }) => ({ key: s, toy: langToy(lang), name: lang, sub: String(projects.length), say: `${langName(lang)}, ${plural(projects.length, 'project')}` });
+function markShelf(root, key) {
+  for (const b of $$('.shelf-toy', root)) {
+    const on = b.dataset.key === key, attr = b.tagName === 'A' ? 'aria-current' : 'aria-pressed';
+    if (attr === 'aria-pressed') b.setAttribute(attr, String(on)); else if (on) b.setAttribute(attr, 'page'); else b.removeAttribute(attr);
+    if (!on) continue;
+    const row = $('.shelf-row', root), r = b.getBoundingClientRect(), p = row.getBoundingClientRect();
+    if (r.left < p.left + 24 || r.right > p.right - 24) row.scrollTo({ left: row.scrollLeft + r.left - p.left - 48, behavior: REDUCED ? 'auto' : 'smooth' });
+  }
+}
+const place = (node, base) => { const b = node.getBoundingClientRect(), o = base.getBoundingClientRect(); return { x: b.left - o.left, y: b.top - o.top, w: b.width, h: b.height }; };
+// Two bars of the same glossy plastic as the box: a slab, and a key that stands on it.
+function drawSlab(P, r, color = '--plum') { P.barShadow(r.x, r.y + 6, r.w, r.h, 18, 16, 0.5); P.bar(r.x, r.y, r.w, r.h, 18, 12, cssVar(color)); }
+
+/* ---------- 9. The list, first: it must work even if everything below fails ---------- */
+function buildList() {
+  const root = $('#projects');
+  for (const year of [...YEARS].reverse()) {
+    const projects = D.projects.filter((p) => +p.from.slice(0, 4) === year).reverse();
+    const rows = el('ul', { class: 'rows' });
+    for (const p of projects) {
+      const live = liveOf(p), when = p.from === p.to ? shortDate(p.from) : `${shortDate(p.from)} to ${shortDate(p.to)}`;
+      rows.append(el('li', { class: 'row', 'data-id': p.id, 'data-lang': p.lang },
+        el('div', { class: 'hold' }), el('button', { type: 'button', onclick: () => openToy(projectToy(p)) }, nameOf(p)), el('span', { class: 'n num', title: plural(p.n, 'commit') }, num(p.n), ' ', el('span', { hidden: true }, 'commits')),
+        el('div', { class: 'txt' }, aboutOf(p) && el('p', {}, aboutOf(p)), el('p', { class: 'small' }, `${langName(p.lang)}, ${when}`)),
+        el('div', { class: 'go' }, el('a', { href: pageOf(p), 'aria-label': `Page of ${nameOf(p)}` }, 'Its page'), linkOut(repoOf(p), 'Code', ''), live && linkOut(live, 'Live site', ''))));
+    }
+    root.append(el('section', { class: 'group' }, el('div', {}, el('h3', {}, `Started in ${year}`), el('p', { class: 'small count' }, plural(projects.length, 'project'))), rows));
+  }
+  const near = new IntersectionObserver((seen) => { for (const e of seen) if (e.isIntersecting) { near.unobserve(e.target); $('.hold', e.target).append(picture(projectToy(byId.get(e.target.dataset.id)), 64, { D: 0.72 })); } }, { rootMargin: '400px' });
+  $$('.row').forEach((r) => near.observe(r));
+}
+buildList();
+function filterList(lang) {
+  for (const g of $$('.group')) {
+    let n = 0;
+    for (const r of $$('.row', g)) { r.hidden = !!lang && r.dataset.lang !== lang; r.style.display = r.hidden ? 'none' : ''; if (!r.hidden) n++; }
+    g.style.display = n ? '' : 'none'; $('.count', g).textContent = plural(n, 'project');
+  }
+  const L = LANGS.find((l) => l.lang === lang);
+  $('#all-title').textContent = L ? `${plural(L.projects.length, 'project')}, ${L.lang === 'Other' ? 'no main language' : L.lang}` : `All ${D.projects.length} public projects`;
+  $('#listed').replaceChildren(L ? el('button', { class: 'button quiet', type: 'button', onclick: () => choose(null) }, `Show all ${D.projects.length} projects`) : el('p', {}, 'The number on the right is the commits in that project.'));
+}
+
+/* ---------- 10. The open toy ---------- */
+const pack = $('#pack');
+let opener = null;
+function openToy(toy) {
+  opener = document.activeElement;
+  const p = toy.project, f = p ? FAMILY[p.lang] : { card: cssVar('--go'), cardInk: cssVar('--ink') };
+  pack.style.setProperty('--card', f.card); pack.style.setProperty('--card-ink', f.cardInk);
+  const facts = (...rows) => el('dl', { class: 'facts' }, ...rows.filter(Boolean).flatMap(([k, v]) => [el('dt', {}, k), el('dd', { class: 'num' }, v)]));
+  const phone = isPhone(), size = phone ? 190 : innerWidth < 1100 ? 250 : 320;
+  const pic = picture(toy, size, { D: 0.72, a: -0.08, named: toy.kind === 'steel' });
+  const text = p
+    ? [el('h2', { id: 'pack-title' }, nameOf(p)), aboutOf(p) && el('p', { class: 'what' }, aboutOf(p)),
+      facts(['Commits', num(p.n)], ['Main language', langName(p.lang)], p.from === p.to ? ['Built on', longDate(p.from)] : ['First commit', longDate(p.from)], p.from !== p.to && ['Last commit', longDate(p.to)]),
+      el('div', { class: 'links' }, el('a', { class: 'button', href: pageOf(p) }, 'Open its page'), linkOut(repoOf(p), 'Code on GitHub', 'button quiet'), liveOf(p) && linkOut(liveOf(p), 'Live site', 'button quiet'))]
+    : [el('h2', { id: 'pack-title' }, `Private work in ${toy.year}`), el('p', { class: 'what' }, 'It is sealed. I show how much there is, never what it is.'),
+      facts([`Private in ${toy.year}`, `${num(D.priv[toy.year])} of ${num(D.years[toy.year])} contributions`], [`Private since ${FIRST_YEAR}`, `${num(TOTAL_PRIVATE)} of ${num(TOTAL)} contributions`])];
+  pack.replaceChildren(el('div', { class: 'pack-in' }, el('div', { class: 'bubble' }, pic), el('div', {}, ...text.filter(Boolean))), closeButton());
+  pack.showModal(); pack.scrollTop = 0;
+}
+function closeButton() { const b = el('button', { class: 'close', type: 'button', 'aria-label': 'Close', onclick: () => pack.close() }); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4 20 20M20 4 4 20"/></svg>'; return b; }
+pack.addEventListener('click', (e) => { if (e.target === pack) { const b = pack.getBoundingClientRect(); if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) pack.close(); } });
+pack.addEventListener('close', () => opener?.isConnected && opener.focus({ preventScroll: true }));
+
+/* ---------- 11. The box ---------- */
+const state = { year: LAST_YEAR, lang: null, extra: {}, playing: 0 };
+const yearsRoot = $('#years'), play = $('#top');
+let geo = null;                                        // where the box stands, in pixels
+const stage = new Stage($('#stage'), {
+  draw: (P, s) => { s.paint(P, drawBox, drawFront); return geo.shown !== geo.x0; },
+  tap: (t) => openToy(t.kind === 'project' ? projectToy(t.project) : t),
+  tip: (t) => (t.kind === 'steel' ? [t.name, `${num(t.n)} contributions`] : [t.name, `${plural(t.n, 'commit')}, ${langName(t.project.lang)}`]),
+});
+if (!stage.painter.ok) { play.classList.add('nogl'); $('#how').textContent = 'This browser cannot draw the toys. All projects are listed below.'; }
+else if (REDUCED) { $('#how').textContent = 'Click a toy to open it.'; $('#shake').hidden = true; }
+else if (!M) { $('#how').textContent = 'Click a toy to open it. The physics did not load, so they stand still.'; $('#shake').hidden = true; }
+else if (TOUCH) $('#how').textContent = 'Hold a toy, then throw it. Tap it to open it.';
+
+function measure() {
+  stage.resize();
+  const { w, h } = stage, rel = (n) => place(n, play);
+  const front = rel(yearsRoot), wide = w >= 1100, phone = isPhone();
+  const shelf = rel($('#shelf')), intro = rel($('.intro')), split = wide ? shelf.x - 24 : 0, words = intro.y + intro.h + 16;
+  const top = phone ? words : shelf.y + shelf.h;
+  const wallW = phone ? 10 : 30, room = front.y - top, wallH = Math.round(room * (phone ? 0.5 : wide ? 0.46 : 0.38));
+  const x0 = front.x, x1 = front.x + front.w;
+  // One rule for every object: volume follows the commits. The size is chosen so that the last year overfills the box.
+  const inside = (x1 - x0 - 2 * wallW) * room - (wide ? (split - x0) * (words - top) : 0), units = YEARS.reduce((s, y) => s + D.priv[y] ** (2 / 3), 0) + D.projects.reduce((s, p) => s + p.n ** (2 / 3), 0);
+  const k = Math.min(Math.sqrt((inside * (phone ? 0.34 : wide ? 0.66 : 0.5)) / (0.785 * units)), (room * 0.8) / Math.cbrt(Math.max(...Object.values(D.priv))));
+  const acts = $('.acts'), key = (b, x, y) => ({ x: x + b.offsetLeft, y: y + b.offsetTop, w: b.offsetWidth, h: b.offsetHeight, b });
+  geo = { front, wide, phone, top, split, words, wallW, wallH, left: x0, x0, x1, room, k, floor: front.y + 3, shown: x0, keys: [...$$('button', yearsRoot).filter((b) => b.offsetWidth).map((b) => key(b, front.x, front.y)), ...(wide ? $$('button', acts).filter((b) => !b.hidden).map((b) => key(b, acts.offsetLeft, acts.offsetTop)) : [])] };
+  setBox();
+}
+function setBox() {
+  const { w, h } = stage, { x1, wallW, wallH, split, words, wide, top } = geo, deep = 500, fy = geo.floor;
+  // With a language chosen, the left wall moves aside to make room for the list, and the toys stay between the walls.
+  const x0 = (geo.x0 = state.lang && wide ? split + 24 : geo.left), listed = !!state.lang && !wide && place($('#proof'), play);
+  const lid = state.lang ? [{ x: x0 - 600, y: -4000, w: 600 + wallW, h: 4000 + fy }, { x: x1 - wallW, y: -4000, w: 600 + wallW, h: 4000 + fy }] : [];
+  stage.setWalls([...lid,
+    { x: geo.left, y: fy, w: x1 - geo.left, h: h - fy + deep }, { x: x0, y: fy - wallH, w: wallW, h: wallH + deep, r: wallW / 2 - 1 }, { x: x1 - wallW, y: fy - wallH, w: wallW, h: wallH + deep, r: wallW / 2 - 1 },
+    { x: -900, y: h - 6, w: 900 + geo.left, h: deep }, { x: x1, y: h - 6, w: w - x1 + 900, h: deep },
+    { x: -deep, y: -4000, w: deep, h: 4000 + h + 200 }, { x: w, y: -4000, w: deep, h: 4000 + h + 200 },
+  ]);
+  const under = listed ? listed.y + listed.h + 8 : top;
+  stage.setRoof({ split, left: state.lang ? geo.front.y - 28 : words, right: under, softRight: geo.phone || listed ? 28 : 0 });
+}
+const sizeOf = (n, kind) => Math.max(geo.k * Math.cbrt(n), kind === 'steel' ? 20 : geo.phone ? 31 : 42);
+
+function drawBox(P, mirror) {
+  const { x1, wallW, wallH, floor } = geo, H = stage.h;
+  if (!mirror) geo.shown = Math.abs(geo.x0 - geo.shown) < 1 || stage.still ? geo.x0 : geo.shown + (geo.x0 - geo.shown) * 0.2;
+  const x0 = geo.shown;
+  if (!mirror) {
+    P.barShadow(x0 + wallW * 0.5, floor - wallH * 0.9, x1 - x0 - wallW, wallH + 60, 24, 40, 0.42);      // the inside of the box is darker
+    P.barShadow(x0 + 14, floor - wallH + 18, wallW, wallH + 200, wallW / 2, 26, 0.4); P.barShadow(x1 - wallW + 16, floor - wallH + 18, wallW, wallH + 200, wallW / 2, 26, 0.4);
+  }
+  const c = cssVar('--plum-key');
+  P.bar(x0, floor - wallH, wallW, wallH + H, wallW / 2, wallW * 0.48, c); P.bar(x1 - wallW, floor - wallH, wallW, wallH + H, wallW / 2, wallW * 0.48, c);
+}
+function drawFront(P) {
+  const { front, keys } = geo;
+  drawSlab(P, { ...front, h: front.h + 40 });
+  for (const key of keys) {
+    const on = key.b.getAttribute('aria-pressed') === 'true', y = key.y + (on ? 3 : 0);
+    if (!on) P.barShadow(key.x, y + 5, key.w, key.h, 14, 7, 0.75);
+    P.bar(key.x, y, key.w, key.h, 14, on ? 6 : 13, cssVar(on ? '--white' : '--plum-key'), on ? 2 : 0);
+  }
+}
+
+/* Which toys belong in the box now? */
+function wanted() {
+  const list = [];
+  if (!state.lang) for (const y of YEARS) if (y <= state.year) list.push(steelToy(y, D.priv[y]));
+  for (const p of D.projects) { const n = commitsUntil(p, state.year) + (state.extra[p.id] || 0); if (n > 0 && commitsUntil(p, state.year) > 0 && (!state.lang || p.lang === state.lang)) list.push({ ...projectToy(p), n }); }
+  let grow = 1;
+  const base = list.map((t) => sizeOf(t.n, t.kind));
+  if (state.lang) {                                    // a few toys may stand larger, all by the same factor
+    const area = base.reduce((s, d) => s + 0.785 * d * d, 0), free = geo.wide ? geo.room * 0.8 : geo.front.y - place($('#proof'), play).y - place($('#proof'), play).h - 28, low = (geo.x1 - geo.x0) * free * 0.56;
+    grow = clamp(Math.min(Math.sqrt(low / area), (free * 0.72) / Math.max(...base)), 0.5, 3.4);
+  }
+  list.forEach((t, i) => { t.size = base[i] * grow; t.named = t.kind === 'steel' ? t.size > 100 : canCarryName(t, t.size); });
+  return list;
+}
+function fill({ empty = false } = {}) {
+  setBox();
+  const { x0, x1, wallW } = geo, want = new Map(wanted().map((t) => [t.key, t]));
+  stage.queue = [];
+  const kept = [];
+  for (const t of [...stage.toys]) {
+    const next = want.get(t.key);
+    if (empty || !next || t.leaving) { if (!t.leaving) { stage.drop(t); if (t.body) stage.push(t, 0, 2 + Math.random() * 8); } if (stage.still) stage.remove(t); }
+    else { want.delete(t.key); Object.assign(t, { n: next.n, named: next.named }); if (Math.abs(next.size - t.size) > 0.5) stage.resizeToy(t, next.size); if (state.lang) kept.push(t); }
+  }
+  // The chosen toys jump up into rows, big ones low, and then fall into the empty box.
+  let rowX = 0, rowY = geo.floor - 24, rowH = 0; const wide = x1 - x0 - 2 * wallW;
+  for (const t of kept.sort((a, b) => b.size - a.size)) {
+    const d = t.size * 1.16;
+    if (rowX + d > wide) { rowX = 0; rowY -= rowH; rowH = 0; }
+    rowH = Math.max(rowH, d); stage.carry(t, x0 + wallW + rowX + d / 2, rowY - d / 2, 0, stage.still ? 1 : 650); rowX += d + 6;
+  }
+  // Steel first, then the toys in the order they were made.
+  const come = [...want.values()].sort((a, b) => (b.kind === 'steel') - (a.kind === 'steel') || (a.kind === 'steel' ? b.size - a.size : 0));
+  const inner = [x0 + wallW, x1 - wallW], start = stage.time + (empty && stage.toys.length ? 520 : 0);
+  // The biggest steel ball stands right of the middle, the next one on the left, the others between and beside them.
+  const spots = geo.wide ? [0.71, 0.2, 0.44, 0.93, 0.05, 0.5, 0.33] : [0.66, 0.2, 0.42, 0.9, 0.06, 0.5, 0.3];
+  const rank = [...YEARS].sort((a, b) => D.priv[b] - D.priv[a]);
+  const gap = Math.min(70, 2300 / Math.max(come.length, 1));
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  come.forEach((t, i) => {
+    const half = t.size / 2, across = t.kind === 'steel' ? spots[rank.indexOf(t.year) % spots.length] : rnd();
+    let x = clamp(inner[0] + across * (inner[1] - inner[0]), inner[0] + half, inner[1] - half);
+    if (Math.abs(x - geo.split) < half) x = geo.split + (x < geo.split ? -half : half);       // not through the corner of the text
+    const run = () => {
+      for (let n = 0; n < 14 && !stage.isFree(x, stage.roofAt(x) - half - 12, t.size); n++) { x = inner[0] + half + rnd() * (inner[1] - inner[0] - t.size); if (Math.abs(x - geo.split) < half) x = geo.split + (x < geo.split ? -half : half); }
+      stage.add(t, x, stage.roofAt(x) - half - 12 - (stage.still ? i * 40 : 0), t.kind === 'steel' ? 0 : (rnd() - 0.5) * (t.named ? 0.5 : 5), [0, 9]);
+    };
+    if (stage.still) run(); else stage.queue.push({ at: start + (t.kind === 'steel' ? i * 60 : 260 + i * gap), run });
+  });
+  if (stage.still) { if (M) { stage.settle(12); } else stage.stack(); }
+  stage.wake();
+}
+
+/* ---------- 12. Years, languages, buttons ---------- */
+function buildYears() {
+  const icon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17a1 1 0 0 0 1.5.9l14-8.5a1 1 0 0 0 0-1.8l-14-8.5A1 1 0 0 0 6 3.500z"/></svg>';
+  const go = el('button', { type: 'button', id: 'run', 'aria-label': 'Play all years', title: 'Play all years', onclick: () => (state.playing ? stopYears() : playYears()) }); go.innerHTML = icon;
+  yearsRoot.append(go);
+  for (const y of YEARS) yearsRoot.append(el('button', { type: 'button', class: y <= LAST_YEAR - 6 && 'old', 'aria-pressed': String(y === state.year), 'data-year': y, 'aria-label': `${y}, ${plural(D.years[y], 'contribution')}`, onclick: () => { stopYears(); setYear(y); } }, el('b', {}, String(y)), el('span', { class: 'num' }, num(D.years[y]))));
+}
+// The early years leave the box nearly empty. There is room to say how much was done.
+function showCount() {
+  const n = $('#count'), sofar = YEARS.reduce((s, y) => s + (y <= state.year ? D.years[y] : 0), 0), on = sofar < TOTAL * 0.12 && !state.lang; n.hidden = !on;
+  if (on) n.replaceChildren(el('b', { class: 'num' }, num(D.years[state.year])), el('span', {}, `contributions in ${state.year}`));
+}
+function setYear(y) {
+  state.year = y; if (y !== LAST_YEAR) state.extra = {};
+  $$('[data-year]', yearsRoot).forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.year === y)));
+  showCount(); fill({ empty: true }); if (state.lang) showProof();
+}
+const RUN = '<path d="M6 3.5v17a1 1 0 0 0 1.5.9l14-8.5a1 1 0 0 0 0-1.8l-14-8.5A1 1 0 0 0 6 3.500z"/>', STOP = '<rect x="4" y="4" width="16" height="16" rx="3"/>';
+function playYears() {
+  if (state.lang) choose(null, true);
+  let i = 0; $('#run svg').innerHTML = STOP; $('#run').setAttribute('aria-label', 'Stop');
+  const next = () => { setYear(YEARS[i++]); state.playing = i < YEARS.length ? setTimeout(next, REDUCED ? 1600 : 2900) : 0; if (!state.playing) stopYears(); };
+  next();
+}
+function stopYears() { clearTimeout(state.playing); state.playing = 0; $('#run svg').innerHTML = RUN; $('#run').setAttribute('aria-label', 'Play all years'); }
+
+function choose(lang, quiet) {
+  if (state.lang === lang) lang = null;
+  stopYears(); state.lang = lang;
+  markShelf($('#shelf'), lang && slug(lang)); filterList(lang); showProof(); showCount();
+  if (!quiet) fill();
+}
+function showProof() {
+  const root = $('#proof'), L = LANGS.find((l) => l.lang === state.lang);
+  play.classList.toggle('chosen', !!L);
+  root.hidden = !L; if (!L) return;
+  const list = L.projects.filter((p) => commitsUntil(p, state.year) > 0).sort((a, b) => b.n - a.n), late = state.year !== LAST_YEAR;
+  const space = geo.wide ? geo.front.y - place(root, play).y - 64 - 52 - 24 : stage.w < 600 ? 44 * 3 : 44 * 2;
+  const cols = geo.wide || stage.w < 600 ? 1 : 2, fit = Math.max(2, Math.floor(space / 44)) * cols, shown = list.slice(0, Math.min(fit, 9));
+  root.replaceChildren(el('h2', {}, langName(L.lang)), el('p', { class: 'sum' }, list.length ? `${plural(list.length, 'project')}, ${plural(list.reduce((s, p) => s + commitsUntil(p, state.year), 0), 'commit')}${late ? ` until the end of ${state.year}` : ''}` : `No project yet at the end of ${state.year}.`),
+    el('ol', {}, ...shown.map((p) => el('li', {}, el('a', { href: pageOf(p) }, el('span', {}, nameOf(p)), el('span', { class: 'num' }, num(commitsUntil(p, state.year))))))),
+    el('p', { class: 'more' }, el('a', { href: skillPage(L.lang) }, L.projects.length > 1 ? `See all ${L.projects.length} over time` : 'See it over time'), el('button', { type: 'button', onclick: () => choose(null) }, 'All toys back')));
+}
+
+/* The demo: a small commit falls on its toy, and the toy grows by the same rule as always. */
+let turn = 0, tipTimer = 0;
+function newCommit() {
+  if (state.year !== LAST_YEAR) { setYear(LAST_YEAR); setTimeout(newCommit, REDUCED ? 60 : 3400); return; }
+  const recent = [...D.projects].sort((a, b) => (a.to < b.to ? 1 : -1)).filter((p) => stage.toys.some((t) => t.key === p.id && !t.leaving && t.y > 0));
+  if (!recent.length) return;
+  const p = recent[turn++ % Math.min(recent.length, 6)], t = stage.toys.find((o) => o.key === p.id && !o.leaving);
+  const land = () => {
+    state.extra[p.id] = (state.extra[p.id] || 0) + 1; t.n = p.n + state.extra[p.id];
+    const before = t.size; stage.resizeToy(t, sizeOf(t.n, 'project') * (before / sizeOf(t.n - 1, 'project'))); t.pulse = REDUCED ? 0 : 1;
+    if (!stage.still) { stage.rouse(); stage.push(t, 0, 6); }
+    stage.tipToy = t; stage.tip.hidden = false; stage.tip.replaceChildren(el('strong', {}, `${t.name}: ${num(t.n - 1)} is now ${num(t.n)}`), el('span', {}, 'Demo: one more commit, so the toy grew a little.')); stage.placeTip(); stage.wake();
+    clearTimeout(tipTimer); tipTimer = setTimeout(() => { if (stage.tipToy === t) stage.showTip(null); }, 4200);
+  };
+  if (stage.still) return land();
+  const bead = stage.add({ key: 'bead', kind: 'bead', mute: true, shape: 'ball', mat: 0, color: cssVar('--white'), ink: cssVar('--ink'), size: geo.phone ? 26 : 38, plain: true }, clamp(t.x + 40, 40, stage.w - 40), stage.roofAt(t.x) - 30);
+  stage.carry(bead, t.x, t.y - t.size * 0.3, 6, 850, (b) => { stage.remove(b); land(); });
+}
+
+function buildScales() {
+  // All balls share one scale. On a wide screen all years stand in one row, else the biggest year fills a row.
+  const root = $('#scales'), width = root.clientWidth, across = (y) => Math.cbrt(D.priv[y]) + Math.cbrt(D.years[y] - D.priv[y]);
+  const unit = innerWidth >= 1100 ? (width - 24 * YEARS.length) / (YEARS.reduce((s, y) => s + Math.max(across(y), 4), 0) * 1.03) : (width * 0.78) / Math.max(...YEARS.map(across), 20);
+  root.replaceChildren(...YEARS.map((y) => {
+    const priv = D.priv[y], pub = D.years[y] - priv, big = unit * Math.cbrt(priv), small = unit * Math.cbrt(pub);
+    const ball = (toy, d) => { const px = Math.ceil(d * 1.24); const c = picture(toy, px, { D: d / px, a: 0, ground: '--plum', named: d > 150 }); c.style.margin = `0 ${-d * 0.1}px ${-(px - d) / 2}px ${-(px - d) / 2}px`; return c; };
+    return el('li', {}, el('div', { class: 'pair', 'aria-hidden': 'true' }, ball({ ...steelToy(y, priv), label: big > 60 ? num(priv) : '' }, big), ball({ kind: 'plain', plain: true, shape: 'ball', mat: 0, color: cssVar('--python'), ink: cssVar('--ink') }, small)),
+      el('h3', {}, String(y)), el('dl', { class: 'num' }, el('dd', {}, num(priv)), el('dt', {}, 'private'), el('dd', {}, num(pub)), el('dt', {}, 'public')));
+  }));
+}
+
+$('#private-title').textContent = `${num(TOTAL_PRIVATE)} of my ${num(TOTAL)} contributions are private work`;
+filterList(null);
+buildYears();
+buildShelf($('#shelf'), LANGS.map((l) => ({ ...langItem(l), press: () => choose(l.lang) })));
+measure(); buildScales();
+fill();
+whenFontsReady(() => { stage.wake(); buildScales(); });
+$('#shake').addEventListener('click', () => stage.shake());
+$('#commit').addEventListener('click', newCommit);
+let resizing = 0, was = `${innerWidth}`;
+addEventListener('resize', () => {
+  clearTimeout(resizing);
+  resizing = setTimeout(() => {
+    const now = `${innerWidth}`; if (now === was && TOUCH) return;       // the address bar of a phone moves: keep the pile
+    was = now; stage.clear(); measure(); fill(); buildScales(); if (state.lang) showProof();
+  }, 160);
+});
+</script>
+</body>
+</html>

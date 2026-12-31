@@ -106,7 +106,7 @@ const data = JSON.stringify({ updated: today, years, priv, days, projects });
 assert(!/T\d\d:\d\d/.test(data), 'a clock time is in the data');
 
 // A project that has become private or was deleted also loses its description.
-const known = new Set(repos.map((repo) => repo.name));
+const known = new Set(projects.map((project) => project.id));
 const about = Object.entries(read('about.js', 'ABOUT')).filter(([id]) => known.has(id));
 
 writeFileSync(new URL('data.js', SITE), `const D=${data};\n`);
