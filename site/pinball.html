@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Code Pinball</title>
+<meta name="claude:search" content="A playable 1970s pinball table where every bumper, target and light is one of Sanjeev's public projects. An orange and teal silkscreen playfield in an aubergine cabinet, with big gold bumpers for private work.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600&family=Titan+One&display=swap">
+<style>
+/* Hallmark v2.0.0 · theme: custom · idea: "his commits are the points on a wood-rail pinball table" · vibe: "varnished, printed, loud, 1970s arcade hall"
+   paper: aubergine · accent: mustard · faces: Titan One and Rubik · posture: full palette (ground, print, signal, card) */
+:root {
+  color-scheme: dark;
+  --ground: #34102f; --ground-deep: #240a21; --ground-lift: #51214a; --line: #7d4a72;
+  --cream: #fff0cd; --cream-dim: #e6cdb9; --ink: #2b0a28; --ink-soft: #5b3350;
+  --mustard: #f8b930; --mustard-deep: #b9760c; --orange: #ef6420; --orange-deep: #a83a0b; --teal: #12908a; --teal-deep: #07565a;
+  --white: #ffffff; --mustard-lift: #ffd470; --orange-lift: #ff8a45; --orange-low: #cf4a10; --reel-edge: #ad9673; --shine: rgb(255 255 255 / 0.75); --shadow: rgb(20 0 20 / 0.6);
+  --font-display: 'Titan One', 'Arial Rounded MT Bold', system-ui, sans-serif;
+  --font-body: 'Rubik', system-ui, sans-serif;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px; --s9: 96px;
+  --small: 14px; --text: 16px; --mid: 20px; --big: 28px; --title: 36px;
+  --edge: 16px; --round: 10px;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { overflow-x: clip; }
+body { background: var(--ground); color: var(--cream); font: 400 var(--text)/1.5 var(--font-body); }
+h1, h2, h3 { font: 400 var(--big)/1.1 var(--font-display); text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
+button, a { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
+@media (min-width: 700px) { :root { --edge: 24px; } }
+@media (min-width: 1400px) { :root { --edge: 48px; } }
+@media (max-width: 1599px) { :root { --title: 32px; } }
+
+/* ---- keys: painted plastic with a thick front edge ---- */
+.key {
+  min-height: 44px; min-width: 44px; padding: 0 var(--s4); border: 0; border-radius: var(--round);
+  background: var(--cream); color: var(--ink); font-size: var(--text); font-weight: 600; line-height: 1.15;
+  box-shadow: 0 4px 0 var(--ink-soft), inset 0 2px 0 var(--white);
+}
+.key:hover { background: var(--white); }
+.key:active, .key[aria-pressed="true"] { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink-soft); }
+.key[aria-pressed="true"] { background: var(--mustard); text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
+.key.gold { background: var(--mustard); box-shadow: 0 4px 0 var(--mustard-deep), inset 0 2px 0 var(--mustard-lift); }
+.key.gold:hover { background: var(--mustard-lift); }
+
+/* ---- the machine: score glass on the left, table on the right ---- */
+.machine {
+  display: grid; position: relative; background: var(--ground-deep);
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'head head' 'shown score' 'table table' 'years years' 'skills skills' 'proof proof' 'deeds deeds' 'how how';
+}
+#pane { display: none; }
+#board { grid-area: table; width: 100%; height: clamp(480px, calc(100svh - 172px), 900px); display: block; touch-action: pan-y; cursor: pointer; }
+.head { grid-area: head; padding: var(--s3) var(--edge) 0; }
+.head p { font-size: var(--small); }
+.shown { grid-area: shown; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 0 var(--s3); align-items: center; padding: var(--s2) 0 var(--s3) var(--edge); }
+#art { width: 64px; height: 64px; border-radius: var(--round); }
+.shown .words { min-width: 0; }
+.shown .words button { display: block; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; text-align: left; font: 400 var(--mid)/1.15 var(--font-display); text-decoration: underline var(--line) 2px; text-underline-offset: 4px; }
+.shown .words button:hover { text-decoration-color: var(--cream); }
+.shown .words button[disabled] { cursor: default; text-decoration: none; }
+.shown p { font-size: var(--small); line-height: 1.4; }
+.shown .words p:first-of-type { display: none; }
+.shown .words { min-height: 84px; }
+
+.score { grid-area: score; align-self: center; padding: 0 var(--edge) 0 var(--s3); text-align: right; font-size: var(--small); }
+.reels { display: inline-flex; gap: 2px; padding: 4px; border-radius: 6px; background: var(--ink); }
+.reel { width: 17px; height: 30px; overflow: hidden; border-radius: 2px; background: linear-gradient(var(--reel-edge), var(--cream) 28%, var(--cream) 72%, var(--reel-edge)); color: var(--ink); font: 400 20px/30px var(--font-display); text-align: center; }
+.reel span { display: block; transition: transform 0.35s cubic-bezier(0.3, 1.3, 0.5, 1); }
+.reel i { display: block; height: 30px; font-style: normal; }
+
+.years { grid-area: years; display: grid; grid-template-columns: repeat(var(--years), minmax(0, 1fr)); gap: var(--s3) var(--s2); padding: var(--s5) var(--edge) var(--s3); }
+.years #play { grid-column: 1 / -1; min-height: 48px; }
+.years .key { padding: 0 var(--s1); font-variant-numeric: tabular-nums; }
+.skills { grid-area: skills; padding: var(--s4) var(--edge) var(--s3); }
+.skills h2, .proof h2 { font-size: var(--mid); margin-bottom: var(--s3); }
+.lamps { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: var(--s2); }
+.lamp {
+  display: flex; align-items: center; gap: var(--s2); min-height: 44px; padding: 0 var(--s2); border: 2px solid var(--line); border-radius: var(--round);
+  background: var(--ground); color: var(--cream); font-size: var(--small); font-weight: 600; text-align: left; white-space: nowrap;
+}
+.lamp::before { content: ''; flex: none; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--cream); background: radial-gradient(circle at 35% 30%, var(--shine), transparent 45%), var(--lamp); }
+.lamp:hover { border-color: var(--cream); }
+.lamp:active { transform: translateY(2px); }
+.lamp[aria-pressed="true"] { background: var(--cream); border-color: var(--mustard); color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.lamp[aria-pressed="true"]::before { border-color: var(--ink); }
+
+.proof { grid-area: proof; padding: var(--s3) var(--edge); }
+.proof p { font-size: var(--small); margin-bottom: var(--s3); }
+.proof ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s2); }
+.proof li button { width: 100%; min-height: 44px; padding: var(--s1) var(--s3); border: 0; border-radius: var(--round); background: var(--cream); color: var(--ink); font-size: var(--small); font-weight: 600; line-height: 1.2; text-align: left; overflow-wrap: anywhere; }
+.proof li button:hover { background: var(--white); }
+.proof li button.hit { background: var(--mustard); }
+
+.deeds { grid-area: deeds; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); padding: var(--s4) var(--edge); }
+.deeds .key { padding: var(--s2) var(--s3); }
+.deeds #private { grid-column: 1 / -1; min-height: 56px; }
+.how { grid-area: how; margin: var(--s2) var(--edge) var(--s6); padding: var(--s4); border-radius: var(--round); background: var(--cream); color: var(--ink); font-size: var(--small); }
+.how p { max-width: 64ch; }
+.how h2 { font-size: var(--mid); margin-bottom: var(--s1); }
+.mouse { display: none; }
+
+.thumbs { grid-area: table; align-self: end; display: flex; justify-content: space-between; align-items: end; gap: var(--s2); padding: 0 var(--s4) var(--s4); pointer-events: none; }
+.thumbs button { pointer-events: auto; }
+.flip {
+  width: 84px; height: 84px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; touch-action: none; user-select: none; -webkit-user-select: none;
+  background: radial-gradient(circle at 50% 62%, var(--orange-lift), var(--orange) 55%, var(--orange-low)); color: var(--cream);
+  box-shadow: 0 0 0 5px var(--cream), 0 6px 0 5px var(--orange-deep);
+}
+.flip svg { width: 46px; height: 46px; }
+.flip:hover { filter: brightness(1.08); }
+.flip:active, .flip.on { transform: translateY(4px); box-shadow: 0 0 0 5px var(--cream), 0 2px 0 5px var(--orange-deep); }
+#launch { min-height: 56px; min-width: 104px; padding: 0 var(--s4); }
+#launch[disabled] { background: var(--ground-lift); color: var(--cream-dim); box-shadow: none; cursor: default; }
+
+/* ---- the card of one project or of private work ---- */
+#panel {
+  position: fixed; z-index: 5; inset: auto var(--s3) var(--s3); max-height: min(82svh, 640px); overflow: auto; overscroll-behavior: contain;
+  padding: var(--s5); border-radius: 14px; background: var(--cream); color: var(--ink); box-shadow: 0 0 0 4px var(--orange), 0 12px 40px var(--shadow);
+}
+#panel canvas { display: block; width: 100%; height: 150px; border-radius: var(--round); margin-bottom: var(--s4); }
+#panel h2 { padding-right: var(--s7); margin-bottom: var(--s2); overflow-wrap: anywhere; }
+#panel p { margin-bottom: var(--s3); max-width: 60ch; }
+#panel dl { display: grid; grid-template-columns: auto 1fr; gap: var(--s1) var(--s4); margin-bottom: var(--s4); font-variant-numeric: tabular-nums; }
+#panel dt { color: var(--ink-soft); }
+#panel dd { font-weight: 600; }
+#panel dl.sums dd { text-align: right; }
+#panel .links { display: flex; flex-wrap: wrap; gap: var(--s3); margin: 0; }
+#panel .links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--s4); border-radius: var(--round); background: var(--ink); color: var(--cream); font-weight: 600; text-decoration: none; }
+#panel .links a + a { background: var(--teal-deep); }
+#panel .links a:hover { text-decoration: underline; text-underline-offset: 4px; }
+#panel :focus-visible, #panel:focus-visible, .how :focus-visible { outline-color: var(--orange-deep); }
+#shut { position: absolute; top: var(--s3); right: var(--s3); z-index: 1; width: 44px; height: 44px; min-width: 0; padding: 0; border: 0; border-radius: 50%; background: var(--ink); color: var(--cream); }
+#shut:hover { background: var(--orange-deep); }
+#shut svg { display: block; width: 18px; height: 18px; margin: auto; }
+
+/* ---- everything as plain text ---- */
+.stripes { height: 40px; background: linear-gradient(var(--teal) 0 8px, var(--cream) 8px 12px, var(--mustard) 12px 20px, var(--cream) 20px 24px, var(--orange) 24px 34px, var(--ink) 34px); }
+.all { padding: var(--s7) var(--edge) var(--s8); }
+.all > h2 { font-size: var(--title); margin-bottom: var(--s2); }
+.all > p { margin-bottom: var(--s6); max-width: 60ch; }
+.g-group { margin-bottom: var(--s7); }
+.g-group h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s3); padding-bottom: var(--s2); border-bottom: 4px solid var(--lamp, var(--mustard)); margin-bottom: var(--s3); }
+.g-group h3::before { content: ''; align-self: center; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--cream); background: radial-gradient(circle at 35% 30%, var(--shine), transparent 45%), var(--lamp); }
+.g-group h3 small { font: 400 var(--small)/1.5 var(--font-body); color: var(--cream-dim); }
+.g-group ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: var(--s4) var(--s7); }
+.g-name { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; font-weight: 600; font-size: var(--text); text-underline-offset: 4px; overflow-wrap: anywhere; }
+.g-live { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--small); text-underline-offset: 4px; }
+.g-name:hover, .g-live:hover, footer a:hover { color: var(--mustard); }
+.g-facts { font-size: var(--small); color: var(--cream-dim); font-variant-numeric: tabular-nums; }
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s2) var(--s6); padding: var(--s5) var(--edge) var(--s6); background: var(--ground-deep); }
+footer p { display: flex; flex-wrap: wrap; gap: 0 var(--s5); }
+footer a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 4px; }
+
+/* ---- a phone on its side, a small window ---- */
+@media (min-width: 700px) and (max-width: 1239px), (min-width: 700px) and (max-height: 560px) {
+  .years { grid-template-columns: auto repeat(var(--years), minmax(0, 1fr)); }
+  .years #play { grid-column: auto; min-width: 144px; min-height: 44px; padding: 0 var(--s4); }
+}
+@media (min-width: 700px) and (max-height: 560px) {
+  .machine { grid-template-columns: 208px minmax(0, 1fr); grid-template-rows: auto auto 1fr; grid-template-areas: 'head table' 'score table' 'shown table' 'years years' 'skills skills' 'proof proof' 'deeds deeds' 'how how'; }
+  #board { height: max(340px, 100svh); }
+  .head { padding-right: var(--s4); }
+  .shown { grid-template-columns: minmax(0, 1fr); align-content: start; padding-right: var(--s4); }
+  .score { padding: var(--s2) var(--s4) 0 var(--edge); text-align: left; }
+  #art { display: none; }
+}
+
+/* ---- wide screens ---- */
+@media (min-width: 1240px) and (min-height: 561px) {
+  .machine {
+    height: 100svh; min-height: 680px; max-height: 1100px;
+    grid-template-columns: clamp(344px, 23vw, 432px) minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-areas: 'head table' 'score table' 'shown table' 'skills table';
+  }
+  #board { height: 100%; min-height: 0; }
+  #pane { display: block; grid-area: 1 / 1 / 4 / 2; width: 100%; height: 100%; }
+  .head { position: relative; padding: var(--s6) var(--s6) 0; }
+  .head h1 { font-size: var(--title); }
+  .head p { font-size: var(--text); margin-top: var(--s2); }
+  .shown { position: relative; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(80px, 1fr) auto; gap: var(--s3); padding: var(--s4) var(--s6) var(--s6); }
+  .score { position: relative; display: flex; align-items: center; gap: var(--s4); padding: var(--s4) var(--s6) 0; }
+  .reel { width: 32px; height: 52px; font-size: 34px; line-height: 52px; }
+  .reel i { height: 52px; }
+  #art { width: 100%; height: 100%; min-height: 80px; }
+  .shown .words { min-height: 136px; }
+  .shown .words p:first-of-type { display: block; font-size: var(--text); line-height: 1.4; }
+  .skills { position: relative; padding: var(--s3) var(--s4) var(--s4); background: var(--ground-deep); }
+  .skills h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .lamps { display: flex; flex-wrap: wrap; }
+  .lamp { flex: 1 1 auto; }
+  .proof { grid-area: shown; position: relative; z-index: 2; margin: var(--s4) var(--s5) var(--s5); padding: var(--s4); border-radius: var(--round); background: var(--teal-deep); overflow: auto; align-self: stretch; }
+  .proof ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .machine:has(.proof:not([hidden])) .shown { visibility: hidden; }
+  .years { grid-area: table; align-self: start; justify-self: center; position: relative; display: flex; gap: var(--s2); padding: var(--s3) var(--s4); }
+  .years #play { min-width: 144px; min-height: 44px; margin-right: var(--s4); }
+  .years .key { padding: 0 var(--s4); }
+  .how { grid-area: table; align-self: end; justify-self: start; position: relative; width: 236px; margin: 0 0 var(--s4) var(--s6); padding: var(--s3) var(--s4); line-height: 1.4; }
+  .mouse { display: inline; }
+  .finger { display: none; }
+  .deeds { grid-area: table; align-self: end; justify-self: end; position: relative; width: 236px; margin: 0 var(--s9) var(--s4) 0; padding: 0; gap: var(--s3) var(--s2); }
+  .deeds .key { font-size: var(--small); }
+  .thumbs { align-self: end; justify-self: center; align-items: center; position: relative; margin-right: var(--s7); padding: 0 0 var(--s3); gap: var(--s4); }
+  .flip { width: 60px; height: 60px; }
+  .flip svg { width: 34px; height: 34px; }
+  #launch { min-height: 48px; }
+  #panel { position: relative; inset: auto; grid-area: 1 / 1 / 4 / 2; margin: var(--s4); max-height: none; z-index: 3; display: flex; flex-direction: column; }
+  #panel canvas { flex: 1 1 150px; min-height: 96px; max-height: 320px; }
+}
+@media (min-width: 1240px) and (min-height: 561px) and (max-height: 800px) {
+  #art { display: none; }
+  .head { padding-top: var(--s5); }
+  .shown { grid-template-rows: auto; align-content: start; padding-bottom: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .reel span { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <section class="machine" aria-label="Pinball table">
+    <canvas id="pane" aria-hidden="true"></canvas>
+    <header class="head">
+      <h1>Play Sanjeev’s code</h1>
+      <p id="lead"><span class="mouse"></span><span class="finger">Tap to launch. Tap left or right to flip.</span></p>
+    </header>
+    <div class="shown">
+      <canvas id="art" aria-hidden="true"></canvas>
+      <div class="words"><button id="open" type="button"></button><p id="what"></p><p id="facts"></p></div>
+    </div>
+    <div class="score"><div class="reels" id="reels" role="img" aria-label="Score 0"></div><p id="best">Score</p></div>
+    <canvas id="board" tabindex="0" role="img"></canvas>
+    <div class="thumbs">
+      <button class="flip" id="left" type="button" aria-label="Left flipper"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" d="M5 11a8 8 0 0 1 12-5l19 17a4 4 0 0 1-4 7L9 21a8 8 0 0 1-4-10z"/></svg></button>
+      <button class="key gold" id="launch" type="button">Launch</button>
+      <button class="flip" id="right" type="button" aria-label="Right flipper"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" d="M35 11a8 8 0 0 0-12-5L4 23a4 4 0 0 0 4 7l23-9a8 8 0 0 0 4-10z"/></svg></button>
+    </div>
+    <div class="years" role="group" aria-label="Years"><button class="key" id="play" type="button" aria-pressed="false">Play the years</button></div>
+    <div class="skills"><h2>Pick a skill</h2><div class="lamps" id="lamps" role="group" aria-label="Skills"></div></div>
+    <div class="proof" id="proof" hidden><h2></h2><p></p><ul></ul></div>
+    <div class="deeds">
+      <button class="key gold" id="private" type="button"></button>
+      <button class="key" id="demo" type="button">Play single commit</button>
+      <button class="key" id="sound" type="button" aria-pressed="false">Sound is off</button>
+    </div>
+    <div class="how"><h2>How to play</h2><p><span class="mouse">Space or a click launches the ball. Arrow keys or a click on one side flip.</span><span class="finger">Tap the table to launch the ball. Tap a side or the round buttons to flip.</span> Every hit scores the commits of that project.</p></div>
+    <div id="panel" role="dialog" aria-labelledby="panel-name"></div>
+  </section>
+  <div class="stripes"></div>
+  <section class="all">
+    <h2>Everything on the table</h2>
+    <p id="count"></p>
+    <div id="list"></div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script src="data.js"></script>
+<script src="about.js"></script>
+<script src="gitlife.js"></script>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const TAU = Math.PI * 2;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const mix = (a, b, t) => a + (b - a) * t;
+
+/* ==== inks ==== */
+const INK = { key: '#2b0a28', cream: '#fff0cd', mustard: '#f8b930', tangerine: '#ff9238', orange: '#ef6420', rust: '#c2410e', teal: '#12908a', deep: '#07565a', mint: '#7fd0bd', night: '#240a21', plum: '#34102f' };
+const PAINT = { TypeScript: '#2a5bd7', Dart: '#36b3e6', Python: '#2f9e4d', JavaScript: '#ffd21f', Java: '#d8232e', 'C++': '#e63d92', AutoHotkey: '#a9d02e', Rust: '#97502a', Go: '#8ee0c0', Kotlin: '#8b4fd6', HTML: '#ff7a66', Other: '#cbbfb4' };
+const SPARE = ['#5e6bd8', '#c9a227', '#3f8f86', '#b8478a', '#7aa03a', '#cf6f4a'];
+const paint = (lang) => G.pick(PAINT, lang, SPARE);
+const blend = (a, b, t) => '#' + [1, 3, 5].map((i) => Math.round(mix(parseInt(a.slice(i, i + 2), 16), parseInt(b.slice(i, i + 2), 16), t)).toString(16).padStart(2, '0')).join('');
+
+/* ==== the printed pictures: one for each project ====
+   Box from -50 to 50. Each entry: [ink, shape, line width?]. A shape is a path, 'o x y r' (circle), 'r x y w h radius' (box) or 't x y size text'.
+   Inks: a = colour of the language, k = key line, c cream, m mustard, o orange, t teal. */
+const PICTURES = {
+  signpost: [['m', 'r -5 -46 10 94 3'], ['a', 'M-36 -38H20L38 -25L20 -12H-36Z'], ['t', 'M36 -6H-18L-38 7L-18 20H36Z'], ['o', 'M-26 26H12L24 34L12 43H-26Z']],
+  lockednote: [['c', 'M-36 -46H16L34 -28V46H-36Z'], ['m', 'M16 -46V-28H34Z'], ['k', 'M-25 -30H4M-25 -19H12', 5], ['o', 'M-14 10V-2a14 14 0 0 1 28 0V10', 8], ['a', 'r -25 6 50 35 6'], ['c', 'o 0 20 5'], ['k', 'M0 22V32', 5]],
+  nib: [['m', 'r -15 16 30 13 3'], ['a', 'M0 -47C21 -22 25 -4 15 16H-15C-25 -4 -21 -22 0 -47Z'], ['c', 'o 0 -4 7'], ['k', 'M0 -44V-11', 4], ['k', 'M-40 44C-22 32 -8 50 10 41S30 38 42 40', 6]],
+  scissors: [['c', 'M-8 4L24 -46L35 -38L8 12Z'], ['c', 'M8 4L-24 -46L-35 -38L-8 12Z'], ['a', 'o -18 28 12', 8], ['a', 'o 18 28 12', 8], ['m', 'o 0 4 5']],
+  blurredchat: [['a', 'M-45 -38H45V22H0L-22 44V22H-45Z'], ['c', 'r -36 -29 34 42 4'], ['k', 'M-28 -18H-10M-28 -7H-12M-28 4H-16', 5], ['c', 'o 11 -20 7'], ['c', 'o 28 -20 6'], ['c', 'o 11 -3 5.5'], ['c', 'o 28 -3 4.5'], ['c', 'o 11 11 3.5'], ['c', 'o 28 11 3']],
+  creature: [['m', 'M-14 -24C-18 -36 -22 -38 -26 -44', 4], ['m', 'M14 -24C18 -36 22 -38 26 -44', 4], ['o', 'o -26 -42 6'], ['o', 'o 26 -42 6'], ['a', 'M-38 34C-46 -4 -28 -30 0 -30S46 -4 38 34C30 46 24 26 14 36S-4 46 -10 36S-32 46 -38 34Z'], ['c', 'o -14 -4 11'], ['c', 'o 15 -4 11'], ['k', 'o -11 -2 5'], ['k', 'o 18 -2 5'], ['k', 'M-10 17C-4 24 6 24 12 17', 5]],
+  rollers: [['a', 'r -48 -32 96 64 10'], ['c', 'r -39 -23 23 46 3'], ['m', 'r -11.5 -23 23 46 3'], ['c', 'r 16 -23 23 46 3'], ['k', 't -27.5 0 34 4'], ['k', 't 0 0 34 7'], ['k', 't 27.5 0 34 1'], ['o', 'M-48 40H48', 5]],
+  shield: [['t', 'r -44 -40 88 22 5'], ['t', 'r -44 -12 88 22 5'], ['t', 'r -44 16 88 22 5'], ['m', 'o -34 -29 4'], ['m', 'o -34 -1 4'], ['m', 'o -34 27 4'], ['a', 'M4 -36L34 -26V2C34 24 20 36 4 45C-12 36 -26 24 -26 2V-26Z'], ['c', 'o 4 -4 8'], ['c', 'M4 0L10 20H-2Z']],
+  gate: [['a', 'M-40 46V-6A40 40 0 0 1 40 -6V46Z'], ['m', 'M-26 46V-4A26 26 0 0 1 26 -4V46Z'], ['c', 'M-26 46V-4A26 26 0 0 1 4 -29V40Z'], ['k', 'o -4 12 4'], ['o', 'o 0 -38 5']],
+  pencil: [['c', 'r -46 -34 78 46 6'], ['m', 'r -37 -25 40 12 2'], ['k', 'M-36 0H4', 5], ['a', 'M-6 26L30 -20L46 -8L10 38Z'], ['c', 'M-6 26L10 38L-12 46Z'], ['o', 'M30 -20L36 -28A6 6 0 0 1 44 -29L50 -24A6 6 0 0 1 52 -16L46 -8Z']],
+  select: [['c', 'r -40 -44 72 88 8'], ['m', 'r -30 -20 52 13 2'], ['m', 'r -30 -4 34 13 2'], ['k', 'M-28 -32H20M-28 22H14', 5], ['a', 'M22 -7V6', 5], ['a', 'o 22 14 10'], ['a', 'M-30 -20V-32', 5], ['a', 'o -30 -38 8']],
+  harp: [['a', 'M-34 40C-46 -10 -30 -44 6 -44C30 -44 40 -34 40 -22', 11], ['m', 'M-34 40L40 -22', 9], ['k', 'M-34 6L-16 25M-31 -14L0 11M-22 -30L14 -1M-4 -38L28 -12', 3.5], ['o', 'o 24 26 8'], ['k', 'M31 25V0L44 6', 5]],
+  toolbox: [['m', 'M-15 -20V-34H15V-20', 7], ['a', 'r -46 -20 92 62 6'], ['c', 'M-30 -8H-4L6 2V32H-30Z'], ['o', 'M-4 -8V2H6Z'], ['k', 'M-22 12H-4M-22 21H-4', 4], ['m', 'r 14 -4 22 12 3'], ['c', 'M25 14V32', 6]],
+  broom: [['m', 'M30 -46L-2 4', 7], ['a', 'M-14 -4L12 13L4 26L-22 9Z'], ['o', 'M-22 9L4 26C-2 40 -14 46 -34 46C-28 38 -40 40 -44 32C-32 30 -28 20 -22 9Z'], ['t', 'o 22 34 5'], ['t', 'o 36 22 4'], ['t', 'o 38 40 3']],
+  camera: [['m', 'r -16 -40 30 14 4'], ['a', 'r -46 -30 92 64 10'], ['c', 'o -4 2 24'], ['t', 'o -4 2 16'], ['k', 'o -4 2 8'], ['c', 'o -10 -5 5'], ['c', 'o 34 -18 4'], ['c', 'o 30 14 3'], ['c', 'o 38 4 3'], ['c', 'o 38 22 3']],
+  recorder: [['a', 'r -46 -34 92 66 8'], ['c', 'o -21 -6 17'], ['c', 'o 21 -6 17'], ['k', 'o -21 -6 6'], ['k', 'o 21 -6 6'], ['o', 'M-34 22H34', 5], ['m', 'M8 10L42 24L27 30L20 45Z']],
+  relay: [['a', 'M-44 -26H12V-42L46 -16L12 8V-8H-44Z'], ['m', 'M44 26H-12V42L-46 18L-12 -6V10H44Z'], ['c', 'o 0 1 8']],
+  desk: [['a', 'M-46 34L-34 -30H34L46 34Z'], ['c', 'M-20 -18V22', 5], ['c', 'M0 -18V22', 5], ['c', 'M20 -18V22', 5], ['m', 'r -28 -8 16 11 3'], ['o', 'r -8 6 16 11 3'], ['t', 'r 12 -14 16 11 3']],
+  vault: [['a', 'r -44 -42 88 80 8'], ['m', 'r -36 38 16 9 2'], ['m', 'r 20 38 16 9 2'], ['c', 'o 0 -2 29'], ['t', 'o 0 -2 20'], ['m', 'M0 -20V16M-18 -2H18', 5], ['m', 'o 0 -2 7']],
+  keys: [['m', 'o 0 -26 17', 7], ['a', 'M-10 -14L4 -8L-10 26L-2 32L-7 44L-22 38L-27 24Z'], ['o', 'M4 -10L16 -14L34 20L42 28L36 42L26 42L22 30Z']],
+  sheets: [['t', 'M-20 -46H32V28H-20Z'], ['m', 'M-30 -36H22V38H-30Z'], ['c', 'M-40 -26H12V32L-2 47H-40Z'], ['a', 'M12 32H-2V47Z'], ['k', 'M-30 -10H2M-30 3H2M-30 16H-10', 5]],
+  plug: [['m', 'M-14 -26V-46', 8], ['m', 'M14 -26V-46', 8], ['a', 'M-30 -28H30V-2C30 16 18 24 0 24S-30 16 -30 -2Z'], ['c', 'M6 -20L-12 2H-1L-6 16L13 -6H2Z'], ['o', 'M0 24V46', 9]],
+  boomerang: [['a', 'M-44 26C-34 -34 14 -50 44 -30C28 -18 -4 -14 -18 34C-24 46 -46 42 -44 26Z'], ['c', 'M-30 14C-22 -10 -8 -24 14 -28', 5], ['m', 'M8 30C22 30 36 20 38 4', 5], ['m', 'M29 7L39 -5L46 9Z']],
+  paisley: [['a', 'M4 44C-28 44 -40 22 -32 0C-24 -22 6 -20 12 -38C14 -46 28 -50 36 -38C48 -14 42 44 4 44Z'], ['c', 'o 2 14 18'], ['o', 'o 2 14 11'], ['m', 'o 2 14 4'], ['c', 'o 25 -20 5'], ['c', 'o 30 -4 4']],
+  tiffin: [['m', 'M-30 34V-30C-30 -48 30 -48 30 -30V34', 6], ['a', 'r -34 -30 68 22 5'], ['c', 'r -34 -8 68 22 5'], ['o', 'r -34 14 68 24 5'], ['m', 'o 0 -19 5'], ['a', 'o 0 3 5'], ['c', 'o 0 26 5']],
+  mango: [['t', 'M6 -30C10 -48 32 -48 44 -40C34 -24 18 -22 6 -30Z'], ['m', 'M4 -30C40 -34 48 4 30 28C14 48 -20 48 -36 26C-50 0 -24 -26 4 -30Z'], ['a', 'M-30 14C-24 34 4 42 22 26C8 48 -34 42 -30 14Z'], ['c', 'o -18 -6 6']],
+  snake: [['a', 'M-38 36H16C38 36 38 8 16 8H-12C-34 8 -34 -20 -12 -20H14', 14], ['a', 'M10 -36H30A15 15 0 0 1 30 -6H10Z'], ['c', 'o 26 -26 4'], ['o', 'M44 -20L52 -26M44 -20L52 -14', 3]],
+  ladder: [['m', 'M-20 46L-10 -46', 8], ['m', 'M14 46L24 -46', 8], ['a', 'M-17 24H16M-14 2H18M-12 -20H21', 7]],
+  invader: [['a', 'M-30 -30H-18V-18H18V-30H30V-18H42V18H30V30H18V18H-18V30H-30V18H-42V-18H-30Z'], ['c', 'r -22 -8 13 13 0'], ['c', 'r 9 -8 13 13 0']],
+  hands: [['t', 'M-44 16L-34 -12L-6 -18L8 4L-4 28L-32 34Z'], ['c', 'M2 -44H40V6L30 14H2Z'], ['m', 'M30 14V6H40Z'], ['a', 'o 12 34 8', 5], ['a', 'o 34 34 8', 5]],
+  spark: [['a', 'M0 -46L12 -12L46 0L12 12L0 46L-12 12L-46 0L-12 -12Z'], ['c', 'o 0 0 9'], ['m', 'o 32 -32 6'], ['m', 'o -32 32 6']],
+  crosses: [['k', 'M-15 -44V44M15 -44V44M-44 -15H44M-44 15H44', 5], ['a', 'M-38 -38L-22 -22M-22 -38L-38 -22', 6], ['o', 'o 0 0 9', 6], ['a', 'M22 22L38 38M38 22L22 38', 6], ['o', 'o 30 -30 8', 6]],
+  basket: [['m', 'M-24 -10L-6 -42M24 -10L6 -42', 7], ['a', 'M-44 -12H44L32 40H-32Z'], ['c', 'M-18 0L-14 28M0 0V28M18 0L14 28', 6]],
+  bank: [['a', 'M-46 -18L0 -46L46 -18Z'], ['c', 'M-30 -12V26M-10 -12V26M10 -12V26M30 -12V26', 8], ['m', 'r -46 28 92 14 3']],
+  pattern: [['a', 'r -44 -44 88 88 14'], ['m', 'M-24 -24H24L-24 24H24', 6], ['c', 'o -24 -24 7'], ['c', 'o 0 -24 7'], ['c', 'o 24 -24 7'], ['c', 'o -24 0 7'], ['c', 'o 0 0 7'], ['c', 'o 24 0 7'], ['c', 'o -24 24 7'], ['c', 'o 0 24 7'], ['c', 'o 24 24 7']],
+  tree: [['k', 'M0 -30L-26 6M0 -30L26 6M-26 6L-38 36M-26 6L-10 36M26 6L36 36', 5], ['a', 'o 0 -32 13'], ['m', 'o -26 4 11'], ['o', 'o 26 4 11'], ['c', 'o -38 36 9'], ['c', 'o -10 36 9'], ['c', 'o 36 36 9']],
+  leaf: [['a', 'M-36 40C-48 -20 -10 -46 42 -42C48 10 18 46 -36 40Z'], ['c', 'M-42 46L22 -22M-16 18V-8M2 0L4 -24M-16 18H12', 5]],
+  layers: [['o', 'M0 6L46 26L0 46L-46 26Z'], ['m', 'M0 -14L46 6L0 26L-46 6Z'], ['a', 'M0 -40L46 -17L0 6L-46 -17Z']],
+  book: [['a', 'M-46 -30C-30 -40 -12 -38 0 -26C12 -38 30 -40 46 -30V34C30 26 12 28 0 40C-12 28 -30 26 -46 34Z'], ['c', 'M-38 -22C-26 -28 -14 -26 -4 -18V26C-14 20 -26 18 -38 22Z'], ['c', 'M38 -22C26 -28 14 -26 4 -18V26C14 20 26 18 38 22Z']],
+  key: [['a', 'o -20 -20 18', 10], ['a', 'M-6 -6L36 36M22 22L36 8M36 36L46 26', 9]],
+  quote: [['a', 'M-46 -40H46V20H10L-6 44V20H-46Z'], ['c', 'M-26 -20L-10 -6L-26 8M2 8H28', 7]],
+  bounce: [['m', 'M-44 34C-36 -10 -20 -10 -14 34C-8 4 6 4 10 24', 5], ['a', 'o 22 -6 22'], ['c', 'M2 -12C14 -22 34 -20 42 -8', 5]],
+  mail: [['a', 'r -46 -30 92 62 6'], ['c', 'M-44 -28L0 10L44 -28', 6], ['m', 'o 38 -32 11']],
+  crate: [['m', 'M0 -44L42 -22V24L0 46L-42 24V-22Z'], ['a', 'M0 0L42 -22V24L0 46Z'], ['c', 'M-20 -33L22 -11V6', 6]],
+  spool: [['m', 'r -32 -46 64 16 5'], ['m', 'r -32 30 64 16 5'], ['a', 'r -24 -30 48 60 2'], ['c', 'M-24 -14L24 -20M-24 2L24 -4M-24 18L24 12', 4], ['o', 'M24 14C44 20 32 34 46 40', 4]],
+  blocks: [['a', 'r -42 -42 40 40 6'], ['m', 'r 4 -42 38 40 6'], ['o', 'r -42 4 40 38 6'], ['t', 'r 4 4 38 38 6']],
+  drop: [['a', 'M0 -46C22 -14 32 2 32 16A32 30 0 0 1 -32 16C-32 2 -22 -14 0 -46Z'], ['c', 'M-18 14A18 18 0 0 0 -4 32', 6], ['c', 'M8 0V24M-4 12H20', 6]],
+  ticket: [['a', 'M-46 -26H46V-8A9 9 0 0 0 46 10V28H-46V10A9 9 0 0 0 -46 -8Z'], ['c', 'M18 -18V20', 4], ['m', 'M-14 -18L-8 -4L6 -3L-5 6L-1 20L-14 12L-27 20L-23 6L-34 -3L-20 -4Z']],
+  film: [['a', 'r -46 -32 92 64 6'], ['c', 'M-38 -23H38M-38 23H38', 7], ['m', 'M-12 -15L18 0L-12 15Z']],
+  filmdown: [['a', 'r -40 -46 80 48 6'], ['c', 'M-32 -38H32M-32 -6H32', 5], ['m', 'M-11 4H11V20H26L0 46L-26 20H-11Z']],
+  alarm: [['a', 'M-44 -16H-20L6 -40V40L-20 16H-44Z'], ['o', 'M18 -16C28 -6 28 6 18 16M30 -28C48 -10 48 10 30 28', 6]],
+  dumbbell: [['m', 'M-26 0H26', 9], ['a', 'r -34 -30 16 60 4'], ['a', 'r 18 -30 16 60 4'], ['o', 'r -46 -18 12 36 4'], ['o', 'r 34 -18 12 36 4']],
+  compass: [['a', 'o 0 0 44'], ['c', 'o 0 0 32'], ['o', 'M0 -30L10 0H-10Z'], ['t', 'M0 30L10 0H-10Z'], ['k', 'o 0 0 4']],
+  pass: [['a', 'r -32 -40 64 84 8'], ['k', 'M-10 -32H10', 5], ['c', 'r -20 -18 40 26 4'], ['m', 'M-16 28L-4 38L18 16', 6]],
+  tick: [['a', 'r -42 -42 84 84 12'], ['c', 'M-22 2L-6 20L24 -16', 11]],
+  cylinder: [['a', 'M-36 -28V30C-36 48 36 48 36 30V-28Z'], ['c', 'M-36 -6C-30 6 30 6 36 -6M-36 14C-30 26 30 26 36 14', 5], ['m', 'M-36 -28C-36 -46 36 -46 36 -28S-36 -10 -36 -28Z']],
+  headphones: [['m', 'M-34 14V-4A34 34 0 0 1 34 -4V14', 8], ['a', 'r -46 4 22 36 7'], ['a', 'r 24 4 22 36 7']],
+  table: [['c', 'r -44 -38 88 76 5'], ['a', 'r -44 -38 88 20 5'], ['k', 'M-14 -18V38M16 -18V38M-44 2H44M-44 20H44', 4]],
+  gear: [['a', 'M-8 -46H8L11 -34L22 -29L33 -35L44 -24L37 -13L41 -2L41 8L36 17L42 29L31 40L20 34L9 39L6 46H-8L-12 38L-22 33L-33 39L-43 28L-36 17L-41 6V-6L-36 -15L-42 -26L-31 -36L-20 -30L-11 -35Z'], ['c', 'o 0 0 17'], ['o', 'o 0 0 8']],
+  cross: [['a', 'M-16 -44H16V-16H44V16H16V44H-16V16H-44V-16H-16Z'], ['c', 'M-34 2H-14L-6 -16L6 18L12 2H34', 5]],
+  wheel: [['a', 'o 0 0 42'], ['c', 'M0 -42V42M-42 0H42M-30 -30L30 30M30 -30L-30 30', 5], ['m', 'o 0 0 13']],
+  bolt: [['a', 'M10 -48L-32 8H-4L-14 48L32 -10H4Z']],
+  moon: [['a', 'M14 -44A44 44 0 1 0 40 26A36 36 0 0 1 14 -44Z'], ['m', 'M24 -18L28 -8L38 -6L30 1L32 11L24 6L15 11L17 1L9 -6L20 -8Z']],
+  diamond: [['a', 'M-26 -34H26L46 -8L0 44L-46 -8Z'], ['c', 'M-46 -8H46M-16 -8L0 40M16 -8L0 40M-16 -8L-8 -34M16 -8L8 -34', 3.5]],
+  arrows: [['a', 'M-46 -30L-8 0L-46 30L-34 0Z'], ['m', 'M-8 -30L40 0L-8 30L4 0Z']],
+};
+const SUBJECT = {
+  'sanjeevnode.github.io': 'signpost', secure_note: 'lockednote', myblog: 'nib', Trimly: 'scissors', privacyglass: 'blurredchat', 'emergent-world': 'creature', authforge: 'rollers', 'authforge-server': 'shield', 'authforge-client': 'gate',
+  win_rewrite_app: 'pencil', 'droid-rewrite': 'select', airtone: 'harp', Locraft: 'toolbox', handyman: 'broom', vanishcam: 'camera', autoflow: 'recorder', easyrelay: 'relay', 'easyrelay-ui': 'desk', mypassword: 'vault', KManager: 'keys',
+  kagazz: 'sheets', 'blog-api': 'plug', fetchnow: 'boomerang', IndiCraze: 'paisley', 'rms-microservices': 'tiffin',
+};
+// Projects without a description get a picture from the words in their own name.
+const WORDS = [[/mango/i, 'mango'], [/snake.*ladder/i, 'ladder'], [/snake/i, 'snake'], [/invader/i, 'invader'], [/rock|scis/i, 'hands'], [/alice|\bai\b/i, 'spark'], [/tictac/i, 'crosses'], [/market|shop/i, 'basket'], [/bank/i, 'bank'], [/graphicalpass/i, 'pattern'], [/structure/i, 'tree'], [/plant/i, 'leaf'], [/matrix/i, 'pattern'], [/portfolio/i, 'signpost'], [/mern/i, 'layers'], [/lms|learn/i, 'book'], [/auth/i, 'key'], [/prompt/i, 'quote'], [/bounce/i, 'bounce'], [/motion/i, 'wheel'], [/mail/i, 'mail'], [/duct|store/i, 'crate'], [/thread/i, 'spool'], [/notion/i, 'blocks'], [/diabet/i, 'drop'], [/event/i, 'ticket'], [/download/i, 'filmdown'], [/gif|video/i, 'film'], [/sound/i, 'alarm'], [/fit/i, 'dumbbell'], [/^nor/i, 'compass'], [/pass/i, 'pass'], [/task|todo/i, 'tick'], [/sql|data/i, 'cylinder'], [/listen|music/i, 'headphones'], [/csr|csv/i, 'table'], [/job/i, 'gear'], [/patient|health/i, 'cross'], [/note/i, 'lockednote'], [/blog/i, 'nib']];
+const PLAIN = ['bolt', 'moon', 'diamond', 'arrows', 'wheel', 'gear'];
+const pictureOf = (p) => PICTURES[SUBJECT[p.id] || WORDS.find(([w]) => w.test(p.id))?.[1] || PLAIN[G.hash(p.id) % PLAIN.length]];
+
+function shapePath(s) {
+  const path = new Path2D(), [k, ...n] = s.split(' ');
+  if (k === 'o') { const [x, y, r] = n.map(Number); path.arc(x, y, r, 0, TAU); return path; }
+  if (k === 'r') { const [x, y, w, h, r] = n.map(Number); path.roundRect(x, y, w, h, r); return path; }
+  return new Path2D(s);
+}
+// Colour first, then the key line a hair beside it, as on a real screen print.
+function print(g, picture, size, colour) {
+  const inks = { a: colour, k: INK.key, c: INK.cream, m: INK.mustard, o: INK.orange, t: INK.teal };
+  g.save(); g.scale(size / 100, size / 100); g.lineJoin = g.lineCap = 'round';
+  for (const [ink, shape, line] of picture) {
+    if (shape[0] === 't') { const [, x, y, px, text] = shape.split(' '); g.font = `${px}px "Titan One"`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = inks[ink]; g.fillText(text, +x, +y + 2); continue; }
+    const path = shapePath(shape);
+    if (line) {
+      if (ink !== 'k') { g.strokeStyle = INK.key; g.lineWidth = line + 9; g.stroke(path); }
+      g.strokeStyle = inks[ink]; g.lineWidth = line; g.stroke(path);
+    } else {
+      g.fillStyle = inks[ink]; g.fill(path);
+      if (ink !== 'k') { g.save(); g.translate(0.8, -0.6); g.strokeStyle = INK.key; g.lineWidth = 5; g.stroke(path); g.restore(); }
+    }
+  }
+  g.restore();
+}
+
+/* ==== the shape of the table ====
+   All lengths below are "table units": about one CSS pixel on a wide screen, fewer pixels on a phone. */
+const board = $('board'), g2 = board.getContext('2d', { alpha: false });
+const BALL = 13, LIFT = 0.6;                 // a thing z units high is drawn z * LIFT further up
+let geo = null, things = [], tags = [];
+
+function measure(w, h) {
+  const s = clamp((w * h / 1.25e6) ** 0.37, 0.5, 1.3), box = board.getBoundingClientRect();
+  const on = (selector) => { // where a control lies on the table, or null when it is somewhere else
+    const b = document.querySelector(selector).getBoundingClientRect(), x = b.left - box.left, y = b.top - box.top;
+    return b.width && x > -4 && x + b.width <= w + 4 && y > -4 && y + b.height <= h + 4 ? { l: x / s, r: (x + b.width) / s, t: y / s, b: (y + b.height) / s } : null;
+  };
+  const W = w / s, H = h / s, rail = (w < 700 ? 12 : 24) / s, years = on('.years'), how = on('.how'), deeds = on('.deeds'), thumbs = on('#launch'), right = on('#right');
+  const T = (years ? years.b + 10 : 0) + rail * 0.9, L = rail, X = W - rail, R = X - BALL * 2 - 14 - 8;
+  const cx = (L + R) / 2, A = (thumbs ? thumbs.t : H - 60) - 14 / s;
+  const bat = 112, rest = 0.44, px = bat * Math.cos(rest) + 27, py = A - bat * Math.sin(rest) - 16;
+  // The slopes run from the flippers up to the walls, and stay above the cards that lie on the apron.
+  const over = (card, inner) => card ? (py - card.t + 22) / Math.max(20, inner) : 0;
+  const slope = clamp(Math.max(0.3, over(how, cx - px - (how?.r ?? 0)), over(deeds, (deeds?.l ?? 0) - cx - px)), 0.3, 0.75);
+  const corner = Math.min(170, (R - L) * 0.22);
+  // One rollover lane for each year: under its button when the years lie on the table, else evenly spread.
+  const lanes = G.years.map((year, i) => ({ year, x: years ? (([b]) => (b.left + b.width / 2 - box.left) / s)([document.querySelector(`[data-year="${year}"]`).getBoundingClientRect()]) : cx + (i - (G.years.length - 1) / 2) * Math.min(96, (R - L - corner * 1.1) / G.years.length) }));
+  return { w, h, s, W, H, rail, T, L, R, X, cx, A, bat, rest, px, py, slope, corner, lanes, printed: !years, gate: T + corner + 26, start: (right && right.r > R ? right.t - 22 : H - 74 / Math.max(0.6, s)),
+    floor: (x) => py - slope * Math.max(0, Math.abs(x - cx) - px), reach: Math.min(250, (R - L) * 0.3), sun: Math.min(232, (R - L) * 0.31) };
+}
+
+/* ==== what stands where ==== */
+// One gold bumper is a round number of private contributions; the last one holds the rest.
+const GOLD_UNIT = [50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000].find((u) => G.private / u <= 8);
+const daysOf = Object.fromEntries(G.projects.map((p) => [p.id, Object.entries(p.by).sort()]));
+const commitsBy = (p, day) => { let n = 0; for (const [d, c] of daysOf[p.id]) { if (d > day) break; n += c; } return n; };
+
+function kindOf(p, order) {
+  if (p.n >= 14 || order < 6) return 'bumper';
+  if (p.n >= 6 || p.text) return 'target';
+  return p.n > 2 ? 'pin' : 'light';
+}
+const tall = (o) => o.high || (o.kind === 'gold' ? o.r * 0.8 : o.kind === 'pin' ? 24 : o.r * 0.55 + 16);
+function arrange() {
+  const { L, R, T, cx, px, py, floor, corner, reach } = geo;
+  const area = (R - L) * (py - T) - (R - L - 2 * geo.px) ** 2 * geo.slope / 4;
+  const byCommits = [...G.projects].sort((a, b) => b.n - a.n || a.id.localeCompare(b.id));
+  const golds = Array.from({ length: Math.ceil(G.private / GOLD_UNIT) }, (_, i) => ({ kind: 'gold', i, n: Math.min(GOLD_UNIT, G.private - i * GOLD_UNIT) }));
+  const projects = byCommits.map((p, i) => ({ kind: kindOf(p, i), p, n: p.n }));
+  const targets = projects.filter((o) => o.kind === 'target');
+  targets.filter((_, i) => i % 4 === 1).slice(0, 4).forEach((o) => { o.kind = 'spinner'; });
+  const some = (kind) => projects.filter((o) => o.kind === kind);
+  const plates = some('target'), spinners = some('spinner'), bumpers = some('bumper'), pins = some('pin'), lights = some('light');
+
+  // Volume follows the amount, by one rule for gold and for projects: radius = k * cube root of the contributions.
+  let k = 8.9 * Math.sqrt(area / 9.2e5);
+  for (let round = 0; ; round++) {
+    const size = (o) => k * Math.cbrt(o.n);
+    for (const o of golds) o.r = size(o);
+    for (const o of bumpers) o.r = Math.max(20, size(o));
+    for (const o of pins) o.r = Math.max(12.5, size(o) * 0.9);
+    for (const o of [...plates, ...spinners]) { o.r = Math.max(21, size(o) * 1.12); o.w = o.r * 2.3; o.high = o.r * 2.25; }
+
+    // rows for the gold bumpers: a wide one, a narrow one, a wide one ...
+    const wide = (R - L) / (py - T), perRow = Math.max(2, Math.round(Math.sqrt(golds.length * wide * 1.25)));
+    const rows = []; for (let left = golds.length, odd = 0; left > 0; odd ^= 1) { const n = Math.min(left, perRow - odd); rows.push(n); left -= n; }
+    const top = T + 150, bottom = py - 190; let at = 0;
+    rows.forEach((n, row) => { for (let i = 0; i < n; i++) { const o = golds[at++]; o.ax = cx + (n === 1 ? 0 : (i / (n - 1) - 0.5) * (R - L) * (row % 2 ? 0.5 : 0.74)); o.ay = mix(top, bottom, rows.length === 1 ? 0.4 : row / (rows.length - 1)) - (row % 2 ? 0 : Math.abs(o.ax - cx) * 0.04); } });
+    // banks of three drop targets, facing the player
+    const low = (x) => (Math.abs(x - cx) < geo.px + 250 ? Math.min(floor(x), floor(cx + geo.px + 92) - 150) : floor(x)) - 96;
+    const spots = [[L + 128, low(L + 128)], [R - 128, low(R - 128)], [cx, T + 128], [mix(L, R, 0.27), mix(T, py, 0.6)], [mix(L, R, 0.73), mix(T, py, 0.6)]];
+    const banks = Array.from({ length: Math.ceil(plates.length / 3) }, (_, i) => {
+      const own = plates.slice(i * 3, i * 3 + 3), full = own.reduce((a, q) => a + q.w + 6, -6), [x, y] = spots[i % spots.length], bank = { x, y, ax: x, ay: y, own }; let at = -full / 2;
+      own.forEach((o, j) => { o.bank = bank; o.dx = at + o.w / 2; o.dy = own.length === 3 && j === 1 ? -9 : 0; at += o.w + 6; o.x = x + o.dx; o.y = y + o.dy; }); return bank;
+    });
+    // everything else gets an even spread as a first idea, then all push each other apart
+    const spread = (list, seed) => list.forEach((o, i) => { const u = (seed + (i + 1) * 0.7548776662) % 1, v = (seed * 1.7 + (i + 1) * 0.5698402909) % 1; o.ax = mix(L + 60, R - 60, u); o.ay = mix(T + 120, floor(o.ax) - 90, v); });
+    spread(bumpers, 0.31); spread(spinners, 0.12); spread(pins, 0.63);
+    const solid = [...golds, ...bumpers, ...spinners, ...pins, ...plates];
+    for (const o of solid) if (!o.bank) { o.x = o.ax; o.y = o.ay; }
+    const gap = BALL * 2 + 6;                      // room for the ball between two things
+    const slings = [-1, 1].map((d) => ({ x: cx + d * (geo.px + 92), y: floor(cx + geo.px + 92) - 92, r: 62, fixed: true }));
+    const flippers = { x: cx, y: py, r: reach - gap, fixed: true };
+    let worst = 0;
+    const part = (a, b) => {
+      const dx = a.x - b.x, dy = a.y - b.y, d = Math.hypot(dx, dy) || 1, miss = a.r + b.r + gap - d; if (miss <= 0) return;
+      const share = b.fixed ? 1 : 0.5, ux = dx / d * miss, uy = dy / d * miss;
+      a.x += ux * share; a.y += uy * share; b.x -= ux * (1 - share); b.y -= uy * (1 - share); worst = Math.max(worst, miss);
+    };
+    for (let turn = 0; turn < 260; turn++) {
+      const pull = Math.max(0, 0.03 * (1 - turn / 160)); worst = 0;
+      solid.forEach((a, i) => {
+        for (let j = i + 1; j < solid.length; j++) if (!a.bank || a.bank !== solid[j].bank) part(a, solid[j]);
+        if (!a.bank) { a.x += (a.ax - a.x) * pull; a.y += (a.ay - a.y) * pull; }
+        for (const b of slings) part(a, b);
+        part(a, flippers);
+        const side = a.r + gap;
+        for (const d of [-1, 1]) { // the round corners at the top
+          const mx = d < 0 ? L + corner : R - corner, dx = a.x - mx, dy = a.y - T - corner, far = Math.hypot(dx, dy);
+          if (dx * d > 0 && dy < 0 && far > corner - side) { a.x -= dx / far * (far - corner + side); a.y -= dy / far * (far - corner + side); }
+        }
+        a.x = clamp(a.x, L + side, R - side); a.y = clamp(a.y, T + 92 + a.r * 1.35, floor(a.x) - a.r - gap - 4);
+      });
+      for (const b of banks) { // the targets of a bank move together
+        const n = b.own.length; b.x += b.own.reduce((q, o) => q + o.x - b.x - o.dx, 0) / n * 1.6 + (b.ax - b.x) * pull; b.y += b.own.reduce((q, o) => q + o.y - b.y - o.dy, 0) / n * 1.6 + (b.ay - b.y) * pull;
+        for (const o of b.own) { o.x = b.x + o.dx; o.y = b.y + o.dy; }
+      }
+      if (worst < 3 && !pull) break;
+    }
+    if (worst < 14 || round > 9) break;
+    k *= worst > 40 ? 0.86 : 0.95;
+  }
+  // Lights lie flat in the board, along arches around the flippers, wherever there is room.
+  const solid = [...golds, ...bumpers, ...spinners, ...pins, ...plates], placed = [], free = [];
+  for (let ring = 0; ring < 9; ring++) {
+    const rx = mix(0.36, 1.02, ring / 8) * (R - L) / 2, ry = mix(0.36, 1.02, ring / 8) * (py - T - 60), steps = Math.floor((rx + ry) * 1.6 / 44);
+    for (let i = 0; i <= steps; i++) { const a = Math.PI * (1 + i / steps); free.push([cx + Math.cos(a) * rx, py + Math.sin(a) * ry]); }
+  }
+  const spare = []; for (let y = T + 104; y < py; y += 13) for (let x = L + 26; x < R - 20; x += 13) spare.push([x, y]);
+  const seat = (o, points, least) => { // the freest of these points, or null when all have less room than "least"
+    let found = null, far = least;
+    for (const [x, y] of points) {
+      if (x < L + o.r + 8 || x > R - o.r - 8 || y < T + 104 || y > floor(x) - o.r - 34 || Math.hypot(x - cx, y - py) < geo.sun * 1.02 + o.r || (Math.abs(Math.abs(x - cx) - px - 80) < 72 + o.r && y > floor(cx + px + 134) - 158 - o.r)) continue;
+      let room = 90;
+      for (const b of solid) { // neither under its foot nor behind its cap
+        const wide = b.bank ? b.r * 1.45 : b.r * 1.16; room = Math.min(room, (Math.min(Math.hypot(x - b.x, y - b.y), Math.hypot(x - b.x, y - b.y + tall(b) * LIFT)) - wide - o.r - 4) * 4); if (room <= far) break;
+      }
+      for (const b of placed) room = Math.min(room, Math.hypot(x - b.x, y - b.y) - o.r - b.r - 2);
+      if (room > far) { far = room; found = [x, y]; }
+    }
+    return found;
+  };
+  for (const o of lights) {
+    o.r = Math.max(15, k * Math.cbrt(o.n) * 1.5); let place = seat(o, free, 0) || seat(o, spare, 0);
+    if (!place) { o.r = 13; place = seat(o, spare, -200) || [cx, T + 110]; }
+    [o.x, o.y] = place; placed.push(o);
+  }
+  const all = [...solid, ...lights];
+  for (const o of all) Object.assign(o, { high: tall(o), size: 1, up: 1, wantSize: 1, wantUp: 1, delay: 0, kick: 0, lit: 0, down: 0, turn: 0, spin: 0, slant: (o.x - cx) * 0.00035 });
+  return all;
+}
+
+/* ==== small drawings made once ==== */
+let sharp = 1; // drawn pixels per table unit
+function sheet(w, h, ox, oy, draw, scale = sharp) {
+  const c = document.createElement('canvas'); c.width = Math.ceil(w * scale); c.height = Math.ceil(h * scale);
+  const g = c.getContext('2d'); g.scale(scale, scale); g.translate(ox, oy); draw(g);
+  return { c, w, h, ox, oy };
+}
+const put = (g, s, x, y, k = 1) => g.drawImage(s.c, x - s.ox * k, y - s.oy * k, s.w * k, s.h * k);
+const disc = (g, x, y, r, fill) => { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fillStyle = fill; g.fill(); };
+const ringLine = (g, x, y, r, w, stroke) => { g.beginPath(); g.arc(x, y, r, 0, TAU); g.lineWidth = w; g.strokeStyle = stroke; g.stroke(); };
+const fade = (g, x, y, r0, r1, ...stops) => { const f = g.createRadialGradient(x, y, r0, x, y, r1); stops.forEach(([at, c]) => f.addColorStop(at, c)); return f; };
+const line = (g, x0, y0, x1, y1, ...stops) => { const f = g.createLinearGradient(x0, y0, x1, y1); stops.forEach(([at, c]) => f.addColorStop(at, c)); return f; };
+function star(g, x, y, r, points = 5, inner = 0.45, turn = -Math.PI / 2) { g.beginPath(); for (let i = 0; i < points * 2; i++) { const a = turn + i * Math.PI / points, q = i % 2 ? r * inner : r; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.closePath(); }
+
+// Each language has its own cap edge and its own border print, so colour is never the only sign.
+const CUT = [[0, 0], [10, 0.055], [6, 0.07], [16, 0.04], [8, 0.07], [4, 0.06], [12, 0.05], [5, 0.075], [20, 0.03], [7, 0.07], [3, 0.06], [9, 0.05]];
+const cutOf = (lang) => CUT[Math.max(0, G.langs.findIndex((l) => l.name === lang)) % CUT.length];
+function outline(g, r, [n, deep], y = 0) { g.beginPath(); if (!n) { g.arc(0, y, r, 0, TAU); return; } for (let i = 0; i < 120; i++) { const a = i / 120 * TAU, q = r * (1 - deep + deep * Math.cos(a * n + Math.PI)); g.lineTo(Math.cos(a) * q, y + Math.sin(a) * q); } g.closePath(); }
+function border(g, r, r0, colour, style) {
+  const light = blend(colour, '#ffffff', 0.72), dark = blend(colour, INK.key, 0.5), n = Math.max(12, Math.round(r * 0.62) & ~1);
+  g.save();
+  for (let i = 0; i < n; i++) {
+    const a = i / n * TAU, b = (i + 1) / n * TAU, m = (r + r0) / 2;
+    if (style === 0 && i % 2) { g.beginPath(); g.arc(0, 0, r, a, b); g.arc(0, 0, r0, b, a, true); g.fillStyle = light; g.fill(); }
+    if (style === 1) disc(g, Math.cos(a) * m, Math.sin(a) * m, (r - r0) * 0.3, i % 2 ? light : INK.key);
+    if (style === 2) { g.beginPath(); g.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); g.lineTo(Math.cos((a + b) / 2) * r, Math.sin((a + b) / 2) * r); g.lineTo(Math.cos(b) * r0, Math.sin(b) * r0); g.fillStyle = light; g.fill(); }
+    if (style === 3 && i % 3 === 0) { star(g, Math.cos(a) * m, Math.sin(a) * m, (r - r0) * 0.5, 5, 0.42, a); g.fillStyle = light; g.fill(); }
+  }
+  if (style === 4) { ringLine(g, 0, 0, mix(r0, r, 0.66), (r - r0) * 0.3, light); ringLine(g, 0, 0, mix(r0, r, 0.2), (r - r0) * 0.16, dark); }
+  g.restore();
+}
+function gloss(g, r) {
+  disc(g, 0, 0, r * 1.02, fade(g, r * 0.2, r * 0.25, r * 0.55, r * 1.25, [0, 'rgb(43 10 40 / 0)'], [1, 'rgb(43 10 40 / 0.55)']));
+  disc(g, 0, 0, r * 1.02, fade(g, -r * 0.42, -r * 0.5, 0, r * 0.85, [0, 'rgb(255 255 255 / 0.5)'], [0.5, 'rgb(255 255 255 / 0.12)'], [1, 'rgb(255 255 255 / 0)']));
+  g.lineCap = 'round'; g.beginPath(); g.arc(0, 0, r * 0.88, Math.PI * 1.02, Math.PI * 1.44); g.lineWidth = r * 0.075; g.strokeStyle = 'rgb(255 255 255 / 0.85)'; g.stroke();
+  g.beginPath(); g.arc(0, 0, r * 0.9, Math.PI * 0.12, Math.PI * 0.36); g.lineWidth = r * 0.04; g.strokeStyle = 'rgb(255 230 190 / 0.5)'; g.stroke();
+}
+// The cap of a project bumper or pin, seen from above.
+function drawCap(g, o, r) {
+  const colour = paint(o.p.lang), cut = cutOf(o.p.lang), small = o.kind === 'pin';
+  outline(g, r, cut, r * 0.13 + 2); g.fillStyle = blend(colour, INK.key, 0.62); g.fill(); g.lineWidth = 1.6; g.strokeStyle = INK.key; g.stroke();
+  outline(g, r, cut); g.fillStyle = colour; g.fill();
+  g.save(); outline(g, r, cut); g.clip();
+  if (!small) border(g, r * 0.95, r * 0.75, colour, G.hash(o.p.lang) % 5);
+  const inner = small ? 0.78 : 0.72;
+  disc(g, 0, 0, r * inner, INK.key); disc(g, -0.6, 0.5, r * (inner - 0.045), INK.cream);
+  // a pale sunburst behind the picture
+  g.fillStyle = blend(INK.cream, colour, 0.22); for (let i = 0; i < 12; i++) { g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, r * (inner - 0.05), i / 12 * TAU, (i + 0.5) / 12 * TAU); g.fill(); }
+  g.restore();
+  print(g, pictureOf(o.p), r * inner * 1.42, colour);
+  outline(g, r, cut); g.lineWidth = Math.max(1.4, r * 0.045); g.strokeStyle = INK.key; g.stroke();
+  gloss(g, r);
+}
+const GOLD = ['#fff8d2', '#ffe07a', '#f3b52a', '#c47d12', '#7b430c', '#4b2408'];
+function drawGoldCap(g, r) {
+  disc(g, 0, r * 0.12 + 3, r, GOLD[5]);
+  g.beginPath(); for (let i = 0; i < 180; i++) { const a = i / 180 * TAU, q = r * (i % 4 < 2 ? 1 : 0.972); g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.closePath();
+  g.fillStyle = line(g, -r, -r, r, r, [0, GOLD[0]], [0.3, GOLD[2]], [0.62, GOLD[4]], [1, GOLD[2]]); g.fill(); g.lineWidth = 1.6; g.strokeStyle = INK.key; g.stroke();
+  disc(g, 0, 0, r * 0.9, GOLD[4]);
+  // the dome mirrors a bright window above, the dark room in a band, and the orange board below
+  const d = r * 0.875; g.save(); g.beginPath(); g.arc(0, 0, d, 0, TAU); g.clip();
+  g.fillStyle = line(g, 0, -d, 0, d, [0, GOLD[2]], [0.18, GOLD[1]], [0.42, GOLD[1]], [0.56, GOLD[2]], [0.8, GOLD[3]], [1, GOLD[2]]); g.fillRect(-d, -d, d * 2, d * 2);
+  g.beginPath(); g.ellipse(0, d * 0.62, d * 1.15, d * 0.62, 0, 0, TAU); g.fillStyle = line(g, 0, 0, 0, d, [0, 'rgb(123 67 12 / 0.75)'], [0.35, 'rgb(196 110 18 / 0.5)'], [1, 'rgb(239 100 32 / 0.4)']); g.fill();
+  g.beginPath(); g.ellipse(-d * 0.1, d * 0.78, d * 0.8, d * 0.34, 0, 0, TAU); g.fillStyle = 'rgb(255 170 60 / 0.5)'; g.fill();
+  for (let i = 0; i < 40; i++) { ringLine(g, 0, 0, d * (0.3 + i * 0.0175), 0.5, i % 2 ? 'rgb(255 248 210 / 0.22)' : 'rgb(75 36 8 / 0.16)'); }
+  g.beginPath(); g.ellipse(-d * 0.3, -d * 0.52, d * 0.5, d * 0.24, -0.5, 0, TAU); g.fillStyle = fade(g, -d * 0.36, -d * 0.56, 0, d * 0.5, [0, 'rgb(255 255 255 / 0.98)'], [0.55, 'rgb(255 252 226 / 0.75)'], [1, 'rgb(255 248 210 / 0)']); g.fill();
+  g.restore();
+  g.beginPath(); g.arc(0, 0, r * 0.93, Math.PI * 1.05, Math.PI * 1.5); g.lineWidth = r * 0.045; g.lineCap = 'round'; g.strokeStyle = 'rgb(255 255 240 / 0.95)'; g.stroke();
+  // the plate for the amount
+  disc(g, 0, 0, r * 0.53, GOLD[5]); disc(g, 0, 0, r * 0.5, INK.cream); ringLine(g, 0, 0, r * 0.45, Math.max(1, r * 0.03), INK.orange);
+}
+const amounts = new Map();
+const amountSheet = (n, r) => { const key = `${n} ${Math.round(r)}`; if (!amounts.has(key)) amounts.set(key, sheet(r * 1.1, r * 0.7, r * 0.55, r * 0.35, (g) => { const text = G.num(n), px = r * (text.length < 4 ? 0.5 : 0.34); g.font = `${px}px "Titan One", system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = INK.key; g.fillText(text, 0, px * 0.06); })); return amounts.get(key); };
+
+function dress(o) {
+  const r = o.r, pad = 6;
+  if (o.kind === 'gold') {
+    o.cap = sheet(r * 2 + pad * 2, r * 2.2 + pad * 2, r + pad, r + pad, (g) => drawGoldCap(g, r));
+    o.foot = r * 0.94; o.waist = r * 0.6; o.tone = [GOLD[1], GOLD[3], GOLD[5]]; o.skirt = [INK.cream, INK.orange];
+  } else if (o.kind === 'bumper' || o.kind === 'pin') {
+    const colour = paint(o.p.lang);
+    o.cap = sheet(r * 2 + pad * 2, r * 2.2 + pad * 2, r + pad, r + pad, (g) => drawCap(g, o, r));
+    o.foot = r * (o.kind === 'pin' ? 0.72 : 1.02); o.waist = r * (o.kind === 'pin' ? 0.5 : 0.62); o.tone = [INK.cream, blend(colour, '#ffffff', 0.25), blend(colour, INK.key, 0.6)]; o.skirt = [INK.cream, colour];
+  } else if (o.kind === 'light') {
+    for (const lit of [0, 1]) o[lit ? 'on' : 'off'] = sheet(r * 3, r * 3, r * 1.5, r * 1.5, (g) => drawLamp(g, o, r, lit));
+    return;
+  } else {
+    const w = o.w, h = o.high;
+    o.plate = sheet(w + 12, h + 12, w / 2 + 6, h + 4, (g) => drawPlate(g, o, w, h));
+    return;
+  }
+  // the turned foot: a wafer with a coloured ring, and the round body, lit from the left
+  const f = o.foot;
+  o.base = sheet(f * 2 + 12, f * 2 + 16, f + 6, f + 6, (g) => {
+    disc(g, 0, 5, f, INK.key); disc(g, 0, 0, f, line(g, -f, -f, f, f, [0, '#ffffff'], [0.45, o.skirt[0]], [1, blend(o.skirt[0], INK.key, 0.45)])); ringLine(g, 0, 0, f, 1.4, INK.key);
+    ringLine(g, 0, 0, f * 0.86, f * 0.1, o.skirt[1]);
+  });
+}
+function drawLamp(g, o, r, lit) {
+  const colour = paint(o.p.lang), glass = lit ? colour : blend(colour, INK.key, 0.45);
+  if (lit) disc(g, 0, 0, r * 1.45, fade(g, 0, 0, r * 0.8, r * 1.45, [0, 'rgb(255 226 140 / 0.65)'], [1, 'rgb(255 226 140 / 0)']));
+  star(g, 0, 0, r * 1.2, 12, 0.86); g.fillStyle = INK.key; g.fill(); disc(g, 0, 0, r * 0.98, INK.cream); disc(g, 0, 0, r * 0.88, INK.key);
+  disc(g, 0, 0, r * 0.82, fade(g, -r * 0.2, -r * 0.25, 0, r, [0, lit ? '#fffdf0' : blend(glass, '#ffffff', 0.2)], [lit ? 0.45 : 0.5, lit ? blend(colour, '#fff3c4', 0.7) : glass], [0.72, glass], [1, blend(glass, INK.key, lit ? 0.2 : 0.4)]));
+  g.strokeStyle = lit ? 'rgb(255 255 255 / 0.35)' : 'rgb(255 255 255 / 0.12)'; g.lineWidth = 0.8; for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; g.beginPath(); g.moveTo(Math.cos(a) * r * 0.3, Math.sin(a) * r * 0.3); g.lineTo(Math.cos(a) * r * 0.8, Math.sin(a) * r * 0.8); g.stroke(); }
+  g.save(); g.globalAlpha = lit ? 1 : 0.55; print(g, pictureOf(o.p), r * 1.16, lit ? colour : blend(colour, INK.key, 0.2)); g.restore();
+  g.beginPath(); g.arc(0, 0, r * 0.72, Math.PI * 1.1, Math.PI * 1.45); g.lineWidth = r * 0.09; g.lineCap = 'round'; g.strokeStyle = `rgb(255 255 255 / ${lit ? 0.9 : 0.45})`; g.stroke();
+}
+// A drop target or a spinner plate, seen from the front.
+function drawPlate(g, o, w, h) {
+  const colour = paint(o.p.lang), spin = o.kind === 'spinner', shape = (x, y, inset) => { g.beginPath(); if (spin) g.roundRect(-w / 2 + x + inset, -h + y + inset, w - inset * 2, h - inset * 2, 9); else g.roundRect(-w / 2 + x + inset, -h + y + inset, w - inset * 2, h - inset * 2, [w * 0.36, w * 0.36, 4, 4]); };
+  shape(4, 2, 0); g.fillStyle = blend(colour, INK.key, 0.66); g.fill(); g.lineWidth = 1.5; g.strokeStyle = INK.key; g.stroke();
+  shape(0, 0, 0); g.fillStyle = colour; g.fill(); g.stroke();
+  g.save(); shape(0, 0, 3.5); g.clip(); g.fillStyle = blend(colour, '#ffffff', 0.7); for (let i = -9; i < 10; i += 2) { g.beginPath(); g.moveTo(i * 7, 2); g.lineTo(i * 7 + 7, 2); g.lineTo(i * 7 + 7 + h * 0.5, -h); g.lineTo(i * 7 + h * 0.5, -h); g.fill(); } g.restore();
+  const r = Math.min(w, h) * 0.41, y = -h * 0.54; disc(g, 0, y, r + 2, INK.key); disc(g, 0, y, r, INK.cream);
+  g.save(); g.translate(0, y); print(g, pictureOf(o.p), r * 1.5, colour); g.restore();
+  shape(0, 0, 0); g.fillStyle = line(g, -w / 2, -h, w / 2, 0, [0, 'rgb(255 255 255 / 0.5)'], [0.28, 'rgb(255 255 255 / 0.08)'], [0.6, 'rgb(43 10 40 / 0)'], [1, 'rgb(43 10 40 / 0.4)']); g.fill();
+  g.beginPath(); g.moveTo(-w / 2 + 3, -h * 0.3); g.lineTo(-w / 2 + 3, -h * 0.62); g.lineWidth = 2; g.lineCap = 'round'; g.strokeStyle = 'rgb(255 255 255 / 0.8)'; g.stroke();
+}
+
+/* ==== the printed board, the wooden rails and the apron: painted once for each table size ==== */
+let field = null, apron = null;
+const noise = (() => { // fine specks where the ink did not take
+  const c = document.createElement('canvas'); c.width = c.height = 180; const g = c.getContext('2d'), r = G.random('ink');
+  for (let i = 0; i < 900; i++) { g.fillStyle = r() < 0.55 ? 'rgb(43 10 40 / 0.35)' : 'rgb(255 240 205 / 0.5)'; g.fillRect(r() * 180, r() * 180, 0.6 + r(), 0.6 + r()); }
+  return c;
+})();
+function wood(g, x, y, w, h, seed) {
+  const r = G.random(seed), tall = h > w, long = tall ? h : w, thick = tall ? w : h;
+  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); if (tall) g.transform(0, 1, 1, 0, 0, 0);
+  g.fillStyle = line(g, 0, 0, 0, thick, [0, '#f0b871'], [0.22, '#d99248'], [0.7, '#b26a2b'], [1, '#7a4218']); g.fillRect(0, 0, long, thick);
+  for (let i = 0; i < thick * 1.3; i++) {
+    const v = r() * thick, a = r() * 7, f = 0.004 + r() * 0.008; g.beginPath(); g.moveTo(0, v);
+    for (let u = 0; u < long + 40; u += 40) g.lineTo(u, v + Math.sin(u * f + a) * thick * 0.09 + Math.sin(u * 0.021 + a * 2) * 0.8);
+    g.lineWidth = 0.4 + r() * 1.1; g.strokeStyle = r() < 0.7 ? `rgb(94 44 12 / ${0.12 + r() * 0.28})` : `rgb(255 220 160 / ${0.1 + r() * 0.2})`; g.stroke();
+  }
+  g.fillStyle = 'rgb(255 244 214 / 0.55)'; g.fillRect(0, thick * 0.13, long, Math.max(1, thick * 0.07));
+  g.restore();
+}
+// Dots of the print raster: many small arcs in one path. size(x, y) answers 0 to 1.
+function raster(g, x0, y0, x1, y1, step, colour, size) {
+  g.beginPath();
+  for (let j = 0, y = y0; y < y1; y += step * 0.5, j++) for (let x = x0 + (j % 2) * step * 0.5; x < x1; x += step) { const q = size(x, y) * step * 0.42; if (q > 0.35) { g.moveTo(x + q, y); g.arc(x, y, q, 0, TAU); } }
+  g.fillStyle = colour; g.fill();
+}
+const ellipse = (g, x, y, rx, ry) => { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); };
+function letters(g, text, x, y, r, px, from, fill) { // words along an arch, each letter with its own thick outline
+  g.font = `${px}px "Titan One", system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  const widths = [...text].map((c) => g.measureText(c).width + px * 0.05), full = widths.reduce((a, b) => a + b, 0); let at = -full / 2;
+  const spots = widths.map((w) => { const m = at + w / 2; at += w; return m / r + from; });
+  for (const layer of [0, 1]) [...text].forEach((c, i) => { g.save(); g.translate(x + Math.sin(spots[i]) * r, y - Math.cos(spots[i]) * r); g.rotate(spots[i]); if (layer) { g.fillStyle = fill; g.fillText(c, 0, 0); } else { g.lineWidth = px * 0.24; g.strokeStyle = INK.key; g.strokeText(c, 0, 0); g.fillText(c, px * 0.05, px * 0.08); } g.restore(); });
+}
+function fieldPath(g) {
+  g.beginPath(); addField(g);
+}
+function addField(g) {
+  const { L, X, T, H, corner: c } = geo; g.moveTo(L, H); g.lineTo(L, T + c); g.arc(L + c, T + c, c, Math.PI, Math.PI * 1.5); g.lineTo(X - c, T); g.arc(X - c, T + c, c, -Math.PI / 2, 0); g.lineTo(X, H); g.closePath();
+}
+function paintField(g) {
+  const { W, H, L, R, X, T, cx, py, corner, floor, rail, sun } = geo, rnd = G.random('print');
+  g.fillStyle = INK.night; g.fillRect(0, 0, W, H);
+  g.save(); fieldPath(g); g.clip();
+  /* 1. the big picture: a sun behind the flippers, a striped arch, a teal sea and sky */
+  const ax = (R - L) / 2, ay = py - T, arch = (t) => ellipse(g, cx, py, ax * t, ay * t);
+  g.fillStyle = INK.teal; g.fillRect(0, 0, W, H);
+  for (let i = 9; i >= 0; i--) { arch(1.02 + i * 0.09); g.fillStyle = i % 2 ? INK.deep : INK.teal; g.fill(); if (i % 2) { g.lineWidth = 2.5; g.strokeStyle = INK.mint; g.stroke(); } }
+  raster(g, L, T, X, H, 8, INK.deep, (x, y) => clamp((Math.hypot((x - cx) / ax, (y - py) / ay) - 1.02) * 1.5) * 0.8);
+  // the sea: rows of round scales that climb up the walls
+  g.save(); g.beginPath(); g.rect(0, 0, W, H); g.ellipse(cx, py, ax * 0.95, ay * 0.95, 0, 0, TAU, true); g.clip();
+  const q = 46; for (let row = 9; row >= 0; row--) for (let i = -1; i < W / q / 2 + 1; i++) {
+    const x = i * q * 2 + (row % 2) * q, y = floor(x < cx ? L : R) + 60 - row * q * 0.52, reach = 1 - (Math.abs(x - cx) < ax * 0.55); if (!reach) continue;
+    [[1, INK.key], [0.94, INK.cream], [0.8, INK.teal], [0.56, INK.mint], [0.4, INK.deep]].forEach(([k, c]) => disc(g, x, y, q * k, c));
+  }
+  g.restore();
+  // the arch
+  [[0.965, INK.key], [0.955, INK.cream], [0.925, INK.key], [0.917, INK.mustard], [0.85, INK.key], [0.842, INK.tangerine], [0.775, INK.key], [0.767, INK.orange], [0.7, INK.key], [0.692, INK.rust], [0.64, INK.key], [0.63, INK.cream], [0.612, INK.key], [0.604, INK.orange]].forEach(([t, c]) => { arch(t); g.fillStyle = c; g.fill(); });
+  // rays
+  g.save(); arch(0.604); g.clip();
+  const rays = 34; for (let i = 0; i < rays; i++) { const a = Math.PI * (1 + i / rays), b = Math.PI * (1 + (i + 1) / rays), far = W; g.beginPath(); g.moveTo(cx, py); g.lineTo(cx + Math.cos(a) * far, py + Math.sin(a) * far); g.lineTo(cx + Math.cos(b) * far, py + Math.sin(b) * far); g.fillStyle = [INK.orange, INK.tangerine][i % 2]; g.fill(); }
+  raster(g, L, T, R, H, 7, INK.rust, (x, y) => { const t = Math.hypot((x - cx) / ax, (y - py) / ay); return clamp((t - 0.3) / 0.36) * 0.62; });
+  g.restore();
+  // the sun with its words
+  g.beginPath(); for (let i = 0; i < 44; i++) { const a = Math.PI + (i + 0.5) / 22 * Math.PI, w = i % 2 ? sun * 1.02 : sun * 1.17; g.lineTo(cx + Math.cos(a) * w, py + Math.sin(a) * w); } g.closePath(); g.fillStyle = INK.mustard; g.fill(); g.lineWidth = 3; g.strokeStyle = INK.key; g.stroke();
+  [[1, INK.key], [0.985, INK.cream], [0.95, INK.key], [0.94, INK.rust], [0.72, INK.key], [0.71, INK.mustard], [0.55, INK.key], [0.54, INK.cream]].forEach(([k, c]) => disc(g, cx, py, sun * k, c));
+  raster(g, cx - sun, py - sun, cx + sun, py, 7, INK.orange, (x, y) => { const t = Math.hypot(x - cx, y - py) / sun; return t < 0.71 && t > 0.54 ? (t - 0.54) * 4 : 0; });
+  letters(g, 'Keep the ball alive', cx, py, sun * 0.832, sun * 0.142, 0, INK.cream);
+  /* 2. stars in the sky, a printed collar under every thing that will ever stand here */
+  const near = (x, y, r) => things.some((o) => Math.hypot(o.x - x, o.y - y) < o.r * 1.2 + r + 4);
+  for (let i = 0, n = 0; i < 900 && n < 60; i++) { const x = mix(L, R, rnd()), y = mix(T, H, rnd()), r = 5 + rnd() ** 3 * 17, t = Math.hypot((x - cx) / ax, (y - py) / ay); if (t < 1.03 || y > floor(x) - 150 || near(x, y, r)) continue; n++; star(g, x + 1.5, y + 1.5, r + 2.5, 4, 0.34); g.fillStyle = INK.key; g.fill(); star(g, x, y, r, 4, 0.34); g.fillStyle = n % 3 ? INK.cream : INK.mustard; g.fill(); }
+  for (const o of things) {
+    if (o.kind === 'light') continue;
+    if (o.kind === 'gold') {
+      star(g, o.x, o.y, o.r * 1.34 + 8, 18, 0.84); g.fillStyle = INK.key; g.fill(); star(g, o.x - 0.8, o.y - 0.8, o.r * 1.34 + 4, 18, 0.84); g.fillStyle = INK.mustard; g.fill();
+      disc(g, o.x, o.y, o.r * 1.1 + 2, INK.key); disc(g, o.x, o.y, o.r * 1.1 - 1, INK.cream); disc(g, o.x, o.y, o.r * 1.02, INK.teal);
+    } else if (o.kind === 'target') {
+      g.beginPath(); g.roundRect(o.x - o.w / 2 - 5, o.y - 9, o.w + 10, 22, 6); g.fillStyle = INK.key; g.fill();
+      g.beginPath(); g.moveTo(o.x - o.w * 0.3, o.y + 40); g.lineTo(o.x, o.y + 20); g.lineTo(o.x + o.w * 0.3, o.y + 40); g.closePath(); g.fillStyle = INK.cream; g.fill(); g.lineWidth = 3; g.strokeStyle = INK.key; g.stroke();
+    } else if (o.kind === 'spinner') { g.beginPath(); g.roundRect(o.x - o.w / 2 - 8, o.y - 7, o.w + 16, 18, 9); g.fillStyle = INK.key; g.fill(); g.beginPath(); g.roundRect(o.x - o.w / 2 - 5, o.y - 4, o.w + 10, 12, 6); g.fillStyle = INK.mustard; g.fill(); }
+    else { const c = paint(o.p.lang), k = o.kind === 'pin' ? 0.95 : 1.22; star(g, o.x, o.y, o.r * k + 7, 14, 0.86); g.fillStyle = INK.key; g.fill(); disc(g, o.x, o.y, o.r * k * 0.93 + 3.5, INK.cream); disc(g, o.x, o.y, o.r * k * 0.82 + 2, blend(c, INK.cream, 0.3)); }
+  }
+  /* 3. year lanes at the top */
+  for (const lane of geo.lanes) { star(g, lane.x, T + 62, 15, 5, 0.5); g.fillStyle = INK.key; g.fill(); star(g, lane.x, T + 61, 11, 5, 0.5); g.fillStyle = INK.mustard; g.fill(); }
+  /* 4. ink on wood: grain that shows through, specks, wear in front of the flippers, varnish */
+  g.globalAlpha = 0.5; g.fillStyle = g.createPattern(noise, 'repeat'); g.fillRect(0, 0, W, H); g.globalAlpha = 1;
+  for (let i = 0; i < W / 7; i++) { const x = rnd() * W, b = rnd() * 9; g.beginPath(); g.moveTo(x, T); g.bezierCurveTo(x + b, H * 0.3, x - b, H * 0.6, x + b * 0.6, H); g.lineWidth = 0.5 + rnd(); g.strokeStyle = `rgb(70 25 10 / ${0.04 + rnd() * 0.09})`; g.stroke(); }
+  for (let i = 0; i < 60; i++) { const a = Math.PI * (1.1 + rnd() * 0.8), d = 90 + rnd() * 260, x = cx + Math.cos(a) * d, y = py + Math.sin(a) * d, l = 14 + rnd() * 50, b = a + (rnd() - 0.5) * 0.5; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(b) * l * 0.5 + 3, y + Math.sin(b) * l * 0.5, x + Math.cos(b) * l, y + Math.sin(b) * l); g.lineWidth = 0.6; g.strokeStyle = 'rgb(255 240 205 / 0.28)'; g.stroke(); }
+  g.fillStyle = line(g, 0, T, W * 0.62, H, [0, 'rgb(255 255 255 / 0.26)'], [0.2, 'rgb(255 255 255 / 0.04)'], [0.34, 'rgb(255 255 255 / 0)']); g.fillRect(0, 0, W, H);
+  g.beginPath(); g.moveTo(W * 0.52, T); g.lineTo(W * 0.63, T); g.lineTo(W * 0.4, H); g.lineTo(W * 0.24, H); g.fillStyle = 'rgb(255 255 255 / 0.075)'; g.fill();
+  g.beginPath(); g.moveTo(W * 0.66, T); g.lineTo(W * 0.685, T); g.lineTo(W * 0.47, H); g.lineTo(W * 0.43, H); g.fill();
+  /* 5. shadow of the rails, the lane for the plunger */
+  for (let i = 0; i < 7; i++) { g.save(); g.translate(i * 2.2, i * 2.6); fieldPath(g); g.restore(); g.lineWidth = 8; g.strokeStyle = 'rgb(30 5 30 / 0.12)'; g.stroke(); }
+  g.fillStyle = line(g, R + 8, 0, X, 0, [0, '#8a4d1f'], [0.5, '#c98743'], [1, '#8a4d1f']); g.fillRect(R + 8, T + corner + 20, X - R - 8, H);
+  g.fillStyle = 'rgb(30 5 30 / 0.35)'; g.fillRect(R + 8, T + corner + 20, 9, H);
+  g.restore();
+  /* 6. wooden rails, printed corner plates, a metal edge */
+  g.save(); g.beginPath(); g.rect(0, 0, W, H); addField(g); g.clip('evenodd');
+  for (const [x, m] of [[0, 1], [W, -1]]) {
+    g.save(); g.translate(x, 0); g.scale(m, 1); const o = { x: rail + corner, y: T + corner };
+    g.fillStyle = INK.plum; g.fillRect(0, 0, rail + corner, T + corner);
+    [[1.42, INK.teal], [1.33, INK.cream], [1.3, INK.mustard], [1.2, INK.cream], [1.17, INK.orange], [1.07, INK.cream]].forEach(([k, c]) => { disc(g, o.x, o.y, corner * k, INK.key); disc(g, o.x, o.y, corner * k - 1.5, c); });
+    g.restore();
+  }
+  wood(g, 0, 0, rail, H, 'left'); wood(g, X, 0, W - X, H, 'right'); wood(g, 0, T - rail, W, rail, 'top');
+  stencil(g, 0, 0, W, T - rail);
+  g.restore();
+  for (const [w, c] of [[6, INK.key], [4, '#a99a8c'], [2, '#fffaf0']]) { fieldPath(g); g.lineWidth = w; g.strokeStyle = c; g.stroke(); }
+  // the wall between field and plunger lane
+  wood(g, R, geo.gate, 8, H - geo.gate, 'lane'); disc(g, R + 4, geo.gate, 6, INK.key); disc(g, R + 4, geo.gate - 1, 4.5, INK.cream);
+}
+// The painted cabinet: stars and rays through a stencil, one tone lighter than the ground.
+function stencil(g, x, y, w, h) {
+  if (h <= 0) return; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+  g.fillStyle = INK.night; g.fillRect(x, y, w, h); g.fillStyle = '#3b1636';
+  const mx = x + w / 2, my = y + h + 60; for (let i = 0; i < 60; i += 2) { const a = Math.PI * (1 + i / 60), b = Math.PI * (1 + (i + 1) / 60); g.beginPath(); g.moveTo(mx, my); g.lineTo(mx + Math.cos(a) * w, my + Math.sin(a) * w); g.lineTo(mx + Math.cos(b) * w, my + Math.sin(b) * w); g.fill(); }
+  g.restore();
+}
+// The apron under the slopes: painted metal with stripes and a wooden edge. The ball rolls behind it.
+function paintApron(g) {
+  const { W, H, L, R, cx, px, py, A, floor } = geo;
+  const edge = (d) => { g.beginPath(); g.moveTo(L, floor(L) + d); g.lineTo(cx - px, py + d + 10); g.lineTo(cx - px + 20, Math.max(A, py + d + 10)); g.lineTo(cx + px - 20, Math.max(A, py + d + 10)); g.lineTo(cx + px, py + d + 10); g.lineTo(R, floor(R) + d); g.lineTo(R, H); g.lineTo(L, H); g.closePath(); };
+  g.save(); edge(0); g.clip();
+  g.fillStyle = line(g, 0, floor(L), 0, H, [0, '#5b2553'], [1, INK.night]); g.fillRect(0, 0, W, H);
+  [[0, '#8d4f1e'], [3, '#e0a25a'], [9, '#9a5a26'], [13, INK.key], [15, INK.orange], [27, INK.key], [29, INK.mustard], [37, INK.key], [39, INK.teal], [45, INK.key], [47, INK.plum]].forEach(([d, c]) => { edge(d); g.fillStyle = c; g.fill(); });
+  g.save(); edge(47); g.clip(); stencil(g, 0, floor(L), W, H - floor(L)); g.restore();
+  g.restore();
+  edge(0); g.lineWidth = 2; g.strokeStyle = INK.key; g.stroke();
+}
+
+/* ==== the ball and everything it can hit ==== */
+const GRAVITY = 820, SPIN_UP = 19, SPIN_DOWN = 9;
+const ball = { x: 0, y: 0, vx: 0, vy: 0, mode: 'wait', inside: false, age: 0, still: 0, hx: 0, hy: 0, ghost: 0, slung: 0, saved: false }; // wait (on the plunger) or play
+const flippers = [{ side: -1, on: false, angle: 0, speed: 0 }, { side: 1, on: false, angle: 0, speed: 0 }];
+let walls = [], posts = [], slings = [], plunger = 0, score = 0, best = 0;
+
+function buildWalls() {
+  const { L, R, X, T, H, cx, px, py, corner: c, floor, gate, lanes } = geo;
+  const wall = (ax, ay, bx, by, r = 0, more = {}) => walls.push({ ax, ay, bx, by, r, spring: 0.45, ...more });
+  walls = []; posts = [];
+  wall(L, H, L, T + c); wall(L + c, T, X - c, T); wall(X, T + c, X, H);
+  for (const [mx, from] of [[L + c, Math.PI], [X - c, Math.PI * 1.5]]) for (let i = 0; i < 14; i++) { const a = from + i / 14 * Math.PI / 2, b = from + (i + 1) / 14 * Math.PI / 2; wall(mx + Math.cos(a) * c, T + c + Math.sin(a) * c, mx + Math.cos(b) * c, T + c + Math.sin(b) * c, 0, { spring: 0.2 }); }
+  wall(R + 4, gate, R + 4, H, 4);
+  wall(R + 4, gate, R + 4, T, 0, { gate: true });                                // closes behind the ball
+  wall(L, floor(L), cx - px, py, 0, { spring: 0.25 }); wall(R, floor(R), cx + px, py, 0, { spring: 0.25 });
+  for (let i = 0; i <= lanes.length; i++) { // the dividers of the year lanes
+    const step = lanes[1].x - lanes[0].x, x = i ? lanes[i - 1].x + step / 2 : lanes[0].x - step / 2;
+    posts.push({ x, y0: T + 44, y1: T + 82 }); wall(x, T + 44, x, T + 82, 5);
+  }
+  slings = [-1, 1].map((d) => {
+    const at = (u, up) => { const x = cx + d * (px + u); return [x, floor(x) - up]; };
+    const a = at(26, 50), b = at(134, 50), t = [b[0] + d * 6, b[1] - 88];
+    wall(...a, ...b, 6); wall(...b, ...t, 6);
+    const s = { d, a, b, t, hit: 0 }; wall(...a, ...t, 6, { sling: s, spring: 0.5 }); return s;
+  });
+}
+function rest() { Object.assign(ball, { x: (geo.R + 8 + geo.X) / 2, y: geo.start - BALL, vx: 0, vy: 0, mode: 'wait', inside: false, age: 0, still: 0, ghost: 0, slung: 0 }); }
+function launch(again = false) {
+  if (ball.mode !== 'wait') return;
+  if (!again) { best = Math.max(best, score); score = 0; ball.saved = false; showScore(); }
+  ball.mode = 'play'; ball.age = 0; ball.vy = -Math.sqrt(2 * GRAVITY * (ball.y - geo.T)) * (1.34 + Math.random() * 0.14); plunger = 1; sound.knock(); table.wake(); showLaunch();
+}
+function flip(i, on) {
+  const f = flippers[i]; if (f.on === on) return; f.on = on; (i ? $('right') : $('left')).classList.toggle('on', on);
+  if (on) sound.flap(); table.wake();
+}
+const speedLimit = () => { const v = Math.hypot(ball.vx, ball.vy), max = 1750; if (v > max) { ball.vx *= max / v; ball.vy *= max / v; } };
+// Push the ball out of a rounded line and turn it back. Answers the normal when it hit.
+function bump(ax, ay, bx, by, r, spring, moves) {
+  const ux = bx - ax, uy = by - ay, t = clamp(((ball.x - ax) * ux + (ball.y - ay) * uy) / (ux * ux + uy * uy || 1)), px = ax + ux * t, py = ay + uy * t;
+  let nx = ball.x - px, ny = ball.y - py; const d = Math.hypot(nx, ny), reach = BALL + (typeof r === 'number' ? r : mix(r[0], r[1], t)); if (d >= reach || !d) return null;
+  nx /= d; ny /= d; ball.x = px + nx * reach; ball.y = py + ny * reach;
+  const [mx, my] = moves ? moves(px + nx * (reach - BALL), py + ny * (reach - BALL)) : [0, 0], v = (ball.vx - mx) * nx + (ball.vy - my) * ny;
+  if (v < 0) { ball.vx -= (1 + spring) * v * nx; ball.vy -= (1 + spring) * v * ny; }
+  return { nx, ny, v: -v };
+}
+const kick = (hit, least) => { const v = ball.vx * hit.nx + ball.vy * hit.ny; if (v < least) { ball.vx += (least - v) * hit.nx; ball.vy += (least - v) * hit.ny; } };
+
+const pivot = (f) => geo.cx + f.side * geo.px;
+const batAngle = (f) => mix(geo.rest, -geo.rest * 1.05, f.angle); // angle 0 = hangs, 1 = up
+function step(dt) {
+  ball.vy += GRAVITY * dt; ball.vx *= 1 - 0.06 * dt; ball.vy *= 1 - 0.06 * dt; speedLimit();
+  ball.x += ball.vx * dt; ball.y += ball.vy * dt; ball.age += dt;
+  if (!ball.inside && ball.x < geo.R - BALL) ball.inside = true;
+  for (const f of flippers) {
+    const before = f.angle; f.angle = clamp(f.angle + (f.on ? SPIN_UP : -SPIN_DOWN) * dt / (geo.rest * 2.05)); f.speed = -(f.angle - before) * geo.rest * 2.05 / dt;
+    const x = pivot(f), a = batAngle(f), dir = -f.side, tx = x + Math.cos(a) * geo.bat * dir, ty = geo.py + Math.sin(a) * geo.bat;
+    bump(x, geo.py, tx, ty, [14, 8], 0.35, (qx, qy) => { const w = f.speed * dir; return [-(qy - geo.py) * w, (qx - x) * w]; });
+  }
+  for (const w of walls) {
+    if (w.gate && !ball.inside) continue;
+    const hit = bump(w.ax, w.ay, w.bx, w.by, w.r, w.spring);
+    if (hit && w.sling && hit.v > 60) { kick(hit, 540 * 0.72 ** ball.slung++); w.sling.hit = 1; sound.flap(); } // weaker each time, or the two would play alone for ever
+  }
+  if (ball.ghost > 0) ball.ghost -= dt;
+  else for (const o of things) {
+    if (o.up < 0.5 || o.size < 0.05) continue;
+    const far = Math.hypot(ball.x - o.x, ball.y - o.y), r = o.r * o.size;
+    if (o.kind === 'light') { if (far < r + 6 && !o.over) { o.over = true; o.lit = 3; struck(o); } else if (far > r + 16) o.over = false; continue; }
+    if (o.kind === 'spinner') { if (Math.abs(ball.y - o.y) < 10 && Math.abs(ball.x - o.x) < o.w / 2 && !o.over) { o.over = true; o.spin = clamp(ball.vy / 28, -30, 30) || 8; o.lit = 1.5; struck(o); } else if (far > o.w) o.over = false; continue; }
+    if (o.kind === 'target') {
+      if (o.down > 0) continue;
+      const hit = bump(o.x - o.w / 2 + 6, o.y, o.x + o.w / 2 - 6, o.y, 7, 0.5);
+      if (hit) { kick(hit, 190); o.down = 7; struck(o); }
+      continue;
+    }
+    const hit = far < r + BALL && bump(o.x, o.y, o.x, o.y + 0.01, r, 0.6);
+    if (hit) { const turn = (Math.random() - 0.5) * 0.3; kick({ nx: hit.nx - hit.ny * turn, ny: hit.ny + hit.nx * turn }, o.kind === 'gold' ? 940 : o.kind === 'pin' ? 250 : 640); o.kick = 1; o.lit = 0.8; struck(o); }
+  }
+  for (const lane of geo.lanes) { const over = Math.abs(ball.x - lane.x) < 18 && Math.abs(ball.y - geo.T - 62) < 14; if (over && !lane.over) sound.chime(lane.year % 5); lane.over = over; }
+  // a ball that stays in one spot, wedged or lying still, gets a push and slips past everything for a moment
+  if (!ball.inside || flippers.some((f) => f.on) || Math.hypot(ball.x - ball.hx, ball.y - ball.hy) > 24) { ball.still = 0; ball.hx = ball.x; ball.hy = ball.y; } else ball.still += dt;
+  if (ball.still > 1) { ball.vx = (Math.random() - 0.5) * 500; ball.vy = -320; ball.still = 0; ball.ghost = 0.25; }
+  if (!ball.inside && ball.vy > 0 && ball.y > geo.start - BALL) { rest(); launch(true); }  // did not get out of the lane: once more
+  if (ball.y > geo.A + 34) lost();
+}
+function lost() {
+  if (ball.age < 7 && !ball.saved) { ball.saved = true; rest(); launch(true); return; } // a ball lost at once comes back for free, one time
+  rest(); best = Math.max(best, score); sound.low(); showScore(); showLaunch();
+}
+function struck(o) {
+  ball.slung = 0; const points = o.p ? commitsBy(o.p, when) : goldAt(o.i);
+  score += points; showScore(); showThing(o); sound.chime(o.kind === 'gold' ? 0 : 1 + G.hash(o.p.id) % 4, o.kind === 'gold');
+  if (o.p) document.querySelectorAll('#proof button').forEach((b) => b.classList.toggle('hit', b.dataset.id === o.p.id));
+}
+
+/* ==== the state of the table: a day in time and a skill ==== */
+const lastDay = (year) => `${year}-12-31`;
+let when = lastDay(G.now), privateNow = G.private, skill = '', year = G.now;
+const goldAt = (i) => clamp(Math.round(privateNow) - i * GOLD_UNIT, 0, GOLD_UNIT);
+function setTable(soft = true) {
+  let n = 0;
+  for (const o of things) {
+    const have = o.p ? commitsBy(o.p, when) : goldAt(o.i), size = Math.cbrt(have / o.n), up = have && (!skill || o.p?.lang === skill) ? 1 : 0;
+    if (up !== o.wantUp || (size > 0) !== (o.wantSize > 0)) o.delay = soft ? (n++ % 24) * 0.018 : 0;
+    o.wantSize = size; o.wantUp = up;
+    if (!soft) { o.size = size; o.up = up; }
+  }
+  makeTags(); table?.redraw();
+}
+
+/* ==== name tags on the board, only where they cover nothing ==== */
+const tagSheets = new Map();
+function makeTags() {
+  const px = Math.max(13.5 / geo.s, 13.5), many = skill ? 40 : geo.w > 900 ? 14 : 6;
+  const seen = things.filter((o) => o.p && o.wantUp && o.wantSize > 0 && (skill || o.kind === 'bumper')).sort((a, b) => b.n - a.n).slice(0, many);
+  const flat = things.filter((o) => o.wantSize > 0 && (!skill || o.wantUp)).map((o) => ({ o, l: o.x - o.r * 1.05, r: o.x + o.r * 1.05, t: o.y - o.r - o.high * LIFT * (o.kind === 'light' ? 0 : 1), b: o.y + o.r * 1.12 }));
+  tags = [];
+  for (const q of slings) flat.push({ l: Math.min(q.a[0], q.t[0]) - 10, r: Math.max(q.a[0], q.t[0]) + 10, t: q.t[1] - 24, b: q.a[1] + 12 });
+  const half = (geo.lanes.at(-1).x - geo.lanes[0].x) / 2 + 70, middle = (geo.lanes.at(-1).x + geo.lanes[0].x) / 2;
+  for (const o of seen) {
+    const text = o.p.name.length > 22 ? o.p.name.slice(0, 20) + '…' : o.p.name, key = text + px;
+    if (!tagSheets.has(key)) {
+      g2.font = `600 ${px}px Rubik, system-ui`; const w = g2.measureText(text).width + px * 1.1, h = px * 1.65;
+      tagSheets.set(key, sheet(w + 4, h + 6, w / 2 + 2, h / 2 + 2, (g) => { g.beginPath(); g.roundRect(-w / 2 + 1, -h / 2 + 3, w, h, 5); g.fillStyle = 'rgb(43 10 40 / 0.6)'; g.fill(); g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, 5); g.fillStyle = INK.cream; g.fill(); g.lineWidth = 1.5; g.strokeStyle = INK.key; g.stroke(); g.font = `600 ${px}px Rubik, system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = INK.key; g.fillText(text, 0, px * 0.06); }));
+    }
+    const s = tagSheets.get(key), w = s.w / 2, h = s.h / 2, low = o.y + (o.kind === 'target' ? 14 : o.r * 1.14) + h + 2, high = o.y - o.r - o.high * LIFT * (o.kind === 'light' ? 0 : 1) - h - 2;
+    const spots = [[o.x, low], [o.x + w * 0.5, low], [o.x - w * 0.5, low], [o.x, high], [o.x + w * 0.5, high], [o.x - w * 0.5, high], [o.x + o.r * 1.15 + w, o.y], [o.x - o.r * 1.15 - w, o.y], [o.x + o.r * 0.95 + w, o.y + o.r * 0.7], [o.x - o.r * 0.95 - w, o.y + o.r * 0.7], [o.x + o.r + w, o.y - o.high * LIFT], [o.x - o.r - w, o.y - o.high * LIFT], [o.x + w * 0.8, low], [o.x - w * 0.8, low], [o.x + w * 0.8, high], [o.x - w * 0.8, high]];
+    for (const [x, y] of spots) {
+      const me = { l: x - w, r: x + w, t: y - h, b: y + h }, hits = (b) => me.l < b.r && me.r > b.l && me.t < b.b && me.b > b.t;
+      if (me.l < geo.L + 6 || me.r > geo.R - 6 || me.t < geo.T + (Math.abs(x - middle) < half + w ? 88 : 12) || me.b > Math.min(geo.floor(me.l), geo.floor(me.r)) - 6 || Math.hypot(clamp(geo.cx, me.l, me.r) - geo.cx, me.b - geo.py) < geo.sun * 1.03 || flat.some((b) => b.o !== o && hits(b)) || tags.some(hits)) continue;
+      tags.push({ ...me, x, y, s, o }); break;
+    }
+  }
+}
+
+/* ==== one picture ==== */
+let dusk = 0, glow = null, steel = null, batSheets = null, slingSheets = null, shade = null, madeFor = '';
+function prepare() {
+  const { W, H, s } = geo; sharp = s * Math.min(1.5, Math.max(1, devicePixelRatio || 1));
+  amounts.clear(); tagSheets.clear();
+  things = arrange(); buildWalls();
+  field = sheet(W, H, 0, 0, paintField);
+  const low = Math.min(geo.floor(geo.L), geo.floor(geo.R)) - 4;
+  apron = sheet(W, H - low, 0, -low, paintApron);
+  things.forEach(dress);
+  shade = sheet(80, 80, 40, 40, (g) => disc(g, 0, 0, 40, fade(g, 0, 0, 0, 40, [0, 'rgb(35 5 32 / 0.62)'], [0.62, 'rgb(35 5 32 / 0.5)'], [1, 'rgb(35 5 32 / 0)'])));
+  glow = sheet(120, 120, 60, 60, (g) => disc(g, 0, 0, 60, fade(g, 0, 0, 12, 60, [0, 'rgb(255 214 110 / 0.95)'], [0.5, 'rgb(255 170 60 / 0.5)'], [1, 'rgb(255 140 40 / 0)'])));
+  steel = sheet(BALL * 2 + 4, BALL * 2 + 4, BALL + 2, BALL + 2, (g) => {
+    disc(g, 0, 0, BALL, fade(g, -BALL * 0.1, -BALL * 0.15, BALL * 0.3, BALL * 1.05, [0, 'rgb(230 236 244 / 0.12)'], [0.6, 'rgb(90 96 116 / 0.35)'], [1, 'rgb(24 16 34 / 0.92)']));
+    g.beginPath(); g.ellipse(-BALL * 0.12, -BALL * 0.48, BALL * 0.66, BALL * 0.36, -0.15, 0, TAU); g.fillStyle = line(g, 0, -BALL, 0, 0, [0, 'rgb(255 255 255 / 0.98)'], [1, 'rgb(225 236 250 / 0.35)']); g.fill();
+    g.beginPath(); g.arc(0, 0, BALL * 0.84, Math.PI * 0.15, Math.PI * 0.6); g.lineWidth = 1.6; g.strokeStyle = 'rgb(255 214 150 / 0.75)'; g.stroke(); ringLine(g, 0, 0, BALL, 2.2, INK.key);
+  });
+  batSheets = [-1, 1].map((side) => sheet(geo.bat + 40, 44, side < 0 ? 18 : geo.bat + 22, 20, (g) => drawBat(g, side)));
+  slingSheets = slings.map((q) => { const xs = [q.a[0], q.b[0], q.t[0]], ys = [q.a[1], q.b[1], q.t[1]], l = Math.min(...xs) - 16, t = Math.min(...ys) - 34; return sheet(Math.max(...xs) - l + 20, Math.max(...ys) - t + 20, -l, -t, (g) => drawSling(g, q)); });
+  rest(); setTable(false);
+}
+function drawBat(g, side) {
+  const n = geo.bat, way = (r0, r1, y) => { const a = Math.asin((r0 - r1) / n); g.beginPath(); g.arc(0, y, r0, Math.PI / 2 - a, -Math.PI / 2 + a); g.arc(n, y, r1, -Math.PI / 2 + a, Math.PI / 2 - a); g.closePath(); };
+  g.scale(side < 0 ? 1 : -1, 1); g.lineJoin = 'round';
+  way(15, 9, 5); g.fillStyle = INK.key; g.fill();
+  way(15, 9, 0); g.fillStyle = line(g, 0, -15, 0, 15, [0, '#ff6a4d'], [0.5, '#d8232e'], [1, '#8d0f1d']); g.fill(); g.lineWidth = 1.4; g.strokeStyle = INK.key; g.stroke();
+  way(10.5, 5.5, -1); g.fillStyle = line(g, 0, -10, 0, 10, [0, '#ffffff'], [0.45, INK.cream], [1, '#cfae86']); g.fill(); g.stroke();
+  star(g, 0, -1, 7.5, 5, 0.46); g.fillStyle = INK.orange; g.fill();
+  g.beginPath(); g.moveTo(20, -1); g.lineTo(n - 12, -1); g.lineWidth = 3; g.lineCap = 'round'; g.strokeStyle = INK.teal; g.stroke();
+  g.beginPath(); g.moveTo(4, -8); g.lineTo(n - 4, -4.5); g.lineWidth = 1.6; g.strokeStyle = 'rgb(255 255 255 / 0.9)'; g.stroke();
+}
+function drawSling(g, q) {
+  const tri = (dy, k = 1) => { const mx = (q.a[0] + q.b[0] + q.t[0]) / 3, my = (q.a[1] + q.b[1] + q.t[1]) / 3; g.beginPath(); for (const [x, y] of [q.a, q.b, q.t]) g.lineTo(mx + (x - mx) * k, my + (y - my) * k + dy); g.closePath(); return [mx, my + dy]; };
+  g.lineJoin = 'round';
+  g.save(); g.translate(12, 8); tri(0); g.lineWidth = 16; g.strokeStyle = g.fillStyle = 'rgb(35 5 32 / 0.4)'; g.stroke(); g.fill(); g.restore();
+  tri(0); g.lineWidth = 13; g.strokeStyle = INK.key; g.stroke(); g.lineWidth = 9.5; g.strokeStyle = '#d9cbb5'; g.stroke(); tri(-3); g.lineWidth = 5; g.strokeStyle = '#fffaf0'; g.stroke();
+  // the plastic plate on top, printed from below
+  tri(-13); g.lineWidth = 15; g.strokeStyle = g.fillStyle = INK.key; g.stroke(); g.fill();
+  const [x, y] = tri(-16); g.lineWidth = 12; g.strokeStyle = INK.orange; g.stroke(); g.fillStyle = INK.orange; g.fill();
+  tri(-16, 0.86); g.lineWidth = 3; g.strokeStyle = INK.cream; g.stroke(); g.fillStyle = INK.teal; g.fill();
+  g.save(); tri(-16, 0.8); g.clip(); g.strokeStyle = INK.mint; g.lineWidth = 4; for (let i = -6; i < 8; i++) { g.beginPath(); g.moveTo(x + i * 13 - 60 * q.d, y + 70); g.lineTo(x + i * 13 + 60 * q.d, y - 70); g.stroke(); } g.restore();
+  star(g, x + q.d * 6, y + 4, 20, 5, 0.48); g.fillStyle = INK.key; g.fill(); star(g, x + q.d * 6, y + 4, 15.5, 5, 0.48); g.fillStyle = INK.mustard; g.fill();
+  tri(-16, 1.02); g.lineWidth = 2; g.strokeStyle = 'rgb(255 255 255 / 0.45)'; g.stroke();
+  for (const [px, py] of [q.a, q.b, q.t]) { disc(g, px, py - 16, 5, INK.key); disc(g, px - 0.5, py - 17, 3.8, '#e8dcc8'); disc(g, px - 1.4, py - 18, 1.4, '#ffffff'); }
+}
+function drawThing(g, o) {
+  const k = o.size, up = o.up; if (k < 0.03) return;
+  if (o.kind === 'target') {
+    const rise = up * (o.down > 0 ? clamp(o.fall ?? 0) : 1), s = o.plate, seen = s.h * rise; if (rise < 0.04) return;
+    g.drawImage(s.c, 0, 0, s.c.width, s.c.height * rise, o.x - s.ox * k, o.y + 5 - seen * k, s.w * k, seen * k); return;
+  }
+  if (o.kind === 'spinner') {
+    if (up < 0.04) return; const s = o.plate, turn = Math.cos(o.turn), y = o.y - o.high * 0.62 * up;
+    for (const d of [-1, 1]) { g.fillStyle = INK.key; g.fillRect(o.x + d * (o.w / 2 + 5) - 3, o.y - o.high * 0.75 * up, 6, o.high * 0.75 * up + 3); g.fillStyle = '#f3ead9'; g.fillRect(o.x + d * (o.w / 2 + 5) - 1.8, o.y - o.high * 0.75 * up, 2.2, o.high * 0.75 * up + 2); }
+    g.fillStyle = INK.key; g.fillRect(o.x - o.w / 2 - 8, y - 2, o.w + 16, 4);
+    g.save(); g.translate(o.x, y); g.scale(k, up * (Math.abs(turn) < 0.08 ? 0.08 : turn)); g.drawImage(s.c, -s.ox, -s.oy + o.high * 0.5, s.w, s.h); g.restore(); return;
+  }
+  const hop = o.kick * 7, z = (o.high * up + hop) * k, x = o.x + o.slant * z * (o.kind === 'gold' ? 1.3 : 1), y = o.y - z * LIFT;
+  if (up > 0.04) {
+    put(g, o.base, o.x, o.y - 3 * up, k);
+    const w = o.waist * k; o.fill ||= line(g, -o.waist, 0, o.waist, 0, [0, o.tone[1]], [0.25, o.tone[0]], [0.6, o.tone[1]], [1, o.tone[2]]);
+    g.save(); g.translate(o.x, o.y - 4); g.beginPath(); g.arc(0, 0, w, 0, Math.PI); g.lineTo(-w + (x - o.x), y - o.y); g.lineTo(w + (x - o.x), y - o.y); g.closePath(); g.fillStyle = o.fill; g.fill(); g.lineWidth = 1.4; g.strokeStyle = INK.key; g.stroke();
+    if (o.kind !== 'pin') { // the metal ring that snaps down on the ball
+      const ry = mix(-z * LIFT * 0.42, 2, o.kick), r = o.r * k * 0.93; g.beginPath(); g.ellipse((x - o.x) * 0.4, ry, r, r * 0.97, 0, 0.12, Math.PI - 0.12); g.lineWidth = 5.5; g.strokeStyle = INK.key; g.stroke(); g.lineWidth = 3; g.strokeStyle = o.kind === 'gold' ? GOLD[1] : '#f2f0ee'; g.stroke();
+    }
+    g.restore();
+  }
+  put(g, o.cap, x, y, k);
+  if (o.kind === 'gold') { const n = goldAt(o.i); if (n) put(g, amountSheet(n, o.r), x, y, k); }
+  if (o.lit > 0 || (skill && up > 0.5)) { g.globalAlpha = clamp(skill && up > 0.5 ? 0.16 + o.lit * 0.4 : o.lit * 0.55); g.globalCompositeOperation = 'lighter'; disc(g, x, y, o.r * k * 0.96, '#ffcf70'); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
+  if (up < 0.5) { g.globalAlpha = (0.5 - up) * 1.1; disc(g, x, y, o.r * k * 0.99, INK.night); g.globalAlpha = 1; } // sunk into the board, in its own shade
+}
+function drawBall(g) {
+  const { x, y, vx, vy, mode } = ball, k = Math.min(0.045, 90 / (Math.hypot(vx, vy) || 1));
+  put(g, shade, x + 10, y + 9, 0.44); put(g, shade, x + 3, y + 5, 0.42);
+  if (mode === 'play') { // a short streak, so that the eye does not lose it
+    g.lineCap = 'round'; for (const [w, c] of [[BALL * 1.5, 'rgb(240 246 255 / 0.22)'], [BALL * 0.8, 'rgb(255 255 255 / 0.35)']]) { g.beginPath(); g.moveTo(x, y); g.lineTo(x - vx * k, y - vy * k); g.lineWidth = w; g.strokeStyle = c; g.stroke(); }
+  }
+  // steel mirrors the board around it: the printed picture, small and upside down
+  g.save(); g.beginPath(); g.arc(x, y, BALL, 0, TAU); g.clip(); g.fillStyle = '#c3cedd'; g.fillRect(x - BALL, y - BALL, BALL * 2, BALL * 2);
+  const a = 80, sx = clamp(x - a, 0, geo.W - a * 2), sy = clamp(y - a * 0.4, 0, geo.H - a * 2);
+  g.globalAlpha = 0.42; g.translate(x, y); g.scale(1, -1); g.drawImage(field.c, sx * sharp, sy * sharp, a * 2 * sharp, a * 2 * sharp, -BALL * 1.15, -BALL * 1.15, BALL * 2.3, BALL * 2.3); g.restore();
+  put(g, steel, x, y);
+}
+function drawFlipper(g, f, i) {
+  const x = pivot(f), a = batAngle(f) * -f.side;
+  g.save(); g.translate(x + 9, geo.py + 9); g.rotate(a); g.globalAlpha = 0.4; g.lineCap = 'round'; g.lineWidth = 22; g.strokeStyle = INK.key; g.beginPath(); g.moveTo(0, 0); g.lineTo(-f.side * geo.bat, 0); g.stroke(); g.restore();
+  g.save(); g.translate(x, geo.py - 5); g.rotate(a); put(g, batSheets[i], 0, 0); g.restore();
+}
+function drawPlunger(g) {
+  const x = (geo.R + 8 + geo.X) / 2, y = geo.start + (ball.mode === 'wait' ? 0 : plunger * -10);
+  g.lineCap = 'round'; for (let v = y + 14; v < geo.H; v += 7) { g.beginPath(); g.moveTo(x - 9, v + 3); g.lineTo(x + 9, v); g.lineWidth = 4.5; g.strokeStyle = INK.key; g.stroke(); g.lineWidth = 2.6; g.strokeStyle = '#eadfce'; g.stroke(); }
+  g.beginPath(); g.roundRect(x - 12, y, 24, 10, 4); g.fillStyle = INK.orange; g.fill(); g.lineWidth = 1.5; g.strokeStyle = INK.key; g.stroke();
+}
+const demo = { t: 1, o: null };
+function draw({ dt, w, h, px, still }) {
+  const key = `${w}x${h}`; if (key !== madeFor) { madeFor = key; geo = measure(w, h); prepare(); paintPane(); if (shown) paintArt($('art'), shown); }
+  const moving = advance(dt), g = g2; g.setTransform(px * geo.s, 0, 0, px * geo.s, 0, 0); g.imageSmoothingQuality = still ? 'high' : 'low';
+  g.drawImage(field.c, 0, 0, geo.W, geo.H);
+  if (dusk) { g.globalAlpha = dusk * 0.5; g.fillStyle = INK.night; fieldPath(g); g.fill(); g.globalAlpha = dusk; for (const o of things) if (o.wantUp && o.size > 0.1) put(g, glow, o.x, o.y + 4, o.r * 1.9 * o.up / 60); g.globalAlpha = 1; } // a chosen skill: the board gets dark, its things get light
+  // 1. everything flat: lamps, shadows, tags
+  for (const o of things) if (o.kind === 'light' && o.size > 0.02) { put(g, o.up > 0.5 && Math.floor(o.lit * 7) % 2 === 0 ? o.on : o.off, o.x, o.y, o.size); if (o.up < 0.5 && dusk) { g.globalAlpha = dusk * 0.5; disc(g, o.x, o.y, o.r * 1.2 * o.size, INK.night); g.globalAlpha = 1; } }
+  for (const o of things) if (o.kind !== 'light' && o.up * o.size > 0.05) {
+    const z = o.high * o.up * o.size;
+    if (o.plate) { if (o.down > 0) continue; g.save(); g.translate(o.x, o.y + 3); g.transform(1, 0, 0.9, 0.55, 0, 0); g.globalAlpha = 0.42; g.fillStyle = INK.key; g.fillRect(-o.w / 2 + 4, -2, o.w - 4, z * 0.62); g.restore(); }
+    else { const r = o.r * o.size; put(g, shade, o.x + z * 0.34, o.y + z * 0.2, r * 1.2 / 34); put(g, shade, o.x + z * 0.62, o.y + z * 0.34, r * 1.08 / 34); }
+  }
+  // 2. everything that stands up, from back to front
+  const queue = [...things.filter((o) => o.kind !== 'light').map((o) => [o.y, () => drawThing(g, o)]), ...posts.map((p) => [p.y1, () => drawPost(g, p)]), ...slings.map((q, i) => [Math.max(q.a[1], q.b[1]), () => { put(g, slingSheets[i], 0, q.hit * 2); }]), ...flippers.map((f, i) => [geo.py + 4, () => drawFlipper(g, f, i)]), [ball.y, () => drawBall(g)]];
+  drawPlunger(g);
+  for (const [, paintIt] of queue.sort((a, b) => a[0] - b[0])) paintIt();
+  for (const t of tags) { g.globalAlpha = clamp(t.o.up * t.o.size * 2 - 1); if (g.globalAlpha > 0) put(g, t.s, t.x, t.y); } g.globalAlpha = 1;
+  put(g, apron, 0, 0);
+  if (geo.printed) { g.font = `${Math.max(14 / geo.s, 14)}px "Titan One", system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; for (const l of geo.lanes) { g.lineWidth = 5; g.lineJoin = 'round'; g.strokeStyle = INK.key; g.strokeText(l.year, l.x, geo.T + 22); g.fillStyle = l.year === year ? INK.mustard : INK.cream; g.fillText(l.year, l.x, geo.T + 22); } }
+  if (demo.t < 1) drawDemo(g);
+  return moving;
+}
+function drawPost(g, p) {
+  g.lineCap = 'round'; for (const [dx, dy, w, c] of [[6, 5, 11, 'rgb(35 5 32 / 0.4)'], [0, 0, 12, INK.key], [0, -8, 11, INK.key], [0, -9, 8, INK.orange], [-1.5, -10, 2, '#ffd3a8']]) { g.beginPath(); g.moveTo(p.x + dx, p.y0 + dy); g.lineTo(p.x + dx, p.y1 + dy); g.lineWidth = w; g.strokeStyle = c; g.stroke(); }
+}
+// A golden token flies in from the top and lands on the newest project.
+function drawDemo(g) {
+  const o = demo.o, t = demo.t, x = mix(geo.cx, o.x, t), y = mix(geo.T, o.y - o.high * LIFT, t * t) - Math.sin(t * Math.PI) * 60, r = 17;
+  put(g, shade, mix(geo.cx, o.x, t) + 14, mix(geo.T, o.y, t * t) + 14, 0.5); g.save(); g.translate(x, y); g.scale(Math.cos(t * 16) || 0.1, 1); disc(g, 0, 0, r, INK.key); disc(g, 0, 0, r - 1.5, GOLD[2]); disc(g, 0, 0, r - 5, GOLD[1]); g.font = '17px "Titan One"'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = INK.key; g.fillText('+1', 0, 1); g.restore();
+}
+// Moves everything on by dt seconds. Answers true while something moves.
+function advance(dt) {
+  let moving = playing || (ball.mode === 'play' && !card.isOpen);
+  if (playing) tickYears(dt);
+  if (dt && ball.mode === 'play' && !card.isOpen) { const n = Math.min(5, Math.max(1, Math.ceil(dt * 240))), one = Math.min(dt / n, 0.009); for (let i = 0; i < n && ball.mode === 'play'; i++) step(one); }
+  else if (dt) for (const f of flippers) { const to = f.on ? 1 : 0; if (f.angle !== to) { f.angle = clamp(f.angle + Math.sign(to - f.angle) * dt * 14); moving = true; } }
+  const toward = (o, name, to, speed) => { if (o[name] === to) return; o[name] = Math.abs(o[name] - to) < speed * dt ? to : o[name] + Math.sign(to - o[name]) * speed * dt; moving = true; };
+  const evening = skill ? 1 : 0; if (dusk !== evening) { dusk = !dt || G.calm.matches ? evening : clamp(dusk + Math.sign(evening - dusk) * dt * 3.5); moving = true; }
+  if (plunger) { plunger = Math.max(0, plunger - dt * 5); moving = true; }
+  for (const q of slings) if (q.hit) { q.hit = Math.max(0, q.hit - dt * 9); moving = true; }
+  for (const o of things) {
+    if (G.calm.matches) { o.size = o.wantSize; o.up = o.wantUp; }
+    if (o.delay > 0) { o.delay -= dt; moving = true; } else { toward(o, 'size', o.wantSize, 2.6); toward(o, 'up', o.wantUp, 4.5); }
+    if (o.kick) { o.kick = Math.max(0, o.kick - dt * 6); moving = true; }
+    if (o.lit > 0) { o.lit = Math.max(0, o.lit - dt); moving = true; }
+    if (o.down > 0) { o.down = Math.max(0, o.down - dt); o.fall = o.down > 6.75 ? (o.down - 6.75) * 4 : o.down < 0.3 ? 1 - o.down / 0.3 : 0; moving = true; }
+    if (o.spin || o.turn) { o.turn += o.spin * dt; o.spin *= Math.exp(-dt * 1.1); if (Math.abs(o.spin) < 1.6) { o.turn %= TAU; const near = Math.round(o.turn / TAU) * TAU; o.turn += (near - o.turn) * Math.min(1, dt * 7); o.spin = 0; if (Math.abs(near - o.turn) < 0.02) o.turn = 0; } moving = true; }
+  }
+  if (demo.t < 1) { demo.t = Math.min(1, demo.t + dt / 0.9); moving = true; if (demo.t === 1) landed(); }
+  return moving;
+}
+
+/* ==== sound: three chimes and some knocks, only after the visitor asked for it ==== */
+const sound = (() => {
+  let audio = null, on = false;
+  const tone = (freq, long, loud, type = 'sine') => { if (!on) return; const t = audio.currentTime, o = audio.createOscillator(), v = audio.createGain(); o.type = type; o.frequency.value = freq; v.gain.setValueAtTime(loud, t); v.gain.exponentialRampToValueAtTime(0.0008, t + long); o.connect(v).connect(audio.destination); o.start(t); o.stop(t + long); };
+  return {
+    toggle() { on = !on; if (on) { audio ||= new AudioContext(); audio.resume(); tone(784, 0.8, 0.12); } return on; },
+    chime: (i, big) => { const f = [392, 523, 587, 659, 784][i]; tone(f, big ? 1.6 : 0.8, big ? 0.16 : 0.1); tone(f * 2.76, 0.3, 0.03); if (big) tone(98, 0.18, 0.2, 'triangle'); },
+    flap: () => tone(120, 0.05, 0.12, 'square'), knock: () => tone(82, 0.14, 0.2, 'triangle'), low: () => { tone(262, 0.7, 0.12); tone(196, 1.1, 0.12); },
+  };
+})();
+
+/* ==== the score glass ==== */
+const reels = Array.from({ length: 6 }, () => { const strip = G.el('span', {}, ...Array.from({ length: 10 }, (_, i) => G.el('i', { textContent: i }))); $('reels').append(G.el('div', { className: 'reel' }, strip)); return strip; });
+function showScore() {
+  String(score % 1e6).padStart(6, '0').split('').forEach((d, i) => { reels[i].style.transform = `translateY(${-10 * d}%)`; });
+  $('reels').setAttribute('aria-label', `Score ${G.num(score)}`); $('best').textContent = best ? `Best ${G.num(best)}` : 'Score';
+}
+function showLaunch() { const wait = ball.mode === 'wait'; $('launch').disabled = !wait; $('launch').textContent = wait ? 'Launch' : 'Playing'; }
+const kindWords = (p) => `${p.lang === 'Other' ? 'Other files' : p.lang}, ${G.many(p.n, 'commit')}, ${p.from.slice(0, 4) === p.to.slice(0, 4) ? p.to.slice(0, 4) : `${p.from.slice(0, 4)} to ${p.to.slice(0, 4)}`}`;
+let shown = null, shownAt = 0, later = 0;
+function glass(next) { // at most three changes a second, so that it can be read
+  clearTimeout(later); const wait = 330 - (performance.now() - shownAt); if (wait > 0) { later = setTimeout(glass, wait, next); return; }
+  shownAt = performance.now(); if (shown && shown.key === next.key) return; shown = next;
+  $('open').textContent = next.name; $('open').disabled = !next.open; $('what').textContent = next.text; $('facts').textContent = next.facts; paintArt($('art'), next);
+}
+const thingGlass = (o) => o.p ? { key: o.p.id, name: o.p.name, text: o.p.text, facts: kindWords(o.p), p: o.p, open: (from) => openProject(o.p, from) }
+  : { key: 'private', name: 'Private work', text: `One gold bumper is ${G.num(GOLD_UNIT)} private contributions. Only the amount is shown.`, facts: `${G.num(G.private)} of ${G.num(G.total)} contributions`, open: openPrivate };
+const showThing = (o) => glass(thingGlass(o));
+$('open').onclick = (e) => shown?.open?.(e.currentTarget);
+
+function fitCanvas(c, scale = 1.5) { const b = c.getBoundingClientRect(), k = Math.min(scale, Math.max(1, devicePixelRatio || 1)); if (!b.width) return null; c.width = Math.round(b.width * k); c.height = Math.round(b.height * k); const g = c.getContext('2d'); g.scale(k, k); return { g, w: b.width, h: b.height }; }
+// The big printed picture on the glass and in the card.
+function paintArt(canvas, { p }) {
+  const c = fitCanvas(canvas, 2); if (!c) return; const { g, w, h } = c, colour = p ? paint(p.lang) : INK.mustard, r = Math.min(w, h) * 0.44, x = w / 2, y = h / 2, far = Math.hypot(w, h);
+  g.fillStyle = blend(colour, INK.key, 0.2); g.fillRect(0, 0, w, h);
+  g.fillStyle = blend(colour, '#ffffff', 0.3); for (let i = 0; i < 18; i++) { g.beginPath(); g.moveTo(x, y); g.arc(x, y, far, i / 18 * TAU, (i + 0.5) / 18 * TAU); g.fill(); }
+  raster(g, 0, 0, w, h, 6, blend(colour, INK.key, 0.45), (u, v) => clamp((Math.hypot(u - x, v - y) - r) / far * 1.7) * 0.9);
+  if (w > h * 1.4) for (const d of [-1, 1]) for (const [u, v, q] of [[1.75, -0.45, 0.2], [1.5, 0.62, 0.13], [2.35, 0.35, 0.26], [2.9, -0.5, 0.17]]) { star(g, x + d * u * r + 1.5, y + v * r + 1.5, q * r + 2.5, 4, 0.34); g.fillStyle = INK.key; g.fill(); star(g, x + d * u * r, y + v * r, q * r, 4, 0.34); g.fillStyle = INK.cream; g.fill(); }
+  g.save(); g.translate(x, y - r * 0.05);
+  if (p) drawCap(g, { p, kind: 'bumper' }, r); else { drawGoldCap(g, r); g.font = `${r * 0.36}px "Titan One"`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = INK.key; g.fillText(G.num(GOLD_UNIT), 0, 2); }
+  g.restore();
+}
+// The printed back glass behind the title: only on wide screens.
+function paintPane() {
+  const c = fitCanvas($('pane')); if (!c) return; const { g, w, h } = c, m = 14;
+  wood(g, 0, 0, w, m + 4, 'above'); wood(g, 0, h - m - 4, w, m + 4, 'below'); wood(g, 0, 0, m + 4, h, 'near'); wood(g, w - m - 4, 0, m + 4, h, 'far'); g.beginPath(); g.roundRect(m, m, w - m * 2, h - m * 2, 12); g.fillStyle = INK.key; g.fill(); g.save(); g.beginPath(); g.roundRect(m + 4, m + 4, w - m * 2 - 8, h - m * 2 - 8, 9); g.clip();
+  g.fillStyle = INK.deep; g.fillRect(0, 0, w, h);
+  [[1.02, INK.rust], [0.98, INK.key], [0.97, INK.orange], [0.9, INK.key], [0.89, INK.tangerine], [0.82, INK.key], [0.81, INK.mustard], [0.75, INK.key], [0.74, INK.cream], [0.725, INK.key], [0.715, INK.plum]].forEach(([k, col]) => { disc(g, w * 0.36, h * 0.5, Math.hypot(w * 0.64, h * 0.5) * 1.22 * k, col); });
+  g.fillStyle = g.createPattern(noise, 'repeat'); g.globalAlpha = 0.3; g.fillRect(0, 0, w, h); g.globalAlpha = 1;
+  g.beginPath(); g.moveTo(w * 0.72, 0); g.lineTo(w * 0.94, 0); g.lineTo(w * 0.5, h); g.lineTo(w * 0.28, h); g.fillStyle = 'rgb(255 255 255 / 0.045)'; g.fill(); g.restore();
+}
+
+/* ==== the card of a project, the card of private work ==== */
+const panelBox = $('panel'), card = G.panel(panelBox, { onclose: () => { if (location.hash) history.replaceState(null, '', location.pathname + location.search); table?.wake(); } });
+const cross = () => { const b = G.el('button', { id: 'shut', type: 'button', onclick: () => card.close() }); b.setAttribute('aria-label', 'Close'); b.innerHTML = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>'; return b; };
+const facts = (rows, className = '') => G.el('dl', { className }, ...rows.flatMap(([a, b]) => [G.el('dt', {}, a), G.el('dd', {}, b)]));
+function openCard(from, what, ...children) {
+  const art = G.el('canvas'); art.setAttribute('aria-hidden', 'true');
+  panelBox.replaceChildren(cross(), art, ...children); card.open(from); panelBox.scrollTop = 0; paintArt(art, what);
+}
+function openProject(p, from) {
+  openCard(from, { p }, G.el('h2', { id: 'panel-name' }, p.name), p.text && G.el('p', {}, p.text),
+    facts([['Language', p.lang === 'Other' ? 'Other files' : p.lang], ['Commits', G.many(p.n, 'commit')], ['First day', G.date(p.from)], ['Last day', G.date(p.to)]]),
+    G.el('p', { className: 'links' }, G.el('a', { href: p.repo }, 'See the code'), p.live && G.el('a', { href: p.live }, 'Open it')));
+  if (location.hash.slice(1) !== p.id) history.replaceState(null, '', '#' + p.id);
+}
+function openPrivate(from) {
+  openCard(from, {}, G.el('h2', { id: 'panel-name' }, 'Private work'), G.el('p', {}, `${G.num(G.private)} of ${G.num(G.total)} contributions are private. A gold bumper holds ${G.num(GOLD_UNIT)} of them, the last one holds the rest. Only the amount is shown.`),
+    facts([...G.years.map((y) => [`${y}`, `${G.num(D.priv[y])} of ${G.num(D.years[y])}`])], 'sums'));
+}
+$('private').onclick = (e) => openPrivate(e.currentTarget);
+const fromAddress = () => { const p = G.byId[decodeURIComponent(location.hash.slice(1))]; if (p) openProject(p); };
+addEventListener('hashchange', fromAddress);
+
+/* ==== skills and years ==== */
+const lamps = G.langs.map(({ name, projects }) => {
+  const b = G.el('button', { className: 'lamp', type: 'button', title: G.many(projects.length, 'project') }, name === 'Other' ? 'Other' : name); b.dataset.lang = name; b.setAttribute('aria-pressed', 'false'); b.style.setProperty('--lamp', paint(name));
+  b.onclick = () => pickSkill(skill === name ? '' : name); $('lamps').append(b); return b;
+});
+function pickSkill(name) {
+  skill = name; lamps.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === name)));
+  const box = $('proof'), group = G.langs.find((l) => l.name === name); box.hidden = !group;
+  if (group) {
+    box.querySelector('h2').textContent = name === 'Other' ? 'Other files' : name; box.querySelector('p').textContent = `${G.many(group.projects.length, 'project')}, ${G.many(group.commits, 'commit')}.`;
+    box.querySelector('ul').replaceChildren(...[...group.projects].sort((a, b) => b.n - a.n).map((p) => { const b = G.el('button', { type: 'button', onclick: (e) => openProject(p, e.currentTarget) }, p.name); b.dataset.id = p.id; return G.el('li', {}, b); })); box.scrollTop = 0;
+  }
+  setTable(); table.wake();
+}
+const yearKeys = G.years.map((y) => { const b = G.el('button', { className: 'key', type: 'button' }, y); b.dataset.year = y; b.setAttribute('aria-pressed', String(y === year)); b.onclick = () => { stopYears(); goTo(y); }; document.querySelector('.years').append(b); return b; });
+document.querySelector('.years').style.setProperty('--years', G.years.length);
+function markYear(y) { year = y; yearKeys.forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.year === y))); }
+const yearGlass = (y) => { const last = [...G.projects].filter((p) => p.from.slice(0, 4) <= y).sort((a, b) => commitsBy(b, lastDay(y)) - commitsBy(a, lastDay(y)))[0]; return { key: 'year' + y, name: `The table in ${y}`, text: `${G.num(D.years[y])} contributions that year, ${G.num(D.priv[y])} of them private.`, facts: `Biggest project so far: ${last.name}`, p: last, open: (from) => openProject(last, from) }; };
+function goTo(y) { markYear(y); when = lastDay(y); privateNow = G.at(y).private; setTable(); glass(yearGlass(y)); table.wake(); }
+let playing = false, playedFor = 0, wholeDay = '';
+const YEARS_LAST = 12; // seconds for all years
+function stopYears() { playing = false; $('play').setAttribute('aria-pressed', 'false'); $('play').textContent = 'Play the years'; }
+$('play').onclick = () => { if (playing) { stopYears(); goTo(G.now); return; } playing = true; playedFor = 0; wholeDay = ''; $('play').setAttribute('aria-pressed', 'true'); $('play').textContent = 'Stop'; table.wake(); };
+function tickYears(dt) {
+  playedFor += dt; const at = playedFor / YEARS_LAST * G.years.length, i = Math.min(G.years.length - 1, Math.floor(at)), y = G.years[i];
+  if (at >= G.years.length) { stopYears(); goTo(G.now); return; }
+  if (y !== year || !wholeDay) { markYear(y); glass(yearGlass(y)); }
+  // the first year of the data starts late, so its days are spread over the whole step
+  const from = y === G.first ? Date.parse(D.days[0][0]) : Date.UTC(y, 0, 1), to = Date.UTC(y, 11, 31), part = G.calm.matches ? 1 : clamp((at - i) * 1.15), day = new Date(from + (to - from) * part).toISOString().slice(0, 10);
+  if (day === wholeDay) return; wholeDay = day; when = day; privateNow = (i ? G.at(G.years[i - 1]).private : 0) + D.priv[y] * part; setTable();
+}
+
+/* ==== the demo of a new commit ==== */
+const newest = [...G.projects].sort((a, b) => b.to.localeCompare(a.to) || b.n - a.n)[0];
+$('demo').onclick = () => { if (demo.t < 1) return; stopYears(); if (skill && skill !== newest.lang) pickSkill(''); if (year !== G.now) goTo(G.now); demo.o = things.find((o) => o.p === newest || o.p?.id === newest.id); demo.t = G.calm.matches ? 0.99 : 0; table.wake(); };
+function landed() { const o = demo.o; o.kick = 1; o.lit = 1.6; o.size = 1.35; o.down = 0; sound.chime(4, true); glass({ ...thingGlass(o), key: 'demo' + performance.now(), text: 'A new commit landed here. The thing grows a little and is worth one point more.' }); }
+
+/* ==== hands: keys, clicks, thumbs ==== */
+const spot = (e) => { const b = board.getBoundingClientRect(); return { x: (e.clientX - b.left) / geo.s, y: (e.clientY - b.top) / geo.s }; };
+function thingAt({ x, y }) {
+  let hit = null, near = 1; for (const o of things) { if (!o.wantSize || !o.wantUp) continue; const r = Math.max(o.r * o.size, 20 / geo.s), tall = o.kind === 'light' ? 0 : o.high * LIFT * o.up, d = Math.hypot(x - o.x, y - o.y + tall * (o.plate ? 0.8 : 1)) / r; if (d < near) { near = d; hit = o; } }
+  return hit;
+}
+let press = null;
+board.addEventListener('pointerdown', (e) => { const p = spot(e); press = { ...p, id: e.pointerId, side: p.x < geo.cx ? 0 : 1 }; flip(press.side, true); });
+for (const end of ['pointerup', 'pointercancel']) addEventListener(end, (e) => { if (press?.id === e.pointerId) flip(press.side, false); });
+board.addEventListener('click', (e) => { const p = spot(e); if (!press || Math.hypot(p.x - press.x, p.y - press.y) > 14 || ball.mode !== 'wait') return; const o = thingAt(p); if (!o) launch(); else if (o.p) openProject(o.p, board); else openPrivate(board); });
+board.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || ball.mode !== 'wait' || playing) return; const o = thingAt(spot(e)); if (o) showThing(o); board.title = o ? (o.p ? o.p.name : 'Private work') : ''; });
+[['left', 0], ['right', 1]].forEach(([id, i]) => { const b = $(id); b.addEventListener('pointerdown', (e) => { b.setPointerCapture(e.pointerId); flip(i, true); }); for (const end of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(end, () => flip(i, false)); b.addEventListener('contextmenu', (e) => e.preventDefault()); });
+$('launch').onclick = () => launch();
+const KEYS = { ArrowLeft: 0, a: 0, z: 0, ArrowRight: 1, d: 1, m: 1 };
+addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey || card.isOpen || !inView()) return; const i = KEYS[e.key] ?? KEYS[e.key.toLowerCase()];
+  if (i != null) { flip(i, true); e.preventDefault(); } else if (e.key === ' ' && !e.target.closest?.('button, a')) { e.preventDefault(); launch(); }
+});
+addEventListener('keyup', (e) => { const i = KEYS[e.key] ?? KEYS[e.key.toLowerCase()]; if (i != null) flip(i, false); });
+addEventListener('blur', () => { flip(0, false); flip(1, false); });
+$('sound').onclick = (e) => { const on = sound.toggle(); e.currentTarget.setAttribute('aria-pressed', String(on)); e.currentTarget.textContent = on ? 'Sound is on' : 'Sound is off'; };
+
+/* ==== words from the data, then the first picture ==== */
+$('lead').querySelector('.mouse').textContent = `Each coloured bumper, target and lamp is one of his ${G.num(G.projects.length)} public projects. Gold is private work.`;
+$('private').textContent = `Private work: ${G.num(G.private)} of ${G.num(G.total)}`;
+$('count').textContent = `${G.num(G.projects.length)} public projects with ${G.num(G.publicCommits)} commits since ${G.date(D.days[0][0])}. ${G.num(G.private)} of all ${G.num(G.total)} contributions are private and stay sealed.`;
+board.setAttribute('aria-label', `Pinball table with ${G.num(G.projects.length)} projects. Space launches the ball, the left and right arrow keys move the flippers. All projects are listed below as text.`);
+G.list($('list')); document.querySelectorAll('.g-group').forEach((s, i) => s.style.setProperty('--lamp', paint(G.langs[i].name))); G.footer($('foot'));
+showScore(); showLaunch();
+let table = null;
+const inView = () => { const b = board.getBoundingClientRect(); return b.bottom > 80 && b.top < innerHeight - 80; };
+const begin = () => { table = G.stage(board, { draw }); table.start(); glass(thingGlass(things.find((o) => o.p?.id === newest.id))); fromAddress(); };
+Promise.race([Promise.all([document.fonts.load('40px "Titan One"'), document.fonts.load('600 14px Rubik')]), new Promise((done) => setTimeout(done, 1800))]).then(begin, begin);
+}
+</script>
+</body>
+</html>
