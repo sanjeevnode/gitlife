@@ -132,8 +132,7 @@
         position: absolute;
         inset: var(--s3) 0 auto;
         margin: 0 auto;
-        max-width: 860px;
-        padding: 0 var(--s4);
+        max-width: var(--lid, 320px);
         text-align: center;
         pointer-events: none;
       }
@@ -141,16 +140,18 @@
         font-size: var(--t5);
         line-height: 1.05;
       }
-      #hint,
-      #said {
+      .lid p {
         text-wrap: balance;
       }
-      #said {
+      #said,
+      #sofar {
         font-size: var(--t1);
         min-height: 21px;
       }
       .holding #hint,
-      .holding #said {
+      .holding #said,
+      .holding .lid #sofar,
+      .lid .off {
         visibility: hidden;
       }
       #tip {
@@ -233,13 +234,15 @@
         gap: var(--s4);
       }
       .skills {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+        display: flex;
+        flex-wrap: wrap;
         gap: var(--s5) var(--s2);
         padding-top: var(--s4);
       }
       .kind {
         display: grid;
+        flex: 1 0 64px;
+        min-width: max-content;
         justify-items: center;
         align-content: end;
         min-height: 58px;
@@ -332,26 +335,24 @@
       #panel {
         position: absolute;
         z-index: 3;
-        right: max(var(--edge), 6vw);
-        top: 0;
-        bottom: var(--below, 0px);
-        margin: auto 0;
-        height: fit-content;
-        width: min(38vw, 480px);
+        right: calc(max(var(--edge), 6vw) - 8px);
+        top: clamp(70px, 34svh - 188px, 152px);
+        max-height: calc(100% - var(--below, 0px) - 78px);
+        overflow-y: auto;
+        width: calc(min(38vw, 480px) + 16px);
         padding: var(--s6);
         color: var(--ink);
         background: var(--paper);
-        border-radius: var(--round);
+        border: 8px solid var(--paper);
+        border-radius: 18px;
         box-shadow:
-          0 0 0 8px var(--paper),
-          0 0 0 10px var(--gold-flat),
+          0 0 0 2px var(--gold-flat),
           0 18px 50px var(--shade);
       }
       #panel:focus-visible {
         outline: none;
         box-shadow:
-          0 0 0 8px var(--paper),
-          0 0 0 10px var(--gold-flat),
+          0 0 0 2px var(--gold-flat),
           0 18px 50px var(--shade) !important;
       }
       #panel h2 {
@@ -365,6 +366,9 @@
         grid-template-columns: max-content minmax(0, 1fr);
         gap: var(--s1) var(--s5);
         margin-top: var(--s5);
+      }
+      #panel dl > div {
+        display: contents;
       }
       #panel dt {
         color: var(--ink-soft);
@@ -396,6 +400,17 @@
         flex-wrap: wrap;
         gap: var(--s3);
         margin-top: var(--s5);
+      }
+      /* all its words lie on one spot, so it is always as wide as the longest */
+      .bite {
+        display: inline-grid;
+      }
+      .bite span {
+        grid-area: 1 / 1;
+        visibility: hidden;
+      }
+      .bite .on {
+        visibility: visible;
       }
       .close {
         position: absolute;
@@ -432,6 +447,7 @@
         break-after: avoid;
       }
       .g-group h3 small {
+        margin-left: var(--s3);
         font: 400 var(--t1) / 1 var(--text);
         color: var(--silk-soft);
       }
@@ -481,12 +497,17 @@
         margin: 0 auto;
         padding: var(--s5) var(--edge) var(--s7);
       }
+      footer p {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 var(--s5);
+      }
       .hem {
         height: 36px;
         background: var(--hem) center top;
       }
 
-      @media (min-width: 900px) and (max-width: 1500px) {
+      @media (min-width: 1200px) and (max-width: 1500px) {
         .front {
           gap: var(--s3);
         }
@@ -504,7 +525,7 @@
       }
 
       /* ---- narrow or low screens: first the box, then the controls below it ---- */
-      @media (max-width: 899px), (max-height: 619px) {
+      @media (max-width: 1199px), (max-height: 619px) {
         :root {
           --edge: var(--s4);
           --t5: 30px;
@@ -520,12 +541,9 @@
         #scene {
           height: var(--tall);
         }
-        .lid {
-          max-width: var(--lid, 320px);
-          padding: 0;
-        }
         #hint,
-        #said {
+        #said,
+        #sofar {
           line-height: 1.3;
         }
         .front {
@@ -541,6 +559,7 @@
         .skills,
         #proof {
           display: flex;
+          flex-wrap: nowrap;
           gap: var(--s2);
           margin: 0 calc(-1 * var(--s4));
           padding: 0 var(--s4) var(--s2);
@@ -597,20 +616,28 @@
           grid-column: 1 / -1;
         }
         #panel {
-          position: absolute;
-          left: var(--s5);
-          right: var(--s5);
+          left: var(--s4);
+          right: var(--s4);
           width: auto;
-          top: calc(var(--tall) * 0.72);
-          bottom: auto;
-          margin: 0;
+          top: calc(var(--tall) * 0.72 - 8px);
+          max-height: none;
           padding: var(--s4);
+        }
+        /* the first line of text starts below the button that closes the card */
+        #panel h2 {
+          min-height: 44px;
+        }
+        #panel .what {
+          margin-top: var(--s2);
+        }
+        #panel dl {
+          margin-top: var(--s4);
         }
         #list {
           columns: 1;
         }
       }
-      @media (min-width: 600px) and (max-width: 899px), (min-width: 600px) and (max-height: 619px) {
+      @media (min-width: 600px) and (max-width: 1199px), (min-width: 600px) and (max-height: 619px) {
         .skills,
         #proof {
           flex-wrap: wrap;
@@ -620,17 +647,69 @@
           row-gap: var(--s2);
         }
       }
-      @media (max-height: 619px) and (min-width: 700px) {
+      @media (min-width: 900px) {
+        .kind {
+          flex: 1 0 64px;
+        }
+      }
+      @media (min-width: 700px) and (max-height: 619px) {
         .scene {
           --tall: max(300px, 96svh);
         }
+      }
+      @media (min-width: 700px) and (max-height: 619px), (min-width: 900px) and (max-width: 1199px) {
+        /* the card stands beside the sweet and needs the whole height: the title waits behind it */
+        .holding .lid {
+          visibility: hidden;
+        }
         #panel {
           left: auto;
-          width: 48vw;
-          top: var(--s5);
+          right: var(--s2);
+          width: calc(48vw + 16px);
+          top: var(--s1);
+          max-height: calc(var(--tall) - var(--s2));
         }
         #list {
           columns: 2 300px;
+        }
+      }
+      /* little height for the card: the facts stand side by side */
+      @media (min-width: 700px) and (max-height: 760px), (min-width: 900px) and (max-width: 1199px) {
+        #panel {
+          padding: var(--s3) var(--s4);
+        }
+        #panel h2 {
+          min-height: 44px;
+        }
+        #panel .close {
+          top: var(--s2);
+        }
+        #panel .what,
+        #panel table {
+          margin-top: var(--s2);
+          font-size: var(--t1);
+        }
+        #panel dl {
+          grid-template-columns: repeat(3, auto);
+          gap: var(--s2) var(--s3);
+          font-size: var(--t1);
+        }
+        #panel dl > div {
+          display: block;
+        }
+        #panel dl > div:first-child {
+          grid-column: span 2;
+        }
+        #panel th,
+        #panel td {
+          padding: 0;
+        }
+        #panel .row {
+          gap: var(--s2);
+          margin-top: var(--s4);
+        }
+        #panel .row .tag {
+          padding: var(--s2) var(--s3);
         }
       }
       .plain .scene {
@@ -657,6 +736,7 @@
           <h1>Sanjeev’s sweet box</h1>
           <p id="hint"></p>
           <p id="said" aria-live="polite"></p>
+          <p id="sofar"></p>
         </header>
         <p id="tip" hidden></p>
         <div class="front">
@@ -824,6 +904,8 @@ float open(vec3 p) {
   a += clamp(textureLod(u_tall, q, 4.5).r * 10. - 4. - p.y, 0., 1.3) * .42;
   return mix(1., clamp(1. - a, .12, 1.), u_near);
 }
+// Crumb: where grains touch, food is warm and deep in colour, never grey
+vec3 crumb(float t) { return t < .5 ? mix(vec3(.8, .62, .44), vec3(1.), t * 2.) : vec3(.84 + t * .32); }
 vec3 curve(vec3 c) { return c * (2.35 * c + .05) / (c * (2.1 * c + .62) + .13); }
 // Bright colours keep their hue: half of the curve works on the strongest channel only
 vec3 show(vec3 c) { c *= u_gain; float m = max(c.r, max(c.g, max(c.b, .001))); vec3 k = c * curve(vec3(m)).x / m; return pow(clamp(mix(k, curve(c), .4), 0., 1.), vec3(.4545)); }
@@ -901,8 +983,8 @@ void main() {
   } else { a = texture(u_grain, vec3(v_o.zy * size, kind)); b = texture(u_grain, vec3(v_o.xz * size, kind)); c = texture(u_grain, vec3(v_o.xy * size + .37, kind)); }
   vec3 dent = vec3(0., a.g - .5, a.r - .5) * w.x + vec3(b.r - .5, 0., b.g - .5) * w.y + vec3(c.r - .5, c.g - .5, 0.) * w.z;
   float shade = dot(vec3(a.b, b.b, c.b), w), pit = dot(vec3(a.a, b.a, c.a), w);
-  vec3 body = v_col.rgb * v_col.rgb * mix(1., .62 + shade * .76, min(1., rough * 1.6));
-  float ao = v_col.a * mix(1., .45 + .55 * pit, min(1., rough * 1.5));
+  vec3 body = v_col.rgb * v_col.rgb * mix(vec3(1.), crumb(shade), min(1., rough * 1.6));
+  float ao = v_col.a * mix(1., .7 + .3 * pit, min(1., rough * 1.5));
   // the picture of the project, pressed into the top
   float clear = 1.;
   if (mark > .02) {
@@ -928,7 +1010,7 @@ void main() {
   float wrap = soft * .55, day = clamp((nl + wrap) / (1. + wrap), 0., 1.);
   vec3 bleed = mix(vec3(1.), body / max(max(body.r, body.g), max(body.b, .02)), soft * .7);
   vec3 key = vec3(3.7, 3.25, 2.65) * day * mix(sun, 1., soft * .16) * mix(bleed, vec3(1.), clamp(nl * 1.4 + .15, 0., 1.));
-  vec3 fill = mix(vec3(.26, .14, .15), vec3(.72, .68, .7), n.y * .5 + .5) * sky + vec3(.5, .44, .4) * max(0., dot(n, vec3(.25, .35, .9))) * sky;
+  vec3 fill = mix(mix(vec3(1.05, .78, .54), vec3(.3, .16, .13), u_near), vec3(.8, .7, .62), n.y * .5 + .5) * sky + vec3(.5, .44, .4) * max(0., dot(n, vec3(.25, .35, .9))) * sky;
   // light that comes through: syrup, jelly, thin edges
   float through = pow(clamp(dot(v, -u_sun) * .5 + .55, 0., 1.), 3.) * soft * soft * .7;
   vec3 col = body * (1. - metal) * (key + fill + through * bleed * 1.6);
@@ -948,36 +1030,49 @@ void main() {
           `
 in vec3 v_p, v_o, v_n, v_r0, v_r1, v_r2; in vec4 v_col, v_mat, v_ext; flat in float v_mark;
 vec2 cellOf(vec2 q) { return (vec2(mod(v_mark, 10.), floor(v_mark / 10.)) + clamp(q, .02, .98)) * .1; }
-uniform vec4 u_bite; uniform vec3 u_biteUp, u_inA, u_inB, u_ink, u_skin, u_mid, u_bands[9]; uniform vec4 u_inside; uniform float u_count;
+uniform vec4 u_bite, u_skin, u_inside; uniform vec3 u_biteUp, u_inA, u_inB, u_ink, u_mid, u_bands[9]; uniform float u_count;
 out vec4 o_col;
 void main() {
   vec3 q = v_o - u_mid, n = normalize(v_n);
   vec3 away = normalize(u_bite.xyz - u_mid), up = u_biteUp, right = cross(up, away);
   vec2 m = vec2(dot(q, right), dot(q, up));
-  float kind = u_inside.x, wide = u_inside.y, high = u_inside.z;
-  vec4 g = texture(u_grain, vec3(m * 1.7, kind > 2.5 && kind < 3.5 ? 1. : 3.)), fine = texture(u_grain, vec3(m * 3.1 + .3, 0.));
-  float level = clamp((v_o.y / high + (g.b - .5) * .03) * u_count, 0., u_count - .01); int at = int(level), to = min(at + 1, int(u_count) - 1);
+  float kind = u_inside.x, wide = u_inside.y, high = u_inside.z, wet = u_inside.w;
+  bool pearls = kind > 2.5 && kind < 3.5, jelly = kind > 3.5 && kind < 4.5;
+  vec4 g = texture(u_grain, vec3(m * 1.7, pearls ? 1. : 3.)), fine = texture(u_grain, vec3(m * 3.1 + .3, 0.)), lump = texture(u_grain, vec3(m * .62 + .2, 0.));
+  float level = clamp((v_o.y / high + (g.b - .5) * .05) * u_count, 0., u_count - .01); int at = int(level), to = min(at + 1, int(u_count) - 1);
   // a sweet of many small blocks shows the colour of each block
   vec2 block = floor(v_o.xz * (kind > 4.5 ? 4.255 : 2.17)) + (kind > 4.5 ? 2. : 1.);
   if (kind > 3.5) at = kind > 4.5 ? int(mod(block.x * 3. + block.y * 5. + block.x * block.y, 4.)) : int(block.x + block.y * 2.);
   vec3 body = kind > 3.5 ? u_bands[at] : kind < .5 ? u_inA : kind < 1.5 ? mix(u_bands[at], u_bands[to], smoothstep(.9, 1., fract(level))) : kind < 2.5 ? mix(u_inB, u_inA, smoothstep(.28, .33, length(m) + (g.b - .5) * .04)) : mix(u_inA, u_inB, smoothstep(.45, .7, g.b));
-  body *= .68 + g.b * .3 + fine.b * .3;
-  // the crust
-  float rim = max(length(v_o.xz) / wide, abs(v_o.y / high * 2. - 1.));
-  body = mix(body, u_skin, smoothstep(.9, 1., rim) * .75);
+  // fresh milk crumb: warm cream, soft lumps, darker only where the grains touch
+  body *= vec3(1.06, 1., .9) * mix(crumb(clamp(g.b * .6 + fine.b * .4 + (lump.b - .5) * .4, 0., 1.)), vec3(1.), jelly ? .85 : .25);
+  float relief = jelly ? .25 : 1., moist = .05 + (pearls ? .12 : .3) * wet;
+  // chopped pistachio and almond that were stirred in
+  if (kind < 2.5 && wet < .95) {
+    vec2 z = m * vec2(1.25, 1.) + sin(m.yx * vec2(17., 23.) + 2.) * .022 + v_mark * vec2(.137, .291); vec4 nut = texture(u_grain, vec3(z, 1.));
+    float some = smoothstep(.8, .82, nut.b), is = smoothstep(.36, .42, nut.a) * some, heart = smoothstep(.45, .75, nut.a), pale = step(.92, nut.b);
+    vec3 chip = mix(mix(vec3(.16, .13, .03), vec3(.36, .47, .07), heart), mix(vec3(.5, .24, .07), vec3(.95, .76, .46), heart), pale);
+    body = mix(body * (1. - .3 * some * smoothstep(.2, .36, nut.a)), chip * (.85 + .3 * fine.b), is);
+    n = normalize(n - (right * (nut.r - .5) + up * (nut.g - .5)) * 1.1 * is); moist = mix(moist, .3, is); relief = mix(relief, .25, is);
+  }
+  // the crust: a baked skin, or the same milk, a little drier
+  float rim = smoothstep(.9, 1., max(length(v_o.xz) / wide, abs(v_o.y / high * 2. - 1.)));
+  body = mix(body, u_skin.a > .5 ? u_skin.rgb : body * vec3(.95, .84, .68), rim * .8);
+  // the picture of the project runs through the whole sweet like the letters in a stick of rock
   vec2 z = m * vec2(1., -1.) / .56 + .5; float on = 0., edge = 0.; vec2 slope = vec2(0.);
   if (z.x > 0. && z.x < 1. && z.y > 0. && z.y < 1.) {
     vec2 at = cellOf(z);
     float d = texture(u_marks, at).r; on = smoothstep(.4, .52, d + (fine.b - .5) * .12); edge = smoothstep(.1, .4, d) * (1. - on);
     slope = vec2(texture(u_marks, at + vec2(.003, 0.)).r - d, d - texture(u_marks, at + vec2(0., .003)).r);
   }
-  body = mix(body, mix(body, vec3(1., .95, .86), .75), edge); body = mix(body, u_ink * u_ink * (.75 + fine.b * .5), on);
-  n = normalize(n - (right * (g.r - .5) + up * (g.g - .5)) * .8 - (right * (fine.r - .5) + up * (fine.g - .5)) * .4 - (right * slope.x + up * slope.y) * 1.3);
+  body = mix(body, dot(u_ink, vec3(.33)) > .75 ? body * .4 : vec3(1., .93, .8), edge * .8); body = mix(body, u_ink * u_ink * (.8 + fine.b * .5), on); moist = mix(moist, .22, on); relief = mix(relief, .2, on);
+  n = normalize(n - (right * (g.r - .5) + up * (g.g - .5)) * .75 * relief - (right * (fine.r - .5) + up * (fine.g - .5)) * .35 * relief - (right * slope.x + up * slope.y) * 1.3);
   n = normalize(vec3(dot(v_r0, n), dot(v_r1, n), dot(v_r2, n)));
-  vec3 v = normalize(u_eye - v_p); float nl = dot(n, u_sun);
-  float pit = mix(1., g.a, .5);
-  vec3 col = body * (vec3(2.1, 1.9, 1.65) * clamp((nl + .8) / 1.8, 0., 1.) + vec3(.62, .57, .55)) * pit;
-  col += room(reflect(-v, n), 3.4) * (.03 + .12 * u_inside.w) * pit;
+  vec3 v = normalize(u_eye - v_p); float nl = dot(n, u_sun), day = clamp((nl + .75) / 1.75, 0., 1.);
+  float pit = mix(1., .72 + .28 * g.a, relief);
+  // light goes into the crumb and comes back warm, so the shadow side glows
+  vec3 col = body * (vec3(2.7, 2.42, 2.02) * day * day + mix(vec3(1.6, 1.3, 1.), vec3(.62, .55, .47), day)) * pit;
+  vec3 r = reflect(-v, n); col += room(r, mix(4., 2.2, moist * 2.)) * (.02 + moist * (.35 + .6 * pow(1. - max(dot(n, v), 0.), 4.))) * pit;
   o_col = vec4(show(col), 1.);
 }`;
 
@@ -1146,8 +1241,8 @@ void main() {
               const [a, , id] = near(x, y, 12, 60),
                 [b, , jd] = near(x, y, 31, 70),
                 f = tile(x, y, 18, 10) * 0.45 + tile(x, y, 40, 16) * 0.35 + tile(x, y, 96, 17) * 0.3,
-                pit = smooth(0.3 * id + 0.02, 0, a) * (id > 0.45 ? 0.5 : 0) + smooth(0.34 * jd, 0, b) * (jd > 0.4 ? 0.3 : 0);
-              return [f - pit, clamp(f * 1.05 - pit * 0.6)];
+                pit = smooth(0.3 * id + 0.02, 0, a) * (id > 0.45 ? 0.4 : 0) + smooth(0.34 * jd, 0, b) * (jd > 0.4 ? 0.2 : 0);
+              return [f - pit, clamp(f * 1.05 - pit * 0.3)];
             }, // broken crumb with a few holes
             (x, y) => {
               const s =
@@ -1510,7 +1605,9 @@ void main() {
                 })
               : [0.75, 0.5, 0.25].map((k) => (h - edge) * k + 0.03);
           for (const y of sideAt) rings.push([1, 0, y, 2 - y / h]);
-          rings.push([1, 0, 0.03, 2], [1, 0.03, 0, 2], [0, 0.03, 0, 3]);
+          // the edge below turns in quickly, so that the base is flat and keeps its own fine grain
+          rings.push([1, 0, 0.045, 2], [1, 0.012, 0.014, 2], [1, 0.045, 0, 3]);
+          for (const r of [0.94, 0.8, 0.5, 0]) rings.push([r, 0.045, 0, 3]);
           if (detail > 1) {
             points *= 2;
             rings = rings.flatMap((r, i) => (i ? [0.5, 1].map((t) => r.map((v, k) => mix(rings[i - 1][k], v, t))) : [r]));
@@ -1542,7 +1639,8 @@ void main() {
                 y = (p[1] - at[1]) / h,
                 tone = 0.94 + noise(p[0] * 5 + seed, p[1] * 5, p[2] * 5) * 0.12;
               if (part < 0.9) return [top, tone, 1];
-              return [side(clamp(y), p), tone, 0.55 + 0.45 * smooth(0, 0.5, y)];
+              // in its cup a sweet is dark at the foot, in your hand it is not
+              return [side(clamp(y), p), tone, detail > 1 ? 1 : 0.55 + 0.45 * smooth(0, 0.5, y)];
             },
           );
           return (x, z) => at[1] + h + surface(x - at[0], z - at[2]) + (hypot(x - at[0], z - at[2]) > 0.4 * wide ? -0.015 : 0);
@@ -2121,7 +2219,7 @@ void main() {
           }
           strew(m, (x, z) => 0.42, r, 'pista', 5, { from: 0.33, to: 0.42 });
           strew(m, top, r, 'dust', 12, { from: 0.2, to: 0.3 });
-          return { ...inside(o.disc, o.col, 2, 0.52, 0.42, 1), ink: o.ink };
+          return { ...inside(o.disc, o.col, 2, 0.52, 0.42, 1), ink: o.ink, skin: o.col };
         }
 
         const SANDESH = [
@@ -2209,7 +2307,7 @@ void main() {
             },
           );
           for (let k = 0; k < 5; k++) NUTS.saffron(m, (r() - 0.5) * 0.06, 0.84, (r() - 0.5) * 0.06, r);
-          return { ...inside(o.col, o.fill, 2, 0.48, 0.8, 0.5), ink: o.ink, reach: 0.4 };
+          return { ...inside(o.col, o.fill, 2, 0.48, 0.8, 0.5), ink: o.ink, cutInk: '#fff0d0', reach: 0.4 };
         }
 
         function jamun(m, p, r, i) {
@@ -2237,7 +2335,7 @@ void main() {
           strew(m, top, r, 'almond', 3, { from: 0.26, to: 0.32 });
           strew(m, top, r, 'pista', 5, { from: 0.25, to: 0.34 });
           strew(m, top, r, 'rose', 2, { from: 0.26, to: 0.32 });
-          return { ...inside(o.cut, blendHex(o.cut, '#fff6e2', 0.7), 2, R, R * 2, 1), ink: o.col, ball: true };
+          return { ...inside(o.cut, blendHex(o.cut, '#fff6e2', 0.7), 2, R, R * 2, 1), ink: o.col, skin: o.col, ball: true };
         }
 
         function malai(m, p, r, i) {
@@ -2695,7 +2793,8 @@ void main() {
               year: y,
               kind: kindOf(p.lang),
               mark: markOf[p.id],
-              s: 1,
+              s: 1, // how large it is now
+              k: 1, // how much larger its layer is packed
               x: 0,
               y: 0,
               z: 0,
@@ -2738,111 +2837,114 @@ void main() {
           return { deep: m, wide: l, high: 0.28 + at.at(-1)[1] + 0.3, at };
         }
         /* A layer: the gold stands at the back in the middle, cups stand left and right of it and in rows in front.
-   The newest sweet stands in the front row, empty cups wait at the back. */
-        const wideOf = (s) => s * 1.24 + 0.02;
-        function rowsFor(l, W, sides, fronts) {
-          // fill rows from the front to the back, or answer null when it is too tight
-          const gold = l.heap.wide * GOLD,
+   The newest sweet stands in the front row. A year with few projects gets larger pieces, so that every layer fills the box. */
+        const LARGEST = 1.9;
+        function rowsFor(l, W, sides, fronts, k) {
+          // share the sweets out, from the front to the back; null when it is too tight
+          const gold = l.heap.wide * GOLD * k,
             bay = (W - gold) / 2 - 0.1,
-            queue = [...l.items].reverse(),
-            rows = [];
+            wide = l.items.map((i) => (sizeOf(i.p.n) * 1.24 + 0.02) * k),
+            bays = [];
           for (let r = 0; r < fronts + sides; r++) {
-            const parts =
-                r < fronts
-                  ? [[-W / 2, W / 2]]
-                  : gold
-                    ? [
-                        [W / 2 - bay, W / 2],
-                        [-W / 2, -W / 2 + bay],
-                      ]
-                    : [[-W / 2, W / 2]],
-              row = { parts: [], deep: 1.16 };
-            for (const [x0, x1] of parts) {
-              const mine = [];
-              let free = x1 - x0;
-              while (queue.length && wideOf(queue[0].s) <= free + 0.04) {
-                free -= wideOf(queue[0].s);
-                mine.unshift(queue.shift());
-              }
-              row.parts.push({ x0, x1, free, mine });
-              row.deep = max(row.deep, ...mine.map((i) => i.s * 1.17));
-            }
-            rows.push(row);
+            if (r < fronts || !gold) bays.push([r, -W / 2, W / 2]);
+            else bays.push([r, W / 2 - bay, W / 2], [r, -W / 2, bay - W / 2]);
           }
-          if (queue.length) return null;
-          const back = G.sum(rows.slice(fronts).map((r) => r.deep)),
-            front = G.sum(rows.slice(0, fronts).map((r) => r.deep));
-          return { rows, need: max(back, l.heap.deep * GOLD + 0.1) + front + 0.3 };
-        }
-        function furnish(W, D) {
-          let need = 0;
-          for (const l of layers) {
-            l.heap = heap(l.gold.length, (W - 0.3) / GOLD);
-            let best = null;
-            for (let sides = 0; sides < 6; sides++)
-              for (let fronts = 0; fronts < 9; fronts++) {
-                if ((W - l.heap.wide * GOLD) / 2 < 1.2 && sides) continue;
-                const t = rowsFor(l, W, sides, fronts);
-                if (t && (!best || t.need < best.need - 0.01)) best = { ...t, sides, fronts };
+          const all = G.sum(wide),
+            room = G.sum(bays.map(([, a, b]) => b - a));
+          if (all > room) return null;
+          for (const loose of [1, 1.12, 1.3, 9]) {
+            // each row takes its fair share, or a little more
+            const rows = Array.from({ length: fronts + sides }, () => ({ parts: [], deep: 0 }));
+            let n = l.items.length,
+              left = all,
+              space = room;
+            for (const [r, x0, x1] of bays) {
+              const mine = [],
+                share = (left / space) * (x1 - x0) * loose;
+              let used = 0;
+              while (n && used + wide[n - 1] <= x1 - x0 + 0.04 && used + wide[n - 1] / 2 <= share) {
+                used += wide[--n];
+                mine.unshift(l.items[n]);
               }
-            l.sink = max(1.3, l.heap.high * GOLD) + 0.2;
-            need = max(need, best.need);
-            if (!D) continue;
-            // give the free depth to more rows of empty cups, then to air between the rows
-            while (best.need + 1.2 < D) {
-              const t = rowsFor(l, W, best.sides, best.fronts + 1);
-              if (!t || t.need > D) break;
-              best = { ...t, sides: best.sides, fronts: best.fronts + 1 };
+              left -= used;
+              space -= x1 - x0;
+              rows[r].parts.push({ x0, free: x1 - x0 - used, mine });
+              rows[r].deep = max(rows[r].deep, ...mine.map((i) => sizeOf(i.p.n) * 1.17 * k));
             }
-            const { rows, fronts, sides } = best,
-              deepOf = (some) => G.sum(some.map((r) => r.deep)),
+            if (n) continue;
+            const deepOf = (some) => G.sum(some.map((r) => r.deep)),
               front = deepOf(rows.slice(0, fronts)),
-              behind = deepOf(rows.slice(fronts));
-            const backZone = max(behind, l.heap.deep * GOLD + 0.1),
-              spare = (D - 0.16 - front - backZone) / (fronts + 1),
-              zone = backZone + spare;
-            let z = D / 2 - 0.08;
-            l.empty = [];
-            for (const row of rows) {
-              const air = rows.indexOf(row) < fronts ? spare : (zone - behind) / sides;
-              z -= row.deep / 2 + air / 2;
-              for (const { x0, x1, free, mine } of row.parts) {
-                const extra = max(0, floor((free + 0.05) / 1.16)),
-                  gap = (free - extra * 1.16) / (mine.length + extra || 1);
-                let x = x0;
-                const wait = () => {
-                  x += 0.58 + gap / 2;
-                  l.empty.push([x, z + ((x * 37) % 1) * 0.05, 0.92]);
-                  x += 0.58 + gap / 2;
-                };
-                for (let e = 0; e < extra >> 1; e++) wait();
-                for (const i of mine) {
-                  const w = wideOf(i.s);
-                  x += w / 2 + gap / 2;
-                  i.x = x;
-                  i.z = z;
-                  x += w / 2 + gap / 2;
-                }
-                for (let e = extra >> 1; e < extra; e++) wait();
-              }
-              z -= row.deep / 2 + air / 2;
-            }
-            const z0 = -D / 2 + 0.08 + (zone - l.heap.deep * GOLD) * 0.45;
-            l.balls = l.heap.at.map(([x, y, zz], i) => ({
-              x: x * GOLD,
-              y: y * GOLD,
-              z: z0 + zz * GOLD,
-              dy: 0,
-              dx: 0,
-              dz: 0,
-              turn: i * 2.4,
-              tip: ((i * 0.73) % 1) * 2 - 1,
-              spin: 0,
-              year: l.gold[i],
-              kind: i % 3,
-            }));
+              behind = deepOf(rows.slice(fronts)),
+              back = max(behind, l.heap.deep * GOLD * k + 0.1);
+            return { rows, front, behind, back, need: back + front + 0.3, ragged: G.sum(rows.flatMap((q) => q.parts.map((p) => p.free ** 2))) };
           }
-          return need;
+          return null;
+        }
+        // The best way to pack a layer: into the least depth, or into a depth that is given as evenly as possible
+        function packed(l, W, k, D) {
+          let best = null;
+          for (let sides = 0; sides < 6; sides++) {
+            if (sides && (W - l.heap.wide * GOLD * k) / 2 < 1.2 * k) continue;
+            for (let fronts = 0; fronts < 9; fronts++) {
+              const t = rowsFor(l, W, sides, fronts, k);
+              if (!t || t.rows.some((r) => !r.deep)) continue;
+              const better = !best || (D ? t.ragged < best.ragged : t.need < best.need - 0.01);
+              if (better && !(D && t.need > D)) best = { ...t, sides, fronts };
+            }
+          }
+          return best;
+        }
+        function furnish(W) {
+          // how deep the box has to be for its fullest layer
+          for (const l of layers) l.heap = heap(l.gold.length, (W - 0.3) / GOLD);
+          return max(...layers.map((l) => packed(l, W, 1)?.need || 0));
+        }
+        const goldTop = () => max(0.5, ...layers.map((l) => l.heap.high * GOLD));
+        function pack(l, W, D) {
+          const top = max(1.4, goldTop()),
+            limit = min(LARGEST, 2.2 / max(1, ...l.items.map((i) => sizeOf(i.p.n))), l.heap.high ? top / (l.heap.high * GOLD) : LARGEST);
+          let k = max(1, limit),
+            best;
+          while (!(best = packed(l, W, k, D)) && k > 1) k = max(1, k - 0.04);
+          l.items.forEach((i) => (i.k = k));
+          l.sink = max(1.3, l.heap.high * GOLD * k, ...l.items.map((i) => sizeOf(i.p.n) * k)) + 0.2;
+          const { rows, front, behind, back, sides, fronts } = best || { rows: [], front: 0, behind: 0, back: l.heap.deep * GOLD * k, sides: 0, fronts: 0 },
+            slack = max(0, D - 0.16 - front - back),
+            air = min(0.5 * k, slack / (fronts + 1)),
+            rim = slack - air * (fronts + 1),
+            zone = back + air;
+          let z = D / 2 - 0.08 - rim * 0.3; // tall things reach up on the screen, so the middle of the picture lies further in front
+          rows.forEach((row, n) => {
+            const half = row.deep / 2 + (n < fronts ? air : (zone - behind) / sides) / 2;
+            z -= half;
+            for (const { x0, free, mine } of row.parts) {
+              const gap = min(0.7 * k, free / (mine.length || 1));
+              let x = x0 + (free - gap * mine.length) / 2;
+              for (const i of mine) {
+                const w = (sizeOf(i.p.n) * 1.24 + 0.02) * k + gap;
+                i.x = x + w / 2;
+                i.z = z;
+                x += w;
+              }
+            }
+            z -= half;
+          });
+          const r = GOLD * k,
+            z0 = -D / 2 + 0.08 + rim * 0.7 + (zone - l.heap.deep * r) * 0.45;
+          l.balls = l.heap.at.map(([x, y, zz], i) => ({
+            x: x * r,
+            y: y * r,
+            z: z0 + zz * r,
+            s: r,
+            dy: 0,
+            dx: 0,
+            dz: 0,
+            turn: i * 2.4,
+            tip: ((i * 0.73) % 1) * 2 - 1,
+            spin: 0,
+            year: l.gold[i],
+            kind: i % 3,
+          }));
         }
 
         /* ---- the eye: a long lens, looking down from the front ---- */
@@ -2888,21 +2990,17 @@ void main() {
           Object.assign(view, { w, h });
           let best = 0,
             pick = 8;
-          const high = (W) => {
-            furnish(W);
-            return max(0.5, ...layers.map((l) => l.heap.high * GOLD));
-          };
           for (let W = 5.4; W < 26; W += 0.35) {
             const need = furnish(W),
-              s = aim(W, need, high(W), tilt, r);
+              s = aim(W, need, goldTop(), tilt, r);
             if (s > best) {
               best = s;
               pick = W;
             }
           }
           const D = furnish(pick) + 0.05;
-          aim(pick, D, high(pick), tilt, r);
-          furnish(pick, D);
+          aim(pick, D, goldTop(), tilt, r);
+          for (const l of layers) pack(l, pick, D);
         }
         // The front of the box reaches down to this line of the screen
         function wallDown(y) {
@@ -3043,16 +3141,12 @@ void main() {
           return m;
         }
         // The lid stands open behind: quiet in the middle, where the title is. It throws no shadow, or the sweets would lie in the dark.
+        const onLid = (u, v) => [mix(-1, 1, u) * (view.W / 2 + 0.32), 0.38 + v * 9 * cos(0.34), -view.D / 2 - 0.25 - v * 9 * sin(0.34)];
+        const lidCols = [0, 0.006, 0.1, 0.24, 0.76, 0.9, 0.994, 1];
         function lidMesh() {
           const m = new Shape(),
-            top = 0.5,
-            X = view.W / 2 + 0.32,
-            Z = view.D / 2 + 0.26;
-          const back = -Z + 0.01,
-            tall = 9,
-            lean = 0.34,
-            L = (u, v) => [mix(-X, X, u), top - 0.12 + v * tall * cos(lean), back - v * tall * sin(lean)];
-          const cols = [0, 0.006, 0.1, 0.24, 0.76, 0.9, 0.994, 1],
+            L = onLid,
+            cols = lidCols,
             print = view.wide ? [1, 1, 0.9, 0, 0, 0.9, 1, 1] : [0.5, 0.5, 0, 0, 0, 0, 0.5, 0.5];
           for (let i = 0; i < 7; i++) {
             const edge = i === 0 || i === 6;
@@ -3504,8 +3598,7 @@ void main() {
           mesh.list[o + 15] = last;
         };
         const SNUG = 0.94,
-          WHITE = [1, 1, 1],
-          EMPTY = [1, 0.96, 0.9];
+          WHITE = [1, 1, 1];
         const poseItem = (i, y, z, tilt) =>
           pose(
             P,
@@ -3531,14 +3624,10 @@ void main() {
               pose(P, 0, i.x + (i.dx || 0) * 0.5, y + sway(i.x, i.z) + max(0, i.dy) * 0.06, i.z + z, i.s * 1.06, i.ry);
               list(cups, P, cupTint[i.p.id], 0);
             }
-            for (const [cx, cz, s] of l.empty) {
-              pose(P, 0, cx, y + sway(cx, cz), cz + z, s, cx * 3);
-              list(cups, P, EMPTY, 0);
-            }
             for (let n = l.balls.length - 1; n >= 0; n--) {
               const b = l.balls[n];
               if (b.year <= state.year && !b.off) {
-                pose(P, 0, b.x + b.dx, b.y + b.dy + y + sway(b.x, b.z), b.z + b.dz + z, GOLD * 1.04, b.turn + b.spin, b.tip * 0.5, 0);
+                pose(P, 0, b.x + b.dx, b.y + b.dy + y + sway(b.x, b.z), b.z + b.dz + z, b.s * 1.04, b.turn + b.spin, b.tip * 0.5, 0);
                 list(balls[b.kind], P, WHITE, b.kind);
               }
             } // the top first: what it hides is never painted
@@ -3845,10 +3934,7 @@ void main() {
                 cutter.u_bands,
                 bands.flatMap((c) => rgb(c).map((v) => v * v)),
               );
-              gl.uniform3fv(
-                cutter.u_skin,
-                rgb(core.kind === 2 ? core.b : core.a).map((v) => v * v * 0.8),
-              );
+              gl.uniform4f(cutter.u_skin, ...(core.skin ? [...rgb(core.skin).map((v) => v * v), 1] : [0, 0, 0, 0]));
               gl.uniform3fv(cutter.u_ink, rgb(core.cutInk || core.ink));
               gl.uniform4f(cutter.u_inside, core.kind, core.wide, core.high, core.wet);
               gl.uniform4f(cutter.u_breath, 0, 0, 0, 0);
@@ -4064,14 +4150,26 @@ void main() {
         const say = (text) => {
           said.textContent = text;
         };
-        const summary = (year) => {
-          const a = G.at(year),
-            gold = G.sum(layers.map((l) => l.gold.filter((y) => y <= year).length));
-          return `${year}: ${G.many(a.projects.length, 'project')}. ${G.num(a.private)} of ${G.num(a.total)} contributions are private: ${G.many(gold, 'gold ball')}.`;
+        // What lies in the layer you see, and below it what the whole box holds up to then
+        const tell = () => {
+          const { year } = state,
+            l = layers[layerOf(year)],
+            years = l.years.filter((y) => y <= year),
+            amount = (some) => G.sum(years.map((y) => some[y])),
+            upTo = (some) => some.filter((y) => y <= year).length;
+          say(
+            `${years.join(' and ')} layer: ${G.many(upTo(l.items.map((i) => i.year)), 'new project')}, ` +
+              `${G.num(amount(D.priv))} of ${G.num(amount(D.years))} contributions private, ${G.many(upTo(l.gold), 'gold ball')}.`,
+          );
+          const all = G.at(year);
+          $('#sofar').textContent =
+            `Whole box so far: ${G.many(all.projects.length, 'project')}, ${G.num(all.private)} of ${G.num(all.total)} contributions private, ` +
+            `${G.many(upTo(layers.flatMap((q) => q.gold)), 'gold ball')}.`;
         };
         const mark = () => {
           yearKeys().forEach((b) => b.setAttribute('aria-pressed', +b.dataset.year === state.year));
           langKeys().forEach((b) => b.setAttribute('aria-pressed', b.dataset.lang === state.lang));
+          $('#sofar').classList.toggle('off', !!state.lang);
           $('#play').setAttribute('aria-pressed', state.playing);
           $('#play span').textContent = state.playing ? 'Stop' : 'Play the years';
           $('#lift').textContent = layerOf(state.year) ? 'Lift a layer' : 'Put all back';
@@ -4080,7 +4178,7 @@ void main() {
         /* ---- the layers: each year is one, the newest lies on top ---- */
         const sizesFor = (year) => {
           const had = Object.fromEntries(G.at(year).projects.map((p) => [p.id, p.had]));
-          for (const i of items) i.want = sizeOf(had[i.p.id] || i.p.n);
+          for (const i of items) i.want = sizeOf(had[i.p.id] || i.p.n) * i.k;
         };
         function goTo(year, quiet) {
           stopPlay();
@@ -4088,7 +4186,7 @@ void main() {
           closeSheet();
           state.year = year;
           mark();
-          say(summary(year));
+          tell();
           sizesFor(year);
           const to = layerOf(year);
           let n = 0;
@@ -4180,7 +4278,7 @@ void main() {
               layers.forEach((_, k) => {
                 away[k] = k > layerOf(y) ? 1 : 0;
               });
-              say(summary(y));
+              tell();
               mark();
               stale = true;
               stage.redraw();
@@ -4208,7 +4306,7 @@ void main() {
               () => {
                 state.year = y;
                 mark();
-                say(summary(y));
+                tell();
                 sizesFor(y);
                 for (const i of l.items) i.s = i.want;
               },
@@ -4242,8 +4340,15 @@ void main() {
             D = view.D - 0.1,
             label = view.wide ? (78 * hypot(...view.eye)) / view.F : 0.1;
           let best = null;
-          const wide = (i) => sizeOf(i.p.n) * 1.12 + 0.08,
-            tall = (q) => max(...q.map((i) => sizeOf(list[i].p.n))) * (view.wide ? 1.28 : 1.06); // room for its height, seen from above
+          // the big ones shrink more than the small ones, above all on a narrow screen
+          const big = (i) => sizeOf(i.p.n) ** (view.wide ? 0.75 : 0.55),
+            wide = (i) => big(i) * 1.12 + 0.08,
+            slope = view.f[2] / view.f[1];
+          // seen from above, a sweet hides the paper behind it: the taller it is, the more
+          const behind = (i) => big(i) * (i.mesh.core.ball ? 0.92 : 0.5 + slope * i.mesh.core.high),
+            before = (i) => big(i) * (i.mesh.core.ball ? 0.36 : 0.52),
+            most = (q, f) => max(...q.map((i) => f(list[i]))),
+            tall = (q) => most(q, behind) + most(q, before);
           for (let r = 1; r <= 6; r++) {
             const rows = inRows(list.map(wide), r);
             if (!rows) continue;
@@ -4261,7 +4366,7 @@ void main() {
             let x = -(all + gap * q.length) / 2;
             for (const i of q) {
               const w = wide(list[i]) * s + gap;
-              out[i] = { x: x + w / 2, z: z + (deep[n] - label) * (view.wide ? 0.58 : 0.5), s: sizeOf(list[i].p.n) * s, room: w };
+              out[i] = { x: x + w / 2, z: z + most(q, behind) * s, s: big(list[i]) * s, room: w };
               x += w;
             }
             z += deep[n] + spare;
@@ -4285,7 +4390,7 @@ void main() {
           showBox();
           if (state.lang === name) {
             closeSheet();
-            say(summary(state.year));
+            tell();
             return;
           }
           const first = !state.lang;
@@ -4416,8 +4521,17 @@ void main() {
 
         /* ---- take one ---- */
         const card = G.panel(box, { onclose: () => putBack() });
-        const fact = (k, v) => [G.el('dt', {}, k), G.el('dd', {}, v)];
+        const fact = (k, v) => G.el('div', {}, G.el('dt', {}, k), G.el('dd', {}, v));
         const button = (text, onclick, className = 'tag') => G.el('button', { type: 'button', className, onclick }, text);
+        const BITES = ['Bite it', 'Bite again', 'One more bite', 'Eat the rest', 'Take a new one'],
+          GOLD_BITES = ['Bite it', 'More gold', 'Still more gold', 'It stays private'];
+        function biteButton(words) {
+          const b = button('', () => bite(), 'tag main bite');
+          b.append(...words.map((w) => G.el('span', {}, w)));
+          b.firstChild.className = 'on';
+          return b;
+        }
+        const biteWord = (n) => [...$('.bite').children].forEach((w, i, all) => (w.className = i === min(n, all.length - 1) ? 'on' : ''));
         function handSpot() {
           // middle of the free part of the scene, and a radius that fits it
           const { w, h } = view;
@@ -4425,7 +4539,7 @@ void main() {
             const right = w - min(w * 0.42, 560);
             return [right * 0.52, (h - (view.frontH || 0)) * 0.53, min(right * 0.3, (h - (view.frontH || 0)) * 0.36)];
           }
-          return w >= 700 && innerHeight < 620 ? [w * 0.26, h * 0.52, min(w * 0.17, h * 0.34)] : [w / 2, h * 0.38, min(w * 0.33, h * 0.25)];
+          return w >= (innerHeight < 620 ? 700 : 900) ? [w * 0.26, h * 0.52, min(w * 0.17, h * 0.34)] : [w / 2, h * 0.38, min(w * 0.33, h * 0.25)];
         }
         // On a phone the buttons are below the box: bring the box back into sight when something happens in it
         const showBox = (enough = 0.35) => {
@@ -4485,17 +4599,15 @@ void main() {
             G.el(
               'dl',
               {},
-              ...fact(p.langs.length > 1 ? 'Languages' : 'Language', p.langs.join(', ') || 'Other files'),
-              ...fact('Commits', G.num(p.n)),
-              ...(p.from === p.to
-                ? fact('Made on', G.date(p.from))
-                : [...fact('First commit', G.date(p.from)), ...fact('Last commit', G.date(p.to))]),
-              ...fact('Sweet', `${kind[0].toUpperCase()}${kind.slice(1)}`),
+              fact(p.langs.length > 1 ? 'Languages' : 'Language', p.langs.join(', ') || 'Other files'),
+              fact('Commits', G.num(p.n)),
+              ...(p.from === p.to ? [fact('Made on', G.date(p.from))] : [fact('First commit', G.date(p.from)), fact('Last commit', G.date(p.to))]),
+              fact('Sweet', `${kind[0].toUpperCase()}${kind.slice(1)}`),
             ),
             G.el(
               'div',
               { className: 'row' },
-              button('Bite it', () => bite(), 'tag main bite'),
+              biteButton(BITES),
               G.el('a', { className: 'tag', href: p.repo }, 'Code on GitHub'),
               live && G.el('a', { className: 'tag', href: live }, `Open ${p.name}`),
             ),
@@ -4509,16 +4621,16 @@ void main() {
           stopPlay();
           if (state.lang) closeSheet(true);
           finishAll();
-          const b = ball || layers.findLast((l, k) => !away[k] && l.balls.length)?.balls.at(-1) || { x: 0, y: 1, z: 0, kind: 0, turn: 0 };
+          const b = ball || layers.findLast((l, k) => !away[k] && l.balls.length)?.balls.at(-1) || { x: 0, y: 1, z: 0, s: GOLD, kind: 0, turn: 0 };
           b.off = true;
-          hold(scene.bigGold, { at: [b.x, b.y, b.z], s: GOLD, rx: 0, ry: b.turn }, { gold: b, mark: b.kind });
+          hold(scene.bigGold, { at: [b.x, b.y, b.z], s: b.s, rx: 0, ry: b.turn }, { gold: b, mark: b.kind });
           box.replaceChildren(
             button('Close', () => card.close(), 'close'),
             G.el('h2', {}, 'Private work'),
             G.el(
               'p',
               { className: 'what' },
-              `${G.num(G.private)} of ${G.num(G.total)} commits are in private projects. Each gold ball stands for about ${each} of them. What is inside stays under the gold.`,
+              `${G.num(G.private)} of ${G.num(G.total)} contributions are in private projects. Each gold ball stands for about ${each} of them. What is inside stays under the gold.`,
             ),
             G.el(
               'table',
@@ -4531,7 +4643,7 @@ void main() {
                   {},
                   G.el('th', { scope: 'col' }, 'Year'),
                   G.el('th', { scope: 'col' }, 'Private'),
-                  G.el('th', { scope: 'col' }, 'All commits'),
+                  G.el('th', { scope: 'col' }, 'All contributions'),
                 ),
               ),
               G.el(
@@ -4542,11 +4654,7 @@ void main() {
                 ),
               ),
             ),
-            G.el(
-              'div',
-              { className: 'row' },
-              button('Bite it', () => bite(), 'tag main bite'),
-            ),
+            G.el('div', { className: 'row' }, biteButton(GOLD_BITES)),
           );
           document.body.classList.add('holding');
           card.open(opener);
@@ -4617,8 +4725,8 @@ void main() {
             right = cross(up, away3),
             s = stuff('#ffffff');
           m.net(
-            100,
-            16,
+            180,
+            30,
             (u, v) => {
               const a = u * TAU,
                 b = v * 1.3,
@@ -4638,8 +4746,12 @@ void main() {
             n = cross([b[0] - a[0], b[1] - a[1], b[2] - a[2]], [d[0] - a[0], d[1] - a[1], d[2] - a[2]]);
           if (dot(n, [c[0] - a[0], c[1] - a[1], c[2] - a[2]]) < 0) for (let i = 0; i < o.length; i += 3) [o[i + 1], o[i + 2]] = [o[i + 2], o[i + 1]];
           for (let i = 0; i < m.count; i++) {
-            const g = unit([c[0] - m.pos[i * 3], c[1] - m.pos[i * 3 + 1], c[2] - m.pos[i * 3 + 2]]);
-            for (let k = 0; k < 3; k++) m.nor[i * 4 + k] = g[k] * 127;
+            // a surface that looks into the hollow, with the ridges between the teeth
+            const g = unit([0, 1, 2].map((k) => c[k] - m.pos[i * 3 + k])),
+              own = [0, 1, 2].map((k) => m.nor[i * 4 + k] / 127),
+              side = dot(own, g) < 0 ? -1 : 1,
+              n = unit(g.map((v, k) => v * 0.35 + own[k] * side));
+            for (let k = 0; k < 3; k++) m.nor[i * 4 + k] = n[k] * 127;
           }
           return upload(m);
         }
@@ -4655,7 +4767,7 @@ void main() {
               h.squash = 0.2 * Math.exp(-4 * k) * cos(k * 20) * (1 - k);
             });
             breath.power = 1;
-            $('.bite').textContent = ['More gold', 'Still more gold', 'It stays private'][min(2, h.bites++)];
+            biteWord(++h.bites);
             stage?.wake();
             return;
           }
@@ -4669,7 +4781,7 @@ void main() {
             h.eaten = true;
             eaten++;
             crumbs(70, core);
-            $('.bite').textContent = 'All gone. Get a new one';
+            biteWord(h.bites);
             stage?.wake();
             return;
           }
@@ -4690,7 +4802,7 @@ void main() {
           act(0, 0.5, (k) => {
             h.squash = 0.16 * Math.exp(-5 * k) * cos(k * 24) * (1 - k);
           });
-          $('.bite').textContent = ['Bite again', 'One more bite', 'Eat the rest'][h.bites - 1];
+          biteWord(h.bites);
           stage?.wake();
           if (G.calm.matches) {
             bits.length = 0;
@@ -4961,7 +5073,7 @@ void main() {
             4.9,
             0.05,
             () => {},
-            () => say(summary(state.year)),
+            tell,
           );
           stage.wake();
         }
@@ -5013,7 +5125,7 @@ void main() {
             () => {
               ants = null;
               scene.ant.many = 0;
-              say(summary(state.year));
+              tell();
             },
           );
         }
@@ -5189,7 +5301,7 @@ void main() {
           for (const [k, dy] of shown()) {
             if (dy) continue;
             for (const i of layers[k].items) if (i.year <= state.year) test({ item: i }, i.x, i.s * i.mesh.core.high * 0.55, i.z, i.s * 0.56);
-            for (const b of layers[k].balls) if (b.year <= state.year) test({ ball: b }, b.x, b.y, b.z, GOLD * 0.5);
+            for (const b of layers[k].balls) if (b.year <= state.year) test({ ball: b }, b.x, b.y, b.z, b.s * 0.5);
           }
           return best;
         }
@@ -5226,7 +5338,7 @@ void main() {
               if (!state.lang) showTip(what.item, `${what.item.p.name}, ${G.many(what.item.p.n, 'commit')}`);
               else hideTip();
             }
-            if (what?.ball) showTip({ x: what.ball.x, y: what.ball.y - 0.6, z: what.ball.z, s: GOLD }, `Private work, about ${each} commits`);
+            if (what?.ball) showTip({ x: what.ball.x, y: what.ball.y - 0.6, z: what.ball.z, s: what.ball.s }, `Private work, about ${each} contributions`);
           }
         }
         let down = null;
@@ -5353,13 +5465,17 @@ void main() {
         }
         function furnishScreen(w, h) {
           finishAll();
-          const wide = w >= 900 && innerHeight >= 620,
+          const wide = w >= 1200 && innerHeight >= 620,
             lang = state.lang,
             lid = $('.lid'),
             side = wide ? clamp(w * 0.05, 40, 130) : 8;
           if (lang) closeSheet(true);
           view.wide = wide;
-          for (const i of items) i.s = sizeOf(i.p.n);
+          // on a phone the lid is small: the count of the whole box stands with the years
+          if (w < 600) $('.shelf').prepend($('#sofar'));
+          else lid.append($('#sofar'));
+          lid.style.setProperty('--lid', wide ? '860px' : '320px');
+          front.style.cssText = '';
           // the buttons decide how high the front is, the front decides how much room the buttons have; the same with the title and the lid
           for (let n = 0, was = ''; n < 5; n++) {
             const high = wide ? front.offsetHeight + 62 : 0,
@@ -5370,7 +5486,9 @@ void main() {
             arrange(w, h, { x0: side, x1: w - side, y0: title + (wide ? 14 : 6), y1: h - (wide ? high : 26) }, wide ? 0.9 : 0.94);
             wallDown(wide ? h - 30 : h + 60);
             standButtons();
-            lid.style.setProperty('--lid', `${((w - 2 * toScreen([-view.W / 2, 0.5, -view.D / 2])[0]) * 1.12).toFixed(0)}px`);
+            // the words stay on the plain part of the lid
+            const plain = lidCols[wide ? 3 : 2];
+            lid.style.setProperty('--lid', `${min(860, w - 2 * toScreen(onLid(plain, 0))[0]).toFixed(0)}px`);
           }
           $('.scene').style.setProperty('--below', `${view.frontH - 20}px`);
           build();
@@ -5391,12 +5509,12 @@ void main() {
           }
           const Z = view.D / 2 + 0.26,
             X = view.W / 2 + 0.3,
-            left = toScreen([-X, 0.5 - view.H, Z])[0] + 18;
+            left = min(view.w * 0.11, toScreen([-X, 0.5 - view.H, Z])[0] + 18);
           front.style.cssText = `left:${left.toFixed(0)}px;right:${left.toFixed(0)}px`;
         }
 
         /* ---- buttons, list, footer: they work without the picture too ---- */
-        $('#hint').textContent = 'Every sweet is one of my projects. Take one, turn it and bite it.';
+        $('#hint').textContent = 'Each sweet is a project, each layer a year. Take one, turn it, bite it.';
         const pictured = Object.fromEntries(G.langs.map((l) => [l.name, l.projects.reduce((a, p) => (p.n > a.n ? p : a)).id]));
         $('.skills').append(
           ...G.langs.map((l) => {
@@ -5439,12 +5557,12 @@ void main() {
               G.el('small', {}, G.num(D.years[y])),
             );
             b.dataset.year = y;
-            b.setAttribute('aria-label', `${y}, ${G.many(D.years[y], 'commit')}`);
+            b.setAttribute('aria-label', `${y}, ${G.many(D.years[y], 'contribution')}`);
             return b;
           }),
         );
         $('#private').append(G.el('b', {}, G.num(G.private)), G.el('small', {}, 'private'));
-        $('#private').setAttribute('aria-label', `${G.num(G.private)} private commits`);
+        $('#private').setAttribute('aria-label', `${G.num(G.private)} private contributions`);
         $('#private').onclick = (e) => {
           if (hand) card.close();
           takeGold(null, e.currentTarget);
@@ -5465,7 +5583,7 @@ void main() {
         $('#count').textContent = `${G.many(G.projects.length, 'public project')}, ${G.many(G.publicCommits, 'commit')}`;
         state.year = G.now;
         mark();
-        say(summary(G.now));
+        tell();
         const fromAddress = () => {
           const i = itemOf[decodeURIComponent(location.hash.slice(1))];
           if (i && scene) take(i);

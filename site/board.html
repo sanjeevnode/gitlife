@@ -18,7 +18,7 @@
   --shine: rgb(255 255 255 / .5); --shade: rgb(42 15 34 / .26);
   --title: "Luckiest Guy", "Chango", Impact, sans-serif; --text: Hind, "Noto Sans", system-ui, sans-serif;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s6: 24px; --s8: 32px; --s12: 48px; --s16: 64px;
-  --edge: 48px; --t1: 14px; --t2: 16px; --t3: 20px; --t4: 28px; --t5: 44px;
+  --edge: 48px; --t1: 14px; --t2: 16px; --t3: 20px; --t4: 28px; --t5: 36px;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -31,7 +31,7 @@ button, a.peg { font: 600 var(--t2)/1.2 var(--text); }
 :focus-visible:not(#panel) { outline: 3px solid var(--ivory); outline-offset: 2px; box-shadow: 0 0 0 7px var(--ink) !important; }
 
 /* one playable screen */
-#scene { position: relative; display: grid; grid-template: "intro spot" auto "tray spot" 132px "roll spot" auto "card spot" minmax(0, 1fr) "bar bar" auto / 312px minmax(0, 1fr); gap: var(--s4) var(--s8); height: 100vh; height: 100svh; min-height: 660px; max-height: 1300px; padding: var(--s6) var(--edge); }
+#scene { position: relative; display: grid; grid-template: "intro spot" auto "tray spot" 152px "roll spot" auto "card spot" minmax(0, 1fr) "bar bar" auto / 344px minmax(0, 1fr); gap: var(--s4) var(--s8); height: 100vh; height: 100svh; min-height: 660px; max-height: 1300px; padding: var(--s6) var(--edge); }
 #view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; }
 #intro, #roll, #card, #proof, #bar, #tray { position: relative; }
 #intro { grid-area: intro; }
@@ -62,12 +62,20 @@ button, a.peg { font: 600 var(--t2)/1.2 var(--text); }
 
 /* the plate that tells the story */
 #card, #proof { grid-area: card; align-self: start; max-height: 100%; overflow: auto; background: var(--ivory); color: var(--ink); border: 2px solid var(--ink); border-radius: 12px 10px 13px 9px; padding: var(--s4); box-shadow: inset 0 0 0 4px var(--ivory), inset 0 0 0 6px var(--red), 0 4px 0 var(--ink); }
-#card p, #card .peg, #proof .chips { margin-top: var(--s2); }
+#card p, #card .peg { margin-top: var(--s2); }
 #card p { line-height: 1.4; }
 #card .minor { font-size: var(--t1); }
-#proof .chips { display: grid; gap: var(--s2); }
-#proof { padding-bottom: var(--s6); }
+/* the proof of a skill takes the place of the plate: slim rows, and a line that says how many are still below */
 .proving #card { display: none; }
+#proof { display: flex; flex-direction: column; gap: var(--s2); overflow: hidden; }
+#proof h2 { flex: none; text-wrap: wrap; }
+#proof h2 span { display: inline-block; }
+#proof .chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: var(--s1); min-height: 0; margin: calc(-1 * var(--s1)); padding: var(--s1); overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--red) var(--sun); }
+#proof .chips.cut { -webkit-mask: linear-gradient(#000 calc(100% - 32px), #0004); mask: linear-gradient(#000 calc(100% - 32px), #0004); }
+#proof .plain { padding: 0 var(--s2) var(--s1); gap: var(--s1); font-size: var(--t1); line-height: 1.1; overflow-wrap: anywhere; box-shadow: inset 0 2px 0 var(--shine), inset 0 -4px 0 var(--shade); }
+#proof .plain small { flex: none; overflow-wrap: normal; font-variant-numeric: tabular-nums; }
+#proof .more { flex: none; font-size: var(--t1); font-weight: 600; line-height: 1.2; }
+#proof .more svg { width: 12px; height: 12px; margin-right: var(--s1); fill: none; stroke: var(--red); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; vertical-align: -1px; }
 
 #card .head { display: flex; align-items: center; gap: var(--s3); }
 #card .portrait { width: 64px; height: 64px; flex: none; margin: 0; }
@@ -83,8 +91,16 @@ button, a.peg { font: 600 var(--t2)/1.2 var(--text); }
 .shout { position: absolute; z-index: 3; transform: translate(-50%, -60%); font: 400 var(--t5)/1 var(--title); font-size: clamp(44px, 9vw, 150px); color: var(--sun); text-shadow: 3px 3px 0 var(--red), 6px 7px 0 var(--ink); pointer-events: none; animation: shout 1.5s both; }
 @keyframes shout { 0% { transform: translate(-50%, -40%) scale(.1) rotate(-20deg); } 18% { transform: translate(-50%, -60%) scale(1.15) rotate(-8deg); } 30%, 75% { transform: translate(-50%, -60%) scale(1) rotate(-6deg); opacity: 1; } 100% { transform: translate(-50%, -90%) scale(1.05) rotate(-6deg); opacity: 0; } }
 
-#panel { position: absolute; z-index: 4; right: calc(var(--edge) + var(--s6)); top: var(--s12); width: min(400px, calc(100% - 32px)); max-height: calc(100% - 96px); overflow: auto; background: var(--ivory); color: var(--ink); border: 2px solid var(--ink); border-radius: 14px 11px 15px 10px; padding: var(--s6); box-shadow: inset 0 0 0 5px var(--ivory), inset 0 0 0 8px var(--red), 0 5px 0 var(--ink), 0 22px 40px var(--shade); }
+#panel { grid-area: spot; position: absolute; z-index: 4; right: var(--s8); top: var(--s8); width: min(400px, calc(100% - 32px)); max-height: calc(100% - 64px); overflow: auto; background: var(--ivory); color: var(--ink); border: 2px solid var(--ink); border-radius: 14px 11px 15px 10px; padding: var(--s6); box-shadow: inset 0 0 0 5px var(--ivory), inset 0 0 0 8px var(--red), 0 5px 0 var(--ink), 0 22px 40px var(--shade); }
 #panel:focus { outline: none; }
+#panel.slim { width: min(320px, calc(100% - 32px)); padding: var(--s6) var(--s6) var(--s4); } /* private work: the snakes should stay in view */
+#panel.slim h2 { font-size: var(--t3); padding-right: var(--s12); }
+#panel.slim tr:last-child > * { border-bottom: 0; }
+@media (min-width: 620px) and (min-height: 521px) { /* it opens where it hides least of what it tells about */
+  #panel[data-x="left"] { right: auto; left: var(--s8); }
+  #panel[data-x="middle"] { left: 0; right: 0; margin-inline: auto; }
+  #panel[data-y="bottom"] { top: auto; bottom: var(--s8); }
+}
 #panel h2 { font-size: var(--t4); }
 #panel p, #panel table { margin-top: var(--s3); }
 .portrait { display: block; width: 132px; height: 132px; border: 2px solid var(--ink); border-radius: 12px 10px 13px 9px; margin-bottom: var(--s4); }
@@ -120,17 +136,24 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; margin-r
 
 .plain :is(#view, #tray, #roll, #play, #demo, #sound, .year) { display: none; }
 
-@media (min-width: 1100px) and (max-width: 1599px) { #scene { grid-template-columns: 288px minmax(0, 1fr); gap: var(--s3) var(--s6); } :root { --t5: 36px; } .year { min-width: 80px; } }
+@media (min-width: 1100px) and (max-width: 1599px) { #scene { grid-template-columns: 304px minmax(0, 1fr); grid-template-rows: auto 132px auto minmax(0, 1fr) auto; gap: var(--s3) var(--s6); } :root { --t5: 34px; } .year { min-width: 80px; } }
 @media (min-width: 1100px) and (max-width: 1299px) { #bar .peg { font-size: var(--t1); padding-inline: var(--s2); } #langs small { display: none; } .year { min-width: 72px; } #sound, #play { min-width: 112px; } }
-@media (min-width: 1100px) and (max-height: 800px) { :root { --t5: 28px; } #scene { min-height: 700px; grid-template-rows: auto 108px auto minmax(0, 1fr) auto; } #intro h1 { margin-bottom: var(--s2); } #roll { min-height: 48px; } }
+@media (min-width: 1100px) and (max-height: 800px) { :root { --t5: 28px; } #scene { min-height: 560px; grid-template-rows: auto 108px auto minmax(0, 1fr) auto; } #intro h1 { margin-bottom: var(--s2); } #roll { min-height: 48px; } }
+@media (min-width: 1100px) and (max-height: 700px) { /* a small laptop: everything still fits on one screen */
+  #scene { grid-template-rows: auto 88px auto minmax(0, 1fr) auto; row-gap: var(--s2); padding-block: var(--s4); }
+  #bar { gap: var(--s2); }
+  #hint { margin-top: 0; }
+  #card, #proof { padding: var(--s3); font-size: var(--t1); }
+}
+@media (min-width: 1100px) and (max-height: 620px) { #lead { display: none; } #scene { grid-template-rows: auto 76px auto minmax(0, 1fr) auto; } #card p { margin-top: var(--s1); line-height: 1.3; } }
 
 @media (max-width: 1099px) and (min-width: 620px) and (min-height: 521px) {
   :root { --edge: 24px; --t5: 36px; }
-  #scene { grid-template: "intro intro" auto "spot spot" min(74vw, 760px) "tray roll" 116px "card card" auto "bar bar" auto "proof proof" auto / minmax(0, 1fr) minmax(0, 1fr); height: auto; max-height: none; gap: var(--s4); }
+  #scene { grid-template: "intro intro" auto "spot spot" min(74vw, 760px) "tray roll" 116px "card card" auto "bar bar" auto / minmax(0, 1fr) minmax(0, 1fr); height: auto; max-height: none; gap: var(--s4); }
 }
 @media (max-width: 619px) {
   :root { --edge: 16px; --t5: 28px; --t4: 20px; --t3: 20px; }
-  #scene { grid-template: "intro intro" auto "spot spot" min(118vw, 470px, 62svh) "tray roll" 84px "card card" auto "bar bar" auto "proof proof" auto / minmax(0, 1.25fr) minmax(0, 1fr); height: auto; max-height: none; gap: var(--s3); padding: var(--s4); }
+  #scene { grid-template: "intro intro" auto "spot spot" min(118vw, 470px, 62svh) "tray roll" 84px "card card" auto "bar bar" auto / minmax(0, 1.25fr) minmax(0, 1fr); height: auto; max-height: none; gap: var(--s3); padding: var(--s4); }
   #intro h1 { margin-bottom: var(--s2); }
   #hint { margin: 0; }
   #spot { margin: 0 calc(-1 * var(--s2)); }
@@ -146,7 +169,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; margin-r
   #langs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #langs .peg { justify-content: space-between; }
   #langs .peg span { margin-right: auto; }
-  #panel { position: fixed; inset: auto 8px 8px; width: auto; max-height: 62svh; padding: var(--s6) var(--s4); }
+  #panel, #panel.slim { position: fixed; inset: auto 8px 8px; width: auto; max-height: 62svh; padding: var(--s6) var(--s4) var(--s4); }
   .portrait { width: 88px; height: 88px; }
   #all { padding-top: var(--s12); }
   .g-group { padding: var(--s4); }
@@ -155,20 +178,29 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; margin-r
   #view { grid-row: 1 / 4; grid-column: 1 / -1; inset: calc(-1 * var(--edge)) calc(-1 * var(--edge)) calc(-1 * var(--s2)); width: auto; width: calc(100% + 2 * var(--edge)); height: calc(100% + var(--edge) + var(--s2)); }
   #scene { min-height: 0; }
   #card { min-height: 212px; }
-  #proof { grid-area: proof; max-height: none; }
-  .proving #card { display: block; }
+  #proof { min-height: 212px; max-height: none; }
 }
+@media (max-width: 1099px) and (min-width: 620px) and (min-height: 521px) { #proof .chips { grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); } }
 @media (max-height: 520px) and (min-width: 620px) {
   :root { --edge: 16px; --t5: 20px; --t4: 20px; }
-  #scene { grid-template: "spot intro" auto "spot tray" 74px "spot roll" auto "card card" auto "bar bar" auto "proof proof" auto / minmax(0, 1fr) 232px; grid-template-rows: auto 74px 56px auto auto auto; height: auto; min-height: 0; max-height: none; gap: var(--s3) var(--s4); padding: var(--s3) var(--edge); }
+  #scene { grid-template: "spot intro" auto "spot tray" 74px "spot roll" auto "card card" auto "bar bar" auto / minmax(0, 1fr) 232px; grid-template-rows: auto 74px 56px auto auto; height: auto; min-height: 0; max-height: none; gap: var(--s3) var(--s4); padding: var(--s3) var(--edge); }
   #spot { min-height: min(92svh, 400px); }
   #lead { display: none; }
   #hint { font-size: var(--t1); margin: 0; }
   #intro h1 { margin-bottom: var(--s2); }
   #view { grid-row: 1 / 4; grid-column: 1 / -1; inset: calc(-1 * var(--s3)) calc(-1 * var(--edge)) calc(-1 * var(--s2)); width: calc(100% + 2 * var(--edge)); height: calc(100% + var(--s3) + var(--s2)); }
-  #proof { grid-area: proof; max-height: none; }
+  /* the proof stands beside the board, in the place of the title */
+  .proving #intro { visibility: hidden; }
   .proving #card { display: block; }
+  #proof { grid-area: intro; align-self: stretch; height: 0; min-height: 100%; padding: var(--s3); }
+  #proof h2 { font-size: var(--t2); }
+  #proof .chips { grid-template-columns: minmax(0, 1fr); }
   #panel { position: fixed; inset: 8px 8px 8px auto; width: 380px; max-height: none; }
+  #panel[data-x="left"] { inset: 8px auto 8px 8px; }
+  #panel .portrait { width: 64px; height: 64px; margin-bottom: var(--s2); }
+  #panel p { margin-top: var(--s2); }
+  #panel.slim { width: 296px; padding: var(--s4) var(--s4) var(--s3); font-size: var(--t1); line-height: 1.3; }
+  #panel.slim h2 { font-size: var(--t2); }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } .shout { animation: none; } }
 </style>
@@ -245,15 +277,14 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; margin-r
   const daily = new Map(D.days.map(([iso, all, open]) => [dayOf(iso), { all, open }]));
   const count = (from, to, key) => { let sum = 0; for (let d = from; d <= to; d++) sum += daily.get(d)?.[key] || 0; return sum; };
 
-  const squares = (() => {
+  // The time cut into "total" squares, the square on which each project starts, and the squares where ladders end.
+  function cut(total) {
     const marks = [
       ...G.years.map((year) => ({ from: year === G.first ? firstDay : dayOf(`${year}-01-01`), year })),
       ...G.projects.map((project) => ({ from: dayOf(project.from), project })),
     ].sort((a, b) => a.from - b.from || (b.year || 0) - (a.year || 0));
-    const need = marks.length + 1;
-    const total = [120, 144, 180, 240, 360].find((n) => n >= need * 1.35) || Math.ceil(need / 60 * 1.35) * 60;
     marks.forEach((m, i) => { const end = Math.max(m.from, (marks[i + 1]?.from ?? today) - 1); m.to = Math.min(end, m.from + 6); m.gap = { from: m.to + 1, days: end - m.to, parts: 0 }; });
-    let free = total - need;
+    let free = total - marks.length - 1;
     const gaps = marks.map((m) => m.gap).filter((g) => g.days > 3).map((g) => Object.assign(g, { weight: g.days / 9 + count(g.from, g.from + g.days - 1, 'all') / 16 }));
     gaps.sort((a, b) => b.weight - a.weight);
     for (const g of gaps.slice(0, free)) { g.parts = 1; free--; }
@@ -270,16 +301,15 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; margin-r
     }
     out.push({ from: today, to: today, today: true });
     out.forEach((s, i) => { s.i = i; s.year = +isoOf(s.from).slice(0, 4); s.all = count(s.from, s.to, 'all'); s.open = count(s.from, s.to, 'open'); });
-    return out;
-  })();
-  const LAST = squares.length - 1;
-  const footOf = new Map(squares.filter((s) => s.project).map((s) => [s.project.id, s.i]));
-  // A project of two weeks or more is a ladder. Its top is the square of the last commit; when several squares share
-  // that day, one without a project is better.
-  const ladderTop = new Map(G.projects.filter((p) => dayOf(p.to) - dayOf(p.from) >= 14).map((p) => {
-    const day = dayOf(p.to), fits = squares.filter((s) => s.from <= day && s.to >= day && !s.today && !s.sign);
-    return [p.id, (fits.findLast((s) => !s.project) || fits.at(-1))?.i ?? 0];
-  }).filter(([id, top]) => top > footOf.get(id)));
+    const footOf = new Map(out.filter((s) => s.project).map((s) => [s.project.id, s.i]));
+    // A project of two weeks or more is a ladder. Its top is the square of the last commit; when several squares share
+    // that day, one without a project is better.
+    const ladderTop = new Map(G.projects.filter((p) => dayOf(p.to) - dayOf(p.from) >= 14).map((p) => {
+      const day = dayOf(p.to), fits = out.filter((s) => s.from <= day && s.to >= day && !s.today && !s.sign);
+      return [p.id, (fits.findLast((s) => !s.project) || fits.at(-1))?.i ?? 0];
+    }).filter(([id, top]) => top > footOf.get(id)));
+    return { squares: out, footOf, ladderTop };
+  }
   const period = (s) => (s.from === s.to ? date(isoOf(s.from)) : `${date(isoOf(s.from), 'short')} to ${date(isoOf(s.to), 'short')}`);
 
   /* ---- the painter: thick paint with a shaded side, a lit side and a dark brush line ---- */
@@ -411,7 +441,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; margin-r
   const SLEEP = (p, a, b) => { p.f(d('M10-34C-20-32-30 6-6 24 8 34 28 28 34 16 8 22-10-8 10-34Z'), b, 0); p.w('z', 16, -10, 26, a).w('z', 32, -28, 18, a); };
 
   /* ---- where everything lies on the board, in CSS pixels from its upper left corner ---- */
-  const segmentGap = (x, y, a, b) => { const dx = b.x - a.x, dy = b.y - a.y, k = clamp(((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy || 1)); return Math.hypot(x - a.x - dx * k, y - a.y - dy * k); };
+  const segmentGap = (x, y, a, b) => { const dx = b.x - a.x, dy = b.y - a.y, px = x - a.x, py = y - a.y, k = Math.min(1, Math.max(0, (px * dx + py * dy) / (dx * dx + dy * dy || 1))), gx = px - dx * k, gy = py - dy * k; return Math.sqrt(gx * gx + gy * gy); };
 
   // The shape of a snake: half its width "from" pixels behind the nose. r = its half width at the thickest place.
   const HEAD = [[0, 0], [0.12, 0.42], [0.35, 0.66], [0.7, 0.82], [1.2, 0.98], [1.8, 1.17], [2.3, 1.24], [2.9, 1.12], [3.5, 0.92], [4.2, 0.82], [5.2, 0.87], [6.6, 1]];
@@ -422,28 +452,72 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; margin-r
     return r * thin * mix(a[1], b[1], (h - a[0]) / (b[0] - a[0]));
   }
 
-  function layOut(w, h) {
+  /* The grid and the ladders. Each board that could fit is tried: with other rows the same ladders cross more or less.
+     "tidy" says how long to look for better places for the ends. */
+  const CORNERS = [[0, 0], [1, 1], [-1, 1], [1, -1], [-1, -1]], SIGN = [[-1.6, 0], [0, 0], [1.6, 0]];
+  function setLadders({ squares, footOf, ladderTop }, w, h, tidy) {
     const n = squares.length, edge = clamp(w * 0.021, 9, 30), iw = w - edge * 2, ih = h - edge * 2;
-    const cols = Array.from({ length: n }, (_, i) => i + 1).filter((c) => n % c === 0 && c > 3).sort((a, b) => Math.abs(Math.log(iw / a / (ih / (n / a)) / 1.08)) - Math.abs(Math.log(iw / b / (ih / (n / b)) / 1.08)))[0];
-    const rows = n / cols, cw = iw / cols, ch = ih / rows, cell = Math.min(cw, ch);
-    const spot = (i) => { const row = Math.floor(i / cols), k = i % cols, col = row % 2 ? cols - 1 - k : k; return { row, col, x: edge + (col + 0.5) * cw, y: edge + (rows - row - 0.5) * ch }; };
-    const spots = squares.map((s) => spot(s.i));
-    const unit = cw * ch * 0.005;                       // the size of one contribution: a gold scale or a white dot
-    const dot = Math.sqrt(unit / Math.PI);
+    const stretch = (cols) => Math.abs(Math.log(iw / cols / (ih * cols / n) / 1.08)); // squares a little wider than high look best
+    const fits = Array.from({ length: n }, (_, i) => i + 1).filter((c) => n % c === 0 && c > 3).sort((a, b) => stretch(a) - stretch(b));
+    return fits.filter((c, i) => !i || stretch(c) < 0.3).map(lay).sort((a, b) => a.knot - b.knot)[0];
 
-    const most = Math.max(...G.projects.map((p) => p.n));
-    const ladders = [...ladderTop].map(([id, top]) => {
-      const project = G.byId[id], foot = footOf.get(id), a = spots[foot], b = spots[top], near = top - foot < 3;
-      const dx = b.x - a.x, dy = b.y - a.y, long = Math.hypot(dx, dy);
-      const from = near ? { x: a.x + dx * 0.12, y: a.y + ch * 0.3 } : { x: a.x + dx / long * cell * 0.1, y: a.y + dy / long * cell * 0.1 };
-      const to = near ? { x: b.x + dx * 0.12, y: b.y - ch * (dy < -1 ? 0.1 : 0.34) } : { x: b.x - dx / long * cell * 0.12, y: b.y - dy / long * cell * 0.12 + ch * 0.1 };
-      const length = Math.hypot(to.x - from.x, to.y - from.y), share = Math.sqrt(project.n / most);
-      return { project, foot, top, from, to, length, dir: Math.atan2(to.y - from.y, to.x - from.x), half: cell * (0.1 + 0.15 * share), rail: Math.max(dot * 1.5, cell * (0.042 + 0.026 * share)) };
-    }).sort((a, b) => b.length - a.length);
+    function lay(cols) {
+      const rows = n / cols, cw = iw / cols, ch = ih / rows, cell = Math.min(cw, ch);
+      const spots = squares.map(({ i }) => { const row = Math.floor(i / cols), k = i % cols, col = row % 2 ? cols - 1 - k : k; return { row, col, x: edge + (col + 0.5) * cw, y: edge + (rows - row - 0.5) * ch }; });
+      const unit = cw * ch * 0.005;                       // the size of one contribution: a gold scale or a white dot
+      const dot = Math.sqrt(unit / Math.PI), most = Math.max(...G.projects.map((p) => p.n));
+      const ladders = [...ladderTop].map(([id, top]) => {
+        const project = G.byId[id], foot = footOf.get(id), a = spots[foot], b = spots[top], near = top - foot < 3, dx = b.x - a.x, dy = b.y - a.y;
+        const from = near ? { x: a.x + dx * 0.12, y: a.y + ch * 0.3 } : { x: a.x, y: a.y }, to = near ? { x: b.x + dx * 0.12, y: b.y - ch * (dy < -1 ? 0.1 : 0.34) } : { x: b.x, y: b.y };
+        const share = Math.sqrt(project.n / most);
+        return { project, foot, top, near, from, to, length: Math.hypot(to.x - from.x, to.y - from.y), half: cell * (0.1 + 0.14 * share), rail: Math.max(dot * 1.5, cell * (0.042 + 0.026 * share)) };
+      });
+      const marks = squares.filter((s) => s.project || s.sign || s.today).map((s) => ({ ...spots[s.i], fixed: !s.project }));
+
+      // How much a ladder covers of the others and of the pictures. A picture can step aside into a corner, a year sign can not.
+      const covers = (l) => {
+        let bad = 0; const steps = Math.ceil(l.length / (cell * 0.15));
+        for (let i = 0; i <= steps; i++) {
+          const x = mix(l.from.x, l.to.x, i / steps), y = mix(l.from.y, l.to.y, i / steps);
+          for (const q of ladders) { if (q === l) continue; const reach = q.half + l.half + cell * 0.08, gap = segmentGap(x, y, q.from, q.to); if (gap < reach) bad += 0.25 + (1 - gap / reach) * 0.75; }
+        }
+        for (const c of marks) {
+          if (segmentGap(c.x, c.y, l.from, l.to) > cell + l.half) continue;
+          const free = ([sx, sy]) => { let gap = cell * 0.34; for (const q of ladders) gap = Math.min(gap, segmentGap(c.x + sx * cw * 0.17, c.y + sy * ch * 0.17, q.from, q.to) - q.half); return gap; };
+          const room = c.fixed ? Math.min(...SIGN.map(free)) : Math.max(0, ...CORNERS.map(free));
+          bad += (0.34 - room / cell) * (c.fixed ? 40 : 16);
+        }
+        return bad;
+      };
+      // The ends are pushed around at random inside their squares, and a push stays when less is covered.
+      const random = G.random('ladders'), loose = ladders.filter((l) => !l.near), measure = (l) => { l.length = Math.hypot(l.to.x - l.from.x, l.to.y - l.from.y); };
+      for (let turn = 0, turns = Math.min(16, loose.length) * tidy; turn < turns; turn++) {
+        const l = loose[Math.floor(random() * loose.length)], end = random() < 0.5 ? 'from' : 'to', c = spots[end === 'from' ? l.foot : l.top], heat = 1 - turn / turns, before = l[end], score = covers(l);
+        const flat = Math.abs(l.to.x - l.from.x) / l.length, steep = Math.abs(l.to.y - l.from.y) / l.length, wide = Math.max(0, cw * 0.45 - l.half * steep - l.rail), high = Math.max(0, ch * 0.45 - l.half * flat - l.rail);
+        l[end] = { x: clamp(before.x + (random() - 0.5) * wide * 2.4 * heat, c.x - wide, c.x + wide), y: clamp(before.y + (random() - 0.5) * high * 2.4 * heat, c.y - high, c.y + high) }; measure(l);
+        if (covers(l) > score + random() * heat * 1.5) { l[end] = before; measure(l); }
+      }
+      ladders.sort((a, b) => b.length - a.length);
+      return { edge, cols, rows, cw, ch, cell, numbered: cw * ch > 2000, spots, unit, dot, ladders, knot: ladders.reduce((sum, l) => sum + covers(l), 0) + stretch(cols) * 30 };
+    }
+  }
+
+  /* How many squares? At least a third more than there are projects and years. Of the boards that fit this window, the one
+     with the fewest ladders across each other. */
+  const { squares, footOf, ladderTop } = (() => {
+    const { width, height } = $('#spot').getBoundingClientRect(), need = (G.projects.length + G.years.length + 1) * 1.35, sizes = [];
+    for (let n = Math.ceil(need); n <= need * 1.45; n++) if (Array.from({ length: n }, (_, i) => i + 1).some((c) => n % c === 0 && c >= 7 && c <= n / c && n / c / c < 1.8)) sizes.push(n);
+    return sizes.filter((_, i) => i % Math.ceil(sizes.length / 16) === 0).map(cut).map((set) => ({ ...set, knot: setLadders(set, width, height, 20).knot })).sort((a, b) => a.knot - b.knot)[0];
+  })();
+  const LAST = squares.length - 1;
+
+  function layOut(w, h) {
+    const lay = setLadders({ squares, footOf, ladderTop }, w, h, 220), { edge, cw, ch, cell, spots, unit, ladders } = lay;
 
     /* One golden snake for each year of private work. Its size on the board is the number of private contributions times
        the size of one, so a year with few is a worm. The head lies late in its year, where no picture and no ladder is. */
-    const taken = squares.filter((s) => s.project || s.today || s.sign).map((s) => spots[s.i]);
+    // What a snake should not hide: the pictures, and above all the year signs, which fill their squares from side to side.
+    const taken = squares.filter((s) => s.project || s.today || s.sign).map((s) => ({ ...spots[s.i], flat: s.sign ? 0.8 * cell / cw : 1, weight: s.sign ? 400 : 20 }));
     const snakes = [];
     for (const year of [...G.years].sort((a, b) => D.priv[b] - D.priv[a])) {
       const total = D.priv[year];
@@ -491,7 +565,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; margin-r
           if (i) { const dx = x - xs[i - 1], dy = y - ys[i - 1]; long += Math.sqrt(dx * dx + dy * dy); }
           if (i > 1) { const ax = x - xs[i - 1], ay = y - ys[i - 1], bx = xs[i - 1] - xs[i - 2], by = ys[i - 1] - ys[i - 2], sa = Math.sqrt((ax * ax + ay * ay) * (bx * bx + by * by)) || 1, bend = 1 - (ax * bx + ay * by) / sa; bad += bend * bend * 90; }
           bad += Math.max(0, pad - x, x - w + pad, Math.max(pad, top + r) - y, y - Math.min(h - pad, low)) / r * 6;
-          for (const t of taken) { const dx = t.x - x, dy = t.y - y; if (dx > core || dx < -core || dy > core || dy < -core) continue; const gap = Math.sqrt(dx * dx + dy * dy); if (gap < core) bad += ((core - gap) / cell) ** 2 * 9; }
+          for (const t of taken) { const dx = (t.x - x) * t.flat, dy = t.y - y; if (dx > core || dx < -core || dy > core || dy < -core) continue; const gap = Math.sqrt(dx * dx + dy * dy); if (gap < core) bad += ((core - gap) / cell) ** 2 * t.weight; }
           for (const s of others) { const want = (s.r + r) * 1.2; for (let j = 0; j < s.line.length; j += 2) { const dx = s.line[j].x - x, dy = s.line[j].y - y, gap = dx * dx + dy * dy; if (gap < want * want) bad += 1.5; } }
           for (let j = i + skip; j < samples; j++) { const dx = xs[j] - x, dy = ys[j] - y, gap = dx * dx + dy * dy; if (gap < apart * apart) bad += 2.5 * (1 - Math.sqrt(gap) / apart) + 0.5; }
         }
@@ -517,8 +591,8 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; margin-r
     /* The pictures go where the snakes and ladders leave room. */
     const pictures = squares.map((s) => {
       if (!s.project) return { x: spots[s.i].x, y: spots[s.i].y, r: cell * 0.36 };
-      const c = spots[s.i], named = !!ABOUT[s.project.id] && cell > 56; let best = null;
-      for (let gx = -3; gx <= 3; gx++) for (let gy = -3; gy <= 3; gy++) {
+      const c = spots[s.i], named = !!ABOUT[s.project.id] && cell >= 56; let best = null;
+      for (let gx = -4; gx <= 4; gx++) for (let gy = -4; gy <= 4; gy++) {
         const x = c.x + (gx + 0.4) * cw * 0.06, y = c.y + gy * ch * 0.06 - (named ? ch * 0.05 : -ch * 0.03);
         let room = Math.min(cw * 0.46 - Math.abs(x - c.x), ch * (named ? 0.36 : 0.43) - Math.abs(y - c.y + (named ? ch * 0.05 : 0)), Math.hypot(x - c.x + cw * 0.4, y - c.y + ch * 0.4) - cell * 0.11);
         for (const sn of snakes) for (let j = 1; j < sn.line.length; j++) if (Math.abs(sn.line[j].x - x) < cw * 1.5) room = Math.min(room, segmentGap(x, y, sn.line[j - 1], sn.line[j]) - sn.r * 0.92);
@@ -526,15 +600,15 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; margin-r
         const score = room - Math.hypot(gx, gy) * cell * 0.006;
         if (!best || score > best.score) best = { x, y, r: room, score };
       }
-      best.r = clamp(best.r, cell * 0.25, cell * 0.42);
-      return best;
+      const size = clamp(best.r, cell * 0.25, cell * 0.42), side = cw * 0.47 - size, up = ch * 0.45 - size; // never over the edge of the square
+      return { x: clamp(best.x, c.x - side, c.x + side), y: clamp(best.y, c.y - up, c.y + up), r: size };
     });
-    return { w, h, edge, cols, rows, cw, ch, cell, spots, unit, dot, ladders, snakes, pictures, home: spots[LAST] };
+    return { ...lay, w, h, snakes, pictures };
   }
 
-  /* ---- paint the board once into two canvases: the paint, and the lettering that only shows when it is large enough ---- */
+  /* ---- paint the board once into two canvases: the paint, and the small lettering that only shows when the camera is near ---- */
   function paintBoard(board, scale) {
-    const { w, h, edge, cw, ch, cell, spots, dot } = board;
+    const { w, h, edge, cw, ch, cell, numbered, spots, dot } = board;
     const sheet = (alpha) => { const c = Object.assign(document.createElement('canvas'), { width: Math.round(w * scale), height: Math.round(h * scale) }); const x = c.getContext('2d', { alpha }); x.scale(c.width / w, c.height / h); x.lineJoin = x.lineCap = 'round'; return x; };
     const ctx = sheet(false), type = sheet(true), random = G.random('board');
     const gap = Math.max(1.2, cell * 0.032);
@@ -572,7 +646,8 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; margin-r
         p.f(o(0, 0, 30), '#ff9a1f').e(-10, -5, 6).e(10, -5, 6, -1).l(d('M-14 10Q0 24 14 10'), INK, 4).d(0, -20, 4, RED).d(-20, 6, 4, PINK).d(20, 6, 4, PINK);
       } else if (s.sign) {
         ctx.translate(c.x, c.y); ctx.scale(cw / 100, ch / 100);
-        p.l(box(-41, -40, 82, 80, 9), SUN, 3.4); for (const a of [-1, 1]) for (const b of [-1, 1]) p.f(at0(d('M0 0C-2 14-10 14-14 4-8 2-8-6-14-8-6-18 0-12 0 0Z'), a * 22, b * 26, 0, a, b), SUN, 0);
+        const out = cw < 56 ? 45 : 41; // a small sign needs its whole width for the year
+        p.l(box(-out, -out + 1, out * 2, out * 2 - 2, 9), SUN, 3.4); for (const a of [-1, 1]) for (const b of [-1, 1]) p.f(at0(d('M0 0C-2 14-10 14-14 4-8 2-8-6-14-8-6-18 0-12 0 0Z'), a * 22, b * (out - 15), 0, a, b), SUN, 0);
       } else {
         const quiet = s.all < 6, pick = ORNAMENTS[(s.i * 7 + G.hash(s.from)) % ORNAMENTS.length];
         ctx.translate(place.x, place.y); ctx.scale(cell * 0.34 / 40, cell * 0.34 / 40);
@@ -583,19 +658,23 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; margin-r
       // one white dot for each commit; the commits of a ladder are on its rails
       if (s.project && !ladderTop.has(s.project.id)) for (const q of dotsOf(board, s, s.project.n)) { ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(q.x, q.y, dot * 1.22, 0, TAU); ctx.fill(); ctx.fillStyle = '#fffaf0'; ctx.beginPath(); ctx.arc(q.x - dot * 0.05, q.y - dot * 0.05, dot * 0.98, 0, TAU); ctx.fill(); }
 
-      // lettering
-      const ink = dark ? IVORY : INK, size = Math.max(13, cell * 0.17) * (cell > 56 ? 1 : 13 / 28);
-      type.fillStyle = ink; type.textBaseline = 'alphabetic';
-      if (s.sign) { type.fillStyle = IVORY; type.textAlign = 'center'; type.font = `${cw * 0.3}px "Luckiest Guy", sans-serif`; type.fillText(s.sign, c.x, c.y + cw * 0.11); continue; }
-      type.textAlign = 'left'; type.font = `${size}px "Luckiest Guy", sans-serif`;
-      const word = String(s.i + 1), nx = c.x - cw / 2 + cell * 0.16, ny = c.y - ch / 2 + cell * 0.15 + size * 0.78;
-      type.lineWidth = size * 0.28; type.lineJoin = 'round'; type.strokeStyle = color; type.strokeText(word, nx, ny); type.fillText(word, nx, ny);
+      // lettering: the years can always be read, the numbers where there is room; what is too small waits for the camera
+      const letters = (into, text, x, y, size, align, color, edge) => { into.textAlign = align; into.textBaseline = 'alphabetic'; into.lineJoin = 'round'; into.font = `${size}px "Luckiest Guy", sans-serif`; into.fillStyle = color; if (edge) { into.lineWidth = size * 0.3; into.strokeStyle = edge; into.strokeText(text, x, y); } into.fillText(text, x, y); };
+      if (s.sign) { const size = Math.max(13.5, cw * 0.3); letters(ctx, s.sign, c.x, c.y + size * 0.36, size, 'center', IVORY); continue; }
+      const ink = dark ? IVORY : INK, size = numbered ? Math.max(13, cell * 0.17) : 6;
+      letters(numbered ? ctx : type, String(s.i + 1), c.x - cw / 2 + cell * 0.16, c.y - ch / 2 + cell * 0.15 + size * 0.78, size, 'left', ink, color);
       if (s.project && ABOUT[s.project.id]) {
-        type.textAlign = 'center'; const label = s.project.name, small = cell > 56 ? 13 : 13 / 2.15; type.font = `${small}px "Luckiest Guy", sans-serif`;
+        const label = s.project.name, into = cell >= 56 ? ctx : type, small = cell >= 56 ? 13 : 13 / 2.15; into.font = `${small}px "Luckiest Guy", sans-serif`;
         // only where nothing lies across the name
-        const wide = type.measureText(label).width, ly = c.y + ch * 0.4, free = [-0.45, -0.2, 0, 0.2, 0.45].every((k) => [0.1, 0.6].every((up) => { const x = c.x + wide * k, y = ly - small * up; return board.ladders.every((l) => segmentGap(x, y, l.from, l.to) > l.half + l.rail) && board.snakes.every((q) => q.line.every((a, j) => !j || Math.abs(a.x - x) > cw || segmentGap(x, y, q.line[j - 1], a) > q.r)); }));
-        if (wide < cw * 0.92 && free) { type.lineWidth = small * 0.34; type.strokeText(label, c.x, ly); type.fillText(label, c.x, ly); }
+        const wide = into.measureText(label).width, ly = c.y + ch * 0.4, free = [-0.45, -0.2, 0, 0.2, 0.45].every((k) => [0.1, 0.6].every((up) => { const x = c.x + wide * k, y = ly - small * up; return board.ladders.every((l) => segmentGap(x, y, l.from, l.to) > l.half + l.rail) && board.snakes.every((q) => q.line.every((a, j) => !j || Math.abs(a.x - x) > cw || segmentGap(x, y, q.line[j - 1], a) > q.r)); }));
+        if (wide < cw * 0.92 && free) letters(into, label, c.x, ly, small, 'center', ink, color);
       }
+    }
+    // without numbers, small arrows show where the path climbs to the next row
+    if (!numbered) for (const s of squares) {
+      const c = spots[s.i]; if (s.i === LAST || spots[s.i + 1].row === c.row) continue;
+      const arrow = new Path2D(), y = c.y - ch / 2, k = cell * 0.17; arrow.moveTo(c.x - k, y + k * 0.8); arrow.lineTo(c.x, y - k); arrow.lineTo(c.x + k, y + k * 0.8); arrow.closePath();
+      ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke(arrow); ctx.fillStyle = SUN; ctx.fill(arrow);
     }
     return { paint: ctx.canvas, type: type.canvas };
   }
@@ -847,7 +926,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; margin-r
   const DICE = [`${COMMON}
   in vec2 aQ; out vec2 vQ; uniform vec3 uDie; uniform float uFree;
   void main() { vQ = (aQ - .5) * 2.1; vec2 p = uDie.xy + vQ * uDie.z; gl_Position = onScreen(uFree > 0. ? p : cam(p)); }`, `${COMMON}
-  in vec2 vQ; out vec4 oC; uniform vec3 uDie; uniform mat3 uTurn; uniform vec3 uBone, uPip;
+  in vec2 vQ; out vec4 oC; uniform vec3 uDie; uniform mat3 uTurn; uniform vec3 uBone, uPip; uniform int uFine;
   const vec3 DOWN = vec3(0., .7880, -.6157), EYE = vec3(0., .6157, .7880);
   float body(vec3 p) { vec3 q = abs(p) - .385; return length(max(q, 0.)) + min(max(q.x, max(q.y, q.z)), 0.) - .115; }
   float pips(vec2 p, float n) {
@@ -858,24 +937,28 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; margin-r
     if (n > 5.5) m = min(m, length(vec2(a.x - .23, p.y)));
     return m;
   }
-  void main() {
-    vec3 o = vQ.x * vec3(1., 0., 0.) + vQ.y * DOWN + EYE * 1.2; vec3 ro = o * uTurn, rd = -EYE * uTurn; // into the space of the die
+  vec4 look(vec2 q, float px) { // what is seen at one point
+    vec3 o = q.x * vec3(1., 0., 0.) + q.y * DOWN + EYE * 1.2; vec3 ro = o * uTurn, rd = -EYE * uTurn; // into the space of the die
     float t = 0., near = 9.; bool hit = false;
     for (int i = 0; i < 22; i++) { float d0 = body(ro + rd * t); near = min(near, d0); if (d0 < .002) { hit = true; break; } t += d0; if (t > 2.6) break; }
-    float px = fwidth(vQ.x);
-    if (!hit) { float a = smoothstep(px * 1.4, 0., near - px * 1.2); if (a < .01) discard; oC = vec4(INK * a, a); return; }
+    if (!hit) { float a = smoothstep(px * 1.4, 0., near - px * 1.2); return vec4(INK * a, a); }
     vec3 p = ro + rd * t; vec2 e = vec2(.003, 0.);
     vec3 n = normalize(vec3(body(p + e.xyy) - body(p - e.xyy), body(p + e.yxy) - body(p - e.yxy), body(p + e.yyx) - body(p - e.yyx)));
     vec3 a = abs(p); float face; vec2 f;
     if (a.x > a.y && a.x > a.z) { face = p.x > 0. ? 1. : 6.; f = p.yz; } else if (a.y > a.z) { face = p.y > 0. ? 2. : 5.; f = p.xz; } else { face = p.z > 0. ? 3. : 4.; f = p.xy; }
     float size = face == 1. ? .125 : .085, m = pips(f, face), dent = smoothstep(size + .02, size - .02, m);
-    vec3 grain = texture(uGrain, f * vec2(.5, 1.4) + face * .17).xyz;
+    vec3 grain = textureLod(uGrain, f * vec2(.5, 1.4) + face * .17, 1.).xyz;
     vec3 c = mix(uBone * (.90 + .16 * grain.z), uPip, dent);
     float line = smoothstep(.022, .008, abs(max(abs(f.x), abs(f.y)) - .355)) * .55; c = mix(c, uPip, line * (1. - dent));
     vec3 wn = uTurn * n; float lit = max(dot(wn, normalize(vec3(-.5, -.35, .85))), 0.);
     c = c * (.40 + .72 * lit) + pow(max(dot(wn, normalize(normalize(vec3(-.5, -.35, .85)) + EYE)), 0.), 60.) * .6 * (1. - dent);
     c *= 1. - .35 * dent * smoothstep(size * .2, size, m);
-    oC = vec4(c, 1.);
+    return vec4(c, 1.);
+  }
+  void main() { // uFine x uFine points in every pixel, so that the edges are smooth
+    float px = fwidth(vQ.x); vec4 sum = vec4(0.);
+    for (int i = 0; i < uFine * uFine; i++) sum += look(vQ + (vec2(i % uFine, i / uFine) + .5 - float(uFine) * .5) / float(uFine) * px, px);
+    oC = sum / float(uFine * uFine);
   }`];
 
   /* The carved pieces are turned and lacquered wood. They are worked out once and kept as pictures. */
@@ -1034,7 +1117,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; margin-r
   let board = null, field = null, tray = null, seam = 0, view = { w: 1, h: 1 }, laid = '';
   const cam = { x: 0, y: 0, zoom: 1 };
   const small = () => board.cell < 56;
-  function settleIn({ w, h, px }) {
+  function settleIn({ w, h }) {
     const base = canvas.getBoundingClientRect(), rect = (id) => { const b = $(id).getBoundingClientRect(); return { x: Math.round(b.x - base.x), y: Math.round(b.y - base.y), w: Math.round(b.width), h: Math.round(b.height) }; };
     view = { w, h }; field = rect('#spot'); tray = rect('#tray'); { const b = rect('#intro'); seam = b.y + b.h + 7; }
     const next = [field.w, field.h].join();
@@ -1045,7 +1128,6 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; margin-r
     }
     Object.assign(cam, { x: field.x, y: field.y, zoom: 1 });
     onLayout();
-    void px;
   }
 
   /* ---- what is on the board right now ---- */
@@ -1118,6 +1200,8 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; margin-r
     const dx = (to.x - from.x) / ladder.length, dy = (to.y - from.y) / ladder.length, long = ladder.length * part, sx = -dy * half, sy = dx * half, color = paintOf(project.lang);
     const room = Math.max(1, Math.floor(long / (board.dot * 2.5))), steps = Math.max(1, Math.round(long / (board.cell * 0.25))), rails = Math.min(n, room * 2); let rest = n - rails;
     for (let i = 0; i < steps; i++) { const s = (i + 0.5) / steps * long, x = from.x + dx * s, y = from.y + dy * s, take = Math.round(rest / (steps - i)); rest -= take; rod(list, x - sx, y - sy, x + sx, y + sy, rail * 0.8, '#ffc42e', 1, take, state.sink, state.lift); }
+    // a turned crossbar in the colour of the ladder marks both ends
+    for (const s of part < 1 ? [0] : [0, long]) rod(list, from.x + dx * s - sx * 1.3, from.y + dy * s - sy * 1.3, from.x + dx * s + sx * 1.3, from.y + dy * s + sy * 1.3, rail * 1.45, color, 1, 0, state.sink, state.lift);
     for (const side of [-1, 1]) rod(list, from.x + sx * side, from.y + sy * side, from.x + sx * side + dx * long, from.y + sy * side + dy * long, rail, color, 0, side < 0 ? Math.ceil(rails / 2) : Math.floor(rails / 2), state.sink, state.lift);
   }
 
@@ -1131,7 +1215,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; margin-r
   }
   const bind = (u, key, t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(u[key], i); };
 
-  function picture({ px }) {
+  function picture({ px, still, lite }) {
     const { cw, ch, cell, spots, edge } = board;
     common = { x: now.lamp.x, y: now.lamp.y };
     gl.viewport(0, 0, canvas.width, canvas.height); gl.disable(gl.SCISSOR_TEST); gl.disable(gl.BLEND);
@@ -1149,7 +1233,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; margin-r
     };
     tiles([[0, 0, board.w, board.h, 0, 0]]);
 
-    const rods = [], over = [];
+    const over = [];
     const drawRods = (list, shade) => { if (!list.length) return; const { p, u } = use('rods'); gl.uniform1f(u.uDot, board.dot); gl.uniform1f(u.uShade, shade); boxes(p, new Float32Array(list), ['aLine', 'aLook', 'aMore']); };
     const drawSnake = (snake) => {
       const data = band(snake), { p, u } = use('snake'); gl.bindBuffer(gl.ARRAY_BUFFER, flow); gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
@@ -1162,15 +1246,17 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; margin-r
     const day = dayAt(now.reach), lying = board.snakes.filter((s) => { const last = endOf(s.year); s.grown = now.reach >= last ? 1 : until(closedBy.get(s.year), day) / s.total; return s.grown > 0.004; });
     for (const s of lying) if (!s.wild) drawSnake(s);
 
+    // every ladder throws its shadow on the ones below it; those that are not raised stay under the raised squares
+    const drawLadders = (raised) => { for (const ladder of board.ladders) { if ((now.ladder.get(ladder.project.id)?.lift > 0.5) !== raised) continue; const rods = []; ladderRods(rods, ladder); drawRods(rods, 1); drawRods(rods, 0); } };
+    drawLadders(false);
     // squares that stand up from the board, far ones first
     const high = squares.filter((s) => now.up[s.i] > 0.3).sort((a, b) => spots[a.i].y - spots[b.i].y);
     if (high.length) {
       const shade = []; for (const s of high) { const c = spots[s.i]; rod(shade, c.x - cw * 0.2, c.y, c.x + cw * 0.2, c.y, ch * 0.47, INK, 3, 0, 0, now.up[s.i] * 1.1); } drawRods(shade, 1);
       for (const s of high) { const c = spots[s.i], g = Math.max(1, cell * 0.022), l = now.up[s.i], box = [c.x - cw / 2 + g, c.y - ch / 2 + g, c.x + cw / 2 - g, c.y + ch / 2 - g]; tiles([[...box, l, l], [...box, l, 0]]); }
     }
-    for (const ladder of board.ladders) ladderRods(rods, ladder);
-    drawRods(rods, 1); drawRods(rods, 0);
-    if (now.extra?.spot) { const { x, y } = now.extra.spot; rod(over, x, y, x, y, board.dot * now.extra.size * 1.25, INK, 3); rod(over, x, y, x, y, board.dot * now.extra.size, '#fffaf0', 3); drawRods(over, 0); }
+    drawLadders(true);
+    if (now.extra && now.reach > footOf.get(now.extra.id)) { const { x, y } = now.extra.spot; rod(over, x, y, x, y, board.dot * now.extra.size * 1.25, INK, 3); rod(over, x, y, x, y, board.dot * now.extra.size, '#fffaf0', 3); drawRods(over, 0); }
 
     // pieces and their shadows
     const sprites = (list, sheet, free) => { if (!list.length) return; const { p, u } = use('sprite'); bind(u, 'uSheet', sheet, 2); gl.uniform1f(u.uFree, free ? 1 : 0); boxes(p, new Float32Array(list.flat()), ['aBox', 'aCut', 'aHue']); };
@@ -1188,7 +1274,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; margin-r
     gl.disable(gl.SCISSOR_TEST);
     const size = dieSize();
     sprites(dice.map((q) => [q.x + q.z * 0.42 + size * 0.14, q.y * TILT + q.z * 0.40 + size * 0.05, size * (1.75 + q.z / 260), size * (1.35 + q.z / 260), 0, 0, 1, 1, 0, 1, clamp(0.85 - q.z / 420, 0.25), 1]), art.trinkets, true);
-    { const { p, u } = use('dice'); corner(p); gl.uniform1f(u.uFree, 1); for (const q of [...dice].sort((a, b) => a.y + a.z - b.y - b.z)) { gl.uniform3f(u.uDie, q.x, q.y * TILT - (q.z + size / 2) * RISE, size); gl.uniformMatrix3fv(u.uTurn, false, matrix(q.turn)); gl.uniform3f(u.uBone, ...(q.own ? [1, 0.95, 0.83] : [0.10, 0.30, 0.75])); gl.uniform3f(u.uPip, ...(q.own ? [0.84, 0.12, 0.09] : [1, 0.86, 0.45])); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } }
+    { const { p, u } = use('dice'); corner(p); gl.uniform1f(u.uFree, 1); gl.uniform1i(u.uFine, still ? 3 : lite && (loose || held) ? 1 : 2); for (const q of [...dice].sort((a, b) => a.y + a.z - b.y - b.z)) { gl.uniform3f(u.uDie, q.x, q.y * TILT - (q.z + size / 2) * RISE, size); gl.uniformMatrix3fv(u.uTurn, false, matrix(q.turn)); gl.uniform3f(u.uBone, ...(q.own ? [1, 0.95, 0.83] : [0.10, 0.30, 0.75])); gl.uniform3f(u.uPip, ...(q.own ? [0.84, 0.12, 0.09] : [1, 0.86, 0.45])); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } }
     const cut = (name) => { const [x, y, w, h] = TRINKETS[name]; return [x / 512, y / 320, (x + w) / 512, (y + h) / 320]; };
     sprites(flying.map((f) => [f.x, f.y, f.size * f.flip, f.size, ...cut(f.kind), f.turn, 1, clamp(f.life * 2), 0]), art.trinkets, true);
     if (brush) { const h = brush.size; sprites([[brush.x + h * 0.30, brush.y - h * 0.18, h * 0.3, h * 0.8, 0, 0, 1, 1, brush.turn, 1, 0.5 * brush.fade, 1]], art.trinkets, true); sprites([[brush.x + Math.sin(brush.turn) * h * 0.46, brush.y - Math.cos(brush.turn) * h * 0.46 - brush.z, h * 0.3, h, ...cut('brush'), brush.turn, 1, brush.fade, 0]], art.trinkets, true); }
@@ -1202,7 +1288,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; margin-r
 
   /* ---- dice: thrown as real cubes, worked out in small equal steps, then shown in true time ---- */
   const TILT = 0.788, RISE = 0.6157;                      // how the eye looks at the board: from above, at an angle
-  const dieSize = () => clamp(tray.h * 0.38, 28, 50);
+  const dieSize = () => clamp(tray.h * 0.38, 28, 58);
   const matrix = ([w, x, y, z]) => [1 - 2 * (y * y + z * z), 2 * (x * y + w * z), 2 * (x * z - w * y), 2 * (x * y - w * z), 1 - 2 * (x * x + z * z), 2 * (y * z + w * x), 2 * (x * z + w * y), 2 * (y * z - w * x), 1 - 2 * (x * x + y * y)];
   const times = ([a, b, c, e], [f, g, h, i]) => [a * f - b * g - c * h - e * i, a * g + b * f + c * i - e * h, a * h - b * i + c * f + e * g, a * i + b * h - c * g + e * f];
   const unitOf = (q) => { const n = Math.hypot(...q) || 1; return q.map((v) => v / n); };
@@ -1253,11 +1339,20 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; margin-r
     }
     return { tracks, hits, rate: 120, half: a / 2 };
   }
-  async function toss(speed) { // speed = [x, y] in pixels a second, from the hand; nothing = a throw by button
-    const target = { x: field.x + field.w * (0.42 + Math.random() * 0.2), y: field.y + field.h * (0.42 + Math.random() * 0.2) };
+  const within = (r, p) => p.x > r.x && p.x < r.x + r.w && p.y > r.y && p.y < r.y + r.h;
+  async function toss(hand) { // hand = where the dice are let go, and how fast in pixels a second; nothing = a throw by button
+    const some = (v) => (Math.random() - 0.5) * v, fast = hand ? Math.hypot(hand.vx, hand.vy) : 0;
+    const target = { x: field.x + field.w * (0.52 + some(0.2)), y: field.y + field.h * (0.52 + some(0.2)) };
+    let push = null;
+    if (hand && within(field, hand)) { // let go over the board: they roll on, and get at least a small push towards the middle
+      const k = fast ? clamp(fast, 700, 2300) / fast : 0, dx = target.x - hand.x, dy = target.y - hand.y, far = Math.hypot(dx, dy) || 1;
+      push = fast ? [hand.vx * k, hand.vy * k] : [dx / far * 480, dy / far * 480];
+    } else if (fast) { // thrown from beside the board: where the hand sends them, but always onto the board
+      target.x = clamp(hand.x + hand.vx * 0.5, field.x + field.w * 0.15, field.x + field.w * 0.85); target.y = clamp(hand.y + hand.vy * 0.5, field.y + field.h * 0.2, field.y + field.h * 0.8);
+    }
     const { tracks, hits, rate, half } = forecast((i) => {
-      const q = dice[i], dx = target.x - q.x + (Math.random() - 0.5) * 160, dy = target.y / TILT - q.y + (Math.random() - 0.5) * 160, far = Math.hypot(dx, dy) || 1, fast = clamp(far * 1.75, 420, 1900);
-      return speed ? [speed[0] + (Math.random() - 0.5) * 240, speed[1] / TILT + (Math.random() - 0.5) * 240, 300 + Math.random() * 200] : [dx / far * fast, dy / far * fast, 420 + Math.random() * 260];
+      const q = dice[i], dx = target.x - q.x + some(160), dy = target.y / TILT - q.y + some(160), far = Math.hypot(dx, dy) || 1, pace = clamp(Math.max(far * 1.75, fast), 420, 2300);
+      return push ? [push[0] + some(240), push[1] / TILT + some(240), 300 + Math.random() * 200] : [dx / far * pace, dy / far * pace, 420 + Math.random() * 260];
     });
     loose = true; const long = tracks.length / rate, ends = tracks.at(-1).map((b) => flat(b.q)); let heard = 0;
     hits.sort((a, b) => a[0] - b[0]);
@@ -1310,23 +1405,33 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; margin-r
   let busy = false, wish = null;
   const whenFree = (act) => { if (busy) wish = act; else act(); };
   function work(on) { busy = on; if (on) $('#roll').setAttribute('aria-disabled', 'true'); else { $('#roll').removeAttribute('aria-disabled'); const next = wish; wish = null; next?.(); } }
-  async function roll(speed) {
-    if (busy) return; work(true); clearView(); stopYears(); await nearer(null);
+  async function roll(hand) {
+    if (busy) return; work(true); clearView(); stopYears(); await Promise.all([lookAtBoard(false), nearer(null)]);
     if (now.reach < N) await paintTo(N, 0.7);
     if (pieces.some((q) => q.square === LAST)) { pieces.forEach((q) => { q.square = 0; }); sit(); }
-    const [a, b, c, e] = await toss(speed); tell.rolled(a + b, c + e);
+    const [a, b, c, e] = await toss(hand); tell.rolled(a + b, c + e);
     await over(0.35, () => {});
     const back = pickUp(); await nearer(elephant);
     await Promise.all([back, travel(elephant, a + b, true), over(0.3, () => {}).then(() => travel(tiger, c + e, false))]);
     if (elephant.square === LAST) { tell.home(true); sound.win(); shower(70); cheer(); } else if (tiger.square === LAST) { tell.home(false); sound.win(); }
     work(false);
-    if (small()) { await over(2.4, () => {}); if (!busy) nearer(null); }
+    stepBack(2.4);
   }
   const cheer = async () => { for (let i = 0; i < 4 && !busy; i++) { await over(0.42, (k) => { elephant.z = 4 * k * (1 - k) * board.cell * 0.8; elephant.turn = Math.sin(k * TAU) * 0.2; }); } };
 
-  /* On a phone the camera goes near the piece while it moves, and back to the whole board afterwards. */
+  /* Bring the board into view when something happens on it. Where the words stand under the board, it goes to the top of the
+     screen, so that both can be seen. */
+  const stacked = matchMedia('(max-width: 1099px)');
+  function lookAtBoard(words = true) {
+    const b = $('#spot').getBoundingClientRect();
+    if (b.top >= 0 && b.bottom <= innerHeight + 1 && !(words && stacked.matches && b.top > 32)) return Promise.resolve();
+    scrollTo({ top: scrollY + b.top - 8, behavior: G.calm.matches ? 'auto' : 'smooth' }); return over(0.6, () => {});
+  }
+
+  /* On a small board the camera goes near the piece while it moves, and back to the whole board afterwards. */
   let follow = null, near = 0;
-  function nearer(piece) { if (!small() || G.calm.matches) return Promise.resolve(); if (piece) follow = piece; const from = near, to = piece ? 1 : 0; if (from === to) return Promise.resolve(); return over(0.45, (k) => { near = mix(from, to, ease(k)); $('#flag').hidden = near < 0.5; }); }
+  function nearer(piece) { if (!small() || G.calm.matches) return Promise.resolve(); if (piece) follow = piece; const from = near, to = piece ? 1 : 0; if (from === to) return Promise.resolve(); return over(0.45, (k) => { near = mix(from, to, ease(k)); }); }
+  const stepBack = async (after) => { if (!small()) return; await over(after, () => {}); if (!busy) nearer(null); };
   const eye = { x: 0, y: 0 };
   function aim(dt) {
     if (!follow || near <= 0) { Object.assign(cam, { x: field.x, y: field.y, zoom: 1 }); if (follow) Object.assign(eye, follow); return; }
@@ -1354,7 +1459,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; margin-r
   }
   async function showYears() {
     const button = $('#play'); if (button.getAttribute('aria-pressed') !== 'true') return;
-    clearView(); nearer(null); let year = 0;
+    clearView(); let year = 0; await Promise.all([lookAtBoard(), nearer(null)]); if (button.getAttribute('aria-pressed') !== 'true') return;
     if (G.calm.matches) { for (const y of G.years) { if (button.getAttribute('aria-pressed') !== 'true') return; painting++; now.reach = endOf(y); showYear(); tell.year(y); stage.redraw(); await new Promise((r) => setTimeout(r, 900)); } stopYears(); return; }
     now.reach = 0;
     const whole = await paintTo(N, 12, () => { const y = showYear(); if (y !== year) { year = y; tell.year(y); sound.note(y - G.first, G.years.length); } });
@@ -1364,16 +1469,19 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; margin-r
 
   /* ---- one new commit: the brush sets one white dot on the newest project ---- */
   async function commit() {
-    if (busy) return; work(true); clearView(); stopYears(); await nearer(null); if (now.reach < N) await paintTo(N, 0.7); showYear();
+    if (busy) return; work(true); clearView(); stopYears(); await Promise.all([lookAtBoard(), nearer(null)]); if (now.reach < N) await paintTo(N, 0.7); showYear();
     const project = [...G.projects].sort((a, b) => (a.from < b.from ? 1 : -1))[0], square = squares[footOf.get(project.id)], ladder = board.ladders.find((l) => l.project === project), n = project.n;
-    const spot = ladder ? ladder.to : dotsOf(board, square, n + 1)[n], x = cam.x + spot.x * cam.zoom, y = cam.y + spot.y * cam.zoom, size = clamp(board.cell * 3.4, 150, 330), side = x > view.w * 0.6 ? -1 : 1;
-    const set = (k) => { brush = { x: x + side * (1 - k) * 420, y: y - (1 - k) * 260, z: 0, size, turn: side * mix(1.1, 0.5, k), fade: clamp(k * 4) }; };
+    const spot = ladder ? ladder.to : dotsOf(board, square, n + 1)[n], size = clamp(board.cell * 3.4, 150, 330);
+    await nearer(spot);
+    const at = () => ({ x: cam.x + spot.x * cam.zoom, y: cam.y + spot.y * cam.zoom }), side = at().x > view.w * 0.6 ? -1 : 1;
+    const set = (k) => { const { x, y } = at(); brush = { x: x + side * (1 - k) * 420, y: y - (1 - k) * 260, z: 0, size, turn: side * mix(1.1, 0.5, k), fade: clamp(k * 4) }; };
     await over(0.65, (k) => set(1 - (1 - k) ** 3));
+    const { x, y } = at();
     now.extra = { id: project.id, spot, size: 0 }; sound.wood(1); sound.note(3, 5);
     for (let i = 0; i < 9; i++) flying.push({ kind: 'drop', x, y, vx: (Math.random() - 0.5) * 340, vy: -Math.random() * 300, size: board.dot * (1.6 + Math.random() * 2), flip: 1, spin: 6, turn: Math.random() * 6, life: 0.7 });
     tell.commit(project);
     await over(0.5, (k) => { now.extra.size = 1 + 2.6 * Math.exp(-k * 5) * Math.cos(k * 14); now.glow[square.i] = 1 - k; brush.turn = side * (0.5 + Math.sin(k * 20) * 0.12 * (1 - k)); });
-    await over(0.5, (k) => set(1 - k * k)); brush = null; now.extra.size = 1; work(false);
+    await over(0.5, (k) => set(1 - k * k)); brush = null; now.extra.size = 1; work(false); stepBack(1.6);
   }
 
   /* ---- go crazy: the biggest snake wakes up, eats the pieces and the dice, and burps ---- */
@@ -1430,7 +1538,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; margin-r
 
   /* ---- one moment ---- */
   let clock = 0;
-  function draw({ dt, px, still }) {
+  function draw({ dt, px, still, lite }) {
     if (!board) return false;
     let moves = tweens.size > 0;
     for (const t of [...tweens]) { t.t += dt; const k = Math.min(1, t.t / t.seconds); t.step(k); if (k === 1) { tweens.delete(t); t.done(); moves = true; } }
@@ -1450,7 +1558,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; margin-r
     // while nobody plays, the snakes taste the air now and then
     clock += dt; const idle = !moves && !still && !G.calm.matches;
     if (!moves) for (const s of board.snakes) if (!s.busy) s.lick = idle ? clamp((Math.sin(clock * 1.7 + s.year) - 0.86) * 9) * (Math.sin(clock * 24) > -0.2 ? 1 : 0.4) : 0;
-    picture({ px });
+    picture({ px, still, lite });
     return moves || (idle ? 'idle' : false);
   }
 
@@ -1486,12 +1594,17 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; margin-r
   const card = $('#card');
   const chip = (project) => { const b = el('button', { type: 'button', className: 'peg', textContent: `Open ${project.name}` }); b.style.setProperty('--c', paintOf(project.lang)); b.style.setProperty('--on', light(paintOf(project.lang)) > 0.27 ? 'var(--ink)' : 'var(--ivory)'); b.onclick = () => openProject(project.id, b); return b; };
   const soft = (name) => name.replace(/([a-z])(?=[A-Z])|([_-])/g, '$1$2\u200b'); // long names may break inside
-  const flag = $('#flag'); // on a phone the title also hangs over the board, because the plate may be below the screen
-  const say = (title, lines, ...more) => { flag.textContent = title; card.scrollTop = 0; card.replaceChildren(more[0]?.className === 'portrait' ? el('div', { className: 'head' }, more.shift(), el('h2', {}, soft(title))) : el('h2', {}, soft(title)), ...lines.filter(Boolean).map((t) => el('p', {}, t)), ...more.filter(Boolean).map((t) => (typeof t === 'string' ? el('p', { className: 'minor' }, t) : t))); };
+  // When the plate can not be seen, for example below the screen of a phone, its title hangs over the board for a moment.
+  const flag = $('#flag'); let furl = 0;
+  function hang(title) {
+    clearTimeout(furl); const { top } = card.getBoundingClientRect(); flag.hidden = card.checkVisibility() && top < innerHeight - 56;
+    flag.textContent = title; if (!flag.hidden) furl = setTimeout(() => { flag.hidden = true; }, 3200);
+  }
+  const say = (title, lines, ...more) => { hang(title); card.scrollTop = 0; card.replaceChildren(more[0]?.className === 'portrait' ? el('div', { className: 'head' }, more.shift(), el('h2', {}, soft(title))) : el('h2', {}, soft(title)), ...lines.filter(Boolean).map((t) => el('p', {}, t)), ...more.filter(Boolean).map((t) => (typeof t === 'string' ? el('p', { className: 'minor' }, t) : t))); };
   const kind = (p) => (p.lang === 'Other' ? '' : `${p.lang}, `);
   const tell = {
     rolled(mine, his) { say(`You rolled ${mine}, the tiger ${his}`, []); },
-    start() { say('How to read the board', ['A ladder is a long project, from its first commit to its last.', 'A painted square is a short project. One white dot is one commit.', `The gold snakes are ${num(G.private)} private contributions, one scale for each.`]); },
+    start() { say('How to read the board', ['A ladder is a long project, from its first commit to its last.', 'A painted square is a short project. One white dot is one commit.', `The gold snakes are ${num(G.private)} private contributions, one scale for each.`]); flag.hidden = true; },
     square(s) {
       const p = s.project, top = [...ladderTop].find(([, i]) => i === s.i), place = `Square ${s.i + 1}, ${period(s)}.`;
       if (p) say(p.name, [p.text, `${kind(p)}${many(p.n, 'commit')}.`], portrait(p), chip(p), place);
@@ -1511,6 +1624,17 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; margin-r
 
   /* ---- the panel for a project or for private work ---- */
   const panel = G.panel($('#panel'), { onclose() { now.open = ''; if (location.hash) history.replaceState(null, '', location.pathname + location.search); stage?.wake(); } });
+  // The panel opens in the part of the board where it hides least of "points", each { x, y, weight } on the board.
+  function showPanel(from, points) {
+    panel.open(from); if (!board) return;
+    const box = $('#panel'), base = canvas.getBoundingClientRect(); let best = null;
+    for (const x of ['right', 'left', 'middle']) for (const y of ['top', 'bottom']) {
+      Object.assign(box.dataset, { x, y }); const b = box.getBoundingClientRect(); let hidden = 0;
+      for (const p of points) { const px = base.x + cam.x + p.x * cam.zoom, py = base.y + cam.y + p.y * cam.zoom; if (px > b.left - 8 && px < b.right + 8 && py > b.top - 8 && py < b.bottom + 8) hidden += p.weight; }
+      if (!best || hidden < best.hidden) best = { x, y, hidden };
+    }
+    box.dataset.x = best.x; box.dataset.y = best.y;
+  }
   const inside = (...parts) => { const shut = el('button', { type: 'button', className: 'peg shut', ariaLabel: 'Close', textContent: '×' }); shut.onclick = () => panel.close(); $('#panel').replaceChildren(shut, ...parts.filter(Boolean)); };
   function portrait(project) { // the painting of the project, large
     const c = el('canvas', { width: 264, height: 264, className: 'portrait' }), x = c.getContext('2d'), color = paintOf(project.lang); c.setAttribute('aria-hidden', 'true');
@@ -1525,13 +1649,17 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; margin-r
     inside(portrait(p), el('h2', {}, soft(p.name)), p.text && el('p', {}, p.text),
       el('p', {}, `${p.lang === 'Other' ? 'Other files' : p.lang}. ${many(p.n, 'commit')}, ${p.from === p.to ? `all on ${date(p.from)}` : `from ${date(p.from)} to ${date(p.to)}`}.`),
       el('p', { className: 'minor' }, ladder ? `On the board: a ladder from square ${footOf.get(id) + 1} to ${ladderTop.get(id) + 1}.` : `On the board: square ${footOf.get(id) + 1}.`), links);
-    panel.open(from); if (location.hash.slice(1) !== id) history.replaceState(null, '', '#' + encodeURIComponent(id)); stage?.wake();
+    $('#panel').classList.remove('slim'); const own = board?.ladders.find((l) => l.project === p);
+    showPanel(from, board ? [{ ...board.spots[footOf.get(id)], weight: 3 }, ...(own ? [0, 0.25, 0.5, 0.75, 1].map((k) => ({ x: mix(own.from.x, own.to.x, k), y: mix(own.from.y, own.to.y, k), weight: 1 })) : [])] : []);
+    if (location.hash.slice(1) !== id) history.replaceState(null, '', '#' + encodeURIComponent(id)); stage?.wake();
   }
   function openPrivate(from) {
-    now.open = '';
+    if (now.skill) choose('');
+    now.open = ''; if (now.reach < N && !busy) { stopYears(); paintTo(N, 0.7).then(showYear); } // all snakes have to be there
     inside(el('h2', {}, `${num(G.private)} of ${num(G.total)} contributions are private`), el('p', {}, 'They are the gold snakes. One scale is one contribution, so a snake is as big as its year. What the work is stays private.'),
       el('table', {}, el('thead', {}, el('tr', {}, el('th', {}, 'Year'), el('th', {}, 'Private'), el('th', {}, 'All'))), el('tbody', {}, ...G.years.map((y) => el('tr', {}, el('th', {}, String(y)), el('td', {}, num(D.priv[y])), el('td', {}, num(D.years[y])))))));
-    panel.open(from); board?.snakes.forEach((s) => { s.stir = 1; }); stage?.wake();
+    $('#panel').classList.add('slim'); lookAtBoard(); showPanel(from, board ? board.snakes.flatMap((s) => s.line.map((p) => ({ x: p.x, y: p.y, weight: s.r * s.length / s.line.length }))) : []);
+    board?.snakes.forEach((s) => { s.stir = 1; }); stage?.wake();
   }
 
   /* ---- skills and years ---- */
@@ -1541,13 +1669,20 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; margin-r
     const proof = $('#proof'), lang = G.langs.find((l) => l.name === name); proof.hidden = !name; $('#scene').classList.toggle('proving', !!name);
     if (name) {
       stopYears(); if (now.reach < N) { painting++; now.reach = N; showYear(); tell.start(); }
-      proof.replaceChildren(el('h2', {}, `${name === 'Other' ? 'Other files' : name}: ${many(lang.projects.length, 'project')}, ${many(lang.commits, 'commit')}`), el('div', { className: 'chips' }, ...[...lang.projects].sort((a, b) => b.n - a.n).map((p) => { const b = el('button', { type: 'button', className: 'peg plain' }, el('span', {}, p.name), el('small', {}, num(p.n))); b.setAttribute('aria-label', `${p.name}, ${many(p.n, 'commit')}`); b.onclick = () => openProject(p.id, b); return b; })));
-      proof.scrollTop = 0;
+      proof.replaceChildren(el('h2', {}, el('span', {}, `${name === 'Other' ? 'Other files' : name}: ${many(lang.projects.length, 'project')},`), ' ', el('span', {}, many(lang.commits, 'commit'))), el('div', { className: 'chips' }, ...[...lang.projects].sort((a, b) => b.n - a.n).map((p) => { const b = el('button', { type: 'button', className: 'peg plain' }, el('span', {}, soft(p.name)), el('small', {}, num(p.n))); b.setAttribute('aria-label', `${p.name}, ${many(p.n, 'commit')}`); b.onclick = () => openProject(p.id, b); return b; })));
+      proof.append(el('p', { className: 'more', hidden: true })); proof.querySelector('.chips').onscroll = countMore; countMore();
     }
     stage?.wake();
   }
-  $('#langs').append(...G.langs.map(({ name, projects }) => { const color = paintOf(name), b = el('button', { type: 'button', className: 'peg' }, el('span', {}, name), el('small', {}, String(projects.length))); b.dataset.lang = name; b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', `${name === 'Other' ? 'Other files' : name}, ${many(projects.length, 'project')}`); b.style.setProperty('--c', color); b.style.setProperty('--on', light(color) > 0.27 ? 'var(--ink)' : 'var(--ivory)'); b.onclick = () => whenFree(() => choose(now.skill === name ? '' : name)); return b; }));
-  $('#years').append(...G.years.map((y) => { const b = el('button', { type: 'button', className: 'peg year' }, el('span', {}, String(y)), el('small', {}, num(D.years[y]))); b.dataset.year = y; b.setAttribute('aria-pressed', String(y === G.now)); b.setAttribute('aria-label', `The board at the end of ${y}, ${many(D.years[y], 'contribution')}`); b.onclick = () => whenFree(async () => { stopYears(); clearView(); markYear(y); tell.year(y); await paintTo(endOf(y), 1.1); stage.wake(); }); return b; }));
+  function countMore() { // the line under the list: how many projects are still below
+    const chips = $('#proof .chips'), line = $('#proof .more'); if (!chips) return;
+    line.hidden = true; const cut = chips.scrollHeight > chips.clientHeight + 2; line.hidden = !cut;
+    const low = chips.getBoundingClientRect().bottom, left = cut ? [...chips.children].filter((c) => c.getBoundingClientRect().bottom > low + 4).length : 0;
+    chips.classList.toggle('cut', left > 0); line.innerHTML = left ? '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg>' : ''; line.append(left ? `${left} more below` : 'That is all of them');
+  }
+  new ResizeObserver(countMore).observe($('#proof'));
+  $('#langs').append(...G.langs.map(({ name, projects }) => { const color = paintOf(name), b = el('button', { type: 'button', className: 'peg' }, el('span', {}, name), el('small', {}, String(projects.length))); b.dataset.lang = name; b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', `${name === 'Other' ? 'Other files' : name}, ${many(projects.length, 'project')}`); b.style.setProperty('--c', color); b.style.setProperty('--on', light(color) > 0.27 ? 'var(--ink)' : 'var(--ivory)'); b.onclick = () => whenFree(() => { choose(now.skill === name ? '' : name); lookAtBoard(); }); return b; }));
+  $('#years').append(...G.years.map((y) => { const b = el('button', { type: 'button', className: 'peg year' }, el('span', {}, String(y)), el('small', {}, num(D.years[y]))); b.dataset.year = y; b.setAttribute('aria-pressed', String(y === G.now)); b.setAttribute('aria-label', `The board at the end of ${y}, ${many(D.years[y], 'contribution')}`); b.onclick = () => whenFree(async () => { stopYears(); clearView(); markYear(y); lookAtBoard(); tell.year(y); await paintTo(endOf(y), 1.1); stage.wake(); }); return b; }));
   $('#play').onclick = playYears;
   $('#demo').onclick = () => whenFree(commit);
   $('#private').onclick = (e) => openPrivate(e.currentTarget);
@@ -1586,7 +1721,13 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; margin-r
   canvas.addEventListener('pointermove', (e) => point(place(e), e));
   canvas.addEventListener('pointerleave', () => { tip.hidden = true; now.hover = -1; stage?.wake(); });
   function grab(e) { if (busy || e.button) return; const p = place(e); held = { id: e.pointerId, ...p, vx: 0, vy: 0, far: 0, t: e.timeStamp, from: dice.map((q) => ({ ...q })), lift: 0 }; tip.hidden = true; e.currentTarget.setPointerCapture(e.pointerId); stage.wake(); }
-  function letGo(e) { if (!held || e.pointerId !== held.id) return; const { vx, vy, far, t } = held, fresh = e.timeStamp - t < 260; held = null; document.body.style.cursor = ''; const fast = Math.hypot(vx, vy); if (e.type === 'pointercancel') { restDice(); stage.wake(); return; } if (far < 8 || !fresh || fast < 160) { if (far < 8) { restDice(); roll(); } else pickUp(); return; } const k = clamp(fast, 700, 2300) / fast; roll([vx * k, vy * k]); }
+  function letGo(e) {
+    if (!held || e.pointerId !== held.id) return;
+    const { x, y, vx, vy, far, t } = held, slow = e.timeStamp - t > 260 || Math.hypot(vx, vy) < 160; held = null;
+    if (e.type === 'pointercancel' || busy) { restDice(); stage.wake(); return; }
+    if (far < 8) { restDice(); roll(); } else if (slow && within(tray, { x, y })) pickUp(); // laid back on the tray
+    else roll({ x, y, vx: slow ? 0 : vx, vy: slow ? 0 : vy });
+  }
   function shake(dt) { // the dice rattle in the hand
     held.lift = Math.min(1, held.lift + dt * 7); const s = dieSize(), time = performance.now() / 1000, wild = clamp(Math.hypot(held.vx, held.vy) / 900);
     dice.forEach((q, i) => { const a = i / 4 * TAU + time * 3, tx = held.x + Math.cos(a) * s * 0.75, ty = (held.y + Math.sin(a) * s * 0.55) / TILT; q.x = mix(held.from[i].x, tx, ease(held.lift)); q.y = mix(held.from[i].y, ty, ease(held.lift)); q.z = held.lift * (40 + Math.sin(time * 19 + i * 2) * 10 * (0.4 + wild)); q.turn = unitOf(times(spinOf([Math.cos(i * 2), Math.sin(i * 2), 0], dt * (3 + wild * 16)), q.turn)); });
@@ -1624,8 +1765,8 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; margin-r
     const id = decodeURIComponent(location.hash.slice(1)); if (G.byId[id]) openProject(id);
   }).catch((e) => { fail(); throw e; }); else lettering.catch(() => {}).then(fail);
   function fail() { // without WebGL the board is a still painting
-    const { width, height } = $('#spot').getBoundingClientRect(), still = layOut(width, height), { paint, type } = paintBoard(still, 1);
-    paint.getContext('2d').drawImage(type, 0, 0, width, height); $('#spot').append(paint); $('#scene').classList.add('plain');
+    const { width, height } = $('#spot').getBoundingClientRect(), { paint } = paintBoard(layOut(width, height), 1);
+    $('#spot').append(paint); $('#scene').classList.add('plain');
     $('#hint').textContent = 'This browser cannot move the pieces. You can still read about every project.'; G.ready();
   }
   canvas.addEventListener('webglcontextrestored', () => location.reload());
