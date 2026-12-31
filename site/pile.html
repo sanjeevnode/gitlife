@@ -84,11 +84,15 @@
   /* the shelf: one toy for each language */
   .shelf { min-width: 0; }
   .shelf-row { display: grid; grid-template-columns: repeat(var(--n), minmax(min-content, 1fr)); padding: 0 var(--s1); position: relative; isolation: isolate; }
-  .shelf-row::before { content: ""; position: absolute; z-index: -1; inset: 52px 0 0; border-radius: var(--s3); background: linear-gradient(var(--plum-line), var(--plum-key) 5px, var(--plum) 12px, var(--plum)); box-shadow: 0 10px 18px -4px color-mix(in srgb, var(--shade) 55%, transparent); }
+  .shelf-row::before, .shelf.two .shelf-row::after { content: ""; position: absolute; z-index: -1; inset: 52px 0 0; border-radius: var(--s3); background: linear-gradient(var(--plum-line), var(--plum-key) 5px, var(--plum) 12px, var(--plum)); box-shadow: 0 10px 18px -4px color-mix(in srgb, var(--shade) 55%, transparent); }
   .shelf-toy { display: grid; justify-items: center; width: 100%; padding: 0 0 var(--s2); border: 0; background: none; color: var(--on-plum); text-decoration: none; cursor: pointer; font-size: var(--t1); line-height: 1.3; }
-  .shelf-toy .picture { transition: transform .28s cubic-bezier(.3, 1.7, .5, 1); margin-bottom: var(--s1); }
+  .shelf-toy .picture { transition: transform .28s cubic-bezier(.3, 1.7, .5, 1); margin: 0 -6px var(--s1); }        /* the empty rim of the picture takes no room */
   .shelf-toy:hover .picture { transform: translateY(-4px) rotate(-8deg); }
   .shelf-toy:active .picture { transform: translateY(2px) scale(.95); }
+  /* fitShelf() chooses: more languages than fit in one row stand on two boards */
+  .shelf.two .shelf-row { row-gap: var(--s3); }
+  .shelf.two .shelf-row::before { bottom: calc(50% + var(--s3) / 2); }
+  .shelf.two .shelf-row::after { top: calc(50% + var(--s3) / 2 + 52px); }
   .shelf.cut .shelf-row { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
   .shelf.cut li { min-width: 0; }
   .shelf.cut .shelf-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; padding-inline: var(--s2); }
@@ -102,37 +106,40 @@
   .foot a { display: inline-flex; align-items: center; min-height: 44px; }
   .foot p { margin-left: auto; }
 
-  @media (max-width: 1439px) { .menu { gap: 0 var(--s4); } }
+  @media (max-width: 1439px) { .menu { gap: 0 var(--s3); } }        /* one line, also beside the shelf of a small laptop */
   @media (max-width: 1099px) {
     :root { --margin: 24px; --gap: 24px; --left: 100%; }
     .shelf { margin-inline: calc(var(--margin) * -1); }
     /* the row scrolls sideways, the board behind it stays */
     .shelf-row, .shelf.cut .shelf-row { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; overflow-y: clip; overscroll-behavior-x: contain; scrollbar-width: none; padding: var(--s3) var(--margin) 0;
       background: linear-gradient(var(--plum-line), var(--plum-key) 5px, var(--plum) 12px, var(--plum)) 0 64px / 100% calc(100% - 64px) no-repeat; }
-    .shelf-row li, .shelf.cut li { min-width: 92px; }
+    .shelf-row li, .shelf.cut li { min-width: calc((100vw - var(--margin)) / var(--seen, 8.5)); }        /* half of the next toy shows that there is more */
+    .shelf.fits .shelf-row { grid-template-columns: repeat(var(--n), minmax(min-content, 1fr)); grid-auto-flow: row; }
+    .shelf.fits li { min-width: 0; }
     .shelf-row::before { display: none; }
     .shelf.cut .shelf-name { max-width: none; }
     .shelf-row::-webkit-scrollbar { display: none; }
   }
-  @media (max-width: 599px), (max-width: 1099px) and (max-height: 500px) { :root { --margin: 16px; --t4: 26px; --t5: 48px; } .foot p { margin-left: 0; } }
+  @media (max-width: 599px), (max-width: 1099px) and (max-height: 500px) { :root { --margin: 16px; --t4: 26px; --t5: 48px; --seen: 4.5; } .foot p { margin-left: 0; } }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
   .on-plum :focus-visible, .years :focus-visible, .acts :focus-visible { outline-color: var(--go); }
   /* ----- first screen ----- */
   .play { position: relative; height: 100svh; min-height: 680px; overflow: clip; display: grid; padding: var(--s5) var(--margin) 0; column-gap: var(--gap);
     grid-template: "intro shelf" auto "proof ." minmax(0, 1fr) / var(--left) minmax(0, 1fr);
     background: radial-gradient(120% 90% at 30% 0%, #b9f04a 0%, var(--ground) 46%, var(--ground-deep) 100%); }
-  .play > * { position: relative; z-index: 2; }
+  :where(.play > *) { position: relative; z-index: 2; }
   .stage { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-  .stage:focus-visible { outline-offset: -6px; border-radius: 0; }
+  .stage:focus { outline: none; }
+  .stage.keys { outline: 3px solid var(--ink); outline-offset: -6px; }      /* only while the keyboard moves on it */
   .intro { grid-area: intro; pointer-events: none; }
   .intro a { pointer-events: auto; }
-  .intro h1 { margin-top: var(--s4); }
-  .intro .how { margin-top: var(--s4); font-weight: 700; }
-  .intro .rule { margin-top: var(--s1); }
+  .words h1 { margin-top: var(--s4); }
+  .words .how { margin-top: var(--s4); font-weight: 700; }
+  .words .rule { margin-top: var(--s1); }
   /* On a wide screen all controls are keys in the front of the box. The canvas draws the keys, these are the words on them. */
   .acts { position: absolute; z-index: 3; left: calc(var(--margin) + var(--s4)); bottom: var(--s3); width: calc(var(--left) - var(--s4)); height: 72px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--s3); }
-  .play .acts { position: absolute; z-index: 3; }
   .acts .button { height: 100%; padding-inline: var(--s2); background: none; box-shadow: none; color: var(--white); }
+  .acts [hidden] + .button { grid-column: 1 / -1; }
   .acts .button:hover { text-decoration: underline; text-underline-offset: 3px; }
   .acts .button:active { transform: translateY(3px); }
   .play .shelf { grid-area: shelf; align-self: start; }
@@ -147,7 +154,7 @@
   .proof .more { display: flex; flex-wrap: wrap; gap: 0 var(--s5); margin-top: var(--s2); font-weight: 700; }
   .proof .more > * { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 2px; font-weight: 700; }
 
-  .play > .count { position: absolute; z-index: 0; left: var(--margin); right: var(--margin); bottom: 330px; text-align: center; color: var(--shade); }
+  .play > .count { position: absolute; z-index: 0; text-align: center; color: var(--shade); }        /* measure() puts it above the box */
   .count b { display: block; font: 400 var(--t5)/1.1 var(--font-display); }
   .years { position: absolute; bottom: 0; left: var(--margin); right: var(--margin); height: 96px; padding: var(--s3) var(--s4) var(--s3) calc(var(--left) + var(--gap)); display: grid; grid-template-columns: 72px; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--s3); }
   .years button { border: 0; background: none; color: var(--white); cursor: pointer; padding: 0; display: grid; align-content: center; justify-items: center; line-height: 1.25; min-width: 44px; border-radius: var(--r); }
@@ -221,7 +228,6 @@
     .proof { margin-top: var(--s5); }
     .proof ol { columns: 2; column-gap: var(--s6); }
     .proof li { break-inside: avoid; }
-    .play > .count { left: var(--margin); right: var(--margin); bottom: 260px; }
     .years { left: var(--margin); right: var(--margin); height: 88px; padding: var(--s3); gap: var(--s2); }
     .band { grid-template-columns: minmax(0, 1fr); padding-block: var(--s8); }
     .group, .all > header { grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
@@ -231,14 +237,13 @@
   }
   @media (max-width: 599px), (max-width: 1099px) and (max-height: 500px) {
     /* phone: the box first, then years, languages and buttons near the thumb */
-    .play { height: calc(100svh - 0px); min-height: 700px; grid-template: "intro" auto "proof" minmax(0, 1fr) "years" 72px "shelf" auto "acts" auto / minmax(0, 1fr); padding-top: 0; }
-    .intro h1 { margin-top: 0; }
-    .intro .how { margin-top: var(--s2); }
-    .chosen .how, .chosen .rule { display: none; }        /* the list takes this place; the controls below do not move */
-    .menu { gap: 0 var(--s4); justify-content: space-between; }
+    .play { min-height: 640px; grid-template: "intro" auto "proof" minmax(0, 1fr) "years" 72px "shelf" auto "acts" auto / minmax(0, 1fr); padding-top: 0; }
+    .words h1 { margin-top: 0; }
+    .words .how { margin-top: var(--s2); }
+    .chosen .words { display: none; }        /* the list takes this place; the controls below do not move */
+    .menu { gap: 0 var(--s2); justify-content: space-between; }
     .proof { margin-top: var(--s4); }
     .proof ol { columns: 1; }
-    .play > .count { bottom: 350px; }
     .years { grid-area: years; position: relative; left: 0; right: 0; height: auto; margin-inline: calc(var(--s2) * -1); padding: var(--s2); grid-template-columns: 44px; gap: var(--s1); }
     .years button { min-width: 0; }
     .years .old { display: none; }          /* six years fit, the older ones come with the play button */
@@ -251,8 +256,51 @@
     .bubble { height: 190px; border-radius: 64px 64px var(--s5) var(--s5); }
     .links .button { flex: 1 1 100%; }
   }
-  /* a phone on its side: words, then the whole box, then the controls */
-  @media (max-width: 1099px) and (max-height: 500px) { .play { height: auto; min-height: 0; grid-template-rows: auto 330px 72px auto auto; } .proof ol { columns: 2; } }
+  /* a phone on its side: the whole box on the left, the words and everything to press on the right */
+  @media (min-width: 560px) and (max-width: 1099px) and (max-height: 500px) {
+    :root { --side: clamp(280px, 38vw, 380px); }
+    .play { height: 100svh; min-height: 320px; column-gap: var(--s5); grid-template: "menu words" 44px "box words" minmax(0, 1fr) "box years" 56px "box shelf" auto "box acts" auto / minmax(0, 1fr) var(--side); }
+    .intro { display: contents; }
+    .menu { grid-area: menu; z-index: 2; }
+    .words, .play .proof { grid-area: words; align-self: safe center; margin: 0; z-index: 2; }
+    .words h1 { font-size: var(--t3); }
+    .words .how, .words .rule, .proof .sum { font-size: var(--t1); line-height: 1.45; }
+    .proof ol { display: none; }          /* the list stands below, on the page */
+    .proof .more { margin: 0; font-size: var(--t1); }
+    .years { margin: 0; padding: var(--s1); border-radius: var(--r); background: var(--plum); }
+    .years button { background: var(--plum-key); border-radius: var(--s3); }
+    .years [aria-pressed=true] { background: var(--white); transform: none; }
+    .years b { font-size: clamp(var(--t1), 1.7vw, var(--t2)); }
+    .play .shelf { margin: var(--s2) 0 0; background: none; }
+    .shelf-row, .shelf.cut .shelf-row { padding: 0; border-radius: var(--s3); background-position: 0 52px; background-size: 100% calc(100% - 52px); }
+    .shelf-row li { min-width: calc(var(--side) / 3.5); }
+    .play .acts { margin: 0; padding: var(--s3) 0; gap: var(--s2); background: none; }
+    .acts .button { font-size: var(--t1); }
+  }
+  /* a low window, not a phone: the box needs the height */
+  @media (min-width: 600px) and (max-width: 1099px) and (min-height: 501px) and (max-height: 799px) {
+    .play { padding-top: 0; }
+    .words h1 { margin-top: 0; }
+    .words .how, .play .shelf { margin-top: var(--s2); }
+    .words .rule { display: none; }
+    .play .proof { margin-top: var(--s3); }
+  }
+  /* the smallest phones: what also stands below on the page gives way, and the rest moves closer */
+  @media (max-width: 1099px) and (max-height: 370px), (max-width: 799px) and (max-height: 399px), (max-width: 599px) and (max-height: 700px) { .words .rule { display: none; } }
+  @media (max-width: 359px), (min-width: 560px) and (max-width: 659px) and (max-height: 500px) { .menu [href="#projects"] { display: none; } }
+  @media (max-width: 359px) { .proof .more { font-size: var(--t1); } }
+  @media (max-width: 379px) { .years b { font-size: var(--t1); } }
+  @media (max-width: 359px), (min-width: 560px) and (max-width: 839px) and (max-height: 500px) { .years .sixth { display: none; } }          /* here only five years fit */
+  @media (min-width: 560px) and (max-width: 659px) and (max-height: 500px) { .play { column-gap: var(--s4); } .menu { gap: 0 var(--s1); } }
+  @media (min-width: 560px) and (max-width: 1099px) and (max-height: 350px) {
+    .words .how, .play .shelf { margin-top: var(--s1); }
+    .proof .sum { margin-top: 0; }
+    .shelf-toy { padding-bottom: var(--s1); }
+    .play .acts { padding: var(--s2) 0; }
+    .acts .button { min-height: 44px; }
+  }
+  @media (min-width: 560px) and (max-width: 1099px) and (max-height: 370px) { .proof .late { display: none; } }          /* the pressed year says it too */
+  @media (min-width: 560px) and (max-width: 739px) and (max-height: 350px) { .words h1 { font-size: var(--t2); } }
 </style>
 </head>
 <body>
@@ -264,9 +312,11 @@
     <nav class="menu" aria-label="Pages">
       <a href="pile.html" aria-current="page">Sanjeev's toys</a><a href="pile-skill.html">Languages</a><a href="#projects">All projects</a><a href="https://github.com/sanjeevnode" target="_blank" rel="noopener">GitHub</a>
     </nav>
-    <h1>I am Sanjeev. Every toy here is a project I built.</h1>
-    <p class="how" id="how">Grab a toy and throw it. Click one to open it.</p>
-    <p class="rule">More commits make a bigger toy. The steel balls are private work.</p>
+    <div class="words">
+      <h1>I am Sanjeev. Every toy here is a project I built.</h1>
+      <p class="how" id="how">Grab a toy and throw it. Click one to open it.</p>
+      <p class="rule">More commits make a bigger toy. The steel balls are private work.</p>
+    </div>
   </div>
   <div class="acts">
     <button class="button" type="button" id="shake">Shake the box</button>
@@ -328,7 +378,9 @@ const TOTAL = YEARS.reduce((s, y) => s + D.years[y], 0);
 const TOTAL_PRIVATE = YEARS.reduce((s, y) => s + D.priv[y], 0);
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TOUCH = matchMedia('(pointer: coarse)').matches;
-const isPhone = () => matchMedia('(max-width: 599px), (max-width: 1099px) and (max-height: 500px)').matches;     // same line as in the CSS
+// the same lines as in the CSS
+const isPhone = () => matchMedia('(max-width: 599px), (max-width: 1099px) and (max-height: 500px)').matches;
+const isSideways = () => matchMedia('(min-width: 560px) and (max-width: 1099px) and (max-height: 500px)').matches;
 
 const slug = (lang) => lang.toLowerCase().replace(/\+/g, 'p').replace(/[^a-z0-9]+/g, '-');
 const langName = (lang) => (lang === 'Other' ? 'No main language' : lang);
@@ -821,16 +873,16 @@ class Painter {
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, print || this.blank);
     gl.uniform1f(u.uPrinted, print ? 1 : 0); gl.uniform1f(u.uSteel, t.kind === 'steel' ? 1 : 0); gl.uniform1f(u.uMat, t.mat);
     gl.uniform3fv(u.uCol, (t.rgb ??= rgb(t.color))); gl.uniform1f(u.uPx, r * this.k); gl.uniform1f(u.uAlpha, alpha);
-    const pad = shape.reach + 1.5 / r;
-    this.quad(ball ? 1 : 0, x, y, r * pad, r * pad, a, pad);
+    const pad = shape.reach + 1.5 / r, [sx, sy] = t.stretch || [1, 1];
+    this.quad(ball ? 1 : 0, x, y, r * pad * sx, r * pad * sy, a, pad);
   }
   // Shadow on the wall (far) or on the toy behind (near).
   shadow(t, dx, dy, soft, alpha, x = t.x, y = t.y, D = t.size, a = t.a) {
     const gl = this.gl, u = this.u, shape = shapeOf(t.shape), r = D * shape.unit;
     const map = this.shapeTexture(shape); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, map);
     gl.uniform1f(u.uAlpha, alpha); gl.uniform1f(u.uBlur, clamp((soft / r) * 1.6, 0.12, 0.5));
-    const pad = Math.min(PAD, shape.reach + 0.2);
-    this.quad(3, x + dx, y + dy, r * pad, r * pad, a, pad);
+    const pad = Math.min(PAD, shape.reach + 0.2), [sx, sy] = t.stretch || [1, 1];
+    this.quad(3, x + dx, y + dy, r * pad * sx, r * pad * sy, a, pad);
   }
   outline(t, width, color) {
     const gl = this.gl, u = this.u, shape = shapeOf(t.shape), r = t.size * shape.unit;
@@ -882,9 +934,9 @@ function picture(toy, px, { D = 0.62, a = -0.12, ground = '--ground', named = fa
 /* ---------- 7. The stage: physics, hands and the drawing loop ---------- */
 const M = window.Matter;               // undefined when the library could not load: then the toys stand still
 class Stage {
-  // hooks: { draw(painter, stage), tap(toy), tip(toy) -> text, tick(stage) }
+  // hooks: { draw(painter, stage), tap(toy, by keyboard), tip(toy) -> lines, tick(stage) }
   constructor(canvas, hooks) {
-    Object.assign(this, { canvas, hooks, toys: [], walls: [], drag: null, over: null, focus: null, w: 1, h: 1, light: [0, 0], wantLight: [0, 0], queue: [], time: 0, visible: true, lag: 0, slow: 0, fast: 0, quiet: 0, nudges: 0, stirred: 0, lean: false, quality: 1, opening: true, still: REDUCED || !M });
+    Object.assign(this, { canvas, hooks, toys: [], walls: [], drag: null, over: null, focus: null, w: 1, h: 1, light: [0, 0], wantLight: [0, 0], queue: [], time: 0, visible: true, lag: 0, slow: 0, fast: 0, quiet: 0, stirred: 0, lean: false, quality: 1, opening: true, still: REDUCED || !M });
     this.painter = new Painter(canvas);
     if (M) {
       this.engine = M.Engine.create({ enableSleeping: true, positionIterations: 10, velocityIterations: 8 });
@@ -917,14 +969,15 @@ class Stage {
   /* The roof keeps words readable: toys stay below it, on the left and on the right of a line. They come in from
      behind it. soft = height of the fade, 0 where a shelf hides the edge. */
   setRoof({ split = 0, left = 0, right = 0, softLeft = 28, softRight = 0 }) {
+    this.openRoof();
     this.roof = { split, left, right, softLeft, softRight };
     if (!M) return;
-    if (this.roofBodies) M.Composite.remove(this.engine.world, this.roofBodies);
     const block = (x, w, bottom) => M.Bodies.rectangle(x + w / 2, bottom - 2000, w, 4000, { isStatic: true, collisionFilter: { category: 4 } });
     this.roofBodies = [block(split, this.w + 600 - split, right), ...(split ? [block(-600, 600 + split, left)] : [])];
     M.Composite.add(this.engine.world, this.roofBodies);
     for (const t of this.toys) this.setMask(t);
   }
+  openRoof() { this.roof = null; if (this.roofBodies) M.Composite.remove(this.engine.world, this.roofBodies); this.roofBodies = null; }
   // Is there room for a toy here? Toys that start inside each other would stick together.
   isFree(x, y, size) { return !this.toys.some((t) => !t.leaving && Math.hypot(t.x - x, t.y - y) < (t.size + size) * 0.56); }
   roofAt(x) { return this.roof ? (x < this.roof.split ? this.roof.left : this.roof.right) : 0; }
@@ -950,6 +1003,7 @@ class Stage {
     t.off = { x: body.position.x, y: body.position.y };
     t.body = body; body.toy = t;
     this.place(t, t.x, t.y, t.a);
+    if (t.fixed) M.Body.setStatic(body, true);
     if (old) { M.Body.setVelocity(body, old.velocity); M.Composite.remove(this.engine.world, old); if (this.drag?.toy === t) this.release(); }
     this.setMask(t);
     M.Composite.add(this.engine.world, body);
@@ -960,25 +1014,25 @@ class Stage {
     const c = Math.cos(a), s = Math.sin(a);
     M.Body.setPosition(t.body, { x: x + t.off.x * c - t.off.y * s, y: y + t.off.x * s + t.off.y * c }); M.Body.setAngle(t.body, a);
   }
-  resizeToy(t, size) { t.size = size; if (M) this.makeBody(t); this.wake(); }
-  drop(t) { t.leaving = true; if (t.body) this.setMask(t); else this.remove(t); }   // falls through the floor
+  resizeToy(t, size) { t.size = size; t.rest = null; if (M) this.makeBody(t); this.wake(); }
+  drop(t) { t.leaving = true; t.move = null; if (this.tipToy === t) this.showTip(null); if (t.body) this.setMask(t); else this.remove(t); }   // falls through the floor
   remove(t) {
     this.toys = this.toys.filter((o) => o !== t);
     if (t.body) M.Composite.remove(this.engine.world, t.body);
-    if (this.over === t) this.point(null); if (this.focus === t) this.focus = null; if (this.drag?.toy === t) this.release();
+    if (this.over === t) this.point(null); if (this.focus === t) this.mark(null); if (this.tipToy === t) this.showTip(null); if (this.drag?.toy === t) this.release();
   }
   clear() { for (const t of [...this.toys]) this.remove(t); this.queue = []; }
   push(t, x, y, spin = 0) { if (!t.body) return; M.Sleeping.set(t.body, false); M.Body.setVelocity(t.body, { x: t.body.velocity.x + x, y: t.body.velocity.y + y }); M.Body.setAngularVelocity(t.body, t.body.angularVelocity + spin); this.stir(); }
-  rouse() { this.nudges = 0; for (const t of this.toys) if (t.body && !t.asleep) M.Sleeping.set(t.body, false); this.stir(); }
+  rouse() { for (const t of this.toys) if (t.body && !t.asleep) M.Sleeping.set(t.body, false); this.stir(); }
   shake() {
     this.rouse();
     for (const t of this.toys) if (t.body && !t.leaving) { const k = (t.kind === 'steel' ? 0.35 : 1); this.push(t, (Math.random() - 0.5) * 22 * k, -(8 + Math.random() * 15) * k, (Math.random() - 0.5) * 0.3 * k); }
   }
-  // Carry a toy through the air to a place, on a curve.
-  carry(t, x, y, a, ms, done) {
+  // Carry a toy through the air to a place, on a curve. aim: asked at every step where the place is now, if it moves itself.
+  carry(t, x, y, a, ms, done, { wait = 0, aim } = {}) {
     const full = Math.PI * 2, from = { x: t.x, y: t.y, a: t.a };
     a += Math.round((t.a - a) / full) * full;
-    t.move = { from, to: { x, y, a }, start: this.time, ms, lift: Math.min(260, 80 + Math.abs(x - t.x) * 0.25), done };
+    t.move = { from, to: { x, y, a }, start: this.time + wait, ms, lift: Math.min(260, 80 + Math.abs(x - t.x) * 0.25), done, aim };
     if (t.body) { t.body.collisionFilter.mask = 0; M.Sleeping.set(t.body, false); }
     this.wake();
   }
@@ -986,6 +1040,7 @@ class Stage {
     this.time += ms;
     for (const t of this.toys) {
       const m = t.move; if (!m) continue;
+      if (m.aim) Object.assign(m.to, m.aim());
       const k = clamp((this.time - m.start) / m.ms, 0, 1), e = k * k * (3 - 2 * k);
       this.place(t, m.from.x + (m.to.x - m.from.x) * e, m.from.y + (m.to.y - m.from.y) * e - Math.sin(Math.PI * k) * m.lift, m.from.a + (m.to.a - m.from.a) * e);
       if (t.body) { M.Sleeping.set(t.body, false); M.Body.setVelocity(t.body, { x: 0, y: 0 }); M.Body.setAngularVelocity(t.body, 0); }
@@ -1014,22 +1069,25 @@ class Stage {
       }
       // A pile keeps trembling by less than anyone can see. Then it may sleep.
       // On a slow computer the limit rises after three seconds, so that the sharp picture comes soon.
-      const late = this.lean ? Math.max(0, performance.now() - this.stirred - 3000) / 600 : 0;
-      this.quiet = fastest < 0.35 + late && !this.drag && !this.queue.length ? this.quiet + ms : 0;
-      if (this.quiet > 350 && !(this.nudges++ < 5 && this.hooks.tidy?.(this))) for (const t of this.toys) if (!t.move) M.Sleeping.set(t.body, true);
+      const late = this.lean ? Math.max(0, performance.now() - this.stirred - 3000) / 450 : 0;
+      this.quiet = fastest < 0.35 + late && !this.drag && !this.queue.length && !this.toys.some((t) => t.move) ? this.quiet + ms : 0;
+      if (this.quiet > 350) this.lie();
     }
   }
+  // The whole pile sleeps. Every toy remembers the place, until the box is filled anew or the toy grows.
+  lie() { for (const t of this.toys) { M.Sleeping.set(t.body, true); t.rest = { x: t.x, y: t.y, a: t.a }; } }
   awake() { return this.queue.length > 0 || !!this.drag || this.toys.some((t) => t.move || (t.body && !t.body.isSleeping)); }
   // Run ahead without drawing, for the still picture.
-  settle(seconds = 9) { for (let i = 0; i < seconds * 60 && (i < 5 || this.awake()); i++) this.step(1000 / 60); if (M) for (const t of this.toys) M.Sleeping.set(t.body, true); this.wake(); }
+  settle(seconds = 9) { for (let i = 0; i < seconds * 60 && (i < 5 || this.awake()); i++) this.step(1000 / 60); if (M) this.lie(); this.wake(); }
   stir() { this.stirred = performance.now(); this.wake(); }
-  wake() { if (!this.raf && !this.opening && this.visible && !document.hidden) { this.last = 0; this.raf = requestAnimationFrame((t) => this.frame(t)); } }
+  // Something moves again. Asked from inside a picture, it only means: draw one more. Otherwise two loops would run side by side.
+  wake() { if (this.drawing) this.more = true; else if (!this.raf && !this.opening && this.visible && !document.hidden) { this.last = 0; this.raf = requestAnimationFrame((t) => this.frame(t)); } }
   frame(now) {
     this.raf = 0;
     if (!this.visible || document.hidden) return;
     if (this.painter.ok && this.painter.busy()) { this.raf = requestAnimationFrame((t) => this.frame(t)); return; }
     const start = performance.now(), tick = 1000 / 60, real = this.last ? now - this.last : 0;
-    this.last = now;
+    this.last = now; this.drawing = true; this.more = false;
     // A slow computer: first leave out the small shadows, then draw with fewer pixels, but only while things move.
     // Before the visitor touches anything it stays sharp. When all toys rest, one last picture is drawn with every pixel and the loop stops.
     this.slow = real > 30 ? this.slow + real : Math.max(0, this.slow - real * 2);
@@ -1057,8 +1115,8 @@ class Stage {
       if (this.hooks.draw(this.painter, this)) moving = true;
       this.painter.mark();
     }
-    this.placeTip();
-    if (moving) { this.raf = requestAnimationFrame((t) => this.frame(t)); return; }
+    this.placeTip(); this.drawing = false;
+    if (moving || this.more) { this.raf = requestAnimationFrame((t) => this.frame(t)); return; }
     if (this.fast > 40) { this.quality = 1; this.lean = false; }          // all of it was fast: full quality next time
     this.fast = 0;
   }
@@ -1066,7 +1124,7 @@ class Stage {
   async open(hello) {
     const done = () => { this.opening = false; this.wake(); };
     if (!this.painter.ok) { ready(); return done(); }
-    await Promise.race([document.fonts.load('20px "Bagel Fat One"', 'Sanjeev 0123'), new Promise((r) => setTimeout(r, 1200))]);
+    await Promise.race([Promise.all([document.fonts.load('20px "Bagel Fat One"', 'Sanjeev 0123'), document.fonts.ready]), new Promise((r) => setTimeout(r, 1200))]);
     Painter.fontsReady = document.fonts.check('20px "Bagel Fat One"');
     const picture = async () => {
       const start = performance.now();
@@ -1083,7 +1141,8 @@ class Stage {
   /* Drawing order: wall shadows, the bars, then every toy with its own near shadow. */
   paint(P, back, front) {
     P.ground = rgb(cssVar('--ground')); P.shadowColor = rgb(cssVar('--shade'));
-    const list = [...this.toys].sort((a, b) => (a === this.drag?.toy || a.move ? 1 : 0) - (b === this.drag?.toy || b.move ? 1 : 0));
+    const layer = (t) => t.layer ?? (t === this.drag?.toy || t.move ? 2 : t.named && t.kind !== 'steel' ? 1 : 0);      // no toy lies on the name of another
+    const list = [...this.toys].sort((a, b) => layer(a) - layer(b));
     const D = (t) => t.look * (1 + (t.pulse ? 0.3 * t.pulse * Math.abs(Math.sin(this.time * 0.012)) : 0));
     // The reflections in the steel are a small picture. On a slow computer it is made again only now and then.
     const lean = this.lean && P.scale < this.dpr; this.shots = (this.shots || 0) + 1;
@@ -1094,7 +1153,7 @@ class Stage {
     for (const t of list) {
       if (t === this.focus) P.outline(t, 5, cssVar('--ink'));
       if (!lean) P.shadow(t, 2 + t.look * 0.012, 4 + t.look * 0.03, 5 + t.look * 0.05, 0.42, t.x, t.y, D(t));
-      P.toy(t, t.x, t.y, D(t));
+      if (t.paint) t.paint(P); else P.toy(t, t.x, t.y, D(t));
     }
     front?.(P);
     const f = this.roof;
@@ -1134,11 +1193,12 @@ class Stage {
     this.over = t; this.canvas.style.cursor = t ? (this.still ? 'pointer' : 'grab') : '';
     this.showTip(t); if (!this.lean) this.wake();
   }
-  showTip(t) { this.tipToy = t; this.tip.hidden = !t; if (t) { this.tip.replaceChildren(...[].concat(this.hooks.tip(t)).map((line, i) => el(i ? 'span' : 'strong', {}, line))); this.placeTip(); } }
+  showTip(t, lines = t && this.hooks.tip(t)) { this.tipToy = t; this.tip.hidden = !t; if (t) { this.tip.replaceChildren(...lines.map((line, i) => el(i ? 'span' : 'strong', {}, line))); this.placeTip(); } }
+  // Right above its toy, but never on the words and the shelf at the top.
   placeTip() {
     const t = this.tipToy; if (!t) return;
-    const w = this.tip.offsetWidth, h = this.tip.offsetHeight, top = t.y - t.size * 0.55 - h - 8;
-    this.tip.style.transform = `translate(${Math.round(clamp(t.x - w / 2, 8, this.w - w - 8))}px, ${Math.round(top < 8 ? Math.min(t.y + t.size * 0.55 + 8, this.h - h - 8) : top)}px)`;
+    const w = this.tip.offsetWidth, h = this.tip.offsetHeight, top = Math.max(t.y - t.size * 0.55 - h - 8, this.roofAt(t.x) + 8);
+    this.tip.style.transform = `translate(${Math.round(clamp(t.x - w / 2, 8, this.w - w - 8))}px, ${Math.round(Math.min(top, this.h - h - 8))}px)`;
   }
   hands() {
     const c = this.canvas, at = (e) => { const b = c.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
@@ -1195,12 +1255,16 @@ class Stage {
     c.addEventListener('keydown', (e) => {
       const list = this.toys.filter((t) => !t.leaving && !t.mute).sort((a, b) => a.x - b.x); if (!list.length) return;
       const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-      if (step) { e.preventDefault(); const i = list.indexOf(this.focus); this.focus = list[(i + step + list.length) % list.length] || list[0]; this.showTip(this.focus); this.wake(); }
-      else if ((e.key === 'Enter' || e.key === ' ') && this.focus) { e.preventDefault(); this.hooks.tap(this.focus); }
+      if (step) { e.preventDefault(); const i = list.indexOf(this.focus || this.cameFrom); this.mark(i < 0 ? list[0] : list[(i + step + list.length) % list.length]); }
+      else if ((e.key === 'Enter' || e.key === ' ') && this.focus) { e.preventDefault(); this.hooks.tap(this.focus, true); }
     });
-    c.addEventListener('focus', () => { if (!c.matches(':focus-visible') || this.focus) return; this.focus = this.toys.filter((t) => !t.leaving && !t.mute).sort((a, b) => a.x - b.x)[0] || null; this.showTip(this.focus); this.wake(); });
-    c.addEventListener('blur', () => { this.focus = null; this.showTip(null); this.wake(); });
+    c.addEventListener('focus', () => { if (c.matches(':focus-visible') && !this.back) this.mark(this.toys.filter((t) => !t.leaving && !t.mute).sort((a, b) => a.x - b.x)[0] || null); });
+    c.addEventListener('blur', () => this.mark(null));
   }
+  // A closed card gives the keyboard back to the toy it came from.
+  resume(t, marked) { this.cameFrom = t; this.back = true; this.canvas.focus({ preventScroll: true }); this.back = false; this.mark(marked ? t : null); }
+  // The frame, the line around a toy and its label. They are for the keyboard: a click leaves no mark.
+  mark(t) { this.focus = t; this.canvas.classList.toggle('keys', !!t); this.showTip(t); this.wake(); }
   // Without the physics library: push circles apart until they rest. A still pile.
   stack() {
     const list = this.toys.map((t) => ({ t, r: t.size * 0.5, m: t.kind === 'steel' ? 40 : 1 }));
@@ -1242,6 +1306,17 @@ function buildShelf(root, items) {
       : el('button', { class: 'shelf-toy', type: 'button', 'data-key': it.key, 'aria-pressed': 'false', 'aria-label': it.say, onclick: it.press }, ...inside)));
   }
   root.replaceChildren(list);
+}
+// Every language is in sight and in reach of a mouse: one row where all names fit, else two boards on a wide screen. On a small one the row scrolls.
+function fitShelf(root) {
+  const row = $('.shelf-row', root), n = row.children.length;
+  root.classList.toggle('two', false); root.classList.toggle('fits', true);
+  row.style.gridTemplateColumns = `repeat(${n}, min-content)`;
+  const need = row.lastElementChild.getBoundingClientRect().right - row.firstElementChild.getBoundingClientRect().left + n * 6;      // some air, also for the chosen name, which is bold
+  row.style.gridTemplateColumns = '';
+  const fits = need <= row.clientWidth, two = !fits && innerWidth >= 1100;
+  root.classList.toggle('fits', fits); root.classList.toggle('two', two);
+  row.style.setProperty('--n', two ? Math.ceil(n / 2) : n);
 }
 const langItem = ({ lang, slug: s, projects }) => ({ key: s, toy: langToy(lang), name: lang, sub: String(projects.length), say: `${langName(lang)}, ${plural(projects.length, 'project')}` });
 function markShelf(root, key) {
@@ -1289,9 +1364,14 @@ function filterList(lang) {
 
 /* ---------- 10. The open toy ---------- */
 const pack = $('#pack');
-let opener = null;
-function openToy(toy) {
-  opener = document.activeElement;
+let afterCard = null;                                  // what happens when the card closes
+function openToy(toy, keys = false) {
+  const from = document.activeElement;
+  stage.point(null); clearTimeout(state.playing);      // the years wait behind the card
+  afterCard = () => {
+    if (from === stage.canvas) stage.resume(stage.toys.find((t) => t.key === toy.key && !t.leaving), keys); else if (from?.isConnected) from.focus({ preventScroll: true });
+    if (state.playing) nextYear(1200);
+  };
   const p = toy.project, f = p ? FAMILY[p.lang] : { card: cssVar('--go'), cardInk: cssVar('--ink') };
   pack.style.setProperty('--card', f.card); pack.style.setProperty('--card-ink', f.cardInk);
   const facts = (...rows) => el('dl', { class: 'facts' }, ...rows.filter(Boolean).flatMap(([k, v]) => [el('dt', {}, k), el('dd', { class: 'num' }, v)]));
@@ -1299,7 +1379,7 @@ function openToy(toy) {
   const pic = picture(toy, size, { D: 0.72, a: -0.08, named: toy.kind === 'steel' });
   const text = p
     ? [el('h2', { id: 'pack-title' }, nameOf(p)), aboutOf(p) && el('p', { class: 'what' }, aboutOf(p)),
-      facts(['Commits', num(p.n)], ['Main language', langName(p.lang)], p.from === p.to ? ['Built on', longDate(p.from)] : ['First commit', longDate(p.from)], p.from !== p.to && ['Last commit', longDate(p.to)]),
+      facts(['Commits', num(commitsNow(p))], ['Main language', langName(p.lang)], p.from === p.to ? ['Built on', longDate(p.from)] : ['First commit', longDate(p.from)], p.from !== p.to && ['Last commit', longDate(p.to)]),
       el('div', { class: 'links' }, el('a', { class: 'button', href: pageOf(p) }, 'Open its page'), linkOut(repoOf(p), 'Code on GitHub', 'button quiet'), liveOf(p) && linkOut(liveOf(p), 'Live site', 'button quiet'))]
     : [el('h2', { id: 'pack-title' }, `Private work in ${toy.year}`), el('p', { class: 'what' }, 'It is sealed. I show how much there is, never what it is.'),
       facts([`Private in ${toy.year}`, `${num(D.priv[toy.year])} of ${num(D.years[toy.year])} contributions`], [`Private since ${FIRST_YEAR}`, `${num(TOTAL_PRIVATE)} of ${num(TOTAL)} contributions`])];
@@ -1308,18 +1388,20 @@ function openToy(toy) {
 }
 function closeButton() { const b = el('button', { class: 'close', type: 'button', 'aria-label': 'Close', onclick: () => pack.close() }); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4 20 20M20 4 4 20"/></svg>'; return b; }
 pack.addEventListener('click', (e) => { if (e.target === pack) { const b = pack.getBoundingClientRect(); if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) pack.close(); } });
-pack.addEventListener('close', () => opener?.isConnected && opener.focus({ preventScroll: true }));
+pack.addEventListener('close', () => afterCard());
 
 /* ---------- 11. The box ---------- */
-const state = { year: LAST_YEAR, lang: null, extra: {}, playing: 0 };
+// extra: commits added with "Play single commit". playing: the timer of the next year. due: a commit waits until the box is full.
+const state = { year: LAST_YEAR, lang: null, extra: {}, playing: 0, due: false };
 const yearsRoot = $('#years'), play = $('#top');
+// The one count of a project: in the box, in the lists and on its card.
+const commitsNow = (p, year = LAST_YEAR) => commitsUntil(p, year) + (state.extra[p.id] || 0);
 let geo = null;                                        // where the box stands, in pixels
 const stage = new Stage($('#stage'), {
   draw: (P, s) => { s.paint(P, drawBox, drawFront); return geo.shown !== geo.x0; },
-  tap: (t) => openToy(t.kind === 'project' ? projectToy(t.project) : t),
-  // A toy that came to rest half behind the shelf or the words is pushed off its place.
-  tidy: (s) => { const high = s.toys.filter((t) => t.kind !== 'steel' && t.y - t.size * 0.5 < s.roofAt(t.x) + 8); s.quiet = 0; high.forEach((t) => s.push(t, t.x > s.w * 0.6 ? -9 : 9, 0, 0.1)); return high.length > 0; },
-  tip: (t) => (t.kind === 'steel' ? [t.name, `${num(t.n)} contributions`] : [t.name, `${plural(t.n, 'commit')}, ${langName(t.project.lang)}`]),
+  tap: (t, keys) => openToy(t.kind === 'project' ? projectToy(t.project) : t, keys),
+  tip: (t) => (t.kind === 'steel' ? [t.name, `${num(t.n)} contributions`] : [t.name, `${plural(t.n, 'commit')}${state.year === LAST_YEAR ? '' : ` by the end of ${state.year}`}, ${langName(t.project.lang)}`]),
+  tick: (s) => { if (duck) moveDuck(); else tidy(s); if (state.due && !s.queue.length) newCommit(); },
 });
 if (!stage.painter.ok) { play.classList.add('nogl'); $('#how').textContent = 'This browser cannot draw the toys. All projects are listed below.'; }
 else if (REDUCED) { $('#how').textContent = 'Click a toy to open it.'; $('#shake').hidden = true; }
@@ -1327,40 +1409,72 @@ else if (!M) { $('#how').textContent = 'Click a toy to open it. The physics did 
 else if (TOUCH) $('#how').textContent = 'Hold a toy, then throw it. Tap it to open it.';
 
 function measure() {
-  stage.resize();
+  stage.resize(); fitShelf($('#shelf'));
+  play.classList.toggle('chosen', false);              // on a phone a list hides the words. They come back, so their room is measured too
   const { w, h } = stage, rel = (n) => place(n, play);
-  const front = rel(yearsRoot), wide = w >= 1100, phone = isPhone();
-  const shelf = rel($('#shelf')), intro = rel($('.intro')), split = wide ? shelf.x - 24 : 0, words = intro.y + intro.h + 16;
+  const wide = w >= 1100, phone = isPhone(), sideways = isSideways(), menu = rel($('.menu'));
+  const front = sideways ? { x: menu.x, y: h - 28, w: menu.w, h: 28 } : rel(yearsRoot);          // on a phone on its side the years are not in the front of the box
+  const shelf = rel($('#shelf')), intro = rel($('.intro')), split = wide ? shelf.x - 24 : 0, words = sideways ? menu.y + menu.h : intro.y + intro.h + 16;
+  play.classList.toggle('chosen', !!state.lang);
   const top = phone ? words : shelf.y + shelf.h;
   const wallW = phone ? 10 : 30, room = front.y - top, wallH = Math.round(room * (phone ? 0.5 : wide ? 0.46 : 0.38));
   const x0 = front.x, x1 = front.x + front.w;
   // One rule for every object: volume follows the commits. The size is chosen so that the last year overfills the box.
   const inside = (x1 - x0 - 2 * wallW) * room - (wide ? (split - x0) * (words - top) : 0), units = YEARS.reduce((s, y) => s + D.priv[y] ** (2 / 3), 0) + D.projects.reduce((s, p) => s + p.n ** (2 / 3), 0);
   const heavy = Object.values(D.priv).sort((a, b) => b - a);        // the second steel ball stands under the words
-  const k = Math.min(wide ? ((front.y - words) * 0.88) / Math.cbrt(heavy[1] || 1) : Infinity, Math.sqrt((inside * (phone && w < 600 ? 0.34 : wide ? 0.66 : 0.5)) / (0.785 * units)), (room * 0.8) / Math.cbrt(heavy[0]));
+  const k = Math.min(wide ? ((front.y - words) * 0.88) / Math.cbrt(heavy[1] || 1) : Infinity, Math.sqrt((inside * (sideways ? 0.42 : phone ? 0.34 : wide ? 0.66 : 0.5)) / (0.785 * units)), (room * 0.8) / Math.cbrt(heavy[0]));
   const acts = $('.acts'), key = (b, x, y) => ({ x: x + b.offsetLeft, y: y + b.offsetTop, w: b.offsetWidth, h: b.offsetHeight, b });
-  geo = { front, wide, phone, top, split, words, wallW, wallH, left: x0, x0, x1, room, k, floor: front.y + 3, shown: x0, keys: [...$$('button', yearsRoot).filter((b) => b.offsetWidth).map((b) => key(b, front.x, front.y)), ...(wide ? $$('button', acts).filter((b) => !b.hidden).map((b) => key(b, acts.offsetLeft, acts.offsetTop)) : [])] };
+  // above: the list of a language stands above the toys, and not beside the box. least: the smallest toy, still easy to hit, but small enough that all fit.
+  const least = Math.min(phone ? 31 : 42, Math.sqrt((inside * 0.55) / (0.785 * D.projects.length)));
+  geo = { front, wide, phone, sideways, above: !wide && !sideways, top, split, words, wallW, wallH, left: x0, x0, x1, room, k, least, floor: front.y + 3, bulge: 0, keys: [...(sideways ? [] : $$('button', yearsRoot).filter((b) => b.offsetWidth).map((b) => key(b, front.x, front.y))), ...(wide ? $$('button', acts).filter((b) => !b.hidden).map((b) => key(b, acts.offsetLeft, acts.offsetTop)) : [])] };
   setBox();
+  geo.shown = geo.x0;
+  Object.assign($('#count').style, { left: `${x0}px`, width: `${x1 - x0}px`, bottom: `${h - geo.floor + wallH + 8}px` });
 }
 function setBox() {
-  const { w, h } = stage, { x1, wallW, wallH, split, words, wide, top } = geo, deep = 500, fy = geo.floor;
-  // With a language chosen, the left wall moves aside to make room for the list, and the toys stay between the walls.
-  const x0 = (geo.x0 = state.lang && wide ? split + 24 : geo.left), listed = !!state.lang && !wide && place($('#proof'), play);
-  const lid = state.lang ? [{ x: x0 - 600, y: -4000, w: 600 + wallW, h: 4000 + fy }, { x: x1 - wallW, y: -4000, w: 600 + wallW, h: 4000 + fy }] : [];
+  const { w, h } = stage, { x1, wallW, wallH, split, words, wide, top } = geo, deep = 500, edge = 12, fy = geo.floor;
+  // With a language chosen, the left wall moves aside to make room for the list, and the toys stay between the walls. So they do beside the controls of a phone on its side.
+  const x0 = (geo.x0 = state.lang && wide ? split + 24 : geo.left), listed = !!state.lang && geo.above && place($('#proof'), play);
+  const lid = state.lang || geo.sideways ? [{ x: x0 - 600, y: -4000, w: 600 + wallW, h: 4000 + fy }, { x: x1 - wallW, y: -4000, w: 600 + wallW, h: 4000 + fy }] : [];
   stage.setWalls([...lid,
     { x: geo.left, y: fy, w: x1 - geo.left, h: h - fy + deep }, { x: x0, y: fy - wallH, w: wallW, h: wallH + deep, r: wallW / 2 - 1 }, { x: x1 - wallW, y: fy - wallH, w: wallW, h: wallH + deep, r: wallW / 2 - 1 },
     { x: -900, y: h - 6, w: 900 + geo.left, h: deep }, { x: x1, y: h - 6, w: w - x1 + 900, h: deep },
-    { x: -deep, y: -4000, w: deep, h: 4000 + h + 200 }, { x: w, y: -4000, w: deep, h: 4000 + h + 200 },
+    { x: edge - deep, y: -4000, w: deep, h: 4000 + h + 200 }, { x: w - edge, y: -4000, w: deep, h: 4000 + h + 200 },
   ]);
   const under = listed ? listed.y + listed.h + 8 : top;
   stage.setRoof({ split, left: state.lang ? geo.front.y - 28 : words, right: under, softRight: geo.phone || listed ? 28 : 0 });
 }
-const sizeOf = (n, kind) => Math.max(geo.k * Math.cbrt(n), kind === 'steel' ? 20 : geo.phone ? 31 : 42);
+const sizeOf = (n, kind) => Math.max(geo.k * Math.cbrt(n), kind === 'steel' ? 20 : geo.least);
+// How high the toys of a language stand at these sizes: all of them as one heap, and the tallest one alone.
+const heights = (sizes) => ({ heap: sizes.reduce((s, d) => s + 0.785 * d * d, 0) / ((geo.x1 - geo.x0) * 0.56), tall: Math.max(...sizes) / 0.72 });
+const underList = () => { const list = place($('#proof'), play); return geo.front.y - list.y - list.h - 28; };
+
+// A toy that lies outside of the box, or half behind the shelf or the words, hops to the place on the pile with the most air above it.
+function tidy(s) {
+  if (!M || s.drag || s.queue.length) return;
+  const left = geo.x0 + geo.wallW, right = geo.x1 - geo.wallW;
+  for (const t of s.toys) {
+    const astray = t.kind === 'project' && !t.leaving && !t.move && t.body.speed < 2.5 && (t.x < left || t.x > right || t.y - t.size * 0.5 < s.roofAt(t.x) + 8);
+    t.astray = astray ? (t.astray || 0) + 1 : 0;
+    if (t.astray < 12) continue;
+    t.hops = t.hopFrom === s.stirred ? t.hops + 1 : 1; t.hopFrom = s.stirred; t.astray = 0;
+    const beside = (t.x < geo.x0 || t.x > geo.x1) && t.y > geo.floor - geo.wallH;      // fell past the wall: it tries more often
+    if (t.hops > (beside ? 5 : s.lean ? 1 : 2)) continue;
+    let best = { air: 0 };
+    for (let x = left + t.size * 0.6; x < right - t.size * 0.6; x += 16) {
+      let y = geo.floor - t.size * 0.5;                // here its middle would come to rest
+      for (const o of s.toys) { const { x: ox, y: oy } = o.move ? o.move.to : o, reach = (o.size + t.size) * 0.5, dx = Math.abs(ox - x); if (o !== t && !o.leaving && dx < reach) y = Math.min(y, oy - Math.sqrt(reach * reach - dx * dx)); }
+      const air = y - t.size * 0.5 - Math.max(s.roofAt(x - t.size / 2), s.roofAt(x + t.size / 2));
+      if (air > best.air) best = { x, y, air };
+    }
+    if (best.air) s.carry(t, best.x, best.y - 4, t.a * 0.3, 520);
+  }
+}
 
 function drawBox(P, mirror) {
-  const { x1, wallW, wallH, floor } = geo, H = stage.h;
+  const { wallW, wallH, floor } = geo, H = stage.h;
   if (!mirror) geo.shown = Math.abs(geo.x0 - geo.shown) < 1 || stage.still ? geo.x0 : geo.shown + (geo.x0 - geo.shown) * stage.ease;
-  const x0 = geo.shown;
+  const x0 = geo.shown - geo.bulge, x1 = geo.x1 + geo.bulge;
   if (!mirror) {
     P.barShadow(x0 + wallW * 0.5, floor - wallH * 0.9, x1 - x0 - wallW, wallH + 60, 24, 40, 0.42);      // the inside of the box is darker
     P.barShadow(x0 + 14, floor - wallH + 18, wallW, wallH + 200, wallW / 2, 26, 0.4); P.barShadow(x1 - wallW + 16, floor - wallH + 18, wallW, wallH + 200, wallW / 2, 26, 0.4);
@@ -1382,12 +1496,12 @@ function drawFront(P) {
 function wanted() {
   const list = [];
   if (!state.lang) for (const y of YEARS) if (y <= state.year) list.push(steelToy(y, D.priv[y]));
-  for (const p of D.projects) { const n = commitsUntil(p, state.year) + (state.extra[p.id] || 0); if (n > 0 && commitsUntil(p, state.year) > 0 && (!state.lang || p.lang === state.lang)) list.push({ ...projectToy(p), n }); }
+  for (const p of D.projects) { const n = commitsNow(p, state.year); if (n > 0 && (!state.lang || p.lang === state.lang)) list.push({ ...projectToy(p), n }); }
   let grow = 1;
   const base = list.map((t) => sizeOf(t.n, t.kind));
   if (state.lang) {                                    // a few toys may stand larger, all by the same factor
-    const area = base.reduce((s, d) => s + 0.785 * d * d, 0), free = geo.wide ? geo.room * 0.8 : geo.front.y - place($('#proof'), play).y - place($('#proof'), play).h - 28, low = (geo.x1 - geo.x0) * free * 0.56;
-    grow = clamp(Math.min(Math.sqrt(low / area), (free * 0.72) / Math.max(...base)), 0.5, 3.4);
+    const { heap, tall } = heights(base), free = geo.above ? Math.max(underList(), 40) : geo.room * 0.8;
+    grow = clamp(Math.min(Math.sqrt(free / heap), free / tall), 0.5, 3.4);
   }
   list.forEach((t, i) => { t.size = base[i] * grow; t.named = t.kind === 'steel' ? t.size > 100 : canCarryName(t, t.size); });
   return list;
@@ -1396,9 +1510,10 @@ function wanted() {
 function fill({ empty = false, finished = stage.still } = {}) {
   setBox();
   const { x0, x1, wallW } = geo, want = new Map(wanted().map((t) => [t.key, t]));
-  stage.queue = []; stage.nudges = 0;
+  stage.queue = [];
   const kept = [];
   for (const t of [...stage.toys]) {
+    t.rest = null;
     const next = want.get(t.key);
     if (empty || !next || t.leaving) { if (!t.leaving) { stage.drop(t); if (t.body) stage.push(t, 0, 2 + Math.random() * 8); } if (stage.still) stage.remove(t); }
     else { want.delete(t.key); Object.assign(t, { n: next.n, named: next.named }); if (Math.abs(next.size - t.size) > 0.5) stage.resizeToy(t, next.size); if (state.lang) kept.push(t); }
@@ -1413,7 +1528,7 @@ function fill({ empty = false, finished = stage.still } = {}) {
   let rowY = geo.floor - 24;
   for (const { w, toys } of rows) {
     let x = x0 + wallW + (wide - w) / 2;
-    for (const [t, d] of toys) { stage.carry(t, x + d / 2, rowY - d / 2, 0, stage.still ? 1 : 650); x += d; }
+    for (const [t, d] of toys) { if (stage.still) stage.place(t, x + d / 2, rowY - d / 2, 0); else stage.carry(t, x + d / 2, rowY - d / 2, 0, 650); x += d; }
     rowY -= toys[0][1];
   }
   // Steel first, then the toys in the order they were made.
@@ -1439,11 +1554,11 @@ function fill({ empty = false, finished = stage.still } = {}) {
 }
 
 /* ---------- 12. Years, languages, buttons ---------- */
+const RUN = '<path d="M6 3.5v17a1 1 0 0 0 1.5.9l14-8.5a1 1 0 0 0 0-1.8l-14-8.5A1 1 0 0 0 6 3.500z"/>', STOP = '<rect x="4" y="4" width="16" height="16" rx="3"/>';
 function buildYears() {
-  const icon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17a1 1 0 0 0 1.5.9l14-8.5a1 1 0 0 0 0-1.8l-14-8.5A1 1 0 0 0 6 3.500z"/></svg>';
-  const go = el('button', { type: 'button', id: 'run', 'aria-label': 'Play all years', title: 'Play all years', onclick: () => (state.playing ? stopYears() : playYears()) }); go.innerHTML = icon;
+  const go = el('button', { type: 'button', id: 'run', 'aria-label': 'Play all years', title: 'Play all years', onclick: () => (state.playing ? stopYears() : playYears()) }); go.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${RUN}</svg>`;
   yearsRoot.append(go);
-  for (const y of YEARS) yearsRoot.append(el('button', { type: 'button', class: y <= LAST_YEAR - 6 && 'old', 'aria-pressed': String(y === state.year), 'data-year': y, 'aria-label': `${y}, ${plural(D.years[y], 'contribution')}`, onclick: () => { stopYears(); setYear(y); } }, el('b', {}, String(y)), el('span', { class: 'num' }, num(D.years[y]))));
+  for (const y of YEARS) yearsRoot.append(el('button', { type: 'button', class: y <= LAST_YEAR - 6 ? 'old' : y === LAST_YEAR - 5 && 'sixth', 'aria-pressed': String(y === state.year), 'data-year': y, 'aria-label': `${y}, ${plural(D.years[y], 'contribution')}`, onclick: () => { stopYears(); setYear(y); } }, el('b', {}, String(y)), el('span', { class: 'num' }, num(D.years[y]))));
 }
 // The early years leave the box nearly empty. There is room to say how much was done.
 function showCount() {
@@ -1451,54 +1566,82 @@ function showCount() {
   if (on) n.replaceChildren(el('b', { class: 'num' }, num(D.years[state.year])), el('span', {}, `contributions in ${state.year}`));
 }
 function setYear(y) {
-  state.year = y; if (y !== LAST_YEAR) state.extra = {};
+  endVisit();
+  state.year = y; state.due = false; state.extra = {};
   $$('[data-year]', yearsRoot).forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.year === y)));
-  showCount(); fill({ empty: true }); if (state.lang) showProof();
+  showNumbers(); showCount(); fill({ empty: true }); remember();
 }
-const RUN = '<path d="M6 3.5v17a1 1 0 0 0 1.5.9l14-8.5a1 1 0 0 0 0-1.8l-14-8.5A1 1 0 0 0 6 3.500z"/>', STOP = '<rect x="4" y="4" width="16" height="16" rx="3"/>';
 function playYears() {
   if (state.lang) choose(null, true);
-  let i = 0; $('#run svg').innerHTML = STOP; $('#run').setAttribute('aria-label', 'Stop');
-  const next = () => { setYear(YEARS[i++]); state.playing = i < YEARS.length ? setTimeout(next, REDUCED ? 1600 : 2900) : 0; if (!state.playing) stopYears(); };
-  next();
+  state.next = 0; $('#run svg').innerHTML = STOP; $('#run').setAttribute('aria-label', 'Stop');
+  nextYear(0);
+}
+function nextYear(wait) {
+  if (wait) { state.playing = setTimeout(nextYear, wait, 0); return; }
+  setYear(YEARS[state.next++]);
+  if (state.next < YEARS.length) nextYear(REDUCED ? 1600 : 2900); else stopYears();
 }
 function stopYears() { clearTimeout(state.playing); state.playing = 0; $('#run svg').innerHTML = RUN; $('#run').setAttribute('aria-label', 'Play all years'); }
+// The address keeps the choice, so "back" from a project page finds the same toys.
+function remember() {
+  const keep = new URLSearchParams();
+  if (state.lang) keep.set('lang', slug(state.lang)); if (state.year !== LAST_YEAR) keep.set('year', state.year);
+  history.replaceState(null, '', location.pathname + location.search + (`${keep}` && `#${keep}`));
+}
 
 function choose(lang, quiet) {
   if (state.lang === lang) lang = null;
-  stopYears(); state.lang = lang;
-  markShelf($('#shelf'), lang && slug(lang)); filterList(lang); showProof(); showCount();
+  endVisit(); stopYears(); state.due = false; state.lang = lang;
+  markShelf($('#shelf'), lang && slug(lang)); filterList(lang); showProof(); showCount(); remember();
   if (!quiet) fill();
 }
 function showProof() {
   const root = $('#proof'), L = LANGS.find((l) => l.lang === state.lang);
   play.classList.toggle('chosen', !!L);
   root.hidden = !L; if (!L) return;
-  const list = L.projects.filter((p) => commitsUntil(p, state.year) > 0).sort((a, b) => b.n - a.n), late = state.year !== LAST_YEAR;
+  const count = (p) => commitsNow(p, state.year), list = L.projects.filter(count).sort((a, b) => b.n - a.n), late = state.year !== LAST_YEAR;
   const space = geo.wide ? geo.front.y - place(root, play).y - 64 - 52 - 24 : stage.w < 600 ? 44 * 3 : 44 * 2;
   const cols = geo.wide || stage.w < 600 ? 1 : 2, fit = Math.max(2, Math.floor(space / 44)) * cols, shown = list.slice(0, Math.min(fit, 9));
-  root.replaceChildren(el('h2', {}, langName(L.lang)), el('p', { class: 'sum' }, list.length ? `${plural(list.length, 'project')}, ${plural(list.reduce((s, p) => s + commitsUntil(p, state.year), 0), 'commit')}${late ? ` until the end of ${state.year}` : ''}` : `No project yet at the end of ${state.year}.`),
-    el('ol', {}, ...shown.map((p) => el('li', {}, el('a', { href: pageOf(p) }, el('span', {}, nameOf(p)), el('span', { class: 'num' }, num(commitsUntil(p, state.year))))))),
+  root.replaceChildren(el('h2', {}, langName(L.lang)), el('p', { class: 'sum' }, list.length ? `${plural(list.length, 'project')}, ${plural(list.reduce((s, p) => s + count(p), 0), 'commit')}` : `No project yet at the end of ${state.year}.`, late && list.length && el('span', { class: 'late' }, ` until the end of ${state.year}`)),
+    el('ol', {}, ...shown.map((p) => el('li', {}, el('a', { href: pageOf(p) }, el('span', {}, nameOf(p)), el('span', { class: 'num' }, num(count(p))))))),
     el('p', { class: 'more' }, el('a', { href: skillPage(L.lang) }, L.projects.length > 1 ? `See all ${L.projects.length} over time` : 'See it over time'), el('button', { type: 'button', onclick: () => choose(null) }, 'All toys back')));
+  // Where the list stands above the toys, names leave it until the toys have the room they need.
+  const names = $('ol', root), { heap, tall } = heights(list.map((p) => sizeOf(count(p))));
+  while (geo.above && names.children.length && underList() < Math.max(heap, tall, 100)) for (let i = 0; i < cols; i++) names.lastChild?.remove();
+  names.hidden = !names.children.length;
 }
 
-/* The demo: a small commit falls on its toy, and the toy grows by the same rule as always. */
+// Every place that shows a number the button changes: the key of this year, the list of the language and the list below.
+function showNumbers() {
+  const key = $(`[data-year="${LAST_YEAR}"]`, yearsRoot), n = Object.values(state.extra).reduce((s, x) => s + x, D.years[LAST_YEAR]);
+  $('span', key).textContent = num(n); key.setAttribute('aria-label', `${LAST_YEAR}, ${plural(n, 'contribution')}`);
+  for (const r of $$('.row')) { const sum = commitsNow(byId.get(r.dataset.id)), node = $('.n', r); node.firstChild.data = num(sum); node.title = plural(sum, 'commit'); }
+  showProof();
+}
+
+/* One more commit: a small ball falls on its toy, and the toy grows by the same rule as always. */
 let turn = 0, tipTimer = 0;
 function newCommit() {
-  if (state.year !== LAST_YEAR) { setYear(LAST_YEAR); setTimeout(newCommit, REDUCED ? 60 : 3400); return; }
+  endVisit(); stopYears();
+  if (state.year !== LAST_YEAR) setYear(LAST_YEAR);
+  if (stage.queue.length) { state.due = true; return; }          // toys still fall in: the commit comes right after them
+  state.due = false;
   const recent = [...D.projects].sort((a, b) => (a.to < b.to ? 1 : -1)).filter((p) => stage.toys.some((t) => t.key === p.id && !t.leaving && t.y > 0));
   if (!recent.length) return;
   const p = recent[turn++ % Math.min(recent.length, 6)], t = stage.toys.find((o) => o.key === p.id && !o.leaving);
   const land = () => {
-    state.extra[p.id] = (state.extra[p.id] || 0) + 1; t.n = p.n + state.extra[p.id];
+    if (t.leaving || !stage.toys.includes(t)) return;            // another year or language was chosen in the meantime
+    state.extra[p.id] = (state.extra[p.id] || 0) + 1; t.n = commitsNow(p);
     const before = t.size; stage.resizeToy(t, sizeOf(t.n, 'project') * (before / sizeOf(t.n - 1, 'project'))); t.pulse = REDUCED ? 0 : 1;
     if (!stage.still) { stage.rouse(); stage.push(t, 0, 6); }
-    stage.tipToy = t; stage.tip.hidden = false; stage.tip.replaceChildren(el('strong', {}, `${t.name}: ${num(t.n - 1)} is now ${num(t.n)}`), el('span', {}, 'One more commit, so the toy grew a little.')); stage.placeTip(); stage.wake();
+    showNumbers();
+    stage.showTip(t, [t.name, `One more commit: ${num(t.n - 1)} is now ${num(t.n)}`]);
     clearTimeout(tipTimer); tipTimer = setTimeout(() => { if (stage.tipToy === t) stage.showTip(null); }, 4200);
   };
   if (stage.still) return land();
   const bead = stage.add({ key: 'bead', kind: 'bead', mute: true, shape: 'ball', mat: 0, color: cssVar('--white'), ink: cssVar('--ink'), size: geo.phone ? 26 : 38, plain: true }, clamp(t.x + 40, 40, stage.w - 40), stage.roofAt(t.x) - 30);
-  stage.carry(bead, t.x, t.y - t.size * 0.3, 6, 850, (b) => { stage.remove(b); land(); });
+  const aim = () => ({ x: t.x, y: t.y - t.size * 0.3 }), { x, y } = aim();       // the toy may still jump: the ball follows it
+  stage.carry(bead, x, y, 6, 850, (b) => { stage.remove(b); land(); }, { aim });
 }
 
 function buildScales() {
@@ -1513,22 +1656,158 @@ function buildScales() {
   }));
 }
 
+/* ---------- 13. The guest: when the site asks for something crazy, a rubber duck far too big for the box drops in ---------- */
+SHAPES.duck = {
+  d: (x, y) => smin(smin(capsule(x, y, -0.5, 0.36, 0.34, 0.36, 0.52), capsule(x, y, -0.78, 0.1, -1.14, -0.2, 0.13), 0.35), circle(x, y, 0.42, -0.5, 0.47), 0.22),
+  parts: [pcap(-0.5, 0.36, 0.34, 0.36, 0.5), pcap(-0.8, 0.1, -1.12, -0.18, 0.13), pc(0.42, -0.5, 0.45, 12)], edge: 0.6,
+};
+const vinyl = (shape, color) => ({ plain: true, shape, mat: 0, color: cssVar(color), ink: cssVar('--ink') });
+const DUCK = { wing: vinyl('drop', '--go'), lip: vinyl('pill', '--java'), bill: vinyl('pill', '--javascript'), eye: vinyl('ball', '--white'), pupil: vinyl('ball', '--ink'), puff: vinyl('cloud', '--white') };
+// Seconds after the start: it falls, lands, asks its question, fills with air, flies off like a balloon, and all toys go home.
+const FALL = 0.5, LAND = 0.82, HAT = 1.25, ASK = 1.5, BLOW = 2.8, FLY = 3.35, HOME = 4.3, GONE = 4.75, END = 5.5;
+let duck = null;
+const duckAge = () => (stage.time - duck.born) / 1000;
+
+function visit() {
+  if (duck) return;
+  if (pack.open) pack.close();
+  stopYears(); state.due = false; stage.point(null); stage.showTip(null); stage.touched = true;
+  scrollTo({ top: 0 });
+  const { x0, x1, floor, top, wide } = geo, unit = Math.min((floor - top) / 2.15, (x1 - x0) / 2.7);
+  duck = { ...vinyl('duck', '--go'), key: 'duck', kind: 'guest', mute: true, fixed: true, mask: 0, layer: 3, paint: paintDuck, unit, home: { x: x0 + (x1 - x0) * (wide ? 0.42 : 0.5), y: floor }, born: stage.time, stretch: [1, 1], puffs: [],
+    // Where every toy last lay at rest. A box that is still being filled has no such places: its toys just fall when the duck is gone.
+    places: stage.toys.every((t) => t.rest) ? stage.toys.map((t) => ({ t, ...t.rest })) : [], bubble: { ...vinyl('speech', '--white'), key: 'bubble', plain: false, named: true, label: 'Any bugs?' } };
+  duck.size = duck.look = unit / shapeOf('duck').unit;
+  stage.openRoof(); stage.add(duck, duck.home.x, -unit * 2);
+  const at = (s, run) => stage.queue.push({ at: duck.born + s * 1000, guest: true, run });
+  const jolt = (up) => { stage.rouse(); for (const t of stage.toys) if (t !== duck) stage.push(t, 0, -up * (t.kind === 'steel' ? 0.5 : 1) * (0.7 + Math.random() * 0.6), (Math.random() - 0.5) * 0.08); };
+  at(0.05, () => jolt(5)); at(0.36, () => jolt(8));
+  at(LAND, burst); at(LAND + 0.3, () => { duck.mask = undefined; stage.setMask(duck); }); at(HAT, putHat);
+  at(BLOW + 0.2, () => { stage.resizeToy(duck, duck.size * 1.2); stage.rouse(); });
+  at(FLY, () => { duck.mask = 0; stage.setMask(duck); dropHat(); stage.rouse(); });
+  at(HOME, sendHome); at(END, endVisit);
+  stage.queue.sort((a, b) => a.at - b.at);
+  stage.wake();
+}
+// It lands, and everything that was in the box is in the air.
+function burst() {
+  stage.rouse();
+  for (const t of stage.toys) if (t !== duck) { const side = Math.sign(t.x - duck.x) || 1, near = clamp(1.2 - Math.abs(t.x - duck.x) / (duck.unit * 3), 0.35, 1), k = near * (t.kind === 'steel' ? 0.7 : 1); stage.push(t, side * (5 + Math.random() * 13) * k, -(17 + Math.random() * 21) * k * Math.min(1, geo.floor / 800), (Math.random() - 0.5) * 0.5); }
+}
+// One of the domes makes a fine hat, or else a toy that fits the head.
+function putHat() {
+  const hats = stage.toys.filter((t) => t.kind === 'project' && !t.leaving && t !== stage.drag?.toy).sort((a, b) => (b.shape === 'dome') - (a.shape === 'dome') || Math.abs(a.size - duck.unit * 0.6) - Math.abs(b.size - duck.unit * 0.6)), hat = hats[0];
+  if (!hat) return;
+  duck.hat = hat; hat.mask = 0; hat.layer = 4;
+  const p = hatPlace(); stage.carry(hat, p.x, p.y, p.a, 520, () => { hat.worn = true; }, { aim: () => { const { x, y } = hatPlace(); return { x, y }; } });
+}
+function hatPlace() { const { hat, unit, a } = duck, r = hat.size * shapeOf(hat.shape).unit, p = onDuck(0.36, -0.95); return { x: p.x + Math.sin(a) * r * 0.4, y: p.y - Math.cos(a) * r * 0.4, a: a - 0.12 }; }
+// Also when the visit is cut short while the hat still flies to the head.
+function dropHat() { const { hat } = duck; if (!hat) return; hat.move = null; hat.mask = hat.layer = undefined; hat.worn = false; stage.setMask(hat); duck.hat = null; stage.push(hat, 4, -14, 0.2); }
+// From a point on the duck to a point on the page.
+function onDuck(px, py) { const { x, y, a, unit, grown = 1, stretch: [sx, sy] } = duck, u = px * sx * unit * grown, v = py * sy * unit * grown; return { x: x + u * Math.cos(a) - v * Math.sin(a), y: y + u * Math.sin(a) + v * Math.cos(a) }; }
+// The way of a balloon that somebody let go: loops, then out over the top.
+function flight(k) { const turn = k * 8.4, { x0, x1 } = geo, { home, unit } = duck; return [home.x - (x1 - x0) * 0.36 * Math.sin(turn) * (1 - 0.25 * k), home.y - unit - (home.y - unit) * (0.44 * (1 - Math.cos(turn * 1.25)) * (1 - 0.3 * k) + 1.1 * k ** 4)]; }
+
+function moveDuck() {
+  const s = duckAge(), { home, unit, puffs } = duck, bottom = 0.88;
+  stage.quiet = 0;                                     // nobody sleeps while it is here
+  geo.bulge = s > LAND ? (geo.phone ? 5 : 22) * Math.exp(-3 * (s - LAND)) * Math.cos(16 * (s - LAND)) : 0;
+  let x = home.x, y = -unit * 2, a = 0, grown = 1;
+  duck.stretch = [1, 1];
+  if (s >= FALL && s < LAND) { const k = (s - FALL) / (LAND - FALL); duck.stretch = [0.88, 1.14]; y += (home.y - bottom * unit - y) * k * k; }
+  else if (s >= LAND && s < FLY) {
+    const after = s - LAND, q = Math.exp(-4.2 * after) * Math.cos(14 * after), blow = smooth(BLOW, FLY - 0.1, s);
+    duck.stretch = [1 + 0.32 * q, 1 - 0.38 * q]; grown = 1 + 0.26 * blow;
+    a = 0.045 * Math.sin(after * 3.2) * (1 - blow) + blow * 0.02 * Math.sin(s * 90);
+    y = home.y - bottom * unit * grown * duck.stretch[1];
+  } else if (s >= FLY) {
+    const k = clamp((s - FLY) / (GONE - FLY), 0, 1), [nx, ny] = flight(k + 0.01);
+    [x, y] = flight(k); grown = 1.26 * (1 - k) ** 0.75 + 0.1;
+    a = Math.atan2(ny - y, nx - x) + Math.PI;           // the air leaves through the bill, so it flies tail first
+    a = a * smooth(0, 0.08, k);
+    if (k < 1) {
+      if (s - (duck.puffed || 0) > 0.05) { duck.puffed = s; puffs.push({ ...onDuck(1.35, -0.42), born: s, size: unit * grown * 0.3, a: s * 7 }); }
+      const reach = unit * grown;
+      for (const t of stage.toys) { const dx = t.x - x, dy = t.y - y, d = Math.hypot(dx, dy); if (t !== duck && !t.move && d < reach + t.size * 0.3) stage.push(t, (dx / d) * 2.2, (dy / d) * 2.2 - 0.8); }
+    }
+  }
+  duck.grown = grown; duck.size = duck.look = (unit * grown) / shapeOf('duck').unit;
+  stage.place(duck, x, y, a);
+  if (duck.hat?.worn) { const p = hatPlace(); stage.place(duck.hat, p.x, p.y, p.a); M.Sleeping.set(duck.hat.body, false); M.Body.setVelocity(duck.hat.body, { x: 0, y: 0 }); }
+}
+function paintDuck(P) {
+  const s = duckAge(), { home, unit, grown, stretch: [sx, sy], a, puffs, bubble } = duck, r = unit * grown;
+  if (s < LAND) { const k = s / LAND; P.shadow(duck, 0, 0, 90 - 60 * k, 0.55 * k, home.x, home.y - 0.88 * unit, duck.size * (1.5 - 0.45 * k), 0); }
+  for (const p of puffs) { const age = (s - p.born) / 0.6; if (age < 1) P.toy(DUCK.puff, p.x, p.y - age * 20, p.size * (0.5 + age), p.a, 1 - age); }
+  if (s < FALL || s > GONE) return;
+  const part = (toy, px, py, scale, spin = 0, flat = 1, shade = 0) => {
+    const { x, y } = onDuck(px, py), size = (scale * r) / shapeOf(toy.shape).unit; toy.stretch = [sx, sy * flat];
+    if (shade) P.shadow(toy, 0, r * 0.05, r * 0.12, shade, x, y, size, a + spin);
+    P.toy(toy, x, y, size, a + spin);
+  };
+  const flying = s > FLY, talk = s > ASK && s < ASK + 0.95 ? Math.abs(Math.sin((s - ASK) * 10)) : flying ? 1 : 0, blink = [1.1, 2.15, 2.45].some((t) => s > t && s < t + 0.1), wide = s > BLOW ? 1.3 : 1;
+  const look = flying ? [Math.cos(s * 30) * 0.06, Math.sin(s * 30) * 0.06] : s > HAT && s < ASK ? [0.01, -0.06] : s < LAND ? [0.03, 0.05] : [0.045, 0.01];
+  P.toy(duck);
+  part(DUCK.wing, -0.3, 0.3, 0.4, -1.25 - 0.22 * talk, 1, 0.5);
+  part(DUCK.lip, 0.94, -0.35 + talk * 0.07, 0.24, 0.12 + talk * 0.3, 1, 0.3); part(DUCK.bill, 0.97, -0.46 - talk * 0.03, 0.31, -0.05 - talk * 0.16, 1, 0.35);
+  part(DUCK.eye, 0.55, -0.68, 0.135 * wide, 0, blink ? 0.12 : 1, 0.3);
+  if (!blink) part(DUCK.pupil, 0.55 + look[0], -0.68 + look[1], 0.07);
+  if (s > ASK && s < BLOW) {                            // a speech bubble pops up beside the bill
+    const k = Math.min(1, (s - ASK) / 0.16, (BLOW - s) / 0.1), d = (0.7 + 0.3 * k + 0.1 * Math.sin(k * Math.PI)) * unit * 0.9, w = d * 0.62;
+    const x = Math.min(home.x + unit * 1.95, (geo.sideways ? geo.x1 : stage.w) - w - 12), y = Math.max(home.y - unit * (geo.phone ? 2.2 : 1.75), d * 0.45);
+    P.shadow(bubble, 6, 14, 24, 0.4 * k, x, y, d, 0.04); P.toy(bubble, x, y, d, 0.04);
+  }
+}
+// Everything flies back to the very place where it lay.
+function sendHome() {
+  for (const { t, x, y, a } of duck.places) if (stage.toys.includes(t) && t !== stage.drag?.toy) stage.carry(t, x, y, a, 720, () => { M.Body.setVelocity(t.body, { x: 0, y: 0 }); M.Body.setAngularVelocity(t.body, 0); M.Sleeping.set(t.body, true); }, { wait: Math.random() * 320 });
+}
+function endVisit() {
+  if (!duck) return;
+  const done = duckAge() >= END;
+  if (duck.hat) dropHat();
+  stage.queue = stage.queue.filter((q) => !q.guest);
+  const gone = duck; duck = null; geo.bulge = 0; stage.remove(gone); setBox();
+  if (done) stage.wake(); else stage.rouse();              // the visitor did something else: the toys just fall
+}
+addEventListener('message', (e) => {
+  if (e.source !== parent || e.data !== 'gitlife:crazy' || REDUCED || stage.still || !stage.painter.ok) return;
+  parent.postMessage('gitlife:wow', '*'); visit();
+});
+
 $('#private-title').textContent = `${num(TOTAL_PRIVATE)} of my ${num(TOTAL)} contributions are private work`;
 filterList(null);
 buildYears();
 buildShelf($('#shelf'), LANGS.map((l) => ({ ...langItem(l), press: () => choose(l.lang) })));
-measure(); fill({ finished: true });
+{ // the choice from before, when the visitor comes back from a project page
+  const kept = new URLSearchParams(location.hash.slice(1)), year = +kept.get('year'), L = LANGS.find((l) => l.slug === kept.get('lang'));
+  if (YEARS.includes(year)) { state.year = year; $$('[data-year]', yearsRoot).forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.year === year))); }
+  if (L) { state.lang = L.lang; markShelf($('#shelf'), L.slug); filterList(L.lang); }
+}
+arrange();
+document.fonts.addEventListener('loadingdone', refit);
 stage.open(() => { for (const t of stage.toys) stage.push(t, 0, -(3 + Math.random() * 6) * (t.kind === 'steel' ? 0.4 : 1), (Math.random() - 0.5) * 0.06); }).then(buildScales);
-$('#shake').addEventListener('click', () => stage.shake());
+$('#shake').addEventListener('click', () => { endVisit(); stage.shake(); });
 $('#commit').addEventListener('click', newCommit);
-let resizing = 0, was = `${innerWidth}`;
-addEventListener('resize', () => {
+// The box is packed again when its own size changes. The moving address bar of a phone does not change it.
+function arrange() { fit(); fill({ finished: true }); }
+function fit() { measure(); if (state.lang) { showProof(); measure(); } showCount(); }         // the list needs the box, and the box the list
+// The letters may come after the first look at the page. Then lines can break elsewhere, and toys must not lie on them.
+function refit() {
+  if (duck) return;
+  const seen = () => [geo.words, geo.top, underList()].join(), before = seen(); fit();
+  if (seen() === before) return;
+  if (stage.opening) fill({ finished: true }); else stage.rouse();
+}
+let resizing = 0;
+new ResizeObserver(() => {
   clearTimeout(resizing);
   resizing = setTimeout(() => {
-    const now = `${innerWidth}`; if (now === was && TOUCH) return;       // the address bar of a phone moves: keep the pile
-    was = now; stage.clear(); measure(); fill({ finished: true }); buildScales(); if (state.lang) showProof();
+    if (Math.round(play.offsetWidth) === stage.w && Math.round(play.offsetHeight) === stage.h) return;
+    endVisit(); stage.clear(); arrange(); buildScales();
   }, 160);
-});
+}).observe(play);
 </script>
 </body>
 </html>

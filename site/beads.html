@@ -38,14 +38,14 @@ a:hover { color: var(--cream); }
 .quiet { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 /* first screen: the door, and below it the row of large beads */
-#scene { position: relative; }
-.door { position: relative; height: calc(100svh - 126px); min-height: 440px; max-height: 1080px; }
+#scene { position: relative; --door: clamp(440px, calc(100svh - 126px), 1080px); }
+.door { position: relative; height: var(--door); }
 #curtain { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: grab; }
 #curtain.pulling { cursor: grabbing; }
 #curtain:focus-visible { outline-offset: -6px; }
 .lintel { position: absolute; inset: 0 0 auto; padding: var(--s3) var(--edge) calc(26px + var(--s2)); pointer-events: none; }
 h1 { font: 400 var(--t-big)/1 var(--display); letter-spacing: .01em; }
-.lintel p { color: var(--cream-soft); margin-top: var(--s1); }
+.lintel p { color: var(--cream-soft); margin-top: var(--s1); text-wrap: pretty; }
 .lintel b { color: var(--cream); font-weight: 700; }
 .lintel .per { margin-left: var(--s4); }
 
@@ -56,7 +56,9 @@ h1 { font: 400 var(--t-big)/1 var(--display); letter-spacing: .01em; }
   background: linear-gradient(90deg, var(--end) 0 9px, var(--gold) 9px 12px, transparent 12px calc(100% - 12px), var(--gold) calc(100% - 12px) calc(100% - 9px), var(--end) calc(100% - 9px)), var(--glaze); box-shadow: var(--glaze-edge); transition: transform .12s; }
 .tube:hover { transform: translateY(-2px); }
 .tube:active { transform: translateY(2px); }
-#play { --end: var(--end-play); } #sound { --end: var(--end-sound); }
+#play { --end: var(--end-play); } #sound { --end: var(--end-sound); display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); }
+#sound svg { width: 20px; height: 20px; flex: none; fill: currentColor; } #sound path + path { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+#sound .waves, #sound[aria-pressed=true] .cross { display: none; } #sound[aria-pressed=true] .waves { display: inline; }
 #play::before { content: ''; display: inline-block; margin-right: var(--s2); border: 6px solid transparent; border-left: 10px solid; border-right: 0; vertical-align: 0; }
 #play[aria-pressed=true]::before { width: 10px; height: 12px; border: solid; border-width: 0 3px; }
 
@@ -82,32 +84,35 @@ h1 { font: 400 var(--t-big)/1 var(--display); letter-spacing: .01em; }
 .skill[aria-pressed=true] b { background: var(--cream); color: var(--ink); }
 .skill:focus-visible { outline-offset: -2px; }
 
-/* boards that hang in the doorway: a project, a week, private work, or the proof of a skill */
-.board { position: absolute; top: calc(var(--lintel) + 84px); right: calc(var(--edge) + 40px); width: 408px; max-height: calc(100% - var(--lintel) - 226px); overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: var(--s5); border-radius: var(--s4); z-index: 2;
+/* Boards that hang in the doorway, below the year plates: a project, a week, private work, or the proof of a skill.
+   The frame, the heading and the buttons at the foot stay in place. What is between them rolls, and it fades where there is more. */
+.board { position: absolute; top: calc(var(--lintel) + var(--s8)); right: calc(var(--edge) + 40px); width: 440px; max-height: calc(var(--door) - var(--lintel) - var(--s8) - var(--s4)); display: flex; flex-direction: column; padding: var(--s5); border-radius: var(--s4); z-index: 2;
   background: var(--board); box-shadow: inset 0 0 0 5px var(--maroon-lift), inset 0 0 0 7px var(--gold), 0 18px 36px var(--shadow); }
-#proof { width: 520px; }
+#proof { width: fit-content; min-width: 440px; max-width: 640px; }
 .board.left { right: auto; left: calc(var(--edge) + 40px); }
 .board:focus { outline: none; }
-.board h2 { font: 400 var(--t-head)/1.05 var(--display); overflow-wrap: break-word; }
-.board .top { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s4); align-items: center; padding-right: var(--s7); }
-.board .top canvas { width: 88px; height: 88px; margin: calc(var(--s2) * -1) 0; }
-.board p + p { margin-top: var(--s2); } .board .top + p { margin-top: var(--s4); }
+.scroll { --above: 0px; --below: 0px; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--gold) transparent; margin: var(--s1) calc(var(--s3) * -1) calc(var(--s1) * -1) calc(var(--s1) * -1); padding: var(--s1) var(--s3) var(--s1) var(--s1);
+  mask-image: linear-gradient(transparent, #000 var(--above), #000 calc(100% - var(--below)), transparent); }
+.board h2 { font: 400 var(--t-head)/1.05 var(--display); overflow-wrap: break-word; min-width: 0; }
+.head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s3); padding-right: var(--s7); }
+.head:has(canvas) { flex-wrap: nowrap; align-items: center; gap: var(--s4); } .head canvas { width: 88px; height: 88px; flex: none; margin: calc(var(--s2) * -1) 0; }
+.scroll p + p { margin-top: var(--s2); }
 .board .soft { color: var(--cream-soft); }
 .close { position: absolute; top: var(--s4); right: var(--s4); width: 44px; height: 44px; border-radius: 50%; background: var(--knob); color: var(--ink); font: 700 32px/40px var(--body); box-shadow: 0 3px 5px var(--shadow); }
 .close:hover { background: var(--knob-lit); } .close:active { transform: translateY(1px); }
-.links, .picks { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s4); padding: 0; list-style: none; }
+.links, .picks { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s2); } .scroll p + .links, .scroll p + .picks { margin-top: var(--s4); }
 .pick, .links a { display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; padding: 0 var(--s4); border-radius: 999px; background: var(--maroon-deep); color: var(--cream); font-weight: 700; text-decoration: none; box-shadow: inset 0 0 0 1px var(--line); text-align: left; }
-.pick { padding-left: var(--s1); } .pick canvas { width: 36px; height: 36px; flex: none; }
+.pick { padding: 0 var(--s3) 0 var(--s1); } .pick canvas { width: 36px; height: 36px; flex: none; }
 .pick:hover, .links a:hover { background: var(--cream); color: var(--ink); } .pick:active, .links a:active { transform: translateY(1px); }
 .links a:first-child { background: var(--button); color: var(--ink); box-shadow: 0 3px 5px var(--shadow); }
 .links a:first-child:hover { background: var(--cream); }
-table { width: 100%; margin-top: var(--s4); border-collapse: collapse; font-variant-numeric: tabular-nums; } caption { text-align: left; color: var(--cream-soft); padding-bottom: var(--s1); }
-th, td { padding: var(--s1) 0; text-align: right; border-top: 1px solid var(--line); font-weight: 500; } th:first-child { text-align: left; } td:nth-child(2) { font-weight: 700; color: var(--gold); }
-.turn { display: flex; justify-content: space-between; gap: var(--s2); margin-top: var(--s4); }
+table { width: 100%; margin-top: var(--s3); border-collapse: collapse; font-variant-numeric: tabular-nums; line-height: 1.4; }
+th, td { padding: 2px 0; text-align: right; border-top: 1px solid var(--line); font-weight: 500; } thead th { border: 0; color: var(--cream-soft); } th:first-child { text-align: left; } td:nth-child(2) { font-weight: 700; color: var(--gold); }
+.turn { display: flex; justify-content: space-between; gap: var(--s2); margin-top: var(--s2); }
 .turn button { min-height: 44px; padding: 0 var(--s3); font-weight: 700; color: var(--gold); border-radius: var(--s2); } .turn button:hover { color: var(--cream); text-decoration: underline; } .turn button:disabled { opacity: .45; cursor: default; }
 
 #tip { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; padding: var(--s1) var(--s3); border-radius: var(--s2); background: var(--maroon-deep); color: var(--cream); font-weight: 700; font-size: var(--t-small); white-space: nowrap; box-shadow: inset 0 0 0 1px var(--gold), 0 4px 10px var(--shadow); }
-#status { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 1; pointer-events: none; max-width: calc(100% - 32px); padding: var(--s1) var(--s4); border-radius: 999px; background: var(--maroon-deep); color: var(--cream); font-weight: 700; text-align: center; box-shadow: inset 0 0 0 1px var(--gold); }
+#status { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 1; pointer-events: none; width: max-content; max-width: calc(100% - 32px); padding: var(--s1) var(--s4); border-radius: 999px; background: var(--maroon-deep); color: var(--cream); font-weight: 700; text-align: center; box-shadow: inset 0 0 0 1px var(--gold); }
 #status:empty { display: none; }
 
 /* the rest of the page */
@@ -123,29 +128,35 @@ footer { border-top: 2px solid var(--line); padding-block: var(--s5) var(--s7); 
 @media (max-width: 1280px) { .lintel .per { display: block; margin: 0; } .skill b { font-size: var(--t-small); } }
 @media (max-width: 1100px) {
   :root { --edge: 24px; --t-big: 34px; }
-  .door { height: calc(100svh - 296px); } .skills { height: auto; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: var(--s2); padding-bottom: var(--s4); }
+  #scene { --door: clamp(440px, calc(100svh - 296px), 1080px); } .skills { height: auto; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: var(--s2); padding-bottom: var(--s4); }
   .skills::after { content: ''; position: absolute; left: 0; right: 0; top: calc(41px + 50%); height: 2px; background: var(--gold-deep); z-index: -1; } .skills { z-index: 0; }
   .tools { position: relative; inset: auto; justify-content: center; padding: 0 var(--edge) var(--s4); } .tools::before { left: 0; right: 0; }
-  .board { right: 48px; width: 380px; } .board.left { left: 48px; }
+  .board { right: 48px; width: 400px; } .board.left { left: 48px; } #proof { min-width: 400px; max-width: max(400px, 56%); }
+}
+/* small screens: sound is a small round bead with a picture, its words are only read aloud */
+@media (max-width: 620px), (max-height: 500px) {
+  .tube { font-size: var(--t-small); padding: 0 var(--s4); }
+  #sound { width: 44px; padding: 0; flex: none; background: var(--knob); box-shadow: inset 0 0 0 3px var(--end-sound), 0 4px 0 -1px var(--shadow); }
+  #sound span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 @media (max-width: 620px) {
-  :root { --edge: 16px; --t-body: 16px; --t-head: 26px; }
-  .door { height: clamp(500px, 84svh, 720px); }
-  .lintel { padding: var(--s3) var(--edge) calc(16px + var(--s2)); } .lintel p { line-height: 1.35; }
+  :root { --edge: 16px; --t-body: 16px; --t-head: 26px; --t-big: clamp(26px, 8.7vw, 34px); }
+  #scene { --door: clamp(480px, calc(100svh - 168px), 720px); }
+  .lintel { padding: var(--s3) var(--edge) calc(16px + var(--s2)); } .lintel p { line-height: 1.35; } .lintel .per { display: inline; }
   .years { inset: auto; top: calc(var(--lintel) + 2px); left: var(--edge); right: var(--edge); display: flex; gap: var(--s1); }
   .plate { position: static; transform: none !important; flex: 1; width: auto; min-width: 44px; }
-  .tools { flex-wrap: wrap; gap: var(--s2); justify-content: stretch; } .tools::before { display: none; }
-  .tube { flex: 1 1 auto; } #sound { flex-basis: 100%; }
+  .tools { gap: var(--s2); flex-wrap: wrap; } .tools::before { display: none; } .tube { flex: 1 1 auto; padding: 0 var(--s3); }
   .skills { grid-template-columns: repeat(4, minmax(0, 1fr)); padding-inline: var(--s2); } .skills::before, .skills::after { display: none; }
-  .board, .board.left { position: fixed; inset: auto var(--s2) var(--s2); width: auto; max-height: 62svh; z-index: 5; }
-  #proof, #proof.left { position: static; width: auto; margin: 0 var(--s2) var(--s4); max-height: none; }
+  .board, .board.left, #proof { position: fixed; inset: auto var(--s2) var(--s2); width: auto; min-width: 0; max-width: none; max-height: 62svh; z-index: 5; } #proof { max-height: 46svh; }
   #private { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: var(--s2); } #private canvas { margin: 0; } #list { columns: 1; } #work { padding-top: var(--s7); }
 }
 @media (max-height: 500px) and (min-width: 621px) {
-  :root { --t-big: 26px; --edge: 24px; }
-  .door { height: 100svh; min-height: 330px; } .lintel { padding: var(--s2) var(--edge) 22px; } .lintel p { font-size: var(--t-small); margin: 0; } .lintel .per { display: none; }
-  .tools { position: absolute; top: var(--s1); right: var(--edge); padding: 0; gap: var(--s2); } .tools::before { display: none; } .tube { padding: 0 var(--s4); font-size: var(--t-small); }
-  .board { top: calc(var(--lintel) + 8px); max-height: calc(100% - var(--lintel) - 16px); }
+  :root { --t-big: 26px; --t-head: 26px; --edge: 24px; }
+  #scene { --door: max(330px, 100svh); } .lintel { padding: var(--s2) var(--edge) 22px; } .lintel p { font-size: var(--t-small); margin: 0; } .lintel .per { display: none; }
+  .tools { position: absolute; inset: var(--s1) var(--edge) auto auto; padding: 0; gap: var(--s2); } .tools::before { display: none; }
+  .board { width: 520px; max-height: calc(var(--door) - var(--lintel) - var(--s8) - var(--s2)); padding: var(--s3) var(--s4); font-size: var(--t-small); line-height: 1.4; } #proof { max-width: 560px; }
+  .close { top: var(--s3); right: var(--s3); } .head { min-height: 44px; align-items: center; } .head canvas { width: 56px; height: 56px; }
+  .scroll:has(table) { display: grid; grid-template-columns: 2fr 3fr; gap: var(--s5); } table { margin: 0; line-height: 1.3; } .scroll p + .links, .scroll p + .picks { margin-top: var(--s2); }
 }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; } }
 </style>
@@ -166,7 +177,7 @@ footer { border-top: 2px solid var(--line); padding-block: var(--s5) var(--s7); 
     <div class="tools">
       <button class="tube" id="play" aria-pressed="false">Play the years</button>
       <button class="tube" id="demo">Play single commit</button>
-      <button class="tube" id="sound" aria-pressed="false">Sound is off</button>
+      <button class="tube" id="sound" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z"/><path class="cross" d="M17 9l5 6M22 9l-5 6"/><path class="waves" d="M16.5 8.5q3 3.5 0 7M19.5 5.5q5.5 6.5 0 13"/></svg><span>Sound is off</span></button>
     </div>
     <div class="skills" id="skills" role="group" aria-label="Skills and private work"></div>
     <aside class="board" id="proof" aria-label="Projects with this skill" hidden></aside>
@@ -197,10 +208,11 @@ const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t
 
 const COLOURS = {
   TypeScript: '#1f55ff', Dart: '#00a7bd', Python: '#0f9a4a', JavaScript: '#a9d60a', Java: '#ff3d14', 'C++': '#7a2be0',
-  AutoHotkey: '#ff5a9d', Rust: '#a2430f', Go: '#4fb9ff', Kotlin: '#c9139b', HTML: '#ff8a00', Other: '#efe6ff',
+  AutoHotkey: '#ff5a9d', Rust: '#a2430f', Go: '#4fb9ff', Kotlin: '#c9139b', HTML: '#ff8a00', Other: '#4d6c86', // slate: pearl is for other work
 };
 const SPARES = ['#0c6f6a', '#ff7f6b', '#5a63ff', '#6d8f00', '#d1006c'];
 const colourOf = (lang) => G.pick(COLOURS, lang, SPARES);
+const nameOf = (lang) => (lang === 'Other' ? 'Other files' : lang); // projects without a language
 
 // Every project has its own bead: one material, one shape and one painted pattern, always the same.
 // shape: power of the outline (2 = round, 1.3 = pointed, 5 = tube), long = length against width, cut = flat faces, ribs = melon
@@ -247,6 +259,8 @@ for (const y of G.years) {
 const amount = (list) => list.reduce((a, [, n]) => a + n, 0);
 for (const week of weeks) week.total = [...week.work.values()].reduce((a, list) => a + amount(list), 0);
 const born = Object.fromEntries(G.projects.map((p) => [p.id, Math.floor(dayOf(p.from) / 7)]));
+const bornIn = weeks.map((_, w) => G.projects.filter((p) => born[p.id] === w));
+const yearOf = (week) => +isoOf(week.from + 6).slice(0, 4);
 
 // One full bead stands for `per` contributions. What is left over becomes a smaller bead with that share of the area.
 function beadsOf(week, per) {
@@ -264,14 +278,14 @@ function beadsOf(week, per) {
 }
 
 // Choose how many contributions one bead stands for and how thick the beads are, so that all weeks fill the doorway.
-// Quiet weeks take little room, a very full week gets several strands side by side.
-function plan(width, length, wish, charmLeast) {
+// Quiet weeks take little room, a very full week gets several strands side by side. tops: where the beads of a week may begin.
+function plan({ width, length, wish, charmLeast }, tops) {
   const least = 0.55 * width / weeks.length;
   const charmSize = (p, d) => Math.max(charmLeast, d * (1.75 + 0.25 * Math.sqrt(p.n)));
   const strandsOf = (week, beads, d) => {
-    const need = beads.reduce((a, b) => a + b.size, 0) * d * 1.02 + G.projects.reduce((a, p) => a + (born[p.id] === week.w ? charmSize(p, d) + 4 : 0), 0);
-    const count = Math.max(1, Math.ceil(need / (length * 0.92)));
-    const fill = need / count / length;
+    const need = beads.reduce((a, b) => a + b.size, 0) * d * 1.02 + bornIn[week.w].reduce((a, p) => a + charmSize(p, d) + 4, 0), long = length - tops[week.w] + TOP;
+    const count = Math.max(1, Math.ceil(need / (long * 0.92)));
+    const fill = need / count / long;
     return { count, room: need ? Math.max(least, 0.84 * d * fill ** 0.8) : least * 0.45 };
   };
   let best;
@@ -286,49 +300,74 @@ function plan(width, length, wish, charmLeast) {
   return best;
 }
 
+// The year plates hang from the rod. No bead and no badge hangs behind one: the strings there begin with bare thread.
+const TOP = 10, PLATE = { wide: 68, gap: 8, foot: 52 }; // free thread below the rod; width of a plate, room between two, lower edge below the rod
+// Each plate hangs at the first string of its year, but never on another plate.
+function platesOn(strands, end) {
+  const step = PLATE.wide + PLATE.gap, at = G.years.map((y) => (strands.find((s) => yearOf(s.week) >= y) || strands.at(-1)).x + 4);
+  for (let i = 1; i < at.length; i++) at[i] = Math.max(at[i], at[i - 1] + step);
+  for (let i = at.length - 1, most = end - step; i >= 0; i--, most -= step) at[i] = Math.min(at[i], most);
+  return at;
+}
+
 // The strings themselves: where they hang, how long they are and what sits where on them.
-function hangAll({ left, width, length, wish, charmLeast }) {
-  const { per, d, sets, rows, charmSize } = plan(width, length, wish, charmLeast);
-  const strands = [], placed = [];
-  const taken = rows.reduce((a, r) => a + r.count * r.room, 0), stretch = width / taken;
-  let x = left;
-  weeks.forEach((week, w) => {
-    const { count, room } = rows[w], random = G.random('week ' + week.w);
-    const mine = Array.from({ length: count }, () => {
-      const at = (x - left + room * stretch / 2) / width;
-      const s = { week, x: x + room * stretch / 2, items: [], random };
-      // The lower edge is cut in soft arches, as on real curtains.
-      s.length = length * (0.9 + 0.1 * Math.abs(Math.cos(at * Math.PI * Math.max(2, Math.round(width / 380)))) ** 0.7);
-      x += room * stretch;
-      return s;
+function hangAll(space) { // narrow: the plates fill the whole rod
+  const { left, width, length, narrow } = space, tops = weeks.map(() => (narrow ? PLATE.foot : TOP));
+  let made, strands, plates = [];
+  // Where the plates hang depends on the strings, and how many strings a week needs depends on the plates: two or three rounds agree.
+  for (let round = 0, changed = true; changed && round < 4; round++) {
+    made = plan(space, tops); strands = []; changed = false;
+    const { rows, d, charmSize } = made, stretch = width / rows.reduce((a, r) => a + r.count * r.room, 0);
+    let x = left;
+    weeks.forEach((week, w) => {
+      const { count, room } = rows[w];
+      const mine = Array.from({ length: count }, () => { x += room * stretch; return { week, x: x - room * stretch / 2, half: d * 0.57, items: [], charms: [], load: 0 }; });
+      bornIn[w].forEach((p, i) => { // a badge goes to the string with the most free room
+        const s = mine.map((_, k) => mine[(i * 2 + 1 + k) % count]).reduce((a, b) => (b.load < a.load ? b : a)), size = charmSize(p);
+        s.charms.push([p, size]); s.load += size + 4; s.half = Math.max(s.half, size / 2);
+      });
+      strands.push(...mine);
     });
+    if (!narrow) plates = platesOn(strands, left + width);
+    for (const s of strands) {
+      s.top = narrow || plates.some((p) => s.x + s.half > p - 2 && s.x - s.half < p + PLATE.wide + 2) ? PLATE.foot : TOP;
+      if (s.top > tops[s.week.w]) { tops[s.week.w] = s.top; changed = true; }
+    }
+  }
+  const { per, d, sets } = made, placed = [];
+  // The lower edge is cut in soft arches, as on real curtains.
+  for (const s of strands) s.length = length * (0.9 + 0.1 * Math.abs(Math.cos((s.x - left) / width * Math.PI * Math.max(2, Math.round(width / 380)))) ** 0.7);
+  weeks.forEach((week, w) => {
+    const random = G.random('week ' + w), mine = strands.filter((s) => s.week === week);
+    const full = (G.sum(mine.map((s) => s.load)) + G.sum(sets[w].map((b) => b.size * d))) / mine.length;
+    for (const s of mine) { s.room = Math.max(1, full - s.load); s.load = 0; }
     const goldA = GOLDS[Math.floor(random() * GOLDS.length)], goldB = GOLDS[Math.floor(random() * GOLDS.length)];
     sets[w].sort((a, b) => a.day - b.day).forEach((bead, i) => {
       const look = bead.key === 'gold' ? (i % 4 === 3 ? goldB : goldA) : bead.key === 'shell' ? SHELLS[i % 2] : looks[bead.key];
-      const strand = mine[i % count], long = Math.sqrt(look.long) * d * bead.size * (0.95 + random() * 0.1);
-      strand.items.push({ ...bead, look, long, wide: long / look.long, want: (bead.day - week.from + 0.2 + random() * 0.6) / 7 * strand.length });
+      const s = mine.reduce((a, b) => (b.load / b.room < a.load / a.room ? b : a)), long = Math.sqrt(look.long) * d * bead.size * (0.95 + random() * 0.1);
+      s.load += long;
+      s.items.push({ ...bead, look, long, wide: long / look.long, want: lerp(s.top - TOP, s.length, (bead.day - week.from + 0.2 + random() * 0.6) / 7) });
     });
-    G.projects.filter((p) => born[p.id] === w).forEach((p, i) => {
-      const strand = mine[(i * 2 + 1) % count], size = charmSize(p);
+    for (const s of mine) for (const [p, size] of s.charms) {
+      const highest = Math.max(s.length * 0.14, s.top + size / 2);
       // Badges keep away from each other: take the height with the most free room.
       let want = 0, free = -1;
       for (let k = 0; k < 15; k++) {
-        const y = strand.length * (0.14 + 0.8 * ((k + random()) / 15));
-        const room = Math.min(...placed.map((o) => Math.hypot(o.x - strand.x, o.y - y) - (o.size + size) / 2), 400);
+        const y = lerp(highest, s.length * 0.94, (k + random()) / 15);
+        const room = Math.min(...placed.map((o) => Math.hypot(o.x - s.x, o.y - y) - (o.size + size) / 2), 400);
         if (room > free) { free = room; want = y; }
       }
-      placed.push({ x: strand.x, y: want, size });
-      strand.items.push({ charm: p, day: dayOf(p.from), long: size, wide: size, want });
-    });
-    strands.push(...mine);
+      placed.push({ x: s.x, y: want, size });
+      s.items.push({ charm: p, day: dayOf(p.from), long: size, wide: size, want });
+    }
   });
   for (const s of strands) settleItems(s, d);
   strands.forEach((s, i) => { s.layer = [0, 2, 1][i % 3]; });
-  return { per, d, strands };
+  return { per, d, strands, plates };
 }
 // Push the items on one string apart so that they touch but never overlap, from the top down and back up.
 function settleItems(s, d) {
-  const top = 10, end = s.length - d * 0.9, items = s.items.sort((a, b) => a.want - b.want);
+  const top = s.top, end = s.length - d * 0.9, items = s.items.sort((a, b) => a.want - b.want);
   let at = top;
   for (const it of items) { it.at = Math.max(it.want, at + it.long / 2); at = it.at + it.long / 2 + 0.3; }
   let limit = end;
@@ -838,7 +877,7 @@ const keeps = (key) => keep.only ? key === keep.only : keep.lang ? G.byId[key]?.
 
 function hangCurtain() {
   const narrow = door.w < 620, edge = narrow ? 11 : 20, length = door.floor - door.rail - (narrow ? 18 : 24);
-  hung = hangAll({ left: door.jamb + edge, width: door.w - door.jamb * 2 - edge * 2, length, wish: narrow ? 10.5 : door.h < 420 ? 9.5 : door.w < 1101 ? 12.5 : 15.2, charmLeast: narrow ? 25 : door.h < 420 ? 26 : 33 });
+  hung = hangAll({ narrow, left: door.jamb + edge, width: door.w - door.jamb * 2 - edge * 2, length, wish: narrow ? Math.min(10.5, door.w / 36) : door.h < 420 ? 9.5 : door.w < 1101 ? 12.5 : 15.2, charmLeast: narrow ? Math.min(25, door.w / 15) : door.h < 420 ? 26 : 33 });
   strings = hung.strands; hand.pull = null; ripple = null;
   const n = strings.length;
   [X, Y, Z, OX, OY, OZ] = Array.from({ length: 6 }, () => new Float32Array(n * NODES));
@@ -849,7 +888,7 @@ function hangCurtain() {
   strings.forEach((s, i) => { s.i = i; s.off = s.offTo = s.speed = s.aside = s.asideTo = 0; s.shown = true; s.heard = 0; s.loose = null; s.seed = G.hash('s' + i) % 1000 / 1000; s.turnSide = i % 2 ? 1 : -1; });
   for (const layer of order) for (const i of layer) {
     const s = strings[i], d = hung.d; s.first = beads.length;
-    const quiet = !s.items.length, gap = quiet ? 40 + s.seed * 26 : 27; let at = 12 + s.seed * 30, k = 0;
+    const quiet = !s.items.length, gap = quiet ? 40 + s.seed * 26 : 27; let at = s.top + 2 + s.seed * 30, k = 0;
     for (const it of [...s.items, { at: s.length - d * 0.75, long: d * 0.9, end: true }]) {
       const from = at + 6, to = it.at - it.long / 2 - 6; // clear seed beads only fill the thread where nothing else hangs
       if (to - from > gap * 0.5) { const m = Math.max(1, Math.round((to - from) / gap)); for (let j = 0; j < m; j++) beads.push({ s: i, at: lerp(from, to, (j + 0.5) / m), look: clearLook, wide: d * (0.22 + 0.1 * ((k++ * 7 + i) % 3)), seed: true, day: s.week.from }); }
@@ -1098,7 +1137,7 @@ function commit() {
   const s = strings.filter((o) => o.shown).at(-1), look = looks[newest.id], size = hung.d * Math.max(0.62, Math.sqrt(1 / hung.per));
   Object.assign(b, { key: newest.id, look, wide: size, s: s.i, size: 1, turn: 0.4, seed: false, free: { t: 0, x: door.w * 0.45, y: door.floor * 0.45, turn: 0, grow: 0 } });
   gfx.bodyAt(count - 1, new Float32Array(bodyOf(look, size / 2, 0.3))); sizes[count - 1] = 1; clears[count - 1] = 0; lights[count - 1] = 1.1;
-  const top = s.items[0]; b.stop = Math.max(14, (top ? top.at - top.long / 2 : s.length * 0.7) - size * 0.55);
+  const top = s.items[0]; b.stop = Math.max(s.top + size * 0.5, (top ? top.at - top.long / 2 : s.length * 0.7) - size * 0.55);
   say(`One new commit in ${newest.name}.`);
   if (G.calm.matches) { const p = find(s, b.stop); b.free = { x: p.x, y: p.y, turn: 0, grow: 1.6 }; stage.redraw(); setTimeout(() => { b.free = null; stage.redraw(); }, 2600); }
   stir();
@@ -1241,7 +1280,7 @@ const sound = {
   wake() { if (this.muted) return; this.open(); this.on = true; this.label(); },
   get live() { return this.on && this.ctx?.state === 'running'; },
   toggle() { if (this.live) { this.on = false; this.muted = true; this.ctx.suspend(); } else { this.muted = false; this.open(); this.on = true; this.click(GLASS, 1, 0); } this.label(); },
-  label() { const b = $('sound'); b.textContent = this.live ? 'Sound is on' : 'Sound is off'; b.setAttribute('aria-pressed', String(!!this.live)); }, // says what is the case, not what was wished
+  label() { const b = $('sound'); b.lastElementChild.textContent = b.title = this.live ? 'Sound is on' : 'Sound is off'; b.setAttribute('aria-pressed', String(!!this.live)); }, // says what is the case, not what was wished
   open() {
     const Audio = window.AudioContext || window.webkitAudioContext; if (!Audio) return;
     if (!this.ctx) {
@@ -1286,9 +1325,20 @@ const panel = G.panel(panelBox, { onclose: () => { chosen = null; keep.only = nu
 let shownId = null;
 // The board hangs on the side where it hides the least of what the visitor wants to see.
 const sideOf = (test) => { let left = 0, right = 0; for (const s of strings) for (const it of s.items) if (test(it.charm?.id || it.key, s)) { if (s.x < door.w * 0.38) left++; if (s.x > door.w * 0.62) right++; } return left < right; };
-function board(test, ...content) {
-  panelBox.replaceChildren(G.el('button', { className: 'close', ariaLabel: 'Close', onclick: () => panel.close() }, '×'), ...content);
-  panelBox.classList.toggle('left', sideOf(test)); panelBox.scrollTop = 0; proofBox.hidden = true;
+// Where the middle part of a board goes on above or below, it fades out.
+const fade = (e) => { e.style.setProperty('--above', Math.min(24, e.scrollTop) + 'px'); e.style.setProperty('--below', clamp(e.scrollHeight - e.clientHeight - e.scrollTop - 1, 0, 40) + 'px'); };
+const boards = new ResizeObserver((all) => all.forEach((it) => fade(it.target)));
+function fill(box, { test, close, onclose, head, body, foot = [] }) {
+  const middle = G.el('div', { className: 'scroll', onscroll: () => fade(middle) }, ...body.filter(Boolean));
+  box.replaceChildren(G.el('button', { className: 'close', ariaLabel: close, onclick: onclose }, '×'), G.el('div', { className: 'head' }, ...head), middle, ...foot);
+  box.classList.toggle('left', sideOf(test)); boards.disconnect(); boards.observe(middle);
+}
+function board(test, head, body, foot) { proofBox.hidden = true; fill(panelBox, { test, close: 'Close', onclose: () => panel.close(), head, body, foot }); }
+// The controls below the curtain change the curtain: roll it gently into view when too little of it can be seen.
+function showCurtain() {
+  const top = canvas.getBoundingClientRect().top, open = [panelBox, proofBox].find((b) => !b.hidden), sheet = open && getComputedStyle(open).position === 'fixed';
+  const seen = Math.min(top + door.floor, sheet ? open.getBoundingClientRect().top : innerHeight) - Math.max(0, top + door.rail);
+  if (seen < (door.floor - door.rail) * 0.7) scrollTo({ top: scrollY + top + (sheet ? door.rail - 12 : 0), behavior: G.calm.matches ? 'auto' : 'smooth' });
 }
 function free() { chosen = null; keep.only = null; shownId = null; for (const s of strings) { if (s.shown) s.offTo = 0; s.asideTo = 0; s.front = 0; } }
 
@@ -1296,20 +1346,21 @@ function openProject(id, from) {
   const p = G.byId[id]; if (!p) return;
   play.stop(); free(); keep.only = id; shownId = id;
   if (limit < dayOf(p.from)) setYear(G.now);
-  board((key) => key === id, G.el('div', { className: 'top' }, badgeOf(p), G.el('h2', {}, p.name)),
+  board((key) => key === id, [badgeOf(p), G.el('h2', {}, p.name)], [
     p.text && G.el('p', {}, p.text),
-    G.el('p', { className: 'soft' }, `${p.lang === 'Other' ? 'Other files' : p.lang}. ${G.many(p.n, 'commit')}. ${p.from === p.to ? `All on ${G.date(p.from)}.` : `First on ${G.date(p.from)}, last on ${G.date(p.to)}.`}`),
-    G.el('p', { className: 'links' }, p.live && G.el('a', { href: p.live }, `Open ${p.name}`), G.el('a', { href: p.repo }, 'Code on GitHub')));
-  panel.open(from); for (const s of strings) if (s.items.some((it) => it.key === id)) shake(s, 9); stir();
+    G.el('p', { className: 'soft' }, `${nameOf(p.lang)}. ${G.many(p.n, 'commit')}. ${p.from === p.to ? `All on ${G.date(p.from)}.` : `First on ${G.date(p.from)}, last on ${G.date(p.to)}.`}`),
+    G.el('p', { className: 'links' }, p.live && G.el('a', { href: p.live }, `Open ${p.name}`), G.el('a', { href: p.repo }, 'Code on GitHub'))]);
+  panel.open(from); showCurtain(); for (const s of strings) if (s.items.some((it) => it.key === id)) shake(s, 9); stir();
 }
 function openPrivate() {
   play.stop(); if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  if (keep.lang) choose(null);
   free(); keep.only = 'gold';
-  board(() => false, G.el('h2', { style: 'padding-right:48px' }, `${G.num(G.private)} of ${G.num(G.total)}`),
-    G.el('p', { style: 'margin-top:8px' }, 'Private work is the gold on the curtain. I show how much there is, never what it is.'),
-    G.el('table', {}, G.el('caption', {}, 'Contributions by year'), G.el('thead', {}, G.el('tr', {}, ...['Year', 'Private', 'All'].map((t) => G.el('th', { scope: 'col' }, t)))),
-      G.el('tbody', {}, ...G.years.map((y) => G.el('tr', {}, G.el('th', { scope: 'row' }, String(y)), G.el('td', {}, G.num(D.priv[y])), G.el('td', {}, G.num(D.years[y])))))));
-  panel.open($('private')); stir();
+  board(() => false, [G.el('h2', {}, `${G.num(G.private)} of ${G.num(G.total)}`)], [
+    G.el('p', {}, 'Private work is the gold on the curtain. I show how much there is, never what it is.'),
+    G.el('table', {}, G.el('caption', { className: 'quiet' }, 'Contributions by year'), G.el('thead', {}, G.el('tr', {}, ...['Year', 'Private', 'All'].map((t) => G.el('th', { scope: 'col' }, t)))),
+      G.el('tbody', {}, ...G.years.map((y) => G.el('tr', {}, G.el('th', { scope: 'row' }, String(y)), G.el('td', {}, G.num(D.priv[y])), G.el('td', {}, G.num(D.years[y]))))))]);
+  panel.open($('private')); showCurtain(); stir();
 }
 // One string comes down and forward, the ones beside it make room.
 function read(w, from) {
@@ -1319,37 +1370,34 @@ function read(w, from) {
   if (limit < week.from) setYear(+isoOf(week.from).slice(0, 4));
   for (const s of strings) if (s.week === week) { s.offTo = 34; s.front = 46; shake(s, 4); } else { const dx = s.x - middle, far = Math.max(0, Math.abs(dx) - half); s.asideTo = Math.sign(dx) * 17 * Math.exp(-far / 46); }
   const work = [...week.work].filter(([key]) => G.byId[key]).sort((a, b) => amount(b[1]) - amount(a[1])), other = week.total - work.reduce((a, [, l]) => a + amount(l), 0), full = weeks.filter((o) => o.total).map((o) => o.w), at = full.indexOf(w), step = (to) => () => { read(to); panelBox.querySelector('.close').focus({ preventScroll: true }); };
-  board((_, s) => s.week === week, G.el('h2', { style: 'padding-right:48px' }, `Week of ${G.date(isoOf(week.from), 'short')}`),
-    G.el('p', { style: 'margin-top:8px' }, week.total ? `This string holds ${G.many(week.total, 'contribution')}. Read it from the top: Monday comes first.` : 'A quiet week. Only clear beads hang here.'),
+  board((_, s) => s.week === week, [G.el('h2', {}, `Week of ${G.date(isoOf(week.from), 'short')}`)], [
+    G.el('p', {}, week.total ? `This string holds ${G.many(week.total, 'contribution')}. Read it from the top: Monday comes first.` : 'A quiet week. Only clear beads hang here.'),
     other > 0 && G.el('p', { className: 'soft' }, `${G.num(other)} ${other === 1 ? 'is' : 'are'} private and other work.`),
-    work.length > 0 && G.el('div', { className: 'picks' }, ...work.map(([key, l]) => pickOf(G.byId[key], `, ${G.many(amount(l), 'commit')}`))),
-    G.el('div', { className: 'turn' }, G.el('button', { disabled: full.every((o) => o >= w), onclick: step(full.filter((o) => o < w).at(-1)) }, 'Week before'), G.el('button', { disabled: full.every((o) => o <= w), onclick: step(full.find((o) => o > w)) }, 'Week after')));
-  panel.open(from || canvas); stir();
+    work.length > 0 && G.el('div', { className: 'picks' }, ...work.map(([key, l]) => pickOf(G.byId[key], `, ${G.many(amount(l), 'commit')}`)))],
+    [G.el('div', { className: 'turn' }, G.el('button', { disabled: full.every((o) => o >= w), onclick: step(full.filter((o) => o < w).at(-1)) }, 'Week before'), G.el('button', { disabled: full.every((o) => o <= w), onclick: step(full.find((o) => o > w)) }, 'Week after'))]);
+  panel.open(from || canvas); showCurtain(); stir();
 }
 
 /* skills */
 function showProof() {
-  const l = G.langs.find((o) => o.name === keep.lang); proofBox.hidden = !l || panel.isOpen; if (!l) return;
-  proofBox.replaceChildren(G.el('button', { className: 'close', ariaLabel: 'Show all colours again', onclick: () => choose(null) }, '×'), G.el('h2', { style: 'padding-right:48px' }, l.name === 'Other' ? 'Other files' : l.name),
-    G.el('p', { className: 'soft', style: 'margin-top:4px' }, `${G.many(l.projects.length, 'project')}, ${G.many(l.commits, 'commit')} in public`), G.el('div', { className: 'picks' }, ...[...l.projects].sort((a, b) => b.n - a.n).map((p) => pickOf(p))));
-  proofBox.classList.toggle('left', sideOf((key) => G.byId[key]?.lang === l.name));
+  const l = G.langs.find((o) => o.name === keep.lang); proofBox.hidden = !l || panel.isOpen; if (proofBox.hidden) return;
+  fill(proofBox, { test: (key) => G.byId[key]?.lang === l.name, close: 'Show all colours again', onclose: () => choose(null), head: [G.el('h2', {}, nameOf(l.name)), G.el('p', { className: 'soft' }, `${G.many(l.projects.length, 'project')}, ${G.many(l.commits, 'commit')} in public`)],
+    body: [G.el('div', { className: 'picks' }, ...[...l.projects].sort((a, b) => b.n - a.n).map((p) => pickOf(p)))] });
 }
 function choose(lang) {
   keep.lang = keep.lang === lang ? null : lang; if (panel.isOpen) panel.close(false);
   document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === keep.lang)));
-  showProof(); if (keep.lang) for (const s of strings) if (s.items.some((it) => it.key && keeps(it.key))) shake(s, 6 * (s.seed - 0.3)); stir();
+  showProof(); if (keep.lang) showCurtain();
+  if (keep.lang) for (const s of strings) if (s.items.some((it) => it.key && keeps(it.key))) shake(s, 6 * (s.seed - 0.3)); stir();
 }
+
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.defaultPrevented && !proofBox.hidden) choose(null); });
 
 /* years */
 const mark = (year) => { document.querySelectorAll('[data-year]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.year === year))); if (play.on) say(`${year}: ${G.many(D.years[year], 'contribution')}`, 6000); };
 function setYear(year) { play.stop(); mark(year); showUntil(year === G.now ? D.days.length - 1 : lastDay(year)); }
 function label() { $('play').lastChild.data = play.on ? 'Stop' : 'Play the years'; }
-function placeYears() { // each plate hangs above the first string of its year, but never on another plate
-  const plates = [...$('years').children], wide = 68 + 8, at = G.years.map((y) => (strings.find((s) => +isoOf(s.week.from + 6).slice(0, 4) >= y) || strings.at(-1)).x + 4);
-  for (let i = 1; i < at.length; i++) at[i] = Math.max(at[i], at[i - 1] + wide);
-  for (let i = at.length - 1, end = door.w - door.jamb - wide; i >= 0; i--, end -= wide) at[i] = Math.min(at[i], end);
-  plates.forEach((p, i) => { p.style.transform = `translate(${Math.round(at[i])}px, ${door.rail - 3}px)`; });
-}
+function placeYears() { [...$('years').children].forEach((plate, i) => { plate.style.transform = `translate(${Math.round(hung.plates[i])}px, ${door.rail - 3}px)`; }); } // on a phone the style sheet puts them in a row
 
 /* the hand */
 function hit(x, y, reach) {
@@ -1366,18 +1414,20 @@ let down = null, tipTimer = 0;
 function reach(e) {
   const [x, y] = point(e), t = e.timeStamp / 1000, dt = Math.max(0.004, t - (hand.t || 0));
   if (!hand.on || dt > 0.25) { hand.fromX = x; hand.fromY = y; hand.wantVx = hand.wantVy = hand.vx = hand.vy = 0; } else { hand.wantVx = (x - hand.x) / dt; hand.wantVy = (y - hand.y) / dt; }
-  hand.x = x; hand.y = y; hand.t = t; hand.on = y > door.rail - 20 && y < door.floor + 20; stir();
+  const was = hand.on; hand.x = x; hand.y = y; hand.t = t; hand.on = y > door.rail - 20 && y < door.floor + 20; if (was || hand.on) stir();
 }
 const wantTip = (e) => {
   clearTimeout(tipTimer); if (hover) { hover = null; $('tip').hidden = true; } if (e.pointerType === 'touch' || down) return;
   const [x, y] = point(e);
   tipTimer = setTimeout(() => {
     const h = hit(x, y, 10); if (!h) return; hover = h;
-    const p = h.charm || G.byId[h.bead?.key], tip = $('tip'); tip.textContent = p ? `${p.name}, ${p.lang === 'Other' ? 'other files' : p.lang}` : h.bead?.key === 'gold' ? 'Private work' : h.bead ? 'Other work' : `Week of ${G.date(isoOf(h.s.week.from), 'short')}`;
+    const p = h.charm || G.byId[h.bead?.key], tip = $('tip'); tip.textContent = p ? `${p.name}, ${nameOf(p.lang)}` : h.bead?.key === 'gold' ? 'Private work' : h.bead ? 'Other work' : `Week of ${G.date(isoOf(h.s.week.from), 'short')}`;
     tip.hidden = false; tip.style.transform = `translate(${clamp(x + 18, 8, door.w - tip.offsetWidth - 8)}px, ${clamp(y - 44, door.lintel + 8, door.h - 48)}px)`; awake();
   }, 130);
 };
+let lastAt = null; // browsers also report a mouse that did not move, for example right after loading: that is no hand in the curtain
 canvas.addEventListener('pointermove', (e) => {
+  const moved = lastAt && (e.clientX !== lastAt[0] || e.clientY !== lastAt[1]); lastAt = [e.clientX, e.clientY]; if (!moved && e.pointerType !== 'touch') return;
   reach(e); wantTip(e); if (!down) return;
   const dx = hand.x - down.x, dy = hand.y - down.y; if (Math.hypot(dx, dy) > 7) down.moved = true;
   if (!hand.pull && !down.swept && down.near && e.pointerType !== 'touch' && dy > 10 && dy > Math.abs(dx)) { const s = down.near.s; hand.pull = { s, k: clamp(Math.round((down.y - door.rail) / s.length * (NODES - 1)), 1, NODES - 1) }; canvas.classList.add('pulling'); }
@@ -1407,11 +1457,11 @@ $('per').textContent = legend(2);
 $('years').append(...G.years.map((y) => { const b = G.el('button', { className: 'plate', onclick: () => setYear(y) }, G.el('b', {}, String(y)), G.el('span', {}, G.num(D.years[y]))); b.dataset.year = y; b.setAttribute('aria-pressed', String(y === G.now)); b.setAttribute('aria-label', `${y}, ${G.many(D.years[y], 'contribution')}`); return b; }));
 const skillOf = (name, line, props) => G.el('button', { className: 'skill', ...props }, sheet(1, 1), G.el('b', {}, name), G.el('span', {}, line));
 $('skills').style.setProperty('--n', G.langs.length + 1);
-$('skills').append(...G.langs.map((l) => { const b = skillOf(l.name, G.many(l.projects.length, 'project'), { onclick: () => choose(l.name) }); b.dataset.lang = l.name; b.setAttribute('aria-pressed', 'false'); return b; }), skillOf('Private', `${G.num(G.private)} of ${G.num(G.total)}`, { id: 'private', onclick: openPrivate }));
+$('skills').append(...G.langs.map((l) => { const b = skillOf(nameOf(l.name), G.many(l.projects.length, 'project'), { onclick: () => choose(l.name) }); b.dataset.lang = l.name; b.setAttribute('aria-pressed', 'false'); return b; }), skillOf('Private', `${G.num(G.private)} of ${G.num(G.total)}`, { id: 'private', onclick: openPrivate }));
 $('all').textContent = `All ${G.projects.length} projects`;
 $('about').textContent = `Public code from ${G.date(D.days[0][0])} until today. Each project has its own bead and its own badge on the curtain.`;
-$('play').onclick = () => { sound.wake(); if (play.on) { play.stop(); setYear(G.now); } else play.start(); };
-$('demo').onclick = () => { sound.wake(); commit(); };
+$('play').onclick = () => { sound.wake(); if (play.on) { play.stop(); setYear(G.now); } else { play.start(); showCurtain(); } };
+$('demo').onclick = () => { sound.wake(); commit(); showCurtain(); };
 $('sound').onclick = () => sound.toggle();
 G.list($('list')); G.footer($('foot'));
 document.querySelectorAll('.g-name').forEach((a) => { const p = G.byId[a.href.split('/').pop()], c = badgeOf(p, 84); a.prepend(c); });
@@ -1423,7 +1473,7 @@ G.crazy(() => cow.start());
 function build() {
   const lintel = document.querySelector('.lintel').offsetHeight, { w, h } = stage || { w: canvas.clientWidth, h: canvas.clientHeight };
   scene.style.setProperty('--lintel', lintel + 'px');
-  Object.assign(door, { w, h, lintel, jamb: w < 620 ? 10 : w < 1101 ? 26 : 44, rail: lintel + 7 }); door.floor = h - clamp(h * 0.13, 52, 112);
+  Object.assign(door, { w, h, lintel, jamb: w < 620 ? 10 : w < 1101 ? 26 : 44, rail: lintel + 7 }); door.floor = h - (w < 620 ? 56 : clamp(h * 0.13, 52, 112));
   hangCurtain(); placeYears();
   $('per').textContent = legend(hung.per);
   const scale = Math.min(1.5, Math.max(1, devicePixelRatio || 1));

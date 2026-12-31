@@ -84,11 +84,15 @@
   /* the shelf: one toy for each language */
   .shelf { min-width: 0; }
   .shelf-row { display: grid; grid-template-columns: repeat(var(--n), minmax(min-content, 1fr)); padding: 0 var(--s1); position: relative; isolation: isolate; }
-  .shelf-row::before { content: ""; position: absolute; z-index: -1; inset: 52px 0 0; border-radius: var(--s3); background: linear-gradient(var(--plum-line), var(--plum-key) 5px, var(--plum) 12px, var(--plum)); box-shadow: 0 10px 18px -4px color-mix(in srgb, var(--shade) 55%, transparent); }
+  .shelf-row::before, .shelf.two .shelf-row::after { content: ""; position: absolute; z-index: -1; inset: 52px 0 0; border-radius: var(--s3); background: linear-gradient(var(--plum-line), var(--plum-key) 5px, var(--plum) 12px, var(--plum)); box-shadow: 0 10px 18px -4px color-mix(in srgb, var(--shade) 55%, transparent); }
   .shelf-toy { display: grid; justify-items: center; width: 100%; padding: 0 0 var(--s2); border: 0; background: none; color: var(--on-plum); text-decoration: none; cursor: pointer; font-size: var(--t1); line-height: 1.3; }
-  .shelf-toy .picture { transition: transform .28s cubic-bezier(.3, 1.7, .5, 1); margin-bottom: var(--s1); }
+  .shelf-toy .picture { transition: transform .28s cubic-bezier(.3, 1.7, .5, 1); margin: 0 -6px var(--s1); }        /* the empty rim of the picture takes no room */
   .shelf-toy:hover .picture { transform: translateY(-4px) rotate(-8deg); }
   .shelf-toy:active .picture { transform: translateY(2px) scale(.95); }
+  /* fitShelf() chooses: more languages than fit in one row stand on two boards */
+  .shelf.two .shelf-row { row-gap: var(--s3); }
+  .shelf.two .shelf-row::before { bottom: calc(50% + var(--s3) / 2); }
+  .shelf.two .shelf-row::after { top: calc(50% + var(--s3) / 2 + 52px); }
   .shelf.cut .shelf-row { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
   .shelf.cut li { min-width: 0; }
   .shelf.cut .shelf-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; padding-inline: var(--s2); }
@@ -102,26 +106,29 @@
   .foot a { display: inline-flex; align-items: center; min-height: 44px; }
   .foot p { margin-left: auto; }
 
-  @media (max-width: 1439px) { .menu { gap: 0 var(--s4); } }
+  @media (max-width: 1439px) { .menu { gap: 0 var(--s3); } }        /* one line, also beside the shelf of a small laptop */
   @media (max-width: 1099px) {
     :root { --margin: 24px; --gap: 24px; --left: 100%; }
     .shelf { margin-inline: calc(var(--margin) * -1); }
     /* the row scrolls sideways, the board behind it stays */
     .shelf-row, .shelf.cut .shelf-row { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; overflow-y: clip; overscroll-behavior-x: contain; scrollbar-width: none; padding: var(--s3) var(--margin) 0;
       background: linear-gradient(var(--plum-line), var(--plum-key) 5px, var(--plum) 12px, var(--plum)) 0 64px / 100% calc(100% - 64px) no-repeat; }
-    .shelf-row li, .shelf.cut li { min-width: 92px; }
+    .shelf-row li, .shelf.cut li { min-width: calc((100vw - var(--margin)) / var(--seen, 8.5)); }        /* half of the next toy shows that there is more */
+    .shelf.fits .shelf-row { grid-template-columns: repeat(var(--n), minmax(min-content, 1fr)); grid-auto-flow: row; }
+    .shelf.fits li { min-width: 0; }
     .shelf-row::before { display: none; }
     .shelf.cut .shelf-name { max-width: none; }
     .shelf-row::-webkit-scrollbar { display: none; }
   }
-  @media (max-width: 599px), (max-width: 1099px) and (max-height: 500px) { :root { --margin: 16px; --t4: 26px; --t5: 48px; } .foot p { margin-left: 0; } }
+  @media (max-width: 599px), (max-width: 1099px) and (max-height: 500px) { :root { --margin: 16px; --t4: 26px; --t5: 48px; --seen: 4.5; } .foot p { margin-left: 0; } }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
   .play { position: relative; height: 100svh; min-height: 700px; overflow: clip; display: grid; padding: var(--s5) var(--margin) 0; column-gap: var(--gap);
     grid-template: "intro shelf" auto "acts ." auto "room room" minmax(0, 1fr) "bay years" 96px / var(--left) minmax(0, 1fr);
     background: radial-gradient(120% 90% at 30% 0%, #b9f04a 0%, var(--ground) 46%, var(--ground-deep) 100%); }
-  .play > * { position: relative; z-index: 2; }
+  :where(.play > *) { position: relative; z-index: 2; }
   .stage { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-  .stage:focus-visible { outline-offset: -6px; border-radius: 0; }
+  .stage:focus { outline: none; }
+  .stage.keys { outline: 3px solid var(--ink); outline-offset: -6px; }      /* only while the keyboard moves on it */
   .intro { grid-area: intro; pointer-events: none; }
   .intro a, .intro button { pointer-events: auto; }
   .intro h1 { margin-top: var(--s4); }
@@ -169,11 +176,11 @@
     .play::after { content: ""; grid-area: acts; margin-inline: calc(var(--margin) * -1); background: var(--ground); z-index: 1; }
     .play .acts { justify-self: stretch; margin: var(--s3) 0 var(--s4); }
     .intro h1 { margin-top: 0; } .intro .how { margin-top: var(--s2); }
-    .menu { gap: 0 var(--s4); justify-content: space-between; }
+    .menu { gap: 0 var(--s2); justify-content: space-between; }
     .blocks { gap: var(--s1); } .blocks b { font-size: var(--t2); }
   }
-  /* a phone on its side */
-  @media (max-width: 1099px) and (max-height: 500px) { .play { height: auto; min-height: 0; grid-template-rows: auto 330px 64px auto auto; } }
+  /* a phone on its side: the words, the ball and all the stacks fit the screen */
+  @media (max-width: 1099px) and (max-height: 500px) { .play { height: auto; min-height: 0; grid-template-rows: auto max(190px, calc(100svh - 200px)) 64px auto auto; } }
 </style>
 </head>
 <body>
@@ -785,7 +792,7 @@ const M = window.Matter;               // undefined when the library could not l
 class Stage {
   // hooks: { draw(painter, stage), tap(toy), tip(toy) -> text, tick(stage) }
   constructor(canvas, hooks) {
-    Object.assign(this, { canvas, hooks, toys: [], walls: [], drag: null, over: null, focus: null, w: 1, h: 1, light: [0, 0], wantLight: [0, 0], queue: [], time: 0, visible: true, lag: 0, slow: 0, fast: 0, quiet: 0, nudges: 0, stirred: 0, lean: false, quality: 1, opening: true, still: REDUCED || !M });
+    Object.assign(this, { canvas, hooks, toys: [], walls: [], drag: null, over: null, focus: null, w: 1, h: 1, light: [0, 0], wantLight: [0, 0], queue: [], time: 0, visible: true, lag: 0, slow: 0, fast: 0, quiet: 0, stirred: 0, lean: false, quality: 1, opening: true, still: REDUCED || !M });
     this.painter = new Painter(canvas);
     if (M) {
       this.engine = M.Engine.create({ enableSleeping: true, positionIterations: 10, velocityIterations: 8 });
@@ -859,15 +866,15 @@ class Stage {
     const c = Math.cos(a), s = Math.sin(a);
     M.Body.setPosition(t.body, { x: x + t.off.x * c - t.off.y * s, y: y + t.off.x * s + t.off.y * c }); M.Body.setAngle(t.body, a);
   }
-  drop(t) { t.leaving = true; if (t.body) this.setMask(t); else this.remove(t); }   // falls through the floor
+  drop(t) { t.leaving = true; t.move = null; if (this.tipToy === t) this.showTip(null); if (t.body) this.setMask(t); else this.remove(t); }   // falls through the floor
   remove(t) {
     this.toys = this.toys.filter((o) => o !== t);
     if (t.body) M.Composite.remove(this.engine.world, t.body);
-    if (this.over === t) this.point(null); if (this.focus === t) this.focus = null; if (this.drag?.toy === t) this.release();
+    if (this.over === t) this.point(null); if (this.focus === t) this.mark(null); if (this.tipToy === t) this.showTip(null); if (this.drag?.toy === t) this.release();
   }
   clear() { for (const t of [...this.toys]) this.remove(t); this.queue = []; }
   push(t, x, y, spin = 0) { if (!t.body) return; M.Sleeping.set(t.body, false); M.Body.setVelocity(t.body, { x: t.body.velocity.x + x, y: t.body.velocity.y + y }); M.Body.setAngularVelocity(t.body, t.body.angularVelocity + spin); this.stir(); }
-  rouse() { this.nudges = 0; for (const t of this.toys) if (t.body && !t.asleep) M.Sleeping.set(t.body, false); this.stir(); }
+  rouse() { for (const t of this.toys) if (t.body && !t.asleep) M.Sleeping.set(t.body, false); this.stir(); }
   // Carry a toy through the air to a place, on a curve.
   carry(t, x, y, a, ms, done) {
     const full = Math.PI * 2, from = { x: t.x, y: t.y, a: t.a };
@@ -908,20 +915,21 @@ class Stage {
       }
       // A pile keeps trembling by less than anyone can see. Then it may sleep.
       // On a slow computer the limit rises after three seconds, so that the sharp picture comes soon.
-      const late = this.lean ? Math.max(0, performance.now() - this.stirred - 3000) / 600 : 0;
-      this.quiet = fastest < 0.35 + late && !this.drag && !this.queue.length ? this.quiet + ms : 0;
-      if (this.quiet > 350 && !(this.nudges++ < 5 && this.hooks.tidy?.(this))) for (const t of this.toys) if (!t.move) M.Sleeping.set(t.body, true);
+      const late = this.lean ? Math.max(0, performance.now() - this.stirred - 3000) / 450 : 0;
+      this.quiet = fastest < 0.35 + late && !this.drag && !this.queue.length && !this.toys.some((t) => t.move) ? this.quiet + ms : 0;
+      if (this.quiet > 350) for (const t of this.toys) M.Sleeping.set(t.body, true);
     }
   }
   awake() { return this.queue.length > 0 || !!this.drag || this.toys.some((t) => t.move || (t.body && !t.body.isSleeping)); }
   stir() { this.stirred = performance.now(); this.wake(); }
-  wake() { if (!this.raf && !this.opening && this.visible && !document.hidden) { this.last = 0; this.raf = requestAnimationFrame((t) => this.frame(t)); } }
+  // Something moves again. Asked from inside a picture, it only means: draw one more. Otherwise two loops would run side by side.
+  wake() { if (this.drawing) this.more = true; else if (!this.raf && !this.opening && this.visible && !document.hidden) { this.last = 0; this.raf = requestAnimationFrame((t) => this.frame(t)); } }
   frame(now) {
     this.raf = 0;
     if (!this.visible || document.hidden) return;
     if (this.painter.ok && this.painter.busy()) { this.raf = requestAnimationFrame((t) => this.frame(t)); return; }
     const start = performance.now(), tick = 1000 / 60, real = this.last ? now - this.last : 0;
-    this.last = now;
+    this.last = now; this.drawing = true; this.more = false;
     // A slow computer: first leave out the small shadows, then draw with fewer pixels, but only while things move.
     // Before the visitor touches anything it stays sharp. When all toys rest, one last picture is drawn with every pixel and the loop stops.
     this.slow = real > 30 ? this.slow + real : Math.max(0, this.slow - real * 2);
@@ -949,8 +957,8 @@ class Stage {
       if (this.hooks.draw(this.painter, this)) moving = true;
       this.painter.mark();
     }
-    this.placeTip();
-    if (moving) { this.raf = requestAnimationFrame((t) => this.frame(t)); return; }
+    this.placeTip(); this.drawing = false;
+    if (moving || this.more) { this.raf = requestAnimationFrame((t) => this.frame(t)); return; }
     if (this.fast > 40) { this.quality = 1; this.lean = false; }          // all of it was fast: full quality next time
     this.fast = 0;
   }
@@ -958,7 +966,7 @@ class Stage {
   async open(hello) {
     const done = () => { this.opening = false; this.wake(); };
     if (!this.painter.ok) { ready(); return done(); }
-    await Promise.race([document.fonts.load('20px "Bagel Fat One"', 'Sanjeev 0123'), new Promise((r) => setTimeout(r, 1200))]);
+    await Promise.race([Promise.all([document.fonts.load('20px "Bagel Fat One"', 'Sanjeev 0123'), document.fonts.ready]), new Promise((r) => setTimeout(r, 1200))]);
     Painter.fontsReady = document.fonts.check('20px "Bagel Fat One"');
     const picture = async () => {
       const start = performance.now();
@@ -975,7 +983,8 @@ class Stage {
   /* Drawing order: wall shadows, the bars, then every toy with its own near shadow. */
   paint(P, back, front) {
     P.ground = rgb(cssVar('--ground')); P.shadowColor = rgb(cssVar('--shade'));
-    const list = [...this.toys].sort((a, b) => (a === this.drag?.toy || a.move ? 1 : 0) - (b === this.drag?.toy || b.move ? 1 : 0));
+    const layer = (t) => (t === this.drag?.toy || t.move ? 2 : t.named && t.kind !== 'steel' ? 1 : 0);      // no toy lies on the name of another
+    const list = [...this.toys].sort((a, b) => layer(a) - layer(b));
     const D = (t) => t.look * (1 + (t.pulse ? 0.3 * t.pulse * Math.abs(Math.sin(this.time * 0.012)) : 0));
     // The reflections in the steel are a small picture. On a slow computer it is made again only now and then.
     const lean = this.lean && P.scale < this.dpr; this.shots = (this.shots || 0) + 1;
@@ -1026,11 +1035,12 @@ class Stage {
     this.over = t; this.canvas.style.cursor = t ? (this.still ? 'pointer' : 'grab') : '';
     this.showTip(t); if (!this.lean) this.wake();
   }
-  showTip(t) { this.tipToy = t; this.tip.hidden = !t; if (t) { this.tip.replaceChildren(...[].concat(this.hooks.tip(t)).map((line, i) => el(i ? 'span' : 'strong', {}, line))); this.placeTip(); } }
+  showTip(t, lines = t && this.hooks.tip(t)) { this.tipToy = t; this.tip.hidden = !t; if (t) { this.tip.replaceChildren(...lines.map((line, i) => el(i ? 'span' : 'strong', {}, line))); this.placeTip(); } }
+  // Right above its toy, but never on the words and the shelf at the top.
   placeTip() {
     const t = this.tipToy; if (!t) return;
-    const w = this.tip.offsetWidth, h = this.tip.offsetHeight, top = t.y - t.size * 0.55 - h - 8;
-    this.tip.style.transform = `translate(${Math.round(clamp(t.x - w / 2, 8, this.w - w - 8))}px, ${Math.round(top < 8 ? Math.min(t.y + t.size * 0.55 + 8, this.h - h - 8) : top)}px)`;
+    const w = this.tip.offsetWidth, h = this.tip.offsetHeight, top = Math.max(t.y - t.size * 0.55 - h - 8, this.roofAt(t.x) + 8);
+    this.tip.style.transform = `translate(${Math.round(clamp(t.x - w / 2, 8, this.w - w - 8))}px, ${Math.round(Math.min(top, this.h - h - 8))}px)`;
   }
   hands() {
     const c = this.canvas, at = (e) => { const b = c.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
@@ -1087,12 +1097,14 @@ class Stage {
     c.addEventListener('keydown', (e) => {
       const list = this.toys.filter((t) => !t.leaving && !t.mute).sort((a, b) => a.x - b.x); if (!list.length) return;
       const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-      if (step) { e.preventDefault(); const i = list.indexOf(this.focus); this.focus = list[(i + step + list.length) % list.length] || list[0]; this.showTip(this.focus); this.wake(); }
+      if (step) { e.preventDefault(); const i = list.indexOf(this.focus); this.mark(i < 0 ? list[0] : list[(i + step + list.length) % list.length]); }
       else if ((e.key === 'Enter' || e.key === ' ') && this.focus) { e.preventDefault(); this.hooks.tap(this.focus); }
     });
-    c.addEventListener('focus', () => { if (!c.matches(':focus-visible') || this.focus) return; this.focus = this.toys.filter((t) => !t.leaving && !t.mute).sort((a, b) => a.x - b.x)[0] || null; this.showTip(this.focus); this.wake(); });
-    c.addEventListener('blur', () => { this.focus = null; this.showTip(null); this.wake(); });
+    c.addEventListener('focus', () => { if (c.matches(':focus-visible')) this.mark(this.toys.filter((t) => !t.leaving && !t.mute).sort((a, b) => a.x - b.x)[0] || null); });
+    c.addEventListener('blur', () => this.mark(null));
   }
+  // The frame, the line around a toy and its label. They are for the keyboard: a click leaves no mark.
+  mark(t) { this.focus = t; this.canvas.classList.toggle('keys', !!t); this.showTip(t); this.wake(); }
 }
 
 /* ---------- 8. Parts every page shares ---------- */
@@ -1113,6 +1125,17 @@ function buildShelf(root, items) {
       : el('button', { class: 'shelf-toy', type: 'button', 'data-key': it.key, 'aria-pressed': 'false', 'aria-label': it.say, onclick: it.press }, ...inside)));
   }
   root.replaceChildren(list);
+}
+// Every language is in sight and in reach of a mouse: one row where all names fit, else two boards on a wide screen. On a small one the row scrolls.
+function fitShelf(root) {
+  const row = $('.shelf-row', root), n = row.children.length;
+  root.classList.toggle('two', false); root.classList.toggle('fits', true);
+  row.style.gridTemplateColumns = `repeat(${n}, min-content)`;
+  const need = row.lastElementChild.getBoundingClientRect().right - row.firstElementChild.getBoundingClientRect().left + n * 6;      // some air, also for the chosen name, which is bold
+  row.style.gridTemplateColumns = '';
+  const fits = need <= row.clientWidth, two = !fits && innerWidth >= 1100;
+  root.classList.toggle('fits', fits); root.classList.toggle('two', two);
+  row.style.setProperty('--n', two ? Math.ceil(n / 2) : n);
 }
 const langItem = ({ lang, slug: s, projects }) => ({ key: s, toy: langToy(lang), name: lang, sub: String(projects.length), say: `${langName(lang)}, ${plural(projects.length, 'project')}` });
 function markShelf(root, key) {
@@ -1142,7 +1165,8 @@ function write() {
   const from = monthYear(first.from), to = monthYear(last.to);
   $('#sum').textContent = `${plural(projects.length, 'project')}, ${plural(L.commits, 'commit')}, ${from === to ? from : `${from} to ${to}`}.`;
   markShelf($('#shelf'), L.slug);
-  blocksRoot.replaceChildren(...YEARS.map((y) => { const n = projects.filter((p) => +p.from.slice(0, 4) === y).length; return el('li', {}, el('b', {}, String(y)), el('span', {}, innerWidth < 1100 ? (n ? `${n} new` : 'none') : n ? `${n} new ${n === 1 ? 'project' : 'projects'}` : 'no new project')); }));
+  const narrow = innerWidth < 1100 || blocksRoot.clientWidth / YEARS.length < 136;          // no room for long words on a block
+  blocksRoot.replaceChildren(...YEARS.map((y) => { const n = projects.filter((p) => +p.from.slice(0, 4) === y).length; return el('li', {}, el('b', {}, String(y)), el('span', {}, narrow ? (n ? `${n} new` : 'none') : n ? `${n} new ${n === 1 ? 'project' : 'projects'}` : 'no new project')); }));
   $('#time-title').textContent = projects.length === 1 ? 'When it was made' : `${projects.length} projects, one after another`;
   const f = FAMILY[L.lang];
   // A date becomes a place under the blocks: one equal column for each year, with the same gaps.
@@ -1198,14 +1222,15 @@ function build(toys, block, k, slim = 0.86) {             // biggest toys at the
   return { out, high: -high, widest: Math.max(...out.map((o) => o.w)) };
 }
 let plan = [];
+const wordsAt = () => [$('.intro').offsetHeight, $('#shelf').offsetHeight].join();
 function measure() {
-  stage.resize();
+  stage.resize(); fitShelf($('#shelf'));
   const { w, h } = stage, blocks = $$('li', blocksRoot).map((n) => place(n, play)), wide = w >= 1100, phone = isPhone();
   const intro = place($('.intro'), play), again = place($('#again'), play), shelf = place($('#shelf'), play), roof = wide ? shelf.y + shelf.h + 40 : phone ? intro.y + intro.h + 20 : shelf.y + shelf.h + 24;
   const words = (wide && again.h ? again.y + again.h : intro.y + intro.h) + 16;
   stage.setRoof(wide ? { split: shelf.x - 24, left: words, right: shelf.y + shelf.h } : phone ? { right: words, softRight: 28 } : { right: shelf.y + shelf.h });
   const size = phone ? 52 : wide ? 128 : 84, floor = blocks[0].y;
-  geo = { blocks, wide, phone, size, floor, bay: wide ? place($('#bay'), play) : null, cap: 0 };
+  geo = { words: wordsAt(), blocks, wide, phone, size, floor, bay: wide ? place($('#bay'), play) : null, cap: 0 };
   geo.tee = wide ? null : { x: blocks[0].x, y: roof + size + 4, w: size + 8, h: phone ? 14 : 20 };
   geo.start = wide ? { x: geo.bay.x + geo.bay.w / 2, y: geo.bay.y - size / 2 } : { x: geo.tee.x + geo.tee.w / 2, y: geo.tee.y - size / 2 };
   const groups = blocks.map((b, i) => ({ b, room: floor - (geo.tee && i === 0 ? geo.tee.y + geo.tee.h + 12 : roof), toys: L.projects.filter((p) => +p.from.slice(0, 4) === YEARS[i]).map((p) => projectToy(p)) })).filter((g) => g.toys.length);
@@ -1254,6 +1279,8 @@ $('#again').addEventListener('click', () => { [...stage.toys].filter((t) => t.sp
 
 function show(finished) { L = fromHash(); write(); measure(); fill(finished); }
 show(true);
+// The letters may come after the first look at the page. Then lines can break elsewhere, and the stacks are set again.
+document.fonts.addEventListener('loadingdone', () => { fitShelf($('#shelf')); if (wordsAt() !== geo.words) { measure(); fill(true); } });
 stage.open(() => stage.push(ball, 0, -14));
 addEventListener('hashchange', () => { show(); scrollTo({ top: 0, behavior: 'instant' }); });
 let resizing = 0, was = innerWidth;

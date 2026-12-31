@@ -42,6 +42,7 @@ a { color: inherit; text-underline-offset: 3px; }
 #scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: grab; }
 #title { position: absolute; left: var(--edge); top: var(--s3); right: var(--edge); pointer-events: none; }
 #title p { font-weight: 700; }
+#title p span { display: inline-block; }
 #title, #plates b { transition: opacity .25s; }
 .bare #title { opacity: 0; }
 #sound { position: absolute; right: var(--edge); top: 48px; }
@@ -50,10 +51,10 @@ a { color: inherit; text-underline-offset: 3px; }
 #plates { position: absolute; inset: 0; pointer-events: none; overflow: clip; }
 #plates b { position: absolute; left: 0; top: 0; padding: 1px var(--s2); border-radius: 4px; background: var(--card); border: 2px solid var(--brass-dark); font-size: var(--small); line-height: 1.35; font-variant-numeric: tabular-nums; opacity: 0; }
 #tag { position: absolute; left: 0; top: 0; max-width: 280px; padding: var(--s1) var(--s3); border-radius: 6px; background: var(--ink); color: var(--on-dark); font-weight: 700; font-size: var(--small); white-space: nowrap; pointer-events: none; }
-#lift { position: absolute; right: 0; top: 112px; bottom: var(--s3); width: 48px; touch-action: none; cursor: ns-resize; }
+#lift { position: absolute; right: calc(var(--edge) - 6px); top: 112px; bottom: var(--s3); width: 48px; touch-action: none; cursor: ns-resize; }
 #lift::before { content: ''; position: absolute; left: 21px; top: 0; bottom: 0; width: 6px; border-radius: 3px; background: var(--lift); box-shadow: 0 0 0 2px var(--brass); }
-#lift i { position: absolute; left: 4px; top: 0; width: 40px; height: 56px; border-radius: 8px; background: linear-gradient(var(--brass-light), var(--brass)); border: 2px solid var(--brass-dark); }
-#lift i::before, #lift i::after { content: ''; position: absolute; left: 11px; border: 7px solid transparent; }
+#lift i { position: absolute; left: 6px; top: 0; width: 36px; height: 56px; border-radius: 8px; background: linear-gradient(var(--brass-light), var(--brass)); border: 2px solid var(--brass-dark); }
+#lift i::before, #lift i::after { content: ''; position: absolute; left: 9px; border: 7px solid transparent; }
 #lift i::before { top: 2px; border-bottom-color: var(--ink); }
 #lift i::after { bottom: 2px; border-top-color: var(--ink); }
 
@@ -120,11 +121,12 @@ a { color: inherit; text-underline-offset: 3px; }
 main { padding: var(--s7) var(--edge) var(--s8); }
 main p { max-width: 60ch; }
 main > p { margin: var(--s2) 0 var(--s6); }
-#list { columns: 320px; column-gap: var(--s7); }
-.g-group { margin-bottom: var(--s6); }
-.g-group h3 { display: flex; align-items: center; gap: var(--s3); font: 700 var(--lead)/1.3 var(--text); padding-bottom: var(--s3); border-bottom: 2px solid var(--ink); break-after: avoid; }
+/* One grid for the page. A language takes a full row, or only as many columns as it has projects. */
+#list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s7); }
+.g-group, .g-group ul { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; align-content: start; }
+.g-group h3 { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--s3); font: 700 var(--lead)/1.3 var(--text); padding-bottom: var(--s3); border-bottom: 2px solid var(--ink); }
 .g-group h3 small { margin-left: auto; font-size: var(--small); font-weight: 500; }
-.g-group li { padding: var(--s2) 0 var(--s3); border-bottom: 1px solid var(--air-line); break-inside: avoid; }
+.g-group li { padding: var(--s2) 0 var(--s3); border-bottom: 1px solid var(--air-line); }
 .g-name { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; font-weight: 700; overflow-wrap: anywhere; }
 .g-facts { font-size: var(--small); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 .g-live { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
@@ -139,24 +141,34 @@ footer :focus-visible { outline-color: var(--focus-dark); }
   #desk { grid-template-columns: 1fr 1fr; }
   #bells { grid-row: 1 / 3; grid-column: 2; grid-template-columns: repeat(auto-fit, minmax(136px, 1fr)); }
   #note { min-height: 48px; }
+  #list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g-group[data-size="1"] { grid-column: span 1; }
 }
 @media (max-width: 1179px) {
   body.close #desk { display: none; }
+  /* the dark line above already says what the project is: name and links come first */
+  #panel { padding-top: 64px; }
+  #panel .paper { height: 48px; }
+  #panel h2 { order: -2; }
+  #panel .links { order: -1; }
+  #panel .about { display: none; }
   #title h1 { font-size: var(--head); }
-  #title p { max-width: 230px; line-height: 1.35; }
+  #title p { max-width: min(238px, 100% - 120px); line-height: 1.35; }
 }
 @media (max-width: 1179px) and (max-height: 480px) { #stage { height: 82svh; min-height: 300px; } }
 
 /* ---- wide screens: everything on one picture ---- */
 @media (min-width: 1180px) {
   :root { --edge: var(--s7); }
+  #list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .g-group[data-size="2"] { grid-column: span 2; }
   #stage { height: 100svh; min-height: 720px; }
   #title { top: var(--s5); right: auto; width: max-content; }
   #title h1 { font-size: var(--title); line-height: 1; white-space: nowrap; }
   #title p { font-size: var(--lead); line-height: 1.35; margin-top: var(--s2); font-weight: 500; }
   #sound { right: auto; left: var(--edge); top: 124px; }
-  #earth { position: absolute; inset: auto 0 0; height: 72px; padding: 0 var(--edge); grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s5); }
-  #note { min-height: 0; max-width: 640px; text-wrap: balance; }
+  #earth { position: absolute; inset: auto 0 0; height: 72px; padding: 0 var(--edge); grid-template-columns: 600px minmax(0, 1fr); align-items: center; gap: var(--s5); }
+  #note { min-height: 0; text-wrap: balance; }
   #proof { margin: 0; padding: var(--s1); }
   #desk { position: absolute; left: var(--edge); bottom: 88px; width: 488px; padding: 0; background: none; grid-template-columns: 96px minmax(0, 1fr); gap: var(--s3); align-items: end; }
   #levers { grid-row: 1 / 3; grid-column: 1; }
@@ -169,6 +181,8 @@ footer :focus-visible { outline-color: var(--focus-dark); }
   body.close #desk { visibility: hidden; }
   #panel { position: absolute; left: var(--edge); bottom: 88px; width: 488px; margin: 0; max-height: calc(100% - 112px); overflow-y: auto; }
 }
+@media (min-width: 1440px) { #list { grid-template-columns: repeat(4, minmax(0, 1fr)); } .g-group[data-size="3"] { grid-column: span 3; } }
+@media (min-width: 1700px) { #list { grid-template-columns: repeat(5, minmax(0, 1fr)); } .g-group[data-size="4"] { grid-column: span 4; } }
 /* no WebGL: the title and the list stay */
 body.flat #stage { height: 176px; min-height: 0; }
 body.flat :is(#sound, #plates, #desk) { display: none; }
@@ -183,7 +197,7 @@ body.flat #earth { position: static; }
     <div id="plates" aria-hidden="true"></div>
     <header id="title">
       <h1>Sanjeev’s little house</h1>
-      <p>Look into the rooms. Each one is something he built.</p>
+      <p>Press a room to go inside. <span>Each one is something he built.</span></p>
     </header>
     <button type="button" id="sound" class="quiet" aria-pressed="true">Sound is on</button>
     <div id="lift" role="slider" tabindex="0" aria-label="Lift through the floors" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" hidden><i></i></div>
@@ -341,7 +355,12 @@ const share = (total, weights) => {
   raw.map((v, i) => [v - out[i], i]).sort((a, b) => b[0] - a[0]).slice(0, total - G.sum(out)).forEach(([, i]) => out[i]++);
   return out;
 };
-const windowsOf = Object.fromEntries(share(windowsAll, G.years.map((y) => D.priv[y])).map((n, i) => [G.years[i], n]));
+// A year with only little private work still shows one window; the biggest year gives it away, so the sum stays right.
+const windowsOf = (() => {
+  const n = share(windowsAll, G.years.map((y) => D.priv[y]));
+  G.years.forEach((y, i) => { if (D.priv[y] && !n[i]) { n[i] = 1; n[n.indexOf(Math.max(...n))]--; } });
+  return Object.fromEntries(n.map((v, i) => [G.years[i], v]));
+})();
 
 function plan(W) {
   const units = [], bands = [];
@@ -388,6 +407,8 @@ function plan(W) {
       let gap = row.w - G.sum(row.cols.map((c) => c.w));
       row.cols.sort((a, b) => a.date.localeCompare(b.date));
       if (panes && gap > 0.7) { const k = Math.max(1, Math.min(Math.round(gap / (row.R > 1 ? 2.7 : 1.6)), row.cols.length + 1)); for (let i = 0; i < k; i++) row.cols.splice(Math.round(((i + 0.5) * row.cols.length) / k), 0, { w: gap / k, front: true }); gap = 0; }
+      /* rooms everywhere: they move together, so that the private work of this year has a window too, away from the lift */
+      if (panes && row === rows.at(-1) && !fronts.length && !row.cols.some((c) => c.front || c.shelves.some((s) => !s.rooms.length))) row.cols.splice(1, 0, { w: 0.8, front: true });
       const stretch = row.w / G.sum(row.cols.map((c) => c.w)), k = Math.max(0.82, Math.min(1.35, stretch));
       row.cols.forEach((c) => (c.w *= c.front ? 1 : k));
 
@@ -885,7 +906,7 @@ function stageSets(W, F) {
     'mail-service'() { shelf(0, 0.08, 0.9, 0.5, 4, 0.42, (x, y, z, h) => { if (F.rnd() < 0.75) B(x, y, z + 0.02, 0.06, h * (0.4 + F.rnd() * 0.5), 0.05, pick([K.white, K.pale, K.sky]), { b: 0.002 }); }, K.wood); at(-0.3, 0, 0.32, {}, () => { C(0, 0, 0, 0.09, 0.34, K.red, { n: 18, g: 160 }); S(0, 0.34, 0, 0.095, 0.06, 0.095, K.red, { n: 18, g: 160 }); B(0, 0.26, 0.088, 0.1, 0.018, 0.01, K.black); B(0, 0.12, 0.09, 0.09, 0.08, 0.008, K.white); }); for (let i = 0; i < 4; i++) part([0, 0.3, 0.34], (t) => { const u = (t * 0.22 + i / 4) % 1; return { x: 0.42 - u * 0.68, y: 0.22 * sin(u * PI) + 0.06 * sin(t * 6 + i), rz: 0.3 * sin(t * 3 + i), s: Math.min(1, 9 * u, 9 * (1 - u)) + 0.001 }; }, () => { for (const a of [-1, 1]) Q([a * 0.05, 0.33, 0.33], [a * 0.05, 0.27, 0.33], [a * 0.12, 0.31, 0.31], [a * 0.12, 0.36, 0.31], K.sky); letter(0, 0.3, 0.34, 0.12); }); crate(0.3, 0, 0.34, 0.22, 0.14); for (let i = 0; i < 4; i++) letter(0.24 + i * 0.04, 0.17, 0.34, 0.12, [0, 0.3 * i, 0.2 * (i - 2)]); },
     'go-video-downloader'() { at(-0.22, 0, 0.26, {}, () => { table(0, 0, 0.32, 0.26, 0.3); B(0, 0.3, 0, 0.26, 0.2, 0.14, K.ink, SHINY); C(0.13, 0.4, 0, 0.04, 0.09, K.steel, { ...BRASS, r: [0, 0, -PI / 2], n: 12 }); }); reel(-0.32, 0.64, 0.26, 0.12, 3); reel(-0.08, 0.66, 0.26, 0.1, 3.6); at(0.24, 0, 0.24, {}, () => { crate(0, 0, 0, 0.32, 0.2, K.orange); part([0, 0.6, 0], (t) => ({ y: -0.08 * ((t * 1.1) % 1) }), () => { B(0, 0.52, 0, 0.09, 0.22, 0.05, K.yellow, { g: 150 }); wedge(0, 0.54, 0, 0.24, -0.18, 0.06, K.yellow, { g: 150 }); }); for (let i = 0; i < 3; i++) part([0, 0.8, 0], (t) => { const u = (t * 0.4 + i / 3) % 1; return { y: -u * 0.66, s: Math.min(1, 6 * u, 6 * (1 - u)) + 0.001, rz: u * 3 }; }, () => { B(0.0, 0.8, 0.06, 0.09, 0.07, 0.014, K.black); B(0, 0.81, 0.068, 0.05, 0.05, 0.006, K.mint, { e: 'screen' }); }); }); },
     gotask() { board(0, 0.56, 0.64, 0.68, K.white, K.teal); for (let i = 0; i < 5; i++) { const y = 0.8 - i * 0.125; B(-0.22, y - 0.03, 0.04, 0.07, 0.07, 0.012, K.sky); textLines(0.08, y, 0.04, 0.36, 1, K.ink, 0.04, 0); if (i < 4) part([-0.22, y, 0.05], (t) => ({ s: Math.min(1, max(0.001, ((t * 0.35) % 1.6) * 6 - i)) }), () => { R([[-0.255, y + 0.005, 0.052], [-0.225, y - 0.025, 0.052], [-0.165, y + 0.05, 0.052]], 0.012, K.green, { n: 5 }); }); } at(0.34, 0, 0.36, {}, () => { C(0, 0, 0, 0.08, 0.13, K.red, { r2: 0.095, n: 14 }); R([[0.02, 0.05, 0], [0.09, 0.6, -0.1]], 0.012, K.pale); }); plant(-0.36, 0.34, 0.8); },
-    'sanjeevnode.github.io'() { for (const a of [-1, 1]) L(a * 0.5, 0, 0.08, [[0.05, 0], [0.05, 0.03], [0.03, 0.05], [0.027, 0.86], [0.045, 0.9], [0.055, 0.94], [0.055, 1]], K.white, { n: 14 }); picture(-0.3, 0.68, 0.2, 0.2); picture(-0.3, 0.42, 0.15, 0.17); picture(0.28, 0.7, 0.24, 0.17); picture(0.32, 0.47, 0.14, 0.18); picture(0.16, 0.48, 0.13, 0.13); window_(0, 0.42, 0.22, 0.4); drapes(0, 0.36, 0.22, 0.5, K.red, 0.04); at(-0.22, 0, 0.2, { ry: 0.2 }, () => { B(0, 0.12, 0, 0.3, 0.05, 0.2, K.black, { b: 0.012, g: 230 }); B(0, 0.17, -0.02, 0.3, 0.012, 0.18, K.black, { b: 0.004, g: 230 }); for (let i = 0; i < 14; i++) part([0, 0.15, 0.08], (t) => ({ rx: 0.12 * max(0, sin(t * 5 + i * 2.3) - 0.6) }), () => B(-0.13 + i * 0.02, 0.15, 0.11, 0.018, 0.014, 0.05, i % 7 === 2 || i % 7 === 5 ? K.black : K.white, { b: 0.002 })); at(0, 0.18, -0.1, { rx: 0.7 }, () => B(0, 0, 0, 0.29, 0.01, 0.2, K.black, { g: 230 })); for (const [x, z] of [[-0.13, 0.08], [0.13, 0.08], [0, -0.08]]) C(x, 0, z, 0.012, 0.13, K.black, { n: 8 }); }); stool(-0.18, 0.36, 0.09, K.red); at(0.26, 0, 0.18, { s: 0.62, ry: -0.2 }, () => { armchair(0, 0, 0, K.blue, 0.66); B(-0.14, 0.2, 0.02, 0.12, 0.12, 0.05, K.yellow, { b: 0.03, r: [0.3, 0, 0.3] }); }); carpet(0.04, 0.26, 0.56, 0.22, K.plum); cat(0.24, 0.125, 0.2, { pose: 'sleep', coat: 1 }); C(0.44, 0, 0.3, 0.05, 0.2, K.white, { r2: 0.035, n: 12 }); plant(0.44, 0.3, 0.55, 0.2, 0); part([0, 1, 0.22], (t) => ({ rz: 0.025 * sin(t * 0.9) }), () => { C(0, 0.84, 0.22, 0.006, 0.16, K.brass, BRASS); for (let i = 0; i < 8; i++) { const a = (i * PI) / 4; R([[0, 0.84, 0.22], [cos(a) * 0.06, 0.8, 0.22 + sin(a) * 0.06], [cos(a) * 0.1, 0.84, 0.22 + sin(a) * 0.1]], 0.005, K.brass, BRASS); C(cos(a) * 0.1, 0.84, 0.22 + sin(a) * 0.1, 0.007, 0.03, K.white, { n: 6 }); S(cos(a) * 0.1, 0.882, 0.22 + sin(a) * 0.1, 0.009, 0.015, 0.009, '#ffe2a0', { e: 'lamp', n: 7 }); S(cos(a) * 0.06, 0.77, 0.22 + sin(a) * 0.06, 0.008, 0.018, 0.008, K.white, { g: 255, n: 6 }); } S(0, 0.79, 0.22, 0.022, 0.03, 0.022, K.brass, BRASS); }); },
+    'sanjeevnode.github.io'() { for (const a of [-1, 1]) L(a * 0.5, 0, 0.08, [[0.05, 0], [0.05, 0.03], [0.03, 0.05], [0.027, 0.86], [0.045, 0.9], [0.055, 0.94], [0.055, 1]], K.white, { n: 14 }); picture(-0.3, 0.68, 0.2, 0.2); picture(-0.3, 0.42, 0.15, 0.17); picture(0.265, 0.48, 0.11, 0.13); picture(0.33, 0.7, 0.24, 0.17); picture(0.39, 0.47, 0.12, 0.17); window_(0, 0.42, 0.22, 0.4); drapes(0, 0.36, 0.22, 0.5, K.red, 0.04); at(-0.22, 0, 0.2, { ry: 0.2 }, () => { B(0, 0.12, 0, 0.3, 0.05, 0.2, K.black, { b: 0.012, g: 230 }); B(0, 0.17, -0.02, 0.3, 0.012, 0.18, K.black, { b: 0.004, g: 230 }); for (let i = 0; i < 14; i++) part([0, 0.15, 0.08], (t) => ({ rx: 0.12 * max(0, sin(t * 5 + i * 2.3) - 0.6) }), () => B(-0.13 + i * 0.02, 0.15, 0.11, 0.018, 0.014, 0.05, i % 7 === 2 || i % 7 === 5 ? K.black : K.white, { b: 0.002 })); at(0, 0.18, -0.1, { rx: 0.7 }, () => B(0, 0, 0, 0.29, 0.01, 0.2, K.black, { g: 230 })); for (const [x, z] of [[-0.13, 0.08], [0.13, 0.08], [0, -0.08]]) C(x, 0, z, 0.012, 0.13, K.black, { n: 8 }); }); stool(-0.18, 0.36, 0.09, K.red); at(0.26, 0, 0.18, { s: 0.62, ry: -0.2 }, () => { armchair(0, 0, 0, K.blue, 0.66); B(-0.14, 0.2, 0.02, 0.12, 0.12, 0.05, K.yellow, { b: 0.03, r: [0.3, 0, 0.3] }); }); carpet(0.04, 0.26, 0.56, 0.22, K.plum); cat(0.24, 0.125, 0.2, { pose: 'sleep', coat: 1 }); C(0.44, 0, 0.3, 0.05, 0.2, K.white, { r2: 0.035, n: 12 }); plant(0.44, 0.3, 0.55, 0.2, 0); part([0, 1, 0.22], (t) => ({ rz: 0.025 * sin(t * 0.9) }), () => { C(0, 0.84, 0.22, 0.006, 0.16, K.brass, BRASS); for (let i = 0; i < 8; i++) { const a = (i * PI) / 4; R([[0, 0.84, 0.22], [cos(a) * 0.06, 0.8, 0.22 + sin(a) * 0.06], [cos(a) * 0.1, 0.84, 0.22 + sin(a) * 0.1]], 0.005, K.brass, BRASS); C(cos(a) * 0.1, 0.84, 0.22 + sin(a) * 0.1, 0.007, 0.03, K.white, { n: 6 }); S(cos(a) * 0.1, 0.882, 0.22 + sin(a) * 0.1, 0.009, 0.015, 0.009, '#ffe2a0', { e: 'lamp', n: 7 }); S(cos(a) * 0.06, 0.77, 0.22 + sin(a) * 0.06, 0.008, 0.018, 0.008, K.white, { g: 255, n: 6 }); } S(0, 0.79, 0.22, 0.022, 0.03, 0.022, K.brass, BRASS); }); },
     fetchnow() { rug(0, 0.28, 0.36, K.orange); part([0, 0, 0.3], (t) => { const u = (t * 0.22) % 1, go = u < 0.5; return { x: 0.3 * (go ? u * 4 - 1 : 3 - u * 4), ry: go ? 0 : PI, y: 0.02 * abs(sin(t * 9)) }; }, () => { B(0, 0.08, 0.3, 0.24, 0.12, 0.12, K.sky, { b: 0.035, g: 200 }); B(0.15, 0.16, 0.3, 0.12, 0.11, 0.11, K.sky, { b: 0.03, g: 200 }); B(0.215, 0.165, 0.3, 0.05, 0.05, 0.07, K.white, { b: 0.015 }); S(0.243, 0.2, 0.3, 0.012, 0.012, 0.014, K.black); for (const a of [-1, 1]) { S(0.19, 0.235, 0.3 + a * 0.045, 0.013, 0.013, 0.013, K.black, { n: 7 }); B(0.11, 0.2, 0.3 + a * 0.06, 0.05, 0.09, 0.016, K.blue, { b: 0.007 }); for (const b of [-1, 1]) C(b * 0.08, 0.05, 0.3 + a * 0.07, 0.05, 0.02, K.red, { ...lay, n: 12 }); } R([[-0.12, 0.17, 0.3], [-0.17, 0.25, 0.3]], 0.011, K.blue); R([[0.25, 0.17, 0.22], [0.25, 0.17, 0.38]], 0.013, K.wood); }); B(-0.36, 0, 0.12, 0.2, 0.24, 0.2, K.red); C(-0.36, 0.24, 0.12, 0.15, 0.14, K.yellow, { n: 4, r2: 0.01, r: [0, PI / 4, 0] }); C(-0.36, 0.08, 0.225, 0.055, 0.01, K.black, { ...lay, n: 14 }); picture(0.2, 0.68, 0.4, 0.28); },
     'rms-microservices'() { B(0, 0.62, 0.06, 0.92, 0.02, 0.16, K.wood, WOOD); for (let i = 0; i < 7; i++) { C(-0.38 + i * 0.125, 0.64, 0.05, 0.045, 0.012, K.white, { n: 14 }); C(-0.38 + i * 0.125, 0.652, 0.05, 0.036, 0.014, K.sky, { n: 14 }); } conveyor(0, 0.3, 0.14, 0.92, K.steel); ride(-0.42, 0.42, 0.33, 0.14, 5, 0.06, (x, y, z, i) => { C(x, y, z, 0.07, 0.01, K.white, { n: 16, g: 160 }); if (i % 2) L(x, y + 0.01, z, [[0.058, 0], [0.056, 0.03], [0.03, 0.058], [0, 0.064]], K.steel, { ...BRASS, n: 14 }); else { S(x, y + 0.026, z, 0.034, 0.024, 0.034, [K.orange, K.green, K.red][i % 3], { n: 9 }); S(x + 0.03, y + 0.02, z + 0.02, 0.016, 0.016, 0.016, K.yellow, { n: 7 }); } }); C(0.02, 0, 0.36, 0.16, 0.24, K.white, { n: 20, r2: 0.13, ...CLOTH }); C(0.02, 0.24, 0.36, 0.15, 0.012, K.red, { n: 22, m: 'checks', k: 8 }); bell(0.02, 0.252, 0.36, 0.8); stool(-0.26, 0.36, 0.17, K.red); stool(0.3, 0.36, 0.17, K.red); for (let i = 0; i < 3; i++) part([-0.3 + i * 0.3, 0.62, 0.14], (t) => ({ rz: 0.06 * sin(t * 1.5 + i) }), () => B(-0.3 + i * 0.3, 0.49, 0.145, 0.12, 0.12, 0.006, [K.yellow, K.white, K.pink][i], { b: 0.002 })); },
     csr_data_correction() { shelf(0, 0.07, 0.84, 0.42, 2, 0.5, (x, y, z, h) => B(x, y, z, 0.07, h * 0.9, 0.09, pick([K.blue, K.red, K.green]), { b: 0.006 }), K.grey); table(0, 0.28, 0.8, 0.28, 0.26); for (let i = 0; i < 2; i++) paper(-0.06 + i * 0.03, 0.268 + i * 0.005, 0.3, 0.3, 0.2, [-PI / 2, 0, i * 0.1], 4); part([0.0, 0.28, 0.3], (t) => ({ x: 0.1 * sin(t * 5), z: 0.02 * cos(t * 2) }), () => { B(-0.02, 0.28, 0.31, 0.13, 0.06, 0.075, K.pink, { b: 0.018, r: [0, 0.3, 0.12] }); B(0.02, 0.284, 0.31, 0.06, 0.062, 0.077, K.blue, { b: 0.016, r: [0, 0.3, 0.12] }); }); part([0.24, 0.3, 0.3], (t) => ({ rz: 0.1 * sin(t * 3) }), () => { C(0.24, 0.32, 0.3, 0.02, 0.26, K.yellow, { n: 6, r: [0, 0, -0.35] }); C(0.225, 0.275, 0.3, 0.001, 0.05, K.pale, { r2: 0.02, n: 6, r: [0, 0, -0.35] }); }); },
@@ -1009,12 +1030,14 @@ function buildHouse(P) {
       into('rest', () => { Q([u.x0, u.y0, FRONT], [u.x1, u.y0, FRONT], [u.x1, u.y1, FRONT], [u.x0, u.y1, FRONT], col, { m: brick ? 'brick' : 'plaster', k: brick ? 1.5 : 0.8, g: 14 }); outside(u.x0, u.x1, u.y0, u.y1, col, brick ? 'brick' : 'plaster', 1.2, FRONT); });
       B((u.x0 + u.x1) / 2, u.y1 - 0.06, FRONT + 0.02, w + 0.03, 0.06, 0.09, trim); B((u.x0 + u.x1) / 2, u.y0, FRONT + 0.015, w + 0.02, 0.045, 0.06, trim);
       for (const x of [u.x0 + 0.03, u.x1 - 0.03]) for (let j = 0; j < Math.round(h * 5); j++) B(x, u.y0 + 0.06 + j * 0.2, FRONT + 0.004, j % 2 ? 0.055 : 0.08, 0.1, 0.02, trim, { b: 0.008 });
-      const plants = () => { const x = u.x0 + w * (0.25 + 0.5 * seed()); R([[x, u.y0 + 0.02, FRONT + 0.02], [x + 0.06, u.y0 + h * 0.4, FRONT + 0.02], [x - 0.05, u.y0 + h * 0.8, FRONT + 0.02]], 0.012, K.wood); for (let i = 0; i < 34 * w * h; i++) S(x + (seed() - 0.5) * w * 0.7 * seed(), u.y0 + 0.05 + seed() * h * 0.8, FRONT + 0.02 + seed() * 0.02, 0.03 + seed() * 0.03, 0.028 + seed() * 0.02, 0.016, ['#3f8f3a', '#5aa02c', '#2f7d4f'][i % 3], { n: 6 }); };
+      const plants = (onPane) => { const r = seed(), x = u.x0 + (onPane ? 0.12 : w * (0.25 + 0.5 * r)); R([[x, u.y0 + 0.02, FRONT + 0.02], [x + 0.06, u.y0 + h * 0.4, FRONT + 0.02], [x - 0.05, u.y0 + h * 0.8, FRONT + 0.02]], 0.012, K.wood); for (let i = 0; i < 34 * w * h; i++) { const lx = Math.max(u.x0 + 0.04, x + (seed() - 0.5) * w * 0.7 * seed()), ly = u.y0 + 0.05 + seed() * h * 0.8, at = [FRONT + 0.02 + seed() * 0.02, 0.03 + seed() * 0.03, 0.028 + seed() * 0.02]; if (!onPane?.(lx, ly)) S(lx, ly, ...at, 0.016, ['#3f8f3a', '#5aa02c', '#2f7d4f'][i % 3], { n: 6 }); } };
       const door = u.y0 === 0 && w > 0.8;
       if (door) { const x = u.x0 + 0.42, z = FRONT; B(x, 0, z + 0.02, 0.46, 0.86, 0.06, trim); B(x, 0.02, z + 0.035, 0.34, 0.76, 0.05, extraOf(col)); for (const a of [-1, 1]) for (const b of [0.1, 0.4]) B(x + a * 0.08, b, z + 0.062, 0.1, 0.24, 0.012, col, { b: 0.01 }); S(x + 0.12, 0.36, z + 0.075, 0.018, 0.018, 0.018, K.brass, BRASS); B(x, 0, z + 0.1, 0.56, 0.05, 0.2, trim); for (let i = 0; i < 5; i++) Q([x - 0.3 + i * 0.12, 1.02, z + 0.01], [x - 0.18 + i * 0.12, 1.02, z + 0.01], [x - 0.18 + i * 0.12, 0.88, z + 0.26], [x - 0.3 + i * 0.12, 0.88, z + 0.26], i % 2 ? trim : K.red); B(x + 0.32, 0.34, z + 0.012, 0.09, 0.2, 0.02, K.brass, BRASS); for (let i = 0; i < 4; i++) S(x + 0.32, 0.38 + i * 0.042, z + 0.026, 0.01, 0.01, 0.008, K.white, { n: 6 }); }
-      if (!n || w * h / n > 1) plants(); if (!n) return;
+      if (!n) { plants(); return; }
       let cols = Math.max(1, Math.round(Math.sqrt((n * w) / h / 0.72))), rows = Math.ceil(n / cols); while ((cols - 1) * rows >= n && cols > 1) cols--;
-      const pw = (w - 0.1) / cols, ph = (h - 0.12) / rows, ww = Math.min(pw * 0.66, ph * 0.62, 0.36), wh = Math.min(ph * 0.7, ww * 1.5), style = Math.floor(seed() * 3), extra = extraOf(col);
+      const pw = (w - 0.1) / cols, ph = (h - 0.12) / rows, ww = Math.min(pw * 0.66, ph * 0.62, 0.36), wh = Math.min(ph * 0.7, ww * 1.5), extra = extraOf(col);
+      if (w * h / n > 1) plants((x, y) => Math.abs(((x - u.x0 - 0.05) % pw) - pw / 2) < ww / 2 + 0.09 && Math.abs(((y - u.y0 - 0.07) % ph) - (ph - wh) * 0.52 - wh / 2) < wh / 2 + 0.09);   // leaves grow around the windows
+      const style = Math.floor(seed() * 3);
       const blank = new Set(); while (blank.size < cols * rows - n) blank.add(Math.floor(seed() * cols * rows));
       for (let k = 0; k < cols * rows; k++) {
         const x = u.x0 + 0.05 + pw * ((k % cols) + 0.5), y = u.y0 + 0.07 + ph * Math.floor(k / cols) + (ph - wh) * 0.52, z = FRONT;
@@ -1138,8 +1161,8 @@ function buildHouse(P) {
   });
 
   street();
-  let order = 0;
-  for (const u of P.units) { if (u.kind === 'room') room(u); else if (u.kind === 'front') closedFront(u, order++); else shaft(u); }
+  let order = 0;                                                                         // the colour of a front; a cellar front has its own and does not shift the others
+  for (const u of P.units) { if (u.kind === 'room') room(u); else if (u.kind === 'front') closedFront(u, u.y1 <= 0 ? -2 : order++); else shaft(u); }
   P.bands.forEach((b, i) => { roof(b, i); props(b, P.bands[i - 1]); });
   const lift = car(), stilts = legs(), box = parcel();
   return { P, W, units, parts, things, glows, chimneys, lift, stilts, parcel: box, rooms: units.filter((u) => u.kind === 'room' && u.p), fronts: units.filter((u) => u.kind === 'front') };
@@ -1326,7 +1349,8 @@ const S = scene(canvas);
 
 const state = { year: G.now, T: 0, to: 0, speed: 0, playing: false, lang: null, open: null, focus: null, hover: null, time: 0, dusk: 1, crazy: -1, parcel: -1, cats: -1, tugs: 0, level: 1, moved: true };
 const pointer = { x: 0, y: 0 }, turn = { yaw: 0, to: 0 };
-let H = null, frames = [], ends = [], total = 0, tall = false, W = 0, stage = null, sizeKnown = '';
+let H = null, frames = [], ends = [], total = 0, tall = false, W = 0, rail = 0,             // rail: what a tall house leaves free on the right for the lift handle
+   stage = null, sizeKnown = '';
 
 /* ---- time: when every room, front and roof appears while the years play ---- */
 const PLAY = 12;
@@ -1356,7 +1380,7 @@ const titleBox = () => { const c = canvas.getBoundingClientRect(), d = $('#title
 function fit(P, b, w, h) {
   const band = P.bands[b], units = P.units.filter((u) => u.year <= band.year), top = band.high + 1.45, over = wideLayout(), d = over && deskBox(), t = titleBox(), low = h - (over ? strip + 8 : 10), wide = band.x1 - band.x0 + 0.7, mid = (band.x0 + band.x1) / 2;
   let best = null;
-  for (const [l, r] of over ? [[20, w - 20], [d.r, w - 24]] : [[6, w - (tall ? 40 : 6)]]) for (const side of over && l === 20 ? [1, 0.5] : [0.5]) {
+  for (const [l, r] of over ? [[20, w - 20], [d.r, w - 24]] : [[6, w - (tall ? rail : 6)]]) for (const side of over && l === 20 ? [1, 0.5] : [0.5]) {
     for (let px = Math.min((r - l) / wide, (low - (over ? 12 : t.b)) / (top - P.low)), k = 0; k < 14; k++, px *= 0.965) {
       const slack = r - l - wide * px, x = l + slack * side + (wide * px) / 2, X = (v) => x + (v - mid) * px, Y = (v) => low - (v - P.low) * px;
       const hit = over && (units.some((u) => X(u.x0) < d.r && Y(u.y0) > d.t && Y(u.y1) < low) || units.some((u) => X(u.x0) < t.r && Y(u.y1 + (u.y1 >= band.high - 0.01 ? 1.2 : 1)) < t.b));
@@ -1370,7 +1394,7 @@ function settleFrames(w, h) {
   const P = H.P, last = P.bands.length - 1, full = fit(P, last, w, h);
   frames = P.bands.map((band, i) => {
     const f = i === last ? full : fit(P, i, w, h), px = tall ? H.px : Math.min(f.px, full.px * 1.75), low = f.low;
-    if (tall) return { x: f.mid, px, top: band.high + 1.1, low: P.low - 0.15, l: 0, r: w - 34, t: titleBox().b, b: h - 8 };
+    if (tall) return { x: f.mid, px, top: band.high + 1.1, low: P.low - 0.15, l: 0, r: w - rail + 6, t: titleBox().b, b: h - 8 };
     const midY = P.low + (band.high + 1.2 - P.low) / 2;
     return viewOf(f.mid, midY, px, 2 * f.x - w / 2, 2 * (low - (midY - P.low) * px) - h / 2, w / 2, h / 2, w, h);
   });
@@ -1395,13 +1419,13 @@ function closeUp(u, w, h, zoom = 1) {
 function arrange(w, h) {
   const old = W; let best = null; tall = false;
   for (let k = 16; k <= 36; k++) { const P = plan(k), f = fit(P, P.bands.length - 1, w, h); if (!best || f.px > best.px * 1.005) best = { k, px: f.px }; }
-  if (!wideLayout() && best.px < 40) { tall = true; const px = w < 560 ? 43 : 46; W = w < 560 ? Math.max(7, (w - 40) / px - LIFT - 0.7) : Math.min(22, (w - 40) / px - 2.6); H && (H.px = px); }
+  tall = !wideLayout() && best.px < 40; slider.hidden = !tall;
+  if (tall) { rail = w - slider.offsetLeft - slider.firstElementChild.offsetLeft + 8; const px = w < 560 ? 43 : 46; W = w < 560 ? Math.max(7, (w - rail) / px - LIFT - 0.7) : Math.min(22, (w - rail) / px - 2.6); }
   else W = best.k;
-  slider.hidden = !tall;
   if (!H || Math.abs(old - W) > 0.4) {
     const T = H ? state.T / total : 1, opened = state.focus?.id; H = buildHouse(plan(W)); S.load(H); timetable(); state.T = state.to = T * total; state.focus = opened ? H.rooms.find((u) => u.id === opened) : null; state.hover = null; lights(true);
   }
-  if (tall) H.px = Math.min(48, (w - 40) / (H.P.bands.at(-1).x1 - H.P.bands.at(-1).x0 + 0.5));
+  if (tall) H.px = Math.min(48, (w - rail) / (H.P.bands.at(-1).x1 - H.P.bands.at(-1).x0 + 0.5));
   settleFrames(w, h); build(); state.moved = true; state.jump = true;
 }
 
@@ -1424,7 +1448,7 @@ function draw({ dt, w, h, px, still, lite }) {
   }
   if (state.crazy >= 0) { busy = true; crazyStep(dt); }
   if (state.parcel >= 0) { busy = true; parcelStep(dt); }
-  if (state.cats >= 0) { state.cats += dt; const v = Math.min(1, state.cats * 4, (4.4 - state.cats) * 4); H.fronts.forEach((u) => (u.peek = Math.max(0, v))); busy = true; if (state.cats > 4.4) { state.cats = -1; state.zoom = null; H.fronts.forEach((u) => (u.peek = 0)); summary(); } }
+  if (state.cats >= 0) { state.cats += dt; const v = Math.min(1, state.cats * 4, (4.4 - state.cats) * 4); H.fronts.forEach((u) => (u.peek = Math.max(0, v))); busy = true; if (state.cats > 4.4) { state.cats = -1; state.zoom = null; H.fronts.forEach((u) => (u.peek = 0)); caption(); } }
 
   /* lamps, looks, cupboards */
   const quick = still || G.calm.matches;
@@ -1475,10 +1499,14 @@ function draw({ dt, w, h, px, still, lite }) {
 /* ---- labels that stand over the picture ---- */
 const plates = $('#plates');
 function place(w, h) {
-  const show = !state.focus && state.crazy < 0 && !state.zoom, P = H.P, seen = bandAt(state.T);
-  P.bands.forEach((b, i) => { const e = plates.children[i], [x, y] = S.spot(0, (b.y0 + b.y1) / 2, DEEP), on = show && i <= seen && b.units[0].grow > 0.7 && y > 20 && y < h - 20 && (!tall || y > titleBox().b); e.style.opacity = on ? 1 : 0; e.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`; });
+  const show = !state.focus && state.crazy < 0 && !state.zoom, P = H.P, seen = bandAt(state.T), half = plates.firstChild.offsetWidth / 2, shown = [];
+  P.bands.forEach((b, i) => { const e = plates.children[i], [mid, y] = S.spot(0, (b.y0 + b.y1) / 2, DEEP), x = tall ? Math.min(mid, w - rail - half) : mid, on = show && i <= seen && b.units[0].grow > 0.7 && y > 20 && y < h - 20 && (!tall || y > titleBox().b); e.style.opacity = on ? 1 : 0; e.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`; if (on) shown.push([x, y]); });
   const u = state.hover;
-  if (u && !tag.hidden && u.kind !== 'cat') { const [x, y] = S.spot((u.x0 + u.x1) / 2, u.y0, DEEP); tag.style.transform = `translate(${clamp(x, 90, w - 90).toFixed(1)}px, ${clamp(y + 6, 8, h - 46).toFixed(1)}px) translate(-50%, 0)`; }
+  if (u && !tag.hidden && u.kind !== 'cat') {
+    const [x, y] = S.spot((u.x0 + u.x1) / 2, u.y0, DEEP), wide = tag.offsetWidth, high = tag.offsetHeight, top = clamp(y + 6, 8, h - 46); let left = clamp(x - wide / 2, 8, w - 8 - wide);
+    for (const [px, py] of shown) if (py > top - 20 && py < top + high + 20 && px + half + 8 > left && px - half - 8 < left + wide) { const right = px + half + 8, fits = right + wide < w - 8; left = fits && (x > px || u.kind === 'shaft') ? right : px - half - 8 - wide; }   // it steps aside for the number of the year
+    tag.style.transform = `translate(${left.toFixed(1)}px, ${top.toFixed(1)}px)`;
+  }
   if (tall) { const k = slider.firstElementChild, room = slider.clientHeight - k.offsetHeight; k.style.transform = `translateY(${((1 - state.level) * room).toFixed(1)}px)`; slider.setAttribute('aria-valuenow', Math.round(state.level * 100)); }
 }
 
@@ -1540,11 +1568,16 @@ function marks() {
   for (const b of $$('[data-year]')) b.setAttribute('aria-pressed', +b.dataset.year === state.year);
   $('#play').setAttribute('aria-pressed', state.playing); $('#play span').textContent = state.playing ? 'Stop' : 'Play the years';
   for (const b of $$('[data-lang]')) b.setAttribute('aria-pressed', b.dataset.lang === state.lang);
-  if (!state.lang) summary();
+  caption();
 }
-function summary() {
+// The dark line under the picture says what is seen: the open room, the chosen skill or the whole house.
+function caption() {
+  proof.hidden = !state.lang;
+  const room = state.focus?.p, lang = G.langs.find((l) => l.name === state.lang);
+  if (room) { note.replaceChildren('You are in ', G.el('b', {}, room.name), `. ${room.text || `${G.many(room.n, 'commit')}${room.lang === 'Other' ? '' : `, made with ${room.lang}`}.`}`); return; }
+  if (lang) { note.replaceChildren(G.el('b', {}, lang.name === 'Other' ? 'Other files' : lang.name), ` is at home in ${G.many(lang.projects.length, 'room')}, ${G.many(lang.commits, 'commit')}.`); return; }
   const a = G.at(state.year), panes = G.sum(G.years.filter((y) => y <= state.year).map((y) => windowsOf[y])), when = state.year === G.now ? 'The house today' : `The house at the end of ${state.year}`;
-  note.replaceChildren(G.el('b', {}, when), ` has ${G.many(a.projects.length, 'room')} for public projects and ${G.many(panes, 'gold window')} for private work. Together: ${G.many(a.total, 'contribution')}, ${G.num(a.private)} private.`); proof.hidden = true;
+  note.replaceChildren(G.el('b', {}, when), ` has ${G.many(a.projects.length, 'room')} for public projects and ${G.many(panes, 'gold window')} for private work. Together: ${G.many(a.total, 'contribution')}, ${G.num(a.private)} private.`);
 }
 const pause = () => { state.playing = false; };
 function goYear(year) { pause(); closePanel(false); state.year = year; state.to = ends[G.years.indexOf(year)]; state.speed = Math.max(1, Math.abs(state.to - state.T) / 0.9); state.level = 1; turn.to = 0; tone.ding(); marks(); showScene(); stage.wake(); }
@@ -1563,14 +1596,13 @@ function chooseLang(name) {
   state.lang = name === state.lang ? null : name; if (state.lang) { tone.ring(G.langs.findIndex((l) => l.name === name)); if (!state.playing && state.year !== G.now) { state.year = G.now; state.to = total; state.speed = Math.max(1, (total - state.T) / 0.9); } }
   H?.rooms.forEach((u) => delete u.switch); if (state.playing) stopPlay(); lights(); marks();
   if (state.lang) {
-    const l = G.langs.find((l) => l.name === name); note.replaceChildren(G.el('b', {}, name === 'Other' ? 'Other files' : name), ` is at home in ${G.many(l.projects.length, 'room')}, ${G.many(l.commits, 'commit')}.`);
-    proof.replaceChildren(...[...l.projects].sort((a, b) => b.n - a.n).map((p) => { const b = G.el('button', { type: 'button' }, p.name); b.onclick = () => openProject(p.id, b); return b; })); proof.hidden = false; proof.scrollLeft = 0; showScene();
+    proof.replaceChildren(...[...G.langs.find((l) => l.name === name).projects].sort((a, b) => b.n - a.n).map((p) => { const b = G.el('button', { type: 'button' }, p.name); b.onclick = () => openProject(p.id, b); return b; })); proof.scrollLeft = 0; showScene();
   }
   stage.wake();
 }
 
 /* ---- the paper with the facts ---- */
-const panel = G.panel(box, { onclose: () => { state.open = null; state.focus = null; state.zoom = null; turn.to = 0; desk.inert = false; document.body.classList.remove('close'); if (location.hash) history.replaceState(null, '', location.pathname + location.search); stage?.wake(); } });
+const panel = G.panel(box, { onclose: () => { state.open = null; state.focus = null; state.zoom = null; turn.to = 0; desk.inert = false; document.body.classList.remove('close'); if (location.hash) history.replaceState(null, '', location.pathname + location.search); caption(); stage?.wake(); } });
 const closePanel = (back) => panel.close(back);
 const show = (from, ...content) => { const x = G.el('button', { type: 'button', className: 'shut', ariaLabel: 'Close' }, G.el('span', { ariaHidden: 'true' }, '×')); x.onclick = () => closePanel(); box.replaceChildren(x, ...content); panel.open(from); box.scrollTop = 0; desk.inert = true; document.body.classList.add('close'); tag.hidden = true; if ($('#top').getBoundingClientRect().top < -60) $('#top').scrollIntoView({ block: 'start', behavior: 'instant' }); };
 function openProject(id, from) {
@@ -1579,18 +1611,18 @@ function openProject(id, from) {
   state.parcel = -1; state.zoom = null; H.parcel.grow = 0; state.carTo = undefined;
   const near_ = H.rooms.filter((r) => r.born <= state.to), k = near_.indexOf(u), next = G.el('button', { type: 'button', className: 'plain' }, 'Next room'); next.onclick = () => { tone.click(); openProject(near_[(k + 1) % near_.length].id); };
   const from_ = state.open ? undefined : from;
-  show(from_, G.el('div', { className: 'paper', ariaHidden: 'true', style: `background-image:url(${swatch(p.lang)})` }), G.el('h2', {}, p.name), p.text && G.el('p', {}, p.text),
+  show(from_, G.el('div', { className: 'paper', ariaHidden: 'true', style: `background-image:url(${swatch(p.lang)})` }), G.el('h2', {}, p.name), p.text && G.el('p', { className: 'about' }, p.text),
     G.el('dl', {}, ...[['Made with', p.lang === 'Other' ? 'Other files' : p.lang], ['Size', G.many(p.n, 'commit')], ['Built', p.from === p.to ? G.date(p.from) : `${G.date(p.from)} to ${G.date(p.to)}`]].map(([a, b]) => G.el('div', {}, G.el('dt', {}, a), G.el('dd', {}, b)))),
     G.el('div', { className: 'links' }, p.live && G.el('a', { className: 'main', href: p.live }, `Open ${p.name}`), G.el('a', { className: p.live ? 'plain' : 'main', href: p.repo }, 'Code on GitHub'), next),
     G.el('p', { className: 'tip' }, 'Press the lamp, the doors and the cats in the room.'));
-  state.open = id; state.focus = u; state.hover = null; turn.to = 0; u.kick = 1; history.replaceState(null, '', '#' + id); stage.wake();
+  state.open = id; state.focus = u; state.hover = null; turn.to = 0; u.kick = 1; history.replaceState(null, '', '#' + id); caption(); stage.wake();
 }
 function openPrivate(from) {
   if (state.playing) stopPlay(); state.focus = null; const most = Math.max(...G.years.map((y) => D.priv[y]));
   show(from, G.el('div', { className: 'paper gold', ariaHidden: 'true' }), G.el('h2', {}, 'Behind the gold curtains'), G.el('p', {}, G.el('b', {}, `${G.num(G.private)} of ${G.num(G.total)}`), ' contributions are private work. The number is real, the rest stays behind the curtain.'),
     G.el('ul', { className: 'years' }, ...G.years.map((y) => G.el('li', {}, G.el('span', {}, y), G.el('i', { style: `--part:${D.priv[y] / most}` }), G.el('span', {}, `${G.num(D.priv[y])} of ${G.num(D.years[y])}`)))),
     G.el('p', { className: 'tip' }, `One gold window stands for about ${G.num(Math.round(G.private / Math.max(1, windowsAll)))} private contributions.`));
-  state.open = 'private'; stage.wake();
+  state.open = 'private'; caption(); stage.wake();
 }
 
 /* ---- one new commit: a parcel comes with the lift ---- */
@@ -1608,7 +1640,7 @@ function parcelStep(dt) {
   if (t < 0.95) b.off = street_.map((v, i) => v + ([0, 0.09, 1.2][i] - v) * hop + (i === 1 ? Math.sin(hop * Math.PI) * 1.1 : 0)); else if (t < 2.15) b.off = car; else b.off = [car[0] + (x1 - car[0]) * go, u.y0 + 0.07 + 0.12 * Math.abs(Math.sin(go * 9)) * (1 - go) + 0.2 * Math.sin(inn * Math.PI), 1.2 + 0.3 * Math.sin(Math.min(1, go * 6) * Math.PI / 2) - 0.45 * inn];
   if (t > 1.5) { const f = closeUp(u, canvas.clientWidth, canvas.clientHeight, 0.62); state.zoom = f; }
   if (t > 3.45 && b.gift.to === 0) { b.box_.to = 1; b.gift.to = 1; u.kick = 1; tone.harp(); puff(...S.bend(b.off[0], b.off[1] + 0.1, b.off[2]), 9, 0.35); }
-  if (t > 6.4) { state.parcel = -1; state.zoom = null; state.carTo = undefined; summary(); }
+  if (t > 6.4) { state.parcel = -1; state.zoom = null; state.carTo = undefined; caption(); }
 }
 const puff = (x, y, z, n, size) => { if (G.calm.matches) return; state.dust = state.dust || []; for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; state.dust.push({ x, y, z: z + 0.1, vx: Math.cos(a) * size * 2, vy: Math.abs(Math.sin(a)) * size * 1.6 + 0.1, r: size, t: 0, long: 0.7 + (i % 3) * 0.2 }); } };
 
@@ -1632,7 +1664,7 @@ function crazyStep(dt) {
     const k = H.parts.indexOf(b.thigh) + 1, hide = up < 0.02 ? 0.001 : 1; S.setBone(k, bone(hip, knee, 1.05 * hide)); S.setBone(k + 1, bone(knee, foot, 1.25 * hide)); S.setBone(k + 2, [1.5 * hide, 0, 0, foot[0], 0, 1.5 * hide, 0, foot[1] - 0.05, 0, 0, 1.5 * hide, foot[2]]);
   }
   state.moved = true; if (t > 5.45 && state.beat < 90) { state.beat = 90; tone.thud(); for (let i = -3; i <= 3; i++) puff(mid + i * 2, 0.1, 1.6, 6, 0.55); }
-  if (t > 6.6) { state.crazy = -1; state.flash = null; Object.assign(sway, { x: 0, wave: 0, squash: 0 }); S.house.set([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]); H.fronts.forEach((u) => (u.peek = 0)); H.stilts.grow = 0; summary(); if (state.lang) chooseLang(state.lang); }
+  if (t > 6.6) { state.crazy = -1; state.flash = null; Object.assign(sway, { x: 0, wave: 0, squash: 0 }); S.house.set([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]); H.fronts.forEach((u) => (u.peek = 0)); H.stilts.grow = 0; caption(); }
 }
 
 /* ================= 11. Buttons, list, start ================= */
@@ -1644,7 +1676,7 @@ $('#private').append(`${G.num(G.private)} private`); $('#private').onclick = (e)
 $('#demo').onclick = deliver; $('#play').onclick = togglePlay;
 $('#sound').onclick = (e) => { tone.on = !tone.on; e.currentTarget.setAttribute('aria-pressed', tone.on); e.currentTarget.textContent = tone.on ? 'Sound is on' : 'Sound is off'; if (tone.on) tone.bell(880); };
 $('#count').textContent = `${G.many(G.projects.length, 'room')}, ${G.many(G.publicCommits, 'commit')}`;
-G.list($('#list')); $$('#list .g-group').forEach((g, i) => g.firstChild.prepend(G.el('i', { ariaHidden: 'true', style: `background-image:url(${swatch(G.langs[i].name)})` }))); G.footer($('#foot'));
+G.list($('#list')); $$('#list .g-group').forEach((g, i) => { g.dataset.size = G.langs[i].projects.length; g.firstChild.prepend(G.el('i', { ariaHidden: 'true', style: `background-image:url(${swatch(G.langs[i].name)})` })); }); G.footer($('#foot'));
 G.crazy(goCrazy);
 
 /* the lift handle of the tall house (phones) */
@@ -1657,8 +1689,8 @@ if (S) {
   canvas.hidden = false;                                                                 // it stays away until the first picture is ready to be painted
   stage = G.stage(canvas, { gl: S.gl, draw, size: ({ w, h }) => { const key = w + 'x' + h; if (key !== sizeKnown) { sizeKnown = key; arrange(w, h); } } });
   marks(); addEventListener('hashchange', () => fromAddress()); addEventListener('house:again', () => { H = null; arrange(stage.w, stage.h); stage.redraw(); });
-  if (!stage.start()) summary(); if (location.hash) fromAddress();
-} else { document.body.classList.add('flat'); $('#title p').textContent = 'This browser cannot draw the house. All rooms are listed below.'; summary(); G.ready(); }
+  stage.start(); if (location.hash) fromAddress();
+} else { document.body.classList.add('flat'); $('#title p').textContent = 'This browser cannot draw the house. All rooms are listed below.'; caption(); G.ready(); }
 }
 </script>
 </body>
