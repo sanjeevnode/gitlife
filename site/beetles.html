@@ -1,0 +1,3534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sanjeev’s beetles</title>
+<script src="links.js"></script>
+<meta name="claude:search" content="A playable terracotta clay wall where every public GitHub project of Sanjeev is a jewel beetle of its own design, and private work is a crowd of heavy golden scarabs in its true share. Visitors chase the beetles under the leaves, catch one to read about its project on the open wings, call out a species by language, and fill the wall year by year.">
+<meta name="description" content="Sanjeev’s GitHub work as a living beetle collection: chase them, catch one, and read about the project on its wings.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Alegreya+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Hallmark · genre: playful · theme: custom · idea: "a beetle collection that came alive: chase it, and catch the project you want to read" · vibe: "warm clay, enamel shells, quick feet, heavy gold" · paper #9d4024 · accent #0b5f52 · display Abril Fatface · body Alegreya Sans · hero: the wall itself, all beetles sitting in rings · nav: none, niches cut into the clay · footer: one line on dark clay · posture: drenched, the owner asked for a terracotta ground */
+/* Hallmark · pre-emit critique: P5 H4 E5 S5 R4 V5 · weakest: H, a wall of gold beside one title; the title keeps bare clay around it and the only cream button */
+/* Hallmark · waive 26b · no control on this page is ever unavailable · every press answers, also in the middle of the stunt */
+/* Hallmark · waive 23 · the whole ground is terracotta · the owner fixed this ground colour for the beetle design */
+:root {
+  color-scheme: dark;
+  --clay: #9d4024;
+  --clay-dark: #6b2614;
+  --niche: #571c0e;
+  --niche-light: #6e2815;
+  --niche-deep: #451409;
+  --lip: #c96f47;
+  --cream: #fff2dc;
+  --cream-light: #fffaf0;
+  --cream-edge: #e3b98c;
+  --ink: #33100a;
+  --teal: #0b5f52;
+  --teal-light: #0f7464;
+  --teal-deep: #074a40;
+  --gold: #f2b63c;
+  --gold-light: #ffcf63;
+  --gold-deep: #d2921d;
+  --font-display: "Abril Fatface", "Bodoni 72", Didot, serif;
+  --font-body: "Alegreya Sans", "Segoe UI", system-ui, sans-serif;
+  --t-small: 16px;
+  --t-body: 18px;
+  --t-lead: 22px;
+  --t-head: 30px;
+  --t-title: 46px;
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 64px;
+  --s9: 96px;
+  --edge: 64px;
+  --round: 10px;
+}
+@media (max-width: 1599px) { :root { --edge: 48px; } }
+@media (max-width: 1099px) { :root { --edge: 24px; --t-title: 38px; } }
+@media (max-width: 639px) { :root { --edge: 16px; --t-title: 34px; --t-small: 14px; } }
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { overflow-x: clip; }
+body { background: var(--clay-dark); color: var(--cream); font: 500 var(--t-body) / 1.5 var(--font-body); }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 400; line-height: 1.1; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+ul { list-style: none; padding: 0; }
+small { font: inherit; }
+button { font: inherit; color: inherit; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid var(--cream); outline-offset: 2px; box-shadow: 0 0 0 7px var(--ink); }
+
+/* ---- the wall ---- */
+.wall {
+  position: relative; display: grid; gap: var(--s5) var(--s6); padding: var(--s7) var(--edge) var(--s6);
+  grid: "head scene skills" auto "time scene skills" auto "extra scene skills" minmax(0, 1fr) / 304px minmax(0, 1fr) 216px;
+  min-height: max(100svh, 760px); overflow: clip; background: var(--clay); touch-action: pan-y; user-select: none; -webkit-user-select: none;
+}
+#clay { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wall > :not(#clay, #tag) { position: relative; }
+.head { grid-area: head; }
+h1 { font-size: var(--t-title); }
+#status { margin: var(--s3) 0 var(--s4); min-height: 6em; }
+.time { grid-area: time; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2); }
+.extra { grid-area: extra; display: grid; gap: var(--s2); align-content: end; }
+.skills { grid-area: skills; display: grid; gap: var(--s2); align-content: center; }
+
+/* A niche is cut into the clay. The chosen one is filled with enamel and framed with gold wire. */
+.niche { min-height: 48px; padding: var(--s1) var(--s3); border-radius: var(--round); background: var(--niche); color: var(--cream); font-weight: 700; line-height: 1.25; box-shadow: inset 0 3px 6px var(--niche-deep), inset 0 -1px 0 var(--niche-light), 0 1px 0 var(--lip); }
+.niche:hover { background: var(--niche-light); }
+.niche:active { background: var(--niche-deep); }
+.niche[aria-pressed="true"] { background: var(--teal); box-shadow: inset 0 0 0 3px var(--gold), inset 0 5px 8px var(--teal-deep), 0 2px 3px var(--niche-deep); }
+.niche[aria-pressed="true"]:hover { background: var(--teal-light); }
+.plate { min-height: 48px; padding: var(--s2) var(--s4); border-radius: var(--round); font-weight: 700; line-height: 1.25; background: var(--cream); color: var(--ink); box-shadow: inset 0 -3px 0 var(--cream-edge), 0 2px 4px var(--niche-deep); }
+.plate:hover { background: var(--cream-light); }
+.plate:active { translate: 0 2px; box-shadow: inset 0 -1px 0 var(--cream-edge); }
+.gold { background: var(--gold); box-shadow: inset 0 2px 0 var(--gold-light), inset 0 -3px 0 var(--gold-deep), 0 2px 4px var(--niche-deep); }
+.gold:hover { background: var(--gold-light); }
+.gold:active { box-shadow: inset 0 -1px 0 var(--gold-deep); }
+#play { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: var(--s2); }
+#play svg { width: 18px; height: 18px; fill: currentColor; }
+#play[aria-pressed="false"] .halt, #play[aria-pressed="true"] .go { display: none; }
+.year { display: grid; justify-items: center; align-content: center; min-height: 64px; font-variant-numeric: tabular-nums; }
+.year b { font: 400 var(--t-lead) / 1.1 var(--font-display); }
+.year span { font-weight: 500; font-size: var(--t-small); }
+.skill { display: grid; grid-template-columns: 60px minmax(0, 1fr) auto; align-items: center; column-gap: var(--s2); text-align: left; padding: 0 var(--s4) 0 var(--s2); }
+.skill canvas { width: 60px; height: 40px; }
+.skill small { font-weight: 500; font-variant-numeric: tabular-nums; }
+
+/* ---- the scene: a called species lines up here, and an open pair of wings carries the text ---- */
+.scene { grid-area: scene; min-height: 0; }
+#proof { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr)); gap: var(--s2) var(--s3); pointer-events: none; }
+#proof li { display: flex; align-items: flex-end; justify-content: center; min-width: 0; }
+#proof button { pointer-events: auto; max-width: 100%; min-height: 44px; font-size: var(--t-small); overflow-wrap: break-word; }
+#proof.beside { row-gap: var(--s1); }
+#proof.beside li { align-items: center; justify-content: flex-start; padding-left: 56px; min-height: 44px; }
+#proof.beside button { padding: var(--s1) var(--s2); text-align: left; line-height: 1.1; }
+#tag { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; padding: var(--s1) var(--s3); border-radius: var(--round); background: var(--ink); color: var(--cream); font-size: var(--t-small); font-weight: 700; white-space: nowrap; }
+.covered { visibility: hidden; }
+
+#panel { position: absolute; z-index: 3; left: 50%; top: 50%; width: min(960px, 100%); translate: -50% -50%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 184px; padding-top: 160px; color: var(--ink); user-select: text; -webkit-user-select: text; }
+#panel:focus { outline: none; box-shadow: none; }
+#panel .half { min-height: 316px; padding: var(--s7) var(--s6) var(--s5); display: flex; flex-direction: column; justify-content: center; }
+#panel .half:first-child { padding: var(--s7) 0 var(--s5) var(--s7); }
+#panel .half:nth-child(2) { padding: var(--s7) var(--s7) var(--s5) 0; }
+#panel h2 { font-size: var(--t-head); }
+#panel p { margin-top: var(--s3); }
+#panel dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s1) var(--s4); }
+#panel dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+#panel table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+#panel th, #panel td { padding: 0 0 var(--s1) var(--s4); text-align: right; font-weight: 500; line-height: 1.4; }
+#panel th:first-child { padding-left: 0; text-align: left; }
+#panel tbody th, #panel td:nth-child(2) { font-weight: 700; }
+#panel .links { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s4); }
+#panel .links a { display: grid; place-content: center; min-height: 44px; padding: var(--s1) var(--s4); border-radius: var(--round); background: var(--teal); color: var(--cream); font-weight: 700; text-decoration: none; }
+#panel .links a:hover { background: var(--teal-light); }
+#panel .links a:active { background: var(--teal-deep); }
+#panel .close { position: absolute; right: var(--s5); top: 100px; width: 48px; height: 48px; padding: 0; display: grid; place-content: center; }
+#panel .close svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
+#panel > * { animation: unfold 0.25s 0.34s backwards; }
+@keyframes unfold { from { opacity: 0; } }
+.plain #panel .half { background: var(--cream); }
+
+/* ---- all beetles by name ---- */
+.all { padding: var(--s8) var(--edge) var(--s9); max-width: 1905px; margin: 0 auto; }
+.all h2 { font-size: var(--t-title); }
+.all > p { max-width: 60ch; margin-top: var(--s3); }
+.g-group { margin-top: var(--s7); }
+.g-group h3 { font-size: var(--t-head); color: var(--gold); }
+.g-group h3 small { font: 500 var(--t-body) var(--font-body); color: var(--cream); margin-left: var(--s2); }
+.g-group ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 370px), 1fr)); gap: var(--s5) var(--s6); margin-top: var(--s4); }
+.g-group li { display: grid; grid-template-columns: 96px minmax(0, 1fr); column-gap: var(--s4); align-content: start; }
+.g-group li canvas { grid-row: 1 / span 5; width: 96px; height: 108px; border-radius: var(--round); background: var(--clay); box-shadow: inset 0 3px 7px var(--niche), 0 1px 0 var(--clay); }
+.g-group li > :not(canvas) { grid-column: 2; }
+.g-name, .g-live { display: inline-grid; align-content: center; justify-self: start; min-width: 44px; min-height: 44px; font-weight: 700; color: var(--cream); overflow-wrap: anywhere; text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.g-live { color: var(--gold-light); }
+.g-name:hover, .g-live:hover, footer a:hover { text-decoration-thickness: 4px; }
+.g-group p { max-width: 45ch; }
+.g-facts { font-size: var(--t-small); font-variant-numeric: tabular-nums; }
+footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2) var(--s6); padding: var(--s5) var(--edge) var(--s6); background: var(--niche-deep); color: var(--cream); }
+footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5); color: var(--cream); font-weight: 700; text-decoration-color: var(--gold); text-underline-offset: 4px; }
+
+/* ---- lower and smaller screens ---- */
+@media (max-width: 1099px) {
+  .wall { grid: "head scene" minmax(0, 1fr) "time time" auto "skills skills" auto "extra extra" auto / 220px minmax(0, 1fr); gap: var(--s4); padding-block: var(--s5); min-height: 0; }
+  .scene { min-height: max(340px, min(100svh - 48px, 620px)); }
+  .time { grid-template-columns: 176px; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  #play { grid-column: auto; }
+  .skills { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); }
+  .extra { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #panel { column-gap: 152px; padding-top: 80px; }
+  #panel .half:nth-child(n) { min-height: 264px; padding-block: var(--s7) var(--s5); }
+  #panel .close { top: 32px; }
+}
+@media (min-width: 640px) and (max-width: 1099px) {
+  #panel { left: auto; right: 0; translate: 0 -50%; width: calc(100% + 236px); max-width: 880px; }
+}
+@media (max-width: 639px) {
+  .wall { grid: "head" auto "scene" 508px "time" auto "skills" auto "extra" auto / minmax(0, 1fr); gap: var(--s4); padding-block: var(--s4) var(--s6); }
+  .scene { min-height: 0; }
+  .head { display: grid; gap: var(--s2); }
+  #status { margin: 0; min-height: 3em; line-height: 1.4; }
+  .time { grid-template-columns: 48px; gap: var(--s1); }
+  .year { min-height: 56px; padding: 0; }
+  .year b { font: 700 var(--t-body) / 1.2 var(--font-body); }
+  #play { padding: 0; }
+  #play span { position: absolute; opacity: 0; }
+  .skills { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .skill { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; padding: var(--s1); font-size: var(--t-small); }
+  .skill small { display: none; }
+  #proof { gap: var(--s1) var(--s2); }
+  #panel { top: 0; translate: -50% 0; grid-template-columns: minmax(0, 1fr); padding: 112px 0 0; height: 100%; align-content: start; }
+  #panel .half:nth-child(n) { min-height: 0; padding: var(--s6) var(--s6) 0; display: block; }
+  #panel .half:nth-child(2) { padding-top: var(--s2); }
+  #panel p { margin-top: var(--s2); line-height: 1.4; }
+  #panel th, #panel td { padding-bottom: 0; line-height: 1.35; }
+  #panel .close { right: 0; top: 24px; }
+  .g-group ul { row-gap: var(--s4); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #panel > * { animation: none; }
+}
+</style>
+</head>
+<body>
+<main>
+  <section class="wall" id="wall" aria-labelledby="title">
+    <canvas id="clay" aria-hidden="true"></canvas>
+    <header class="head">
+      <h1 id="title">Sanjeev’s beetles</h1>
+      <p id="status" aria-live="polite"></p>
+      <button class="plate" id="chase" type="button">Chase them away</button>
+    </header>
+    <div class="time" id="time" role="group" aria-label="Years">
+      <button class="niche" id="play" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M6 3.500v17L21 12z"/><path class="halt" d="M5 5h14v14H5z"/></svg><span>Play the years</span></button>
+    </div>
+    <div class="extra">
+      <button class="plate gold" id="private" type="button"></button>
+      <button class="niche" id="demo" type="button">Play single commit</button>
+    </div>
+    <div class="scene" id="scene">
+      <ul id="proof" aria-label="Projects of the chosen skill"></ul>
+      <div id="panel" role="dialog" aria-labelledby="panel-name"></div>
+    </div>
+    <div class="skills" id="skills" role="group" aria-label="Skills"></div>
+    <p id="tag" hidden></p>
+  </section>
+  <section class="all" aria-labelledby="all-title">
+    <h2 id="all-title"></h2>
+    <p>One for each public project. Bigger beetles have more commits, and each language is a species of its own.</p>
+    <div id="list"></div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script src="data.js"></script>
+<script src="about.js"></script>
+<script src="gitlife.js"></script>
+<script>
+{
+  const $ = (selector) => document.querySelector(selector);
+
+  /* ================= the painter: every shell is drawn once, as colour and as relief ================= */
+
+  /* A beetle is measured in its own length: y runs from 0 (nose) to 1 (tail), x is the distance from the middle line.
+     Each build has three plates (head, collar, wing cases) given as points: "y half-width, y half-width ..." */
+  const BUILDS = {
+    jewel: {
+      head: '0.01 0, 0.025 0.05, 0.055 0.092, 0.085 0.098, 0.12 0.088',
+      collar: '0.115 0.095, 0.15 0.125, 0.21 0.158, 0.262 0.166',
+      shell: '0.262 0.165, 0.3 0.188, 0.42 0.193, 0.6 0.182, 0.76 0.14, 0.89 0.078, 0.97 0.034, 1 0',
+      dome: 0.62,
+      thigh: 1,
+      reach: 1,
+      horns: 'thread',
+    },
+    leaf: {
+      head: '0.03 0, 0.045 0.052, 0.075 0.09, 0.11 0.096, 0.13 0.09',
+      collar: '0.125 0.115, 0.16 0.16, 0.21 0.185, 0.262 0.186',
+      shell: '0.262 0.182, 0.3 0.222, 0.42 0.25, 0.6 0.256, 0.78 0.222, 0.92 0.14, 0.98 0.07, 1 0',
+      dome: 0.72,
+      thigh: 1.05,
+      reach: 1.05,
+      horns: 'thread',
+    },
+    frog: {
+      head: '0.01 0, 0.03 0.055, 0.07 0.085, 0.11 0.085, 0.15 0.07',
+      collar: '0.145 0.085, 0.17 0.112, 0.23 0.115, 0.285 0.108',
+      shell: '0.285 0.12, 0.31 0.185, 0.38 0.212, 0.55 0.2, 0.75 0.166, 0.9 0.108, 0.98 0.05, 1 0',
+      dome: 0.8,
+      thigh: 1.5,
+      reach: 1.12,
+      horns: 'thread',
+    },
+    stag: {
+      head: '0.1 0.05, 0.115 0.1, 0.15 0.142, 0.2 0.15, 0.24 0.135',
+      collar: '0.235 0.15, 0.265 0.178, 0.33 0.186, 0.385 0.17',
+      shell: '0.385 0.165, 0.42 0.186, 0.55 0.19, 0.72 0.176, 0.88 0.122, 0.965 0.06, 1 0',
+      dome: 0.5,
+      thigh: 1,
+      reach: 1.1,
+      horns: 'jaws',
+    },
+    longhorn: {
+      head: '0.02 0.03, 0.04 0.062, 0.08 0.082, 0.12 0.08, 0.15 0.07',
+      collar: '0.145 0.085, 0.18 0.108, 0.215 0.13, 0.25 0.108, 0.28 0.1',
+      shell: '0.28 0.14, 0.305 0.168, 0.45 0.168, 0.7 0.152, 0.88 0.12, 0.97 0.066, 1 0',
+      dome: 0.55,
+      thigh: 0.9,
+      reach: 1.15,
+      horns: 'long',
+    },
+    rhino: {
+      head: '0.115 0.03, 0.13 0.075, 0.165 0.105, 0.2 0.11',
+      collar: '0.195 0.13, 0.23 0.182, 0.31 0.222, 0.385 0.224',
+      shell: '0.385 0.215, 0.42 0.24, 0.56 0.25, 0.74 0.238, 0.89 0.172, 0.97 0.088, 1 0',
+      dome: 0.68,
+      thigh: 1.15,
+      reach: 0.95,
+      horns: 'horn',
+    },
+    goliath: {
+      head: '0.01 0.05, 0.025 0.066, 0.07 0.074, 0.12 0.09, 0.15 0.09',
+      collar: '0.145 0.105, 0.19 0.175, 0.27 0.218, 0.33 0.205',
+      shell: '0.33 0.225, 0.36 0.25, 0.5 0.246, 0.72 0.226, 0.89 0.166, 0.97 0.082, 1 0',
+      dome: 0.6,
+      thigh: 1.15,
+      reach: 0.95,
+      horns: 'fan',
+    },
+    weevil: {
+      head: '0 0.02, 0.012 0.036, 0.05 0.03, 0.11 0.032, 0.15 0.062, 0.185 0.078, 0.215 0.076',
+      collar: '0.21 0.085, 0.25 0.122, 0.31 0.142, 0.365 0.14',
+      shell: '0.365 0.15, 0.4 0.206, 0.52 0.234, 0.68 0.226, 0.84 0.17, 0.95 0.09, 1 0',
+      dome: 0.85,
+      thigh: 1.1,
+      reach: 1,
+      horns: 'elbow',
+    },
+    tiger: {
+      head: '0.01 0.02, 0.03 0.05, 0.07 0.118, 0.1 0.13, 0.14 0.1, 0.17 0.075',
+      collar: '0.165 0.08, 0.2 0.108, 0.25 0.11, 0.3 0.092',
+      shell: '0.3 0.12, 0.33 0.168, 0.5 0.186, 0.7 0.19, 0.86 0.146, 0.96 0.072, 1 0',
+      dome: 0.5,
+      thigh: 0.85,
+      reach: 1.3,
+      horns: 'thread',
+    },
+    lady: {
+      head: '0.03 0, 0.045 0.06, 0.08 0.1, 0.12 0.11',
+      collar: '0.115 0.13, 0.15 0.2, 0.2 0.245, 0.235 0.25',
+      shell: '0.235 0.24, 0.28 0.3, 0.45 0.362, 0.62 0.364, 0.8 0.29, 0.93 0.17, 0.985 0.08, 1 0',
+      dome: 0.8,
+      thigh: 0.9,
+      reach: 0.95,
+      horns: 'club',
+    },
+    scarab: {
+      head: '0.02 0.09, 0.035 0.125, 0.07 0.15, 0.1 0.14, 0.135 0.12',
+      collar: '0.13 0.15, 0.165 0.218, 0.25 0.276, 0.33 0.28, 0.36 0.262',
+      shell: '0.36 0.268, 0.4 0.292, 0.55 0.304, 0.73 0.284, 0.88 0.206, 0.965 0.112, 1 0',
+      dome: 0.66,
+      thigh: 1.45,
+      reach: 0.95,
+      horns: 'fan',
+    },
+    // The leaves at the edge are cut and lit like the shells.
+    broadleaf: { head: null, collar: null, shell: '0 0.004, 0.05 0.012, 0.09 0.05, 0.16 0.19, 0.3 0.31, 0.44 0.33, 0.6 0.27, 0.75 0.165, 0.88 0.062, 1 0', dome: 0 },
+    longleaf: { head: null, collar: null, shell: '0 0.004, 0.07 0.011, 0.13 0.05, 0.28 0.135, 0.45 0.165, 0.65 0.14, 0.84 0.066, 1 0', dome: 0 },
+  };
+  const TAU = Math.PI * 2;
+  const SAMPLES = 256;
+  for (const [i, b] of Object.values(BUILDS).entries()) {
+    b.index = i;
+    for (const part of ['head', 'collar', 'shell']) b[part] &&= b[part].split(', ').map((point) => point.split(' ').map(Number));
+    // Between the points the square of the width changes smoothly: that makes round ends.
+    const table = (points) =>
+      Float32Array.from({ length: SAMPLES }, (_, k) => {
+        const y = k / (SAMPLES - 1);
+        if (!points || y < points[0][0] || y > points.at(-1)[0]) return 0;
+        const n = Math.max(
+          1,
+          points.findIndex(([at]) => at >= y),
+        );
+        const at = (j) => points[Math.max(0, Math.min(points.length - 1, j))],
+          [y0, w0] = at(n - 1),
+          [y1, w1] = at(n),
+          t = (y - y0) / (y1 - y0);
+        const slope = (a, b) => (b[0] === a[0] ? 0 : (b[1] ** 2 - a[1] ** 2) / (b[0] - a[0])),
+          s0 = slope(at(n - 2), at(n)),
+          s1 = slope(at(n - 1), at(n + 1)),
+          d = y1 - y0;
+        const v = w0 ** 2 * (2 * t ** 3 - 3 * t * t + 1) + s0 * d * (t ** 3 - 2 * t * t + t) + w1 ** 2 * (3 * t * t - 2 * t ** 3) + s1 * d * (t ** 3 - t * t);
+        return Math.sqrt(Math.max(0, v));
+      });
+    b.tables = [b.shell, b.collar, b.head].map(table);
+    b.tables.push(b.tables[0].map((w, k) => Math.max(w, b.tables[1][k], b.tables[2][k])));
+    b.wide = Math.max(...b.tables[3]);
+    b.area = (2 * b.tables[3].reduce((a, w) => a + w, 0)) / SAMPLES; // of a beetle with the length 1
+    b.neck = b.shell[0][0];
+    b.at = (part, y) => {
+      const k = Math.max(0, Math.min(1, y)) * (SAMPLES - 1),
+        n = Math.floor(k),
+        t = b.tables[part];
+      return t[n] + ((t[n + 1] ?? 0) - t[n]) * (k - n);
+    };
+  }
+
+  /* Every language is a species. shell = the colour seen from above, from the side and at the rim. */
+  const SPECIES = {
+    TypeScript: {
+      build: 'jewel',
+      shell: ['#1238d8', '#0fb4ee', '#8a2bf2'],
+      second: '#0a1c78',
+      inlay: '#fff0cf',
+      leg: '#1a3fc4',
+      marks: ['rails', 'commas', 'bands', 'pearls'],
+    },
+    Python: { build: 'leaf', shell: ['#079a45', '#b7e01c', '#0a86b8'], second: '#c80f45', inlay: '#fff3c9', leg: '#0b7f4a', marks: ['stripes', 'dots', 'bands'] },
+    JavaScript: { build: 'frog', shell: ['#e3127f', '#ff8a3c', '#6a1fd8'], second: '#5b0b63', inlay: '#fff0d8', leg: '#a3127d', marks: ['pearls', 'ribs', 'grain'] },
+    Java: { build: 'stag', shell: ['#4a0c40', '#c2124f', '#ff9a62'], second: '#1f0620', inlay: '#ffd9a8', leg: '#5a0e3c', marks: ['ribs', 'commas', 'grain'] },
+    Dart: { build: 'longhorn', shell: ['#a8d6f6', '#6fa9ee', '#f2fbff'], second: '#101529', inlay: '#101529', leg: '#7fb4e6', marks: ['velvet'] },
+    'C++': { build: 'rhino', shell: ['#5a1cbc', '#b44bf0', '#1f2bb0'], second: '#24085c', inlay: '#ffe9b8', leg: '#4a18a0', marks: ['grain', 'pearls', 'dots'] },
+    Rust: { build: 'goliath', shell: ['#211317', '#6b2028', '#e08a5a'], second: '#f7ead2', inlay: '#f7ead2', leg: '#3a1a1c', marks: ['goliath'] },
+    Go: { build: 'weevil', shell: ['#0fc2bd', '#7af5d6', '#0a66b8'], second: '#0b1c2c', inlay: '#0b1c2c', leg: '#0e9aa0', marks: ['bands', 'dots'] },
+    AutoHotkey: { build: 'goliath', shell: ['#12220e', '#2f6a12', '#b4ee3a'], second: '#b6f02c', inlay: '#d8ff6a', leg: '#1f3d10', marks: ['fiddle'] },
+    Kotlin: { build: 'tiger', shell: ['#0d6b62', '#e052b4', '#ffb545'], second: '#fff0d8', inlay: '#fff0d8', leg: '#0b6a72', marks: ['commas'] },
+    HTML: { build: 'lady', shell: ['#ee2f16', '#ff7a2e', '#a30d32'], second: '#170b12', inlay: '#fff0d8', leg: '#2a1218', marks: ['dots'] },
+    Other: { build: 'leaf', shell: ['#f1e6d0', '#ffffff', '#c9b6f0'], second: '#d8452a', inlay: '#7a1d2c', leg: '#c9b9a0', marks: ['flecks'] },
+  };
+  // For languages nobody has seen here yet.
+  const SPARE = [
+    { build: 'jewel', shell: ['#f05a9a', '#ffd0b0', '#7b2be0'], second: '#4a0d4a', inlay: '#fff0d8', leg: '#b23a78', marks: ['bands'] },
+    { build: 'lady', shell: ['#2a7bf0', '#7af0f0', '#5a1fd0'], second: '#0b1440', inlay: '#fff0d8', leg: '#1a2a6a', marks: ['dots'] },
+    { build: 'tiger', shell: ['#7ed321', '#f0f58a', '#0b8a5a'], second: '#12330f', inlay: '#12330f', leg: '#3a7a12', marks: ['commas'] },
+  ];
+  const GOLD = { build: 'scarab', shell: ['#d8951a', '#ffd76a', '#8a4a08'], second: '#0e5f73', inlay: '#a3231d', leg: '#b8780f', mark: 'seal' };
+
+  // No two beetles are the same: the colours turn a little, and the pattern is one of those the species wears.
+  function turned(hex, by, light = 0) {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255),
+      hi = Math.max(r, g, b),
+      lo = Math.min(r, g, b),
+      d = hi - lo,
+      l = Math.max(0, Math.min(1, (hi + lo) / 2 + light));
+    const h = d ? (hi === r ? (g - b) / d + 6 : hi === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60 + by : 0,
+      s = d ? d / (1 - Math.abs(hi + lo - 1)) : 0,
+      k = (n) => (n + h / 30 + 12) % 12,
+      f = (n) => l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
+    return (
+      '#' +
+      [0, 8, 4]
+        .map((n) =>
+          Math.round(Math.max(0, Math.min(1, f(n))) * 255)
+            .toString(16)
+            .padStart(2, '0'),
+        )
+        .join('')
+    );
+  }
+  function kindOf(p) {
+    const species = G.pick(SPECIES, p.lang, SPARE),
+      rnd = G.random(p.id + 'look'),
+      by = (rnd() - 0.5) * 34,
+      light = (rnd() - 0.5) * 0.07;
+    return { ...species, shell: species.shell.map((c, i) => turned(c, by * (1 + i * 0.5), light)), mark: species.marks[Math.floor(rnd() * species.marks.length)] };
+  }
+
+  /* What a project does is inlaid on its back. The pictures live in a square from -10 to 10: [name, filled, drawn as a line]. */
+  const dot = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${r * 2} 0a${r} ${r} 0 1 0 ${-r * 2} 0z`;
+  const EMBLEMS = [
+    [/privacyglass/i, 'M-9-9h5v5h-5zM-2.500-9h5v5h-5zM4-9h5v5h-5zM-9-2.500h5v5h-5zM4-2.500h5v5h-5zM-9 4h5v5h-5zM-2.500 4h5v5h-5z'],
+    [/emergent/i, dot(0, -7, 3) + dot(-7, 1, 2.6) + dot(7, 0, 2.6) + dot(-3, 8, 2.8) + dot(5, 8, 2), 'M0-7L-7 1L-3 8L5 8L7 0ZM-7 1L7 0M0-7L-3 8'],
+    [/authforge$/i, dot(-6, -4, 2.2) + dot(0, -4, 2.2) + dot(6, -4, 2.2) + dot(-6, 4, 2.2) + dot(0, 4, 2.2) + dot(6, 4, 2.2), 'M-9-9H9M-9 9H3'],
+    [/authforge-server/i, 'M0-10L9-6.500V1C9 6 4 9 0 10C-4 9-9 6-9 1V-6.500Z' + dot(0, -2, 2.6) + 'M-1.300 0L-2 5H2L1.300 0Z'],
+    [/authforge-client|login|auth/i, 'M-7 10V-3A7 7 0 0 1 7-3V10Z' + dot(3.4, 3, 1.6)],
+    [/droid-rewrite/i, dot(-7, 8, 2.4) + dot(7, 8, 2.4) + 'M-8.500-4H8.500V4H-8.500Z', 'M-7 8V-7M7 8V-7'],
+    [/rewrite/i, 'M0 10L-5.500-1L-3.500-10H3.500L5.500-1Z' + dot(0, -1.5, 1.8)],
+    [/airtone/i, 'M-9-10H9V-7H-9ZM-9 7H9V10H-9Z', 'M-6-8V8M-2-8V8M2-8V8M6-8V8'],
+    [/locraft|file/i, 'M-9-9H1L5-5V5H-9ZM-6-3H2V-1H-6ZM-6 1H2V3H-6Z', 'M-4 9H9V-3'],
+    [/handyman|tool/i, 'M-9 6L1-4A5.500 5.500 0 0 1 8-9L4-5L6-3L10-7A5.500 5.500 0 0 1 4 0L-6 10Z'],
+    [/vanish|cam/i, dot(0, 0, 3.6), 'M0-8A8 8 0 0 0-8 0M-5.600 5.600A8 8 0 0 0 0 8M5.600 5.600A8 8 0 0 0 8 0M4.500-6.600A8 8 0 0 0 3-7.400'],
+    [/autoflow|record/i, dot(0, 0, 4.2), dot(0, 0, 8.4)],
+    [/relay-ui|console|admin/i, dot(-3, -7, 2.4) + dot(4, 0, 2.4) + dot(-1, 7, 2.4), 'M-9-7H9M-9 0H9M-9 7H9'],
+    [/relay/i, 'M-9-8L-1 0L-9 8L-9 2.500L-6.500 0L-9-2.500ZM0-8L9 0L0 8L0 2.500L2.500 0L0-2.500Z'],
+    [/graphical/i, [-7, 0, 7].flatMap((x) => [-7, 0, 7].map((y) => dot(x, y, 1.7))).join(''), 'M-7-7L0 0L7-7V7H-7'],
+    [/mypassword/i, 'M0-9A5.500 5.500 0 0 1 3 1L5.500 9H-5.500L-3 1A5.500 5.500 0 0 1 0-9Z'],
+    [/note/i, 'M-7-10H7V10H-7ZM-4-6H4V-4H-4ZM-4 0H4V6H-4Z', 'M-2 0V-1.500A2 2 0 0 1 2-1.500V0'],
+    [/blog-api/i, 'M-8-9H8V-4.500H-8ZM-8-2.200H8V2.200H-8ZM-8 4.500H8V9H-8Z'],
+    [/blog/i, 'M-9 0C-9-6-6-9-1.500-9V-6C-4-6-5-4-5-2H-1.500V5H-9ZM1.500 0C1.500-6 4-9 9-9V-6C6.500-6 5.500-4 5.500-2H9V5H1.500Z'],
+    [
+      /sanjeevnode|portfolio/i,
+      Array.from({ length: 8 }, (_, i) => {
+        const a = (i * Math.PI) / 4,
+          q = (r, d) => `${(Math.sin(a + d) * r).toFixed(1)} ${(-Math.cos(a + d) * r).toFixed(1)}`;
+        return `M${q(10, 0)}L${q(5, 0.3)}L${q(5, -0.3)}Z`;
+      }).join('') + dot(0, 0, 3.6),
+    ],
+    [/trim/i, dot(-5, 7, 3) + dot(5, 7, 3), 'M-3.500 4.500L5-9M3.500 4.500L-5-9'],
+    [/kmanager|pass|secret/i, 'M-1.500-1V10H4V7H1.500V5H4V2.500H1.500V-1Z' + dot(0, -5, 5) + dot(0, -5, 2)],
+    [/kagazz|notion|doc/i, 'M-8-10H3L8-5V10H-8ZM3-10V-5H8Z'],
+    [/fetch|download/i, 'M-2.500-10H2.500V-1H7L0 6L-7-1H-2.500ZM-9 7.500H9V10H-9Z'],
+    [/rms|food|recipe/i, 'M-9 0H9A9 9 0 0 1 4 8V10H-4V8A9 9 0 0 1-9 0Z', 'M-4-3C-6-6-2-6-4-9M1-3C-1-6 3-6 1-9M6-3C4-6 8-6 6-9'],
+    [/craze|mango(?!-chat)/i, 'M4-10C-1-9-8-3-8 3A7.500 7.500 0 0 0 7 4C7-1 2-4 4-10Z' + dot(-0.5, 3, 2.6)],
+    [/snake/i, dot(5, -8, 2.4), 'M5-8C-4-9-9-5-4-2S8 1 4 5S-5 6-8 9'],
+    [/tictactoe/i, dot(7, -7, 1.6), 'M-3-9V9M3-9V9M-9-3H9M-9 3H9'],
+    [/invader|space/i, 'M-6-8H-3V-5H3V-8H6V-5H8V4H5V8H2V4H-2V8H-5V4H-8V-5H-6ZM-5-2V1H-2V-2ZM2-2V1H5V-2Z'],
+    [/rock|scis/i, dot(-5, 5, 4) + 'M1 1H9V9H1Z', 'M-6-9L4-2M4-9L-6-2'],
+    [/ball/i, dot(4, -4, 5), 'M-9 9C-8 0-4 0-3 9'],
+    [/chat|message/i, 'M-9-8H9V4H0L-5 9V4H-9ZM-5-4H5V-2.200H-5ZM-5-0.500H2V1.300H-5Z'],
+    [/fitness/i, 'M-10-4H-7V-7H-4V7H-7V4H-10ZM10-4H7V-7H4V7H7V4H10ZM-4-1.500H4V1.500H-4Z'],
+    [/thread/i, 'M-7-10H7V-6H-7ZM-7 6H7V10H-7Z', 'M-5-3.500L5-1.500M-5 0L5 2M-5 3.500L5 5'],
+    [/gif|video|film|media/i, 'M-9-8H9V8H-9ZM-3-4.500V4.500L5 0Z'],
+    [/mail/i, 'M-10-7H10L0 2ZM-10-4.500V7H10V-4.500L0 4.800Z'],
+    [/lms|learn|course|book/i, 'M-1-6C-4-9-8-8-10-7V7C-8 6-4 6-1 8ZM1-6C4-9 8-8 10-7V7C8 6 4 6 1 8Z'],
+    [/mern|stack|micro/i, 'M0-10L10-5L0 0L-10-5Z', 'M-9 0L0 4.500L9 0M-9 4.500L0 9L9 4.500'],
+    [/diabet/i, 'M0-10C4-4 7-1 7 3A7 7 0 0 1-7 3C-7-1-4-4 0-10Z'],
+    [/patient|health|medic/i, 'M-3-9H3V-3H9V3H3V9H-3V3H-9V-3H-3Z'],
+    [/bank/i, 'M0-10L9-5V-3H-9V-5ZM-8-1H-5V6H-8ZM-1.500-1H1.500V6H-1.500ZM5-1H8V6H5ZM-9 7.500H9V10H-9Z'],
+    [/market|billing|shop|cart|pr[ou]+duct/i, dot(-3, 8, 2) + dot(5, 8, 2) + 'M-6-5H9L6 3H-4Z', 'M-10-9H-7L-4 4'],
+    [/plant|leaf/i, 'M9-9C-4-9-9-2-7 7C2 9 9 3 9-9Z', 'M-9 10L4-4'],
+    [/structure|tree/i, dot(0, -7, 3) + dot(-5, 1, 2.6) + dot(5, 1, 2.6) + dot(-8, 8, 2.2) + dot(-2, 8, 2.2) + dot(8, 8, 2.2), 'M0-7L-5 1L-8 8M0-7L5 1L8 8M-5 1L-2 8'],
+    [/matrix/i, dot(-2.5, -4, 1.7) + dot(2.5, -4, 1.7) + dot(-2.5, 1, 1.7) + dot(2.5, 1, 1.7) + dot(0, 6, 1.7), 'M-5-9H-9V9H-5M5-9H9V9H5'],
+    [/terminal|shell/i, 'M0 5H9V8H0Z', 'M-8-7L0 0L-8 7'],
+    [/task|todo|job/i, '', 'M-9 0L-3 7L9-8'],
+    [/sql|data|monitor/i, 'M-8-6A8 3.500 0 0 1 8-6V-4A8 3.500 0 0 1-8-4ZM-8-1A8 3.500 0 0 0 8-1V2A8 3.500 0 0 1-8 2ZM-8 5A8 3.500 0 0 0 8 5V7A8 3.500 0 0 1-8 7Z'],
+    [/listen|sound|music/i, 'M-9-3H-5L0-8V8L-5 3H-9Z', 'M3-4A5.500 5.500 0 0 1 3 4M6-7.500A10 10 0 0 1 6 7.500'],
+    [/event|calendar/i, 'M-9-8H9V9H-9ZM-6-3V6H6V-3Z' + dot(-2.5, 0, 1.4) + dot(2.5, 3, 1.4), 'M-5-10V-6M5-10V-6'],
+    [/motion|react/i, dot(0, 0, 2.4), 'M-9.500 0C-9.500-5 9.500-5 9.500 0S-9.500 5-9.500 0ZM-4.700-8.200C-0.400-10.700 9 5.700 4.700 8.200S-9-5.700-4.700-8.200Z'],
+    [/api|server/i, 'M-5-3H5V2A5 5 0 0 1-5 2Z', 'M-2.800-3V-9M2.800-3V-9M0 7V10'],
+    [/ai|assist|prompt/i, 'M0-10C1-3 3-1 10 0C3 1 1 3 0 10C-1 3-3 1-10 0C-3-1-1-3 0-10Z'],
+  ];
+  // Everything else wears a small flower, always the same one.
+  const flower = (id) => {
+    const n = 4 + (G.hash(id) % 4),
+      r = 4.2 + (G.hash(id + 'r') % 3) * 0.6;
+    return [
+      null,
+      Array.from({ length: n }, (_, i) => {
+        const a = (i * 2 * Math.PI) / n;
+        return dot(+(Math.sin(a) * 6).toFixed(2), +(-Math.cos(a) * 6).toFixed(2), r * 0.72);
+      }).join('') + dot(0, 0, 1.8),
+    ];
+  };
+  const emblemOf = (id) => EMBLEMS.find(([word]) => word.test(id)) || flower(id);
+
+  /* The pen draws on two sheets at once: the colour, and the relief (red = height, green = changing colour, blue = metal). */
+  const CELL = { left: -0.4, top: -0.05, w: 0.8, h: 1.1 };
+  const GOLD_WIRE = ['#e8a92c', 0.8, 0, 1];
+  function penFor(colour, relief) {
+    const to = [colour, relief];
+    const set = (prop, [tone, high = 0.5, shift = 0, metal = 0]) => {
+      colour[prop] = tone;
+      relief[prop] = `rgb(${high * 255},${shift * 255},${metal * 255})`;
+    };
+    return {
+      cell(x, y, w, h) {
+        for (const c of to) {
+          c.setTransform(1, 0, 0, 1, 0, 0);
+          c.restore();
+          c.save();
+          c.beginPath();
+          c.rect(x, y, w, h);
+          c.clip();
+          const s = h / CELL.h;
+          c.setTransform(s, 0, 0, s, x - CELL.left * s, y - CELL.top * s);
+          c.lineCap = c.lineJoin = 'round';
+        }
+      },
+      done() {
+        for (const c of to) {
+          c.restore();
+          c.save();
+        }
+      },
+      ground(ink) {
+        set('fillStyle', ink);
+        for (const c of to) c.fillRect(-1, -1, 3, 3);
+      },
+      fill(path, ink) {
+        set('fillStyle', ink);
+        for (const c of to) c.fill(path, 'evenodd');
+      },
+      line(path, width, ink, dash) {
+        set('strokeStyle', ink);
+        for (const c of to) {
+          c.lineWidth = width;
+          c.setLineDash(dash || []);
+          c.stroke(path);
+        }
+      },
+      disc(x, y, r, ink) {
+        set('fillStyle', ink);
+        for (const c of to) {
+          c.beginPath();
+          c.arc(x, y, r, 0, 7);
+          c.fill();
+        }
+      },
+      with(fn) {
+        for (const c of to) c.save();
+        for (const c of to) fn(c);
+        return () => {
+          for (const c of to) c.restore();
+        };
+      },
+    };
+  }
+
+  function paintBeetle(pen, kind, id) {
+    const b = BUILDS[kind.build],
+      rnd = G.random(id),
+      [near, side] = kind.shell,
+      end = 0.985,
+      neck = b.neck;
+    const LIVE = [near, 0.5, 1, 0],
+      CUT = [kind.second, 0.3, 0.35, 0],
+      second = [kind.second, 0.56, 0, 0],
+      fine = 0.0075;
+    const each = (fn) => {
+      fn(-1);
+      fn(1);
+    };
+    // a line that follows the shell at a part f of its half width
+    const along = (part, f, from, to, n = 22) => {
+      const p = new Path2D();
+      for (let i = 0; i <= n; i++) {
+        const y = from + ((to - from) * i) / n;
+        p.lineTo(f * b.at(part, y), y);
+      }
+      return p;
+    };
+    const across = (part, y, bend = 0, f = 1, n = 16) => {
+      const p = new Path2D();
+      for (let i = 0; i <= n; i++) {
+        const t = (i / n) * 2 - 1;
+        p.lineTo(t * f * b.at(part, y), y + bend * (1 - t * t));
+      }
+      return p;
+    };
+    const patch = (part, f0, f1, from, to, n = 18) => {
+      const p = new Path2D();
+      for (let i = 0; i <= n; i++) {
+        const y = from + ((to - from) * i) / n;
+        p.lineTo(f0 * b.at(part, y), y);
+      }
+      for (let i = n; i >= 0; i--) {
+        const y = from + ((to - from) * i) / n;
+        p.lineTo(f1 * b.at(part, y), y);
+      }
+      p.closePath();
+      return p;
+    };
+    const spot = (x, y, r, ry = r) => {
+      const p = new Path2D();
+      p.ellipse(x, y, r, ry, 0, 0, 7);
+      return p;
+    };
+    const inlaid = (path, ink, wire = 0.011) => {
+      pen.fill(path, ink);
+      pen.line(path, wire, GOLD_WIRE);
+    };
+
+    pen.ground(LIVE);
+    const mid = kind.build === 'jewel' ? 0.53 : neck + (1 - neck) * 0.42,
+      room = b.at(0, mid) * 0.7; // place for the picture
+
+    /* the wing cases */
+    const marks = {
+      rails() {
+        each((s) => {
+          inlaid(patch(0, s * 0.62, s * 0.86, neck + 0.05, 0.9), second);
+          pen.line(along(0, s * 0.74, neck + 0.09, 0.84), 0.014, [side, 0.72, 0, 0], [0.0001, 0.034]);
+        });
+        each((s) => {
+          for (const f of [0.2, 0.4]) pen.line(along(0, s * f, neck + 0.05, 0.93), fine, CUT, [0.0001, 0.021]);
+        });
+      },
+      stripes() {
+        each((s) => {
+          inlaid(patch(0, s * 0.2, s * 0.36, neck + 0.05, 0.93), second);
+          inlaid(patch(0, s * 0.62, s * 0.76, neck + 0.07, 0.89), ['#123c9e', 0.56, 0.2, 0]);
+          pen.line(along(0, s * 0.49, neck + 0.05, 0.92), fine, CUT, [0.0001, 0.021]);
+          pen.line(along(0, s * 0.88, neck + 0.06, 0.9), fine, CUT, [0.0001, 0.021]);
+        });
+      },
+      pearls() {
+        each((s) => {
+          for (const f of [0.18, 0.36, 0.54, 0.72]) pen.line(along(0, s * f, neck + 0.05, 0.94), fine, CUT, [0.0001, 0.022]);
+        });
+        each((s) => {
+          for (let i = 0; i < 7; i++) {
+            const y = neck + 0.07 + i * 0.088,
+              r = 0.021 - Math.abs(i - 2.5) * 0.0014;
+            inlaid(spot(s * b.at(0, y) * 0.79, y, r), [i % 2 ? '#fff0d8' : kind.second, 0.66, 0, 0], 0.008);
+          }
+        });
+      },
+      ribs() {
+        each((s) => {
+          for (const f of [0.24, 0.48, 0.72]) {
+            pen.line(along(0, s * f, neck + 0.05, 0.94), 0.022, [side, 0.62, 0.55, 0]);
+            pen.line(along(0, s * f, neck + 0.05, 0.94), 0.005, GOLD_WIRE);
+          }
+        });
+      },
+      velvet() {
+        const spots = [
+          [neck + 0.075, 0.062, 0.044],
+          [0.76, 0.07, 0.05],
+          [0.9, 0.042, 0.03],
+        ];
+        for (const [y, w, h] of spots)
+          each((s) => {
+            pen.fill(spot(s * b.at(0, y) * 0.6, y, w * 1.16, h * 1.22), ['#ffffff', 0.58, 0, 0]);
+            inlaid(spot(s * b.at(0, y) * 0.6, y, w * 0.92, h), [kind.second, 0.42, 0, 0], 0.008);
+          });
+        each((s) => {
+          for (const f of [0.3, 0.6]) pen.line(along(0, s * f, neck + 0.04, 0.95), 0.005, ['#5b86c4', 0.36, 0, 0]);
+        });
+      },
+      grain() {
+        each((s) => {
+          for (let i = 1; i < 7; i++) pen.line(along(0, (s * i) / 7, neck + 0.05, 0.93), 0.011, CUT, [0.0001, 0.026]);
+        });
+        for (let i = 0; i < 3; i++) {
+          const p = across(0, 0.8 + i * 0.05, 0.035, 0.86);
+          pen.line(p, 0.02, second);
+          pen.line(p, 0.008, GOLD_WIRE);
+        }
+      },
+      goliath() {
+        each((s) => {
+          inlaid(patch(0, s * 0.62, s * 0.9, neck + 0.04, 0.9), second);
+          inlaid(patch(0, s * 0.14, s * 0.27, neck + 0.05, 0.42), second, 0.008);
+          inlaid(patch(0, s * 0.18, s * 0.34, 0.78, 0.92), second, 0.008);
+          for (let i = 0; i < 5; i++) pen.disc(s * b.at(0, 0.46 + i * 0.085) * 0.76, 0.46 + i * 0.085, 0.012, [near, 0.35, 0.4, 0]);
+        });
+      },
+      bands() {
+        for (const [y, h] of [
+          [neck + 0.07, 0.05],
+          [0.72, 0.05],
+          [0.82, 0.042],
+          [0.905, 0.03],
+        ]) {
+          const p = new Path2D(),
+            n = 24;
+          for (let i = 0; i <= n; i++) {
+            const t = (i / n) * 2 - 1;
+            p.lineTo(t * b.at(0, y) * 1.05, y - h / 2 + Math.cos(t * 9) * 0.01);
+          }
+          for (let i = n; i >= 0; i--) {
+            const t = (i / n) * 2 - 1;
+            p.lineTo(t * b.at(0, y) * 1.05, y + h / 2 + Math.cos(t * 9 + 1) * 0.01);
+          }
+          p.closePath();
+          inlaid(p, [kind.second, 0.4, 0, 0], 0.009);
+        }
+        each((s) => {
+          for (let i = 1; i < 6; i++) pen.line(along(0, (s * i) / 6, neck + 0.04, 0.95), 0.012, [side, 0.66, 0.3, 0], [0.0001, 0.03]);
+        });
+      },
+      fiddle() {
+        each((s) => {
+          const p = new Path2D();
+          p.moveTo(s * 0.03, neck + 0.05);
+          p.bezierCurveTo(s * 0.2, neck + 0.03, s * 0.25, 0.46, s * 0.15, 0.5);
+          p.bezierCurveTo(s * 0.09, 0.53, s * 0.13, 0.6, s * 0.19, 0.62);
+          p.bezierCurveTo(s * 0.21, 0.74, s * 0.12, 0.86, s * 0.03, 0.9);
+          pen.line(p, 0.05, second);
+          pen.line(p, 0.006, GOLD_WIRE);
+        });
+      },
+      commas() {
+        each((s) => {
+          for (const [y, turn] of [
+            [neck + 0.09, 1],
+            [0.74, -1],
+            [0.88, 1],
+          ]) {
+            const w = b.at(0, y),
+              p = new Path2D();
+            p.moveTo(s * w * 0.9, y - 0.02 * turn);
+            p.quadraticCurveTo(s * w * 0.4, y - 0.03 * turn, s * w * 0.34, y + 0.035 * turn);
+            pen.line(p, 0.036, GOLD_WIRE);
+            pen.line(p, 0.022, second);
+          }
+          for (const f of [0.25, 0.5, 0.75]) pen.line(along(0, s * f, neck + 0.04, 0.95), fine, CUT, [0.0001, 0.024]);
+        });
+      },
+      dots() {
+        for (const [f, y, r] of [
+          [0.62, neck + 0.085, 0.14],
+          [0.76, mid + 0.03, 0.13],
+          [0.5, 0.83, 0.17],
+        ])
+          each((s) => {
+            const w = b.at(0, y);
+            inlaid(spot(s * w * f, y, w * r + 0.004), second);
+          });
+        each((s) => {
+          for (const f of [0.3, 0.55]) pen.line(along(0, s * f, neck + 0.05, 0.94), 0.005, CUT, [0.0001, 0.026]);
+        });
+      },
+      flecks() {
+        each((s) => {
+          for (let i = 0; i < 12; i++) {
+            const y = neck + 0.07 + rnd() * 0.58,
+              f = 0.62 + rnd() * 0.28;
+            inlaid(spot(s * b.at(0, y) * f, y, 0.012 + rnd() * 0.012), second, 0.006);
+          }
+          for (const f of [0.2, 0.4, 0.6]) pen.line(along(0, s * f, neck + 0.05, 0.94), fine, ['#b7a58a', 0.32, 0, 0], [0.0001, 0.022]);
+        });
+      },
+      seal() {
+        // Heavy polished gold with a sealed disc. No picture: private stays private.
+        const CUTS = ['#7a3f06', 0.12, 0, 1],
+          RIB = ['#e8ab35', 0.8, 0, 1],
+          v = G.hash(id) % 3,
+          field = v === 1 ? kind.inlay : kind.second;
+        if (v === 0)
+          each((s) => {
+            for (const f of [0.26, 0.5, 0.73]) {
+              pen.line(along(0, s * f, neck + 0.045, 0.95), 0.034, CUTS);
+              pen.line(along(0, s * f, neck + 0.045, 0.95), 0.02, RIB);
+            }
+          });
+        if (v === 1)
+          for (let i = 0; i < 6; i++) {
+            const y = neck + 0.1 + i * 0.1;
+            for (const [w, ink] of [
+              [0.03, CUTS],
+              [0.016, RIB],
+            ])
+              pen.line(across(0, y - 0.05, 0.09, 0.86), w, ink);
+          }
+        if (v === 2)
+          for (let row = 4; row >= 0; row--) {
+            const y = neck + 0.035 + row * 0.118,
+              n = [4, 5, 5, 4, 3][row],
+              w = b.at(0, y + 0.05) / n;
+            for (let i = 0; i < n; i++) {
+              const x = (i * 2 + 1 - n) * w,
+                p = new Path2D();
+              p.moveTo(x - w, y);
+              p.bezierCurveTo(x - w, y + 0.09, x - w * 0.3, y + 0.125, x, y + 0.14);
+              p.bezierCurveTo(x + w * 0.3, y + 0.125, x + w, y + 0.09, x + w, y);
+              pen.fill(p, ['#dd9a1f', 0.6, 0, 1]);
+              pen.line(p, 0.012, CUTS);
+            }
+          }
+        each((s) => pen.line(along(0, s * 0.885, neck + 0.05, 0.93), 0.021, [v === 2 ? kind.inlay : kind.second, 0.75, 0, 0], [0.0001, 0.048]));
+        for (const [r, ink] of [
+          [0.158, CUTS],
+          [0.146, RIB],
+          [0.12, CUTS],
+          [0.112, [field, 0.56, 0, 0]],
+        ])
+          pen.disc(0, 0.62, r, ink);
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * TAU,
+            p = new Path2D();
+          p.moveTo(Math.sin(a) * 0.05, 0.62 - Math.cos(a) * 0.05);
+          p.lineTo(Math.sin(a) * 0.098, 0.62 - Math.cos(a) * 0.098);
+          pen.line(p, 0.013, RIB);
+        }
+        for (const [r, ink] of [
+          [0.056, CUTS],
+          [0.05, RIB],
+          [0.03, ['#f2bd4a', 0.9, 0, 1]],
+          [0.014, ['#ffe9a8', 1, 0, 1]],
+        ])
+          pen.disc(0, 0.62, r, ink);
+      },
+    };
+    marks[kind.mark]();
+
+    if (kind !== GOLD) {
+      const [, solid, drawn] = emblemOf(id),
+        s = room / 10,
+        dark = kind.inlay === kind.second;
+      const undo = pen.with((c) => {
+        c.translate(0, mid);
+        c.scale(s, s);
+      });
+      const rim = dark ? ['#ffffff', 0.6, 0, 0] : [kind.second, 0.34, 0, 0],
+        tone = [kind.inlay, 0.72, 0, 0];
+      const a = solid && new Path2D(solid),
+        l = drawn && new Path2D(drawn);
+      if (a) pen.line(a, 4.4, rim);
+      if (l) pen.line(l, 6, rim);
+      if (l) pen.line(l, 2.6, tone);
+      if (a) pen.fill(a, tone);
+      undo();
+    }
+    each((s) => pen.line(along(0, s * 0.965, neck + 0.02, end), 0.016, GOLD_WIRE));
+    pen.line(along(0, 0, neck, 1), 0.02, [kind.second, 0.1, 0.2, 0]);
+    each((s) => {
+      const p = new Path2D();
+      p.moveTo(s * 0.0085, neck + 0.05);
+      p.lineTo(s * 0.0085, 0.985);
+      pen.line(p, 0.006, GOLD_WIRE);
+    });
+    const shield = new Path2D();
+    shield.moveTo(-0.034, neck);
+    shield.lineTo(0.034, neck);
+    shield.lineTo(0, neck + 0.072);
+    shield.closePath();
+    inlaid(shield, [kind === GOLD ? kind.second : side, 0.7, kind === GOLD ? 0 : 0.5, 0], 0.01);
+
+    /* the collar */
+    const [c0] = b.collar[0],
+      [c1] = b.collar.at(-1),
+      cm = (c0 + c1) / 2,
+      cw = b.at(1, cm);
+    const collar = patch(1, -1.1, 1.1, c0 - 0.004, c1, 14);
+    pen.fill(
+      collar,
+      kind === GOLD
+        ? ['#dd9a1f', 0.55, 0, 1]
+        : ['velvet', 'goliath', 'dots', 'bands'].includes(kind.mark)
+          ? [kind.mark === 'velvet' ? near : kind.second, 0.5, kind.mark === 'velvet' ? 1 : 0.1, 0]
+          : LIVE,
+    );
+    if (kind === GOLD) {
+      for (let i = -5; i <= 5; i++) {
+        const a = i * 0.29,
+          p = new Path2D();
+        p.moveTo(Math.sin(a) * 0.075, c1 - 0.02 - Math.cos(a) * 0.075);
+        p.lineTo(Math.sin(a) * 0.29, c1 - 0.02 - Math.cos(a) * 0.29);
+        pen.line(p, 0.012, ['#7a3f06', 0.12, 0, 1]);
+      }
+      inlaid(spot(0, c1 - 0.025, 0.062, 0.062), [kind.inlay, 0.72, 0, 0], 0.014);
+      each((s) => {
+        inlaid(spot(s * 0.165, cm, 0.03, 0.02), [kind.second, 0.62, 0, 0], 0.009);
+      });
+    } else {
+      each((s) => {
+        inlaid(
+          spot(s * cw * 0.55, cm + 0.004, cw * 0.17, (c1 - c0) * 0.27),
+          [kind.mark === 'dots' || kind.mark === 'goliath' ? kind.inlay : kind.second, 0.6, 0, 0],
+          0.009,
+        );
+        pen.line(along(1, s * 0.82, c0 + 0.02, c1 - 0.015, 8), fine, CUT, [0.0001, 0.019]);
+        pen.line(along(1, s * 0.28, c0 + 0.02, c1 - 0.015, 8), fine, CUT, [0.0001, 0.019]);
+      });
+      pen.line(along(1, 0, c0 + 0.02, c1 - 0.02, 4), 0.01, GOLD_WIRE);
+    }
+    pen.line(across(1, c1 - 0.007, 0, 0.97), 0.011, GOLD_WIRE);
+    pen.line(across(1, c0 + 0.008, 0, 0.92), 0.009, GOLD_WIRE);
+
+    /* the head and its eyes */
+    const [h0] = b.head[0],
+      [h1] = b.head.at(-1),
+      eyeY = h0 + (h1 - h0) * (kind.build === 'weevil' ? 0.82 : 0.62),
+      hw = b.at(2, eyeY),
+      eye = Math.max(0.022, hw * (kind.build === 'tiger' ? 0.42 : 0.29));
+    pen.fill(
+      patch(2, -1.2, 1.2, h0 - 0.01, h1, 12),
+      kind === GOLD ? ['#dd9a1f', 0.5, 0, 1] : ['goliath', 'dots', 'ribs'].includes(kind.mark) ? [kind.second, 0.5, 0.3, 0] : LIVE,
+    );
+    if (kind === GOLD)
+      for (let i = -3; i <= 3; i++) {
+        const p = new Path2D();
+        p.moveTo(i * 0.022, h1 - 0.02);
+        p.lineTo(i * 0.036, h0 + 0.004);
+        pen.line(p, 0.009, ['#7a3f06', 0.12, 0, 1]);
+      }
+    else {
+      const p = new Path2D();
+      p.moveTo(-hw * 0.42, eyeY - 0.035);
+      p.quadraticCurveTo(0, eyeY + 0.03, hw * 0.42, eyeY - 0.035);
+      pen.line(p, 0.009, GOLD_WIRE);
+      pen.disc(0, eyeY + 0.018, 0.009, GOLD_WIRE);
+    }
+    each((s) => {
+      const x = s * (hw - eye * 0.72);
+      pen.disc(x, eyeY, eye * 1.22, GOLD_WIRE);
+      for (let i = 0; i < 5; i++) pen.disc(x, eyeY, eye * (1 - i * 0.17), [i ? '#1a0f1c' : '#0b060d', 0.4 + i * 0.13, 0.12, 0]);
+      pen.disc(x - eye * 0.3, eyeY - eye * 0.32, eye * 0.26, ['#ffffff', 0.9, 0, 0]);
+    });
+  }
+
+  const LEAVES = [
+    { build: 'broadleaf', shell: ['#0f6b4c', '#2b9a5c', '#0a4a44'], vein: '#7fc07a' },
+    { build: 'longleaf', shell: ['#1c7f3f', '#5cb548', '#0c5a45'], vein: '#a9cf62' },
+    { build: 'broadleaf', shell: ['#145a5e', '#2f9a8a', '#0b3a50'], vein: '#74bda6' },
+  ];
+  function paintLeaf(pen, kind) {
+    const b = BUILDS[kind.build],
+      n = kind.build === 'longleaf' ? 13 : 9;
+    pen.ground([kind.shell[0], 0.5, 1, 0]);
+    for (const s of [-1, 1]) {
+      for (let i = 0; i < n; i++) {
+        const y0 = 0.12 + (i / n) * 0.76,
+          y1 = Math.min(0.99, y0 + 0.13 - i * 0.004),
+          w = b.at(3, y1);
+        // each field between two veins swells a little
+        for (let k = 5; k >= 1; k--) {
+          const p = new Path2D();
+          p.moveTo(0, y0 + 0.02 + k * 0.003);
+          p.quadraticCurveTo(s * w * 0.55, y0 + 0.035 + k * 0.004, s * w * 0.99, y1 + k * 0.005);
+          pen.line(p, 0.011 * k, [kind.shell[1], 0.5 + (5 - k) * 0.045, 0.72, 0]);
+        }
+        const p = new Path2D();
+        p.moveTo(0, y0);
+        p.quadraticCurveTo(s * w * 0.55, y0 + 0.018, s * w * 0.97, y1);
+        pen.line(p, 0.012, [kind.shell[2], 0.26, 0.6, 0]);
+        pen.line(p, 0.0046, [kind.vein, 0.5, 0, 0]);
+      }
+    }
+    const rib = new Path2D();
+    rib.moveTo(0, 0);
+    rib.lineTo(0, 0.985);
+    pen.line(rib, 0.024, [kind.shell[2], 0.3, 0.5, 0]);
+    pen.line(rib, 0.013, [kind.vein, 0.78, 0, 0]);
+  }
+
+  /* The hind wings, a clear skin with veins. Upper half of the sheet: one wing, hinge on the left. Lower half, for narrow
+     screens: both wings together, hanging down like a cape. Text is written on them, so the middle stays quiet. */
+  function paintWings(c, w, h) {
+    const wing = 'M0 .3C.2 .02 .72-.05 .93 .12C1.03 .24 1.01 .66 .9 .85C.76 1.03 .32 1.02 .12 .86C.02 .74 0 .5 0 .3Z';
+    const cape =
+      'M.5 .01C.62-.02 .84 .02 .94 .1C1.02 .2 1.01 .72 .95 .87C.88 1.02 .62 1.01 .5 .955C.38 1.01 .12 1.02 .05 .87C-.01 .72-.02 .2 .06 .1C.16 .02 .38-.02 .5 .01Z';
+    const veins = [
+      [
+        ['M0 .3C.3 .34 .7 .36 1 .42M0 .34C.25 .5 .6 .6 .98 .7M0 .38C.2 .62 .45 .8 .72 .98M.02 .45C.1 .7 .2 .86 .34 1', 0.005, 'rgba(176,92,40,.15)'],
+        [Array.from({ length: 9 }, (_, i) => `M${0.18 + i * 0.09} .02L${0.21 + i * 0.09} .2`).join(''), 0.0035, 'rgba(162,85,31,.45)'],
+        ['M0 .31C.2 .1 .68 .06 .97 .26', 0.0075, '#a2551f'],
+        ['M0 .33C.24 .2 .6 .16 .98 .34', 0.004, 'rgba(162,85,31,.5)'],
+      ],
+      [
+        ['M.5 .02V.95M.5 .02C.42 .3 .36 .7 .3 1M.5 .02C.58 .3 .64 .7 .7 1M.48 .02C.3 .2 .2 .6 .14 .98M.52 .02C.7 .2 .8 .6 .86 .98', 0.004, 'rgba(176,92,40,.13)'],
+        ['M.46 .02C.16 .04 .05 .14 .035 .5S.05 .84 .09 .93M.54 .02C.84 .04 .95 .14 .965 .5S.95 .84 .91 .93', 0.0065, '#a2551f'],
+        [
+          Array.from({ length: 9 }, (_, i) => `M0 ${0.2 + i * 0.075}L.06 ${0.22 + i * 0.075}M1 ${0.2 + i * 0.075}L.94 ${0.22 + i * 0.075}`).join(''),
+          0.0035,
+          'rgba(162,85,31,.45)',
+        ],
+      ],
+    ];
+    [wing, cape].forEach((outline, i) => {
+      const at = new DOMMatrix([w * 0.976, 0, 0, h * 0.484, w * 0.012, h * (0.008 + i * 0.5)]),
+        place = (d) => {
+          const p = new Path2D();
+          p.addPath(new Path2D(d), at);
+          return p;
+        },
+        shape = place(outline);
+      const skin = c.createLinearGradient(0, i * h * 0.5, w, (i + 1) * h * 0.5);
+      skin.addColorStop(0, '#ffe3b4');
+      skin.addColorStop(0.35, '#fff3da');
+      skin.addColorStop(0.7, '#f3f3e2');
+      skin.addColorStop(1, '#ffe0c4');
+      c.fillStyle = skin;
+      c.fill(shape);
+      c.save();
+      c.clip(shape);
+      c.lineCap = 'round';
+      for (const [d, width, tone] of veins[i]) {
+        c.strokeStyle = tone;
+        c.lineWidth = width * w;
+        c.stroke(place(d));
+      }
+      c.restore();
+      c.lineWidth = w * 0.009;
+      c.strokeStyle = '#a2551f';
+      c.stroke(shape);
+      c.lineWidth = w * 0.003;
+      c.strokeStyle = '#ffd98a';
+      c.stroke(shape);
+    });
+  }
+  /* ================= the light: WebGL shades the shells, the legs and the clay ================= */
+
+  const HEAD = '#version 300 es\nprecision highp float;precision highp int;';
+  const VIEW = `
+    uniform vec2 uSize;
+    vec4 onScreen(vec2 p) { return vec4(p.x / uSize.x * 2. - 1., 1. - p.y / uSize.y * 2., 0., 1.); }`;
+  const PROFILE = `
+    uniform sampler2D uProfile;
+    float wide(int row, float y) {
+      float k = clamp(y, 0., 1.) * ${(SAMPLES - 1).toFixed(1)}; int n = int(k);
+      return mix(texelFetch(uProfile, ivec2(n, row), 0).r, texelFetch(uProfile, ivec2(min(n + 1, ${SAMPLES - 1}), row), 0).r, k - float(n));
+    }`;
+
+  // 1. Baking: the flat drawing gets its swelling. Two pictures come out: colour, and direction of the surface.
+  const BAKE_V = `${HEAD}
+    in vec2 q; out vec2 at; void main() { at = q; gl_Position = vec4(q * 2. - 1., 0., 1.); }`;
+  const BAKE_F = `${HEAD}${PROFILE}
+    in vec2 at; layout(location = 0) out vec4 oColor; layout(location = 1) out vec4 oNormal;
+    uniform sampler2D uPaint, uRelief; uniform vec4 uCell; uniform int uRow; uniform float uDome, uNeck, uLeaf, uPixel, uDetail;
+    float cap(float d, float r) { float t = clamp(d / r, 0., 1.); return sqrt(1. - (1. - t) * (1. - t)); }
+    float plate(int part, float x, float y, float y0, float y1, float k) {
+      float w = wide(uRow + part, y); if (w <= 0. || abs(x) >= w) return 0.;
+      float t = abs(x) / w; return w * k * sqrt(1. - pow(t, 2.3)) * mix(.55, 1., cap(y - y0, .05)) * (part == 0 ? 1. : mix(.6, 1., cap(y1 - y, .035)));
+    }
+    uniform vec4 uEnds; // collar from, to; head from, to
+    float height(float x, float y) {
+      if (uLeaf > .5) return .3 * abs(x) - .62 * x * x - .22 * (y - .5) * (y - .5);
+      float h = plate(0, x, y, uNeck, 2., uDome) - .012 * exp(-x * x / .00012);
+      h = max(h, plate(1, x, y, uEnds.x, uEnds.y, uDome * .92));
+      return max(h, plate(2, x, y, uEnds.z, uEnds.w, uDome * .85));
+    }
+    void main() {
+      vec2 l = vec2(${CELL.left}, ${CELL.top}) + at * vec2(${CELL.w}, ${CELL.h}), uv = uCell.xy + at * uCell.zw;
+      const float e = .005;
+      vec2 slope = vec2(height(l.x + e, l.y) - height(l.x - e, l.y), height(l.x, l.y + e) - height(l.x, l.y - e)) / (2. * e);
+      vec2 step = max(1., .0037 / uPixel) / vec2(textureSize(uRelief, 0));
+      slope += uDetail * vec2(texture(uRelief, uv + vec2(step.x, 0)).r - texture(uRelief, uv - vec2(step.x, 0)).r, texture(uRelief, uv + vec2(0, step.y)).r - texture(uRelief, uv - vec2(0, step.y)).r) / max(uPixel, .0037);
+      vec3 n = normalize(vec3(-slope, 1.));
+      float w = wide(uRow + 3, l.y), grow = (wide(uRow + 3, l.y + e) - wide(uRow + 3, l.y - e)) / (2. * e);
+      float edge = (w - abs(l.x)) / sqrt(1. + grow * grow);
+      vec4 mat = texture(uRelief, uv);
+      float seam = uLeaf > .5 ? 1. : mix(.35, 1., smoothstep(0., .016, abs(l.y - uNeck))) * mix(.45, 1., smoothstep(0., .013, abs(l.y - uEnds.x)));
+      float hollow = mix(.62, 1., smoothstep(.1, .5, mat.r));
+      oColor = vec4(texture(uPaint, uv).rgb * seam * hollow, l.y < 0. || l.y > 1. ? 0. : clamp(edge / uPixel + .5, 0., 1.));
+      oNormal = vec4(n.xy * .5 + .5, mat.g * seam, mat.b);
+    }`;
+
+  // 2. The clay wall, made once for each size. First its height: smeared plaster with laid ropes, petals and beads ...
+  const FULL_V = `${HEAD}
+    in vec2 q; out vec2 at; void main() { at = q; gl_Position = vec4(q.x * 2. - 1., q.y * 2. - 1., 0., 1.); }`;
+  const HEIGHT_F = `${HEAD}
+    in vec2 at; out vec4 o;
+    uniform vec2 uSize, uCentre; uniform vec4 uScene; uniform float uRings[10]; uniform int uCount; uniform float uUnit; uniform sampler2D uGrain;
+    float grain(vec2 p, float s) { return textureLod(uGrain, p / s, 0.).r; }
+    float rope(float d, float w) { return sqrt(clamp(1. - d * d / (w * w), 0., 1.)); }
+    void main() {
+      vec2 p = at * uSize, c = p - uCentre; float r = length(c), a = atan(c.x, -c.y) / 6.28318 + .5, u = uUnit;
+      vec2 border = min(p - uScene.xy, uScene.zw - p); float place = smoothstep(-6. * u, 46. * u, min(border.x, border.y));
+      float h = grain(p + 9., 900.) * 14. + grain(p * vec2(.5, 1.) + 31., 330.) * 7. + grain(p * vec2(.4, 1.) + 77., 90.) * 1.3 + grain(p, 23.) * .35, laid = 0., relief = 0.;
+      float last = uRings[max(0, uCount - 1)];
+      for (int i = 0; i < uCount; i++) {
+        float R = uRings[i], d = r - R, k = rope(d, 4.4 * u);
+        relief = max(relief, k * u * (3.4 + .8 * sin(a * floor(R * .42 / u) * 6.28318 + d * 1.2 / u))); laid = max(laid, k);
+        if (i > 0) { // a ring of pressed petals in every field
+          float P = uRings[i - 1], room = R - P, m = floor((R + P) * 3.1416 / (room * .62)), t = (r - P - 9. * u) / (room - 18. * u);
+          float half1 = (R + P) * 1.5708 / m, x = abs(fract(a * m) - .5) * 2. * half1, wing = half1 * .86 * sqrt(max(0., 1. - pow(abs(t * 2. - 1.), 2.6)));
+          float inside = wing - x, rim = rope(inside - 2. * u, 2.6 * u) * step(.001, wing);
+          relief = max(relief, rim * 1.5 * u); relief -= 1.6 * u * smoothstep(3. * u, 12. * u, inside); laid = max(laid, rim * .45);
+        }
+      }
+      float n = 96., out1 = smoothstep(last + 9. * u, last + 26. * u, r), ray = abs(fract(a * n) - .5) * 2. * r * 3.14159 / n;
+      relief += out1 * rope(ray, 3. * u) * 1.4 * u;
+      h += relief * place; h = clamp(h / 48., 0., 1.);
+      vec3 pack = fract(h * vec3(1., 255., 65025.)); pack.xy -= pack.yz / 255.; o = vec4(pack, laid * place);
+    }`;
+  // ... then the light on it.
+  const WALL_F = `${HEAD}
+    in vec2 at; out vec4 o;
+    uniform vec2 uSize, uCentre; uniform vec4 uScene; uniform float uScale; uniform sampler2D uGrain, uHeight;
+    float grain(vec2 p, float s) { return textureLod(uGrain, p / s, 0.).r; }
+    float high(ivec2 p) { return dot(texelFetch(uHeight, clamp(p, ivec2(0), textureSize(uHeight, 0) - 1), 0).rgb, vec3(1., 1. / 255., 1. / 65025.)) * 48.; }
+    void main() {
+      ivec2 g = ivec2(gl_FragCoord.xy); vec2 p = at * uSize; float h = high(g);
+      vec2 slope = vec2(high(g + ivec2(1, 0)) - high(g - ivec2(1, 0)), high(g + ivec2(0, 1)) - high(g - ivec2(0, 1))) * .5 * uScale;
+      float around = (high(g + ivec2(5, 5)) + high(g + ivec2(-5, 5)) + high(g + ivec2(5, -5)) + high(g + ivec2(-5, -5))) * .25;
+      float behind = max(0., high(g + ivec2(-5, -6)) - h) + max(0., high(g + ivec2(-9, -10)) - h - 1.); // a thrown shadow
+      vec3 n = normalize(vec3(-slope, 1.)), L = normalize(vec3(-.5, -.58, .64)); float light = dot(n, L) / L.z, laid = texelFetch(uHeight, g, 0).a;
+      vec2 border = min(p - uScene.xy, uScene.zw - p); float place = smoothstep(-20., 60., min(border.x, border.y));
+      float cloud = grain(p + 5., 1100.) * .6 + grain(p, 240.) * .4, speck = grain(p, 11.) * .5 + grain(p + 3., 5.) * .5;
+      vec3 clay = mix(vec3(.60, .285, .185), vec3(.735, .40, .27), smoothstep(.3, .7, cloud)) * (.95 + .1 * speck); clay = mix(clay, vec3(.83, .52, .37), laid * .6);
+      clay = mix(vec3(.555, .245, .15) * (.97 + .06 * speck), clay, place);
+      light = mix(1. + (light - 1.) * .55, light, place); light *= 1. - clamp(max(around - h, 0.) * .10 + behind * .10, 0., .45) * place;
+      vec2 v = (p - uCentre) / uSize; float shade = 1.1 - dot(v, v) * .6 - (v.x + v.y) * .16;
+      o = vec4(clay * (.3 + .7 * clamp(light, 0., 1.6)) * mix(1., shade, place), 1.);
+    }`;
+  const COPY_F = `${HEAD}
+    in vec2 at; out vec4 o; uniform sampler2D uWall; uniform vec2 uSize; uniform vec4 uGlow, uWave;
+    void main() { vec2 p = vec2(at.x, 1. - at.y) * uSize; vec3 c = texture(uWall, vec2(at.x, 1. - at.y)).rgb;
+      float d = length(p - uGlow.xy) / uGlow.z, w = (length(p - uWave.xy) - uWave.z) / 34.; o = vec4(c * (1. + uGlow.w * exp(-d * d) + uWave.w * .35 * exp(-w * w)), 1.); }`;
+
+  // 3. Everything that lives: one picture element for each plate, limb, shadow, wing and leaf, painted from back to front.
+  const LIFE_V = `${HEAD}${VIEW}
+    in vec2 q; in vec4 aM, aO, aP, aS;
+    out vec2 vAt, vPos; flat out vec4 vM, vP, vS; flat out vec2 vDir; flat out int vKind; flat out float vSoft;
+    void main() {
+      vKind = int(aO.z); vSoft = aO.w; vM = aM; vP = aP; vS = aS; vDir = vec2(0.); vec2 c = q * 2. - 1., pos; int k = vKind % 10;
+      if (k == 3 || k == 5) { // a limb from A to B
+        vec2 d = aM.xy - aO.xy; float len = max(length(d), .001), r = max(aM.z, aM.w) * 1.3 + 1.5 + vSoft; vec2 t = d / len;
+        vAt = vec2(mix(-r, len + r, q.x), c.y * r); vP.x = len; vDir = vec2(-t.y, t.x); pos = aO.xy + t * vAt.x + vec2(-t.y, t.x) * vAt.y;
+      } else if (k == 6 || k == 8) { vAt = vec2(q.x, (q.y + aP.z) * .5); pos = aO.xy + mat2(aM) * vec2(q.x - aP.w, q.y - aP.x); }
+      else if (k == 7) { vAt = c * 1.03; pos = aO.xy + vAt * aM.x; }
+      else { // a plate; the soft edge of a shadow needs more room
+        float more = k == 4 ? vSoft / length(aM.xy) * 1.4 : 0., bend = k == 9 || k == 4 ? abs(aS.z) : 0.;
+        vAt = vec2(c.x * (.4 + more + bend), .5 + c.y * (.55 + more)); pos = aO.xy + mat2(aM) * (vAt - vec2(0., .5));
+      }
+      vPos = pos; gl_Position = onScreen(pos);
+    }`;
+  const LIFE_F = `${HEAD}${PROFILE}
+    in vec2 vAt, vPos; flat in vec4 vM, vP, vS; flat in vec2 vDir; flat in int vKind; flat in float vSoft; out vec4 o;
+    uniform sampler2D uColor, uNormal, uHeroColor, uHeroNormal, uPalette, uWing; uniform vec4 uGlow, uWave; uniform vec3 uEye;
+    const vec3 L = vec3(-.560, -.620, .550), WARM = vec3(1., .93, .8);
+    vec3 tone(float row, int col) { vec3 c = texelFetch(uPalette, ivec2(col, int(row)), 0).rgb; return c * c; }
+    vec3 gold(float s) { return s < .5 ? mix(vec3(.045, .012, .002), vec3(.62, .25, .025), s * 2.) : mix(vec3(.62, .25, .025), vec3(1.1, .84, .4), s * 2. - 1.); }
+    // base = plain colour, live = how much the angle decides the colour, metal = gold
+    vec3 lit(vec3 n, vec3 base, float row, float live, float metal) {
+      vec3 v = normalize(vec3((uEye.xy - vPos) / uEye.z, 1.)); float away = length(vPos - uWave.xy) - uWave.z, wave = uWave.w * exp(-away * away / 2400.);
+      float turn = clamp((1. - dot(n, v)) * 1.12 + wave * .75, 0., 1.);
+      if (live > .01) { vec3 c = mix(tone(row, 0), tone(row, 1), smoothstep(.01, .17, turn)); base = mix(base, mix(c, tone(row, 2), smoothstep(.19, .5, turn)), live); }
+      vec3 r = reflect(-normalize(vec3(v.xy * .45, v.z)), n); float key = dot(r, normalize(L)), day = .5 + .5 * dot(n, normalize(L));
+      float box = smoothstep(.915, .965, key) * smoothstep(-.02, .05, abs(dot(r, normalize(vec3(.74, -.67, 0.))) - .035)), sheen = pow(max(key, 0.), 5.);
+      float back = smoothstep(.72, .98, dot(r, normalize(vec3(.75, .6, .28)))), rim = pow(1. - clamp(n.z, 0., 1.), 2.);
+      vec3 enamel = base * (.16 + 1.25 * day * day) + base * sheen * .75 + WARM * box * .8 + vec3(.52, .17, .07) * back * .5 * (.35 + base) + vec3(.3, .1, .05) * rim * .22;
+      float s = pow(clamp(.5 + .5 * key, 0., 1.), 2.4) + .07 * sin(r.x * 7. + r.y * 5.);
+      vec3 metalC = gold(clamp(s + back * .28, 0., 1.)) * mix(vec3(1.), base * 2., .3) + WARM * box * .75;
+      float d = length(vPos - uGlow.xy) / uGlow.z;
+      return mix(enamel, metalC, metal) * (1. + uGlow.w * exp(-d * d)) + wave * .25 * base;
+    }
+    void main() {
+      int k = vKind % 10; bool hero = vKind >= 10; float alpha = vS.w; vec3 c;
+      vec2 uv = vP.xy + (vAt - vec2(${CELL.left}, ${CELL.top})) / vec2(${CELL.w}, ${CELL.h}) * vP.zw, dx = dFdx(uv), dy = dFdy(uv);
+      if (k == 3 || k == 5) {
+        float t = clamp(vAt.x / vP.x, 0., 1.), r = mix(vM.z, vM.w, t), across = vAt.x < 0. ? length(vAt) : vAt.x > vP.x ? length(vAt - vec2(vP.x, 0.)) : abs(vAt.y);
+        if (vP.w > 0. && vP.w < 1.) r *= 1. + vP.w * (1. - fract(t * 4.)) * step(.2, t);          // the teeth on a shin
+        float a = clamp((r - across) / max(1., vSoft) + (vSoft > 1. ? .35 : .5), 0., 1.) * alpha; if (a < .004) discard;
+        if (k == 5) { o = vec4(vec3(.10, .02, .015) * a, a); return; }
+        float x = clamp(vAt.y / max(r, .01), -1., 1.); vec3 n = vec3(vDir * x, sqrt(1.02 - x * x));
+        vec3 base = tone(vS.x, int(vS.y)); if (vP.w >= 1.) base = mix(base, tone(vS.x, 6), step(.5, fract(t * vP.w)));
+        c = lit(normalize(n), base, vS.x, 0., vP.z); o = vec4(sqrt(c) * a, a); return;
+      } else if (k == 4) {
+        float y = vAt.y, w = wide(int(vP.x), clamp(y, .012, .988)), x = abs(vAt.x - vS.z * y * y), s = length(vM.xy);
+        float d = max(x - w, max(-y, y - 1.) + (y < 0. || y > 1. ? w * .3 : 0.)) * s, a = smoothstep(vSoft, -vSoft * .8, d) * alpha; if (a < .004) discard;
+        o = vec4(vec3(.10, .02, .015) * a, a); return;
+      } else if (k == 6 || k == 8) {
+        vec4 t = texture(uWing, vAt); float a = t.a * alpha; if (a < .004) discard;
+        if (k == 8) { o = vec4(vec3(.10, .02, .015) * a, a); return; }
+        float film = sin(vAt.x * 7. + vAt.y * 9. + vS.y + (vPos.x + vPos.y - uEye.x - uEye.y) * .006);
+        c = t.rgb / max(t.a, .01); c *= c; c *= mix(vec3(1.), .5 + .5 * cos(vec3(0., 2.1, 4.2) + film * 2.6 + vS.y), vP.y); o = vec4(sqrt(c) * a, a); return;
+      } else if (k == 7) { // the ball of clay and gold
+        float r2 = dot(vAt, vAt), a = clamp((1. - sqrt(r2)) * vM.x + .5, 0., 1.) * alpha; if (a < .004) discard;
+        vec3 n = vec3(vAt, sqrt(max(0., 1. - r2))); float cs = cos(vS.y), sn = sin(vS.y); vec3 m = vec3(n.x, cs * n.y + sn * n.z, -sn * n.y + cs * n.z); // rolling down the wall
+        float lat = asin(clamp(m.x, -1., 1.)), lon = atan(m.y, m.z), rows = lat * 4.2, f = fract(rows) - .5, turn = lon * 1.9099 + floor(rows) * .5, cell = fract(turn) - .5, near = length(vec2(cell * max(.3, cos(lat)) * 1.25, f));
+        float bead = smoothstep(.2, .17, near), ring = smoothstep(.06, .03, abs(near - .33)), rope = max(smoothstep(.42, .47, abs(f)), ring);
+        vec3 bump = normalize(n + vec3(f, cell * cs, 0.) * (bead * .9 + ring * .5) + vec3(sign(f) * rope * .2, 0., 0.));
+        c = lit(bump, mix(vec3(.30, .09, .04), vec3(.50, .19, .09), rope), 0., 0., bead); c *= .55 + .45 * n.z; o = vec4(sqrt(c) * a, a);
+      } else {
+        vec2 at = vAt; float open = vS.z, neck = fract(vS.y);
+        if (k == 9) { at.x -= open * at.y * at.y; uv = vP.xy + (at - vec2(${CELL.left}, ${CELL.top})) / vec2(${CELL.w}, ${CELL.h}) * vP.zw; }
+        if (abs(at.x) > .399 || at.y < -.049 || at.y > 1.049) discard;
+        vec4 t = hero ? textureGrad(uHeroColor, uv, dx, dy) : textureGrad(uColor, uv, dx, dy), m = hero ? textureGrad(uHeroNormal, uv, dx, dy) : textureGrad(uNormal, uv, dx, dy);
+        float a = t.a * alpha, px = length(dFdx(vAt)) + .0001;
+        vec3 n = vec3(m.xy * 2. - 1., 0.), base = t.rgb * t.rgb; float live = m.z, metal = m.w;
+        if (k == 1) a *= clamp(-at.x / px + .5, 0., 1.) * step(neck, at.y);
+        if (k == 2) a *= clamp(at.x / px + .5, 0., 1.) * step(neck, at.y);
+        if (k == 0 && open > .001 && at.y > neck) { // under the lifted cases: the soft back
+          float w = wide(int(vS.y) * 4, at.y / .985) * .9, x = at.x / max(w, .001), ring = fract((at.y - neck) * 9.5 + x * x * .22), rim = smoothstep(.9, .93, ring) * step(at.y, .95);
+          a = clamp((w - abs(at.x)) / px, 0., 1.) * alpha; n = vec3(x * .82, (ring - .45) * .42, 0.); live = 0.; metal = rim * .9;
+          base = mix(tone(vS.x, 6) + tone(vS.x, 2) * .16, tone(vS.x, 1) * .55, smoothstep(.72, .8, abs(x)) * smoothstep(.2, .3, ring) * (1. - smoothstep(.62, .72, ring))); base = mix(base * (.55 + .6 * smoothstep(0., .3, ring)), vec3(.7, .33, .04), rim);
+        }
+        if (a < .004) discard;
+        n.z = sqrt(max(.02, 1. - dot(n.xy, n.xy))); n.xy = mat2(vM) * n.xy / length(vM.xy);
+        if (k == 9) { // a leaf shines less than enamel
+          vec3 m3 = normalize(n * vec3(.8, .8, 1.)); float day = .5 + .5 * dot(m3, normalize(L)), glint = pow(max(dot(reflect(vec3(0., 0., -1.), m3), normalize(L)), 0.), 14.); vec3 green = mix(base, mix(tone(vS.x, 0), tone(vS.x, 1), smoothstep(.55, 1., day)), live);
+          c = green * (.12 + 1.35 * day * day) + vec3(.55, .6, .35) * glint * .22 * live;
+        }
+        else c = lit(normalize(n), base, vS.x, live, metal);
+        o = vec4(sqrt(c) * a, a);
+      }
+    }`;
+
+  const STRIDE = 16,
+    MANY = 9000,
+    LIMB = 3,
+    SHADE = 4,
+    LIMB_SHADE = 5,
+    WING = 6,
+    BALL = 7,
+    WING_SHADE = 8,
+    LEAF = 9,
+    HERO = 10;
+  const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+
+  /* Everything WebGL needs. cells = what stands on the sheet: { size, paint(pen), build, row }. Each cell gets its place in "uv". */
+  function studio(gl, cells, palette) {
+    const program = (v, f) => {
+      const p = gl.createProgram();
+      for (const [type, text] of [
+        [gl.VERTEX_SHADER, v],
+        [gl.FRAGMENT_SHADER, f],
+      ]) {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, text);
+        gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(s));
+        gl.attachShader(p, s);
+      }
+      ['q', 'aM', 'aO', 'aP', 'aS'].forEach((name, i) => gl.bindAttribLocation(p, i, name));
+      gl.linkProgram(p);
+      const at = {};
+      for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0; i < n; i++) {
+        const name = gl.getActiveUniform(p, i).name.replace('[0]', '');
+        at[name] = gl.getUniformLocation(p, name);
+      }
+      return { p, at };
+    };
+    const bake = program(BAKE_V, BAKE_F),
+      rough = program(FULL_V, HEIGHT_F),
+      wall = program(FULL_V, WALL_F),
+      copy = program(FULL_V, COPY_F),
+      life = program(LIFE_V, LIFE_F);
+    const texture = (filter = gl.LINEAR, wrap = gl.CLAMP_TO_EDGE) => {
+      const t = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter === gl.LINEAR_MIPMAP_LINEAR ? gl.LINEAR : filter);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap);
+      return t;
+    };
+    const use = (unit, t, where) => {
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      if (where) gl.uniform1i(where, unit);
+    };
+
+    const corner = gl.createBuffer(),
+      square = gl.createVertexArray();
+    gl.bindVertexArray(square);
+    gl.bindBuffer(gl.ARRAY_BUFFER, corner);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    const data = new Float32Array(MANY * STRIDE),
+      stream = gl.createBuffer(),
+      many = gl.createVertexArray();
+    gl.bindVertexArray(many);
+    gl.bindBuffer(gl.ARRAY_BUFFER, corner);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, stream);
+    gl.bufferData(gl.ARRAY_BUFFER, data.byteLength, gl.DYNAMIC_DRAW);
+    for (let i = 1; i < 5; i++) {
+      gl.enableVertexAttribArray(i);
+      gl.vertexAttribPointer(i, 4, gl.FLOAT, false, STRIDE * 4, (i - 1) * 16);
+      gl.vertexAttribDivisor(i, 1);
+    }
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+
+    const profile = texture(gl.NEAREST),
+      all = Object.values(BUILDS).flatMap((b) => b.tables),
+      widths = new Float32Array(all.length * SAMPLES);
+    all.forEach((t, i) => widths.set(t, i * SAMPLES));
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, SAMPLES, all.length, 0, gl.RED, gl.FLOAT, widths);
+    const colours = texture(gl.NEAREST);
+    gl.texImage2D(
+      gl.TEXTURE_2D,
+      0,
+      gl.RGBA,
+      8,
+      palette.length,
+      0,
+      gl.RGBA,
+      gl.UNSIGNED_BYTE,
+      new Uint8Array(palette.flatMap((row) => row.flatMap((hex) => [...rgb(hex), 255]))),
+    );
+    // soft noise that repeats without a seam
+    const grain = texture(gl.LINEAR_MIPMAP_LINEAR, gl.REPEAT);
+    {
+      const n = 256,
+        out = new Float32Array(n * n),
+        rnd = G.random('clay');
+      for (const [cells2, amount] of [
+        [8, 0.5],
+        [16, 0.28],
+        [32, 0.14],
+        [64, 0.08],
+      ]) {
+        const g = Float32Array.from({ length: cells2 * cells2 }, rnd),
+          k = n / cells2;
+        for (let y = 0; y < n; y++)
+          for (let x = 0; x < n; x++) {
+            const X = Math.floor(x / k),
+              Y = Math.floor(y / k),
+              fx = x / k - X,
+              fy = y / k - Y,
+              sx = fx * fx * fx * (fx * (fx * 6 - 15) + 10),
+              sy = fy * fy * fy * (fy * (fy * 6 - 15) + 10),
+              at = (a, b) => g[(b % cells2) * cells2 + (a % cells2)];
+            out[y * n + x] += amount * ((at(X, Y) * (1 - sx) + at(X + 1, Y) * sx) * (1 - sy) + (at(X, Y + 1) * (1 - sx) + at(X + 1, Y + 1) * sx) * sy);
+          }
+      }
+      gl.texImage2D(
+        gl.TEXTURE_2D,
+        0,
+        gl.R8,
+        n,
+        n,
+        0,
+        gl.RED,
+        gl.UNSIGNED_BYTE,
+        Uint8Array.from(out, (v) => v * 255),
+      );
+      gl.generateMipmap(gl.TEXTURE_2D);
+    }
+
+    const frame = gl.createFramebuffer();
+    const sheets = () => {
+      const c = document.createElement('canvas'),
+        r = document.createElement('canvas');
+      return [c, r, ...[c, r].map((e) => e.getContext('2d', { alpha: false }))];
+    };
+    // Draws the cells on a sheet of w by h and turns them into two textures.
+    function make(list, w, h) {
+      const [c, r, cc, rc] = sheets();
+      c.width = r.width = w;
+      c.height = r.height = h;
+      const pen = penFor(cc, rc);
+      cc.save();
+      rc.save();
+      for (const cell of list) {
+        pen.cell(cell.x, cell.y, cell.w, cell.h);
+        cell.paint(pen);
+        pen.done();
+      }
+      const paint = texture(),
+        relief = texture();
+      for (const [t, e] of [
+        [paint, c],
+        [relief, r],
+      ]) {
+        use(0, t);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, e);
+      }
+      const out = [0, 1].map(() => {
+        const t = texture(gl.LINEAR_MIPMAP_LINEAR);
+        gl.texStorage2D(gl.TEXTURE_2D, 1 + Math.min(4, Math.floor(Math.log2(Math.max(w, h)))), gl.RGBA8, w, h);
+        return t;
+      });
+      gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
+      out.forEach((t, i) => gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, t, 0));
+      gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+      gl.useProgram(bake.p);
+      gl.bindVertexArray(square);
+      gl.disable(gl.BLEND);
+      gl.viewport(0, 0, w, h);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      use(0, paint, bake.at.uPaint);
+      use(1, relief, bake.at.uRelief);
+      use(2, profile, bake.at.uProfile);
+      for (const cell of list) {
+        const b = cell.build,
+          ends = b.collar ? [b.collar[0][0], b.collar.at(-1)[0], b.head[0][0], b.head.at(-1)[0]] : [0, 0, 0, 0];
+        cell.uv = [cell.x / w, cell.y / h, cell.w / w, cell.h / h];
+        gl.viewport(cell.x, cell.y, cell.w, cell.h);
+        gl.uniform4fv(bake.at.uCell, cell.uv);
+        gl.uniform1i(bake.at.uRow, b.index * 4);
+        gl.uniform1f(bake.at.uDome, b.dome);
+        gl.uniform1f(bake.at.uNeck, b.neck);
+        gl.uniform1f(bake.at.uLeaf, b.collar ? 0 : 1);
+        gl.uniform1f(bake.at.uDetail, b.collar ? 0.013 : 0.007);
+        gl.uniform1f(bake.at.uPixel, CELL.h / cell.h);
+        gl.uniform4fv(bake.at.uEnds, ends);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, null, 0);
+      gl.drawBuffers([gl.COLOR_ATTACHMENT0]);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      out.forEach((t) => {
+        use(0, t);
+        gl.generateMipmap(gl.TEXTURE_2D);
+      });
+      gl.deleteTexture(paint);
+      gl.deleteTexture(relief);
+      return out;
+    }
+    // put the cells in rows, the tall ones first
+    const WIDTH = 2048,
+      order = [...cells].sort((a, b) => b.size - a.size);
+    let x = 0,
+      y = 0,
+      high = 0;
+    for (const c of order) {
+      c.h = c.size;
+      c.w = Math.round((c.size * CELL.w) / CELL.h);
+      if (x + c.w > WIDTH) {
+        x = 0;
+        y += high;
+        high = 0;
+      }
+      c.x = x;
+      c.y = y;
+      x += c.w + 4;
+      high = Math.max(high, c.h + 4);
+    }
+    const [colour, normal] = make(order, WIDTH, Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), y + high));
+
+    const wing = texture(gl.LINEAR_MIPMAP_LINEAR);
+    {
+      const c = document.createElement('canvas');
+      c.width = 1024;
+      c.height = 1536;
+      paintWings(c.getContext('2d'), 1024, 1536);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.generateMipmap(gl.TEXTURE_2D);
+    }
+
+    let hero = [colour, normal],
+      heroOf = null,
+      clay = null,
+      count = 0;
+    return {
+      // one beetle in large, for the open wings
+      portrait(id, build, paint) {
+        if (heroOf === id) return;
+        if (heroOf) hero.forEach((t) => gl.deleteTexture(t));
+        const cell = { x: 0, y: 0, w: 652, h: 896, build, paint };
+        hero = make([cell], 652, 896);
+        heroOf = id;
+      },
+      plaster(w, h, scale, scene, centre, rings, unit) {
+        if (clay) gl.deleteTexture(clay);
+        const W = Math.round(w * scale),
+          H = Math.round(h * scale);
+        const plate = (filter) => {
+            const t = texture(filter);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+            return t;
+          },
+          height = plate(gl.NEAREST);
+        clay = plate(gl.LINEAR);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
+        gl.viewport(0, 0, W, H);
+        gl.disable(gl.BLEND);
+        gl.bindVertexArray(square);
+        const list = new Float32Array(10);
+        rings.slice(0, 10).forEach((r, i) => {
+          list[i] = r;
+        });
+        for (const [{ p, at }, to] of [
+          [rough, height],
+          [wall, clay],
+        ]) {
+          gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, to, 0);
+          gl.useProgram(p);
+          use(0, grain, at.uGrain);
+          if (to === clay) use(1, height, at.uHeight);
+          gl.uniform2f(at.uSize, w, h);
+          gl.uniform4fv(at.uScene, scene);
+          gl.uniform2fv(at.uCentre, centre);
+          gl.uniform1f(at.uScale ?? null, scale);
+          gl.uniform1fv(at.uRings ?? null, list);
+          gl.uniform1i(at.uCount ?? null, Math.min(10, rings.length));
+          gl.uniform1f(at.uUnit ?? null, unit);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        }
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.deleteTexture(height);
+      },
+      put(m0, m1, m2, m3, x, y, kind, soft, p0, p1, p2, p3, s0, s1, s2, s3) {
+        if (count >= MANY) return;
+        const i = count++ * STRIDE;
+        data[i] = m0;
+        data[i + 1] = m1;
+        data[i + 2] = m2;
+        data[i + 3] = m3;
+        data[i + 4] = x;
+        data[i + 5] = y;
+        data[i + 6] = kind;
+        data[i + 7] = soft;
+        data[i + 8] = p0;
+        data[i + 9] = p1;
+        data[i + 10] = p2;
+        data[i + 11] = p3;
+        data[i + 12] = s0;
+        data[i + 13] = s1;
+        data[i + 14] = s2;
+        data[i + 15] = s3;
+      },
+      // to = null: the screen. Otherwise a small picture that is read back: { w, h }
+      show({ w, h, W, H, glow, wave, eye, read }) {
+        let small = null;
+        if (read) {
+          small = texture();
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
+          gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, small, 0);
+          gl.clearColor(0, 0, 0, 0);
+          gl.viewport(0, 0, W, H);
+          gl.clear(gl.COLOR_BUFFER_BIT);
+        }
+        gl.viewport(0, 0, W, H);
+        if (!read) {
+          gl.disable(gl.BLEND);
+          gl.useProgram(copy.p);
+          gl.bindVertexArray(square);
+          use(0, clay, copy.at.uWall);
+          gl.uniform2f(copy.at.uSize, w, h);
+          gl.uniform4fv(copy.at.uGlow, glow);
+          gl.uniform4fv(copy.at.uWave, wave);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        }
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        gl.useProgram(life.p);
+        gl.bindVertexArray(many);
+        gl.bindBuffer(gl.ARRAY_BUFFER, stream);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, data, 0, count * STRIDE);
+        [
+          [colour, 'uColor'],
+          [normal, 'uNormal'],
+          [hero[0], 'uHeroColor'],
+          [hero[1], 'uHeroNormal'],
+          [profile, 'uProfile'],
+          [colours, 'uPalette'],
+          [wing, 'uWing'],
+        ].forEach(([t, name], i) => use(i, t, life.at[name]));
+        gl.uniform2f(life.at.uSize, w, h);
+        gl.uniform4fv(life.at.uGlow, glow);
+        gl.uniform4fv(life.at.uWave, wave);
+        gl.uniform3fv(life.at.uEye, eye);
+        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
+        count = 0;
+        if (!read) return null;
+        const px = new Uint8ClampedArray(W * H * 4);
+        gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.deleteTexture(small);
+        return px; // the lowest line comes first, colours are multiplied by alpha
+      },
+    };
+  }
+  /* ================= the beetles ================= */
+
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const mix = (a, b, t) => a + (b - a) * t;
+  const ease = (t) => {
+    t = clamp(t, 0, 1);
+    return t * t * (3 - 2 * t);
+  };
+  const turnTo = (from, to) => {
+    const d = to - from;
+    return d - TAU * Math.round(d / TAU);
+  };
+
+  /* One golden scarab stands for this many pieces of private work. */
+  const PER_SCARAB = 100;
+  const palette = [],
+    cells = [],
+    paletteRow = new Map(),
+    sheetOf = new Map();
+  const rowOf = (kind) => {
+    if (!paletteRow.has(kind)) {
+      paletteRow.set(kind, palette.length);
+      palette.push([
+        ...kind.shell,
+        kind.leg || kind.shell[0],
+        '#f0b43c',
+        kind === GOLD ? '#c98a18' : kind.second === '#101529' ? '#a8d6f6' : kind.leg || '#ffffff',
+        '#1c1018',
+        '#ffffff',
+      ]);
+    }
+    return paletteRow.get(kind);
+  };
+  const shellCell = (kind, id, size) => {
+    const cell = { size, build: BUILDS[kind.build], paint: (pen) => paintBeetle(pen, kind, id) };
+    cells.push(cell);
+    sheetOf.set(id, cell);
+    return cell;
+  };
+  rowOf(GOLD);
+
+  const born = (id, kind, layer, cell, project) => {
+    const b = BUILDS[kind.build],
+      w = b.wide,
+      k = b.reach,
+      r = G.random(id + 'legs'),
+      hips = [
+        [w * 0.42, b.neck - 0.045],
+        [w * 0.55, b.neck + 0.06],
+        [w * 0.5, b.neck + 0.17],
+      ];
+    const legs = [
+      [w + 0.1, 0.03],
+      [w + 0.16, 0.46],
+      [w + 0.095, 0.9],
+    ].map(([x, y], i) => {
+      const [hx, hy] = hips[i],
+        fx = hx + (x - hx) * k,
+        fy = hy + (y - hy) * k,
+        far = Math.hypot(fx - hx, fy - hy) * 1.16;
+      return { hx, hy, fx, fy, thigh: far * 0.5, shin: far * 0.5, bend: i === 0 ? -1 : 1, thick: 0.025 * (i === 2 ? b.thigh : 1 + (b.thigh - 1) * 0.4) };
+    });
+    return {
+      id,
+      kind,
+      b,
+      layer,
+      cell,
+      project,
+      row: rowOf(kind),
+      kin: project ? project.lang : '',
+      legs,
+      seed: r() * 100,
+      luck: r(),
+      x: 0,
+      y: 0,
+      z: 0,
+      a: 0,
+      L: 0,
+      size: 0,
+      home: { x: 0, y: 0, a: 0 },
+      mode: 'gone',
+      wait: 0,
+      step: r(),
+      stride: 0,
+      lx: 0,
+      ly: 0,
+      spin: 0,
+      open: 0,
+      openTo: 0,
+      alert: 0,
+      hop: 0,
+      pop: 0,
+      fly: null,
+      m: null,
+    };
+  };
+  const jewels = G.projects.map((p) => {
+    const kind = kindOf(p);
+    return born(p.id, kind, 3, shellCell(kind, p.id, Math.round(clamp(150 + Math.sqrt(p.n) * 21, 170, 352))), p);
+  });
+  const sheets = [0, 1, 2].map((i) => shellCell(GOLD, `gold ${i}`, 352));
+  const golds = Array.from({ length: Math.ceil(G.private / PER_SCARAB) }, (_, i) => born(`gold ${i}`, GOLD, 1, sheets[i % 3], null));
+  const beetles = [...golds, ...jewels];
+  const leafSheets = LEAVES.map((kind) => {
+    const cell = { size: 416, build: BUILDS[kind.build], paint: (pen) => paintLeaf(pen, kind) };
+    cells.push(cell);
+    return { cell, kind, row: rowOf(kind) };
+  });
+  const byProject = new Map(jewels.map((b) => [b.id, b]));
+
+  /* ---- where everybody sits: rings around a middle, jewels and gold in turn ---- */
+
+  // The area of a shell grows with the commits. All gold together has the true share of the private work.
+  function sizes(year, base) {
+    const then = G.at(year),
+      had = new Map(then.projects.map((p) => [p.id, p.had]));
+    const out = jewels
+      .filter((b) => had.has(b.id))
+      .map((b) => ({ b, area: had.get(b.id) + base }))
+      .sort((p, q) => q.area - p.area || (p.b.id < q.b.id ? -1 : 1));
+    const all = out.reduce((a, p) => a + p.area, 0),
+      share = then.private / Math.max(1, then.total - then.private),
+      units = then.private / PER_SCARAB;
+    const gold = golds.slice(0, Math.ceil(units)).map((b, i) => ({ b, area: (all * share * Math.min(1, units - i)) / units }));
+    for (const p of [...out, ...gold]) p.long = Math.sqrt(p.area / p.b.b.area);
+    return { jewel: out, gold };
+  }
+
+  /* scale = pixels for one unit. Returns the places, or null if they do not all fit in the scene. */
+  function rings({ jewel, gold }, scale, scene) {
+    const { cx, cy, hx, hy, power, gap, clear } = scene,
+      places = [],
+      edges = [],
+      todo = { jewel: [...jewel], gold: [...gold] };
+    const inside = (x, y) => Math.abs((x - cx) / hx) ** power + Math.abs((y - cy) / hy) ** power < 1 && !clear.some((z) => Math.hypot(x - z.x, y - z.y) < z.r);
+    let r = 0,
+      turn = 'jewel';
+    if (todo.jewel.length) {
+      const p = todo.jewel.shift(),
+        L = p.long * scale;
+      places.push({ ...p, L, x: cx, y: cy, a: 0, ring: 0 });
+      r = L / 2 + gap;
+      edges.push(r - gap * 0.4);
+    }
+    while (todo.jewel.length + todo.gold.length) {
+      if (r > hx + hy) return null;
+      if (!todo[turn].length) turn = turn === 'jewel' ? 'gold' : 'jewel';
+      const list = todo[turn],
+        L = list[0].long * scale,
+        middle = r + L / 2,
+        room = (p) => p.b.b.wide * 2 * p.long * scale + gap * (turn === 'gold' ? 0.4 : 0.8),
+        wide = Math.max(...list.slice(0, 40).map(room));
+      const round = TAU * (middle - L * 0.08),
+        shut = middle + L / 2 < Math.min(hx, hy) && !clear.some((z) => Math.hypot(cx - z.x, cy - z.y) < z.r + middle + L / 2);
+      if (shut) {
+        // a complete ring: everybody takes as much room as he needs
+        let n = 0,
+          used = 0;
+        while (n < list.length && used + room(list[n]) <= round) used += room(list[n++]);
+        if (turn === 'gold' && (list.length - n) % 2 && n > 6) n--; // an even rest can stand left and right
+        const now = list.splice(0, n),
+          order = mirrored(turn === 'jewel' ? now.sort(bySpecies) : now, n),
+          odd = n % 2,
+          half = Math.floor(n / 2),
+          tall = Math.max(...now.map((p) => p.long)) * scale;
+        const widths = Array.from({ length: half }, (_, i) => Math.max(room(order[odd + i * 2]), room(order[odd + i * 2 + 1]))),
+          sum = widths.reduce((a, w) => a + w, 0) + (odd ? room(order[0]) / 2 : 0),
+          part = Math.PI / sum;
+        const put = (p, t) => places.push({ ...p, L: p.long * scale, x: cx + Math.sin(t) * middle, y: cy - Math.cos(t) * middle, a: t, ring: edges.length });
+        let t = odd ? (room(order[0]) / 2) * part : 0;
+        if (odd) put(order[0], 0);
+        widths.forEach((w, i) => {
+          t += (w / 2) * part;
+          put(order[odd + i * 2], -t);
+          put(order[odd + i * 2 + 1], t);
+          t += (w / 2) * part;
+        });
+        r += tall + gap;
+        edges.push(r - gap * 0.5);
+        turn = turn === 'jewel' ? 'gold' : 'jewel';
+        continue;
+      }
+      const most = Math.max(1, Math.floor(round / wide)),
+        at = (i, n) => {
+          const t = (i / n) * TAU;
+          return { t, x: cx + Math.sin(t) * middle, y: cy - Math.cos(t) * middle };
+        };
+      const fits = ({ t }) =>
+        [
+          [L / 2, 0],
+          [L * 0.2, 0.5],
+          [L * 0.2, -0.5],
+          [-L * 0.3, 0.5],
+          [-L * 0.3, -0.5],
+        ].every(([up, side]) => inside(cx + Math.sin(t) * (middle + up) + Math.cos(t) * side * wide, cy - Math.cos(t) * (middle + up) + Math.sin(t) * side * wide));
+      let free = Array.from({ length: most }, (_, i) => at(i, most)).filter(fits);
+      if (free.length === most && list.length < most) free = Array.from({ length: list.length }, (_, i) => at(i, list.length));
+      if (!free.length) {
+        r += L * 0.5;
+        if (r > hx + hy) return null;
+        continue;
+      }
+      // left and right are mirrored, so the ring looks composed; what is left over goes to the sides
+      free.sort((p, q) => Math.abs(Math.sin(q.t)) - Math.abs(Math.sin(p.t)));
+      free = free.slice(0, list.length).sort((p, q) => Math.abs(turnTo(0, p.t)) - Math.abs(turnTo(0, q.t)) || p.t - q.t);
+      const now = list.splice(0, free.length);
+      if (turn === 'jewel') now.sort(bySpecies);
+      const tall = Math.max(...now.map((p) => p.long)) * scale;
+      const order = mirrored(now, free.length);
+      free.forEach((f, i) => {
+        const p = order[i];
+        places.push({ ...p, L: p.long * scale, x: f.x, y: f.y, a: f.t, ring: edges.length });
+      });
+      r += tall + gap;
+      edges.push(r - gap * 0.5);
+      turn = turn === 'jewel' ? 'gold' : 'jewel';
+    }
+    return { places, edges, scale };
+  }
+  const bySpecies = (p, q) => (p.b.kin < q.b.kin ? -1 : p.b.kin > q.b.kin ? 1 : q.long - p.long);
+  // Two of one species belong left and right; the pairs of different species take turns around the ring.
+  function mirrored(list, n) {
+    const pairs = [],
+      single = [],
+      groups = new Map(),
+      out = [];
+    for (const p of list) groups.set(p.b.kin, [...(groups.get(p.b.kin) || []), p]);
+    for (const g of groups.values())
+      while (g.length) {
+        const p = g.shift(),
+          q = g.shift();
+        if (q) pairs.push([p, q]);
+        else single.push(p);
+      }
+    while (single.length > 1) pairs.push([single.shift(), single.shift()]);
+    const by = [...new Set(pairs.map(([p]) => p.b.kin))].map((kin) => pairs.filter(([p]) => p.b.kin === kin)),
+      mixed = [];
+    pairs.forEach(() => {
+      by.sort((p, q) => q.length - p.length);
+      const next = by.find((g) => g.length && g[0][0].b.kin !== mixed.at(-1)?.[0].b.kin) || by.find((g) => g.length);
+      mixed.push(next.shift());
+    });
+    for (const [i, pair] of mixed.entries()) {
+      if (single.length && i === 0 && n % 2) out.push(single.shift());
+      out.push(...pair);
+    }
+    return [...out, ...single];
+  }
+
+  /* ---- how a beetle moves ---- */
+
+  // Walks towards a place like a real beetle: turn first, then forward; the last bit sideways. Answers true while it moves.
+  function walk(b, x, y, a, pace, h) {
+    const dx = x - b.x,
+      dy = y - b.y,
+      d = Math.hypot(dx, dy),
+      near = b.L * 0.45 + 6,
+      ox = b.x,
+      oy = b.y,
+      oa = b.a;
+    let done = false;
+    if (d < 0.6 && Math.abs(turnTo(b.a, a)) < 0.012) {
+      b.x = x;
+      b.y = y;
+      b.a = a;
+      b.speed = 0;
+      done = true;
+    } else if (d < near) {
+      const go = Math.min(d, Math.max(pace * 0.25, d * 8) * h);
+      if (d > 0) {
+        b.x += (dx / d) * go;
+        b.y += (dy / d) * go;
+      }
+      b.a += turnTo(b.a, a) * (1 - Math.exp(-9 * h));
+      b.speed = pace * 0.3;
+    } else {
+      const want = Math.atan2(dx, -dy),
+        off = turnTo(b.a, want),
+        most = (b.layer === 1 ? 6 : 13) * h;
+      b.a += clamp(off, -most, most);
+      const goal = pace * Math.max(0.12, Math.cos(off)) * Math.min(1, 0.35 + d / (pace * 0.35));
+      b.speed = mix(b.speed || 0, goal, 1 - Math.exp(-12 * h));
+      const go = Math.min(b.speed * h, d);
+      b.x += Math.sin(b.a) * go;
+      b.y -= Math.cos(b.a) * go;
+    }
+    stepLegs(b, b.x - ox, b.y - oy, turnTo(oa, b.a), h);
+    return !done;
+  }
+  // The feet stay on the wall while the body passes over them: three feet carry, three swing forward.
+  function stepLegs(b, dx, dy, da, h) {
+    const c = Math.cos(b.a),
+      s = Math.sin(b.a),
+      L = Math.max(1, b.L),
+      blend = 1 - Math.exp(-14 * h);
+    const lx = (c * dx + s * dy) / L,
+      ly = (-s * dx + c * dy) / L,
+      way = Math.hypot(lx, ly) + Math.abs(da) * 0.4,
+      k = way > 1e-5 ? 1 / way : 0;
+    b.lx = mix(b.lx, lx * k, blend);
+    b.ly = mix(b.ly, ly * k, blend);
+    b.spin = mix(b.spin, da * k, blend);
+    b.stride = mix(b.stride, way > 1e-4 ? 1 : 0, blend);
+    b.step = (b.step + Math.min(0.35, way / 0.5)) % 1;
+  }
+
+  /* ---- drawing one beetle: shadow, legs, feelers, back, wings ---- */
+  // part: 0 = all of it, 1 = only the legs, 2 = all but the legs
+  function beetle(R, b, shadow, t, L = b.L, hero = 0, part = 0) {
+    if (L < 1) return;
+    const swell = b.pop && Math.sin((Math.min(1, (1 - b.pop) * 5) * Math.PI) / 2) * Math.min(1, b.pop * 2.5),
+      grow = L * (1 + swell * Math.max(0.25, (120 * unit) / L - 1) + b.z * 0.0012),
+      put = R.put,
+      build = b.b,
+      breath = 1 + Math.sin(t * 2.2 + b.seed) * 0.006;
+    let m0, m1, m2, m3;
+    if (b.m) [m0, m1, m2, m3] = b.m;
+    else {
+      const c = Math.cos(b.a) * grow,
+        s = Math.sin(b.a) * grow;
+      m0 = c * breath;
+      m1 = s * breath;
+      m2 = -s;
+      m3 = c;
+    }
+    const X = b.x + (shadow ? L * 0.045 + b.z * 0.5 : 0),
+      Y = b.y + (shadow ? L * 0.075 + b.z * 0.85 : 0) - (shadow ? 0 : b.hop * L * 0.12),
+      size = Math.min(grow, Math.hypot(m0, m1) + 1);
+    const px = (x, y) => X + m0 * x + m2 * (y - 0.5),
+      py = (x, y) => Y + m1 * x + m3 * (y - 0.5);
+    const soft = shadow ? 1.5 + L * 0.035 + b.z * 0.12 : 0,
+      dim = shadow ? 0.42 / (1 + b.z * 0.012) : 1;
+    const limb = (ax, ay, bx, by, ra, rb, col, metal = 0, teeth = 0) =>
+      shadow
+        ? put(px(bx, by), py(bx, by), ra * size, rb * size, px(ax, ay), py(ax, ay), LIMB_SHADE, soft, 0, 0, 0, 0, 0, 0, 0, dim * 0.8)
+        : put(px(bx, by), py(bx, by), Math.max(0.55, ra * size), Math.max(0.5, rb * size), px(ax, ay), py(ax, ay), LIMB, 0, 0, 0, metal, teeth, b.row, col, 0, 1);
+    const air = clamp(b.z / 26, 0, 1),
+      metal = b.kind === GOLD ? 1 : 0;
+
+    if (part !== 2)
+      for (let i = 0; i < 6; i++) {
+        const side = i < 3 ? 1 : -1,
+          leg = b.legs[i % 3],
+          phase = (b.step + ((i + (i < 3 ? 0 : 1)) % 2) * 0.5) % 1;
+        const vx = b.lx - b.spin * (leg.fy - 0.5),
+          vy = b.ly + b.spin * side * leg.fx,
+          swing = phase < 0.5,
+          reach = 0.25 * b.stride * (swing ? mix(-0.5, 0.5, ease(phase * 2)) : 1.5 - phase * 2);
+        const lift = swing ? Math.sin(phase * TAU) * b.stride : 0,
+          twitch = b.stride < 0.05 ? Math.sin(t * 1.7 + b.seed + i * 2.1) * 0.004 : 0;
+        let fx = side * leg.fx * (1 - lift * 0.07) + vx * reach + twitch,
+          fy = leg.fy + vy * reach;
+        const hx = side * leg.hx,
+          hy = leg.hy;
+        if (air) {
+          fx = mix(fx, side * (leg.hx + 0.13), air);
+          fy = mix(fy, hy + (i % 3 === 0 ? -0.08 : 0.2), air);
+        }
+        const dx = fx - hx,
+          dy = fy - hy,
+          d = clamp(Math.hypot(dx, dy), 0.02, leg.thigh + leg.shin - 0.002),
+          f = (leg.thigh ** 2 - leg.shin ** 2 + d * d) / (2 * d),
+          up = Math.sqrt(Math.max(0, leg.thigh ** 2 - f * f)) * side * leg.bend;
+        const ux = dx / Math.hypot(dx, dy),
+          uy = dy / Math.hypot(dx, dy),
+          kx = hx + ux * f + uy * up * -1,
+          ky = hy + uy * f + ux * up,
+          ex = hx + ux * d,
+          ey = hy + uy * d;
+        const sx = ex - kx,
+          sy = ey - ky,
+          sl = Math.hypot(sx, sy) || 1,
+          back = side * leg.bend * 0.5,
+          tx = ex + ((sx - sy * -back) / sl) * 0.085,
+          ty = ey + ((sy + sx * -back) / sl) * 0.085;
+        limb(ex, ey, tx, ty, 0.0095, 0.005, 3, metal);
+        limb(kx, ky, ex, ey, leg.thick * 0.72, leg.thick * 0.5, 3, metal, metal ? 0.4 : 0);
+        limb(hx, hy, kx, ky, leg.thick * 1.25, leg.thick * 0.82, 3, metal);
+        if (!shadow) {
+          limb(kx, ky, kx + 0.001, ky, leg.thick * 0.92, leg.thick * 0.92, 4, 1);
+          limb(ex, ey, ex + 0.001, ey, leg.thick * 0.56, leg.thick * 0.56, 4, 1);
+        }
+      }
+
+    if (part === 1) return;
+
+    // feelers, jaws and horns
+    const chain = (x, y, a, n, len, bend, r0, r1, col, gold = 0, bands = 0) => {
+      for (let i = 0; i < n; i++) {
+        const nx = x + Math.sin(a) * len,
+          ny = y - Math.cos(a) * len;
+        limb(x, y, nx, ny, mix(r0, r1, i / n), mix(r0, r1, (i + 1) / n), bands && i % 2 ? 6 : col, gold);
+        x = nx;
+        y = ny;
+        a += bend;
+      }
+      return [x, y, a];
+    };
+    const top = build.head[0][0] + 0.03,
+      half = build.at(2, top + 0.02) * 0.75,
+      feel = Math.sin(t * 1.9 + b.seed) * 0.09 + b.alert * Math.sin(t * 23 + b.seed) * 0.12;
+    for (const s of [-1, 1]) {
+      const a = s * (0.62 + feel * s - b.alert * 0.25);
+      if (build.horns === 'long') chain(s * half, top, a * 0.75, 11, 0.105, s * 0.25, 0.012, 0.006, 5, 0, 1);
+      else if (build.horns === 'thread' || build.horns === 'jaws') chain(s * half, top, a + s * 0.15, 6, 0.056, s * 0.16, 0.0085, 0.006, 3, metal);
+      else if (build.horns === 'elbow') {
+        const e = chain(s * 0.03, 0.06, s * 1.25, 2, 0.045, 0, 0.007, 0.006, 3);
+        const f = chain(e[0], e[1], s * 0.35 + feel, 2, 0.045, 0, 0.006, 0.006, 3);
+        limb(f[0], f[1], f[0] + Math.sin(f[2]) * 0.03, f[1] - Math.cos(f[2]) * 0.03, 0.013, 0.01, 4, 1);
+      } else {
+        const e = chain(s * half * 1.1, top + 0.01, a + s * 0.35, 3, 0.036, s * 0.1, 0.0085, 0.007, 3, metal);
+        for (const f of build.horns === 'fan' ? [-0.55, 0, 0.55] : [0])
+          limb(e[0], e[1], e[0] + Math.sin(e[2] + f) * 0.05, e[1] - Math.cos(e[2] + f) * 0.05, 0.011, 0.013, 4, 1);
+      }
+      if (build.horns === 'jaws') {
+        const e = chain(s * 0.07, 0.12, s * (0.55 + b.alert * 0.3 + b.open * 0.25), 5, 0.048, s * -0.27, 0.027, 0.009, 3);
+        limb(s * 0.115, 0.06, s * 0.075, 0.035, 0.013, 0.004, 3);
+        limb(e[0], e[1], e[0] - s * 0.008, e[1] - 0.008, 0.008, 0.004, 4, 1);
+      }
+    }
+    if (build.horns === 'horn') {
+      const e = chain(0, 0.16, 0, 4, 0.042, 0, 0.034, 0.016, 3);
+      for (const s of [-1, 1]) chain(e[0], e[1] + 0.006, s * 0.7, 2, 0.035, s * -0.35, 0.014, 0.004, 4, 1);
+    }
+
+    const [u, v, w, h] = hero ? [0, 0, 1, 1] : b.cell.uv,
+      code = build.index + build.neck;
+    if (shadow) {
+      put(m0, m1, m2, m3, X, Y, SHADE, soft, build.index * 4 + 3, 0, 0, 0, 0, 0, 0, dim);
+      if (b.open > 0.03) wings(true);
+      return;
+    }
+    put(m0, m1, m2, m3, X, Y, hero, 0, u, v, w, h, b.row, code, b.open, 1);
+    if (b.open > 0.03) {
+      if (!hero) wings(false);
+      for (const s of [-1, 1]) {
+        // the two cases turn around their shoulders
+        const a = -s * b.open * 1.22,
+          c = Math.cos(a),
+          n = Math.sin(a),
+          hx = s * build.wide * 0.42,
+          hy = build.neck + 0.02,
+          q0 = m0 * c + m2 * n,
+          q1 = m1 * c + m3 * n,
+          q2 = m2 * c - m0 * n,
+          q3 = m3 * c - m1 * n;
+        put(q0, q1, q2, q3, px(hx, hy) - q0 * hx - q2 * (hy - 0.5), py(hx, hy) - q1 * hx - q3 * (hy - 0.5), hero + (s < 0 ? 1 : 2), 0, u, v, w, h, b.row, code, 0, 1);
+      }
+    }
+    function wings(dark) {
+      const beat = b.z > 1 ? 0.62 + 0.38 * Math.sin(t * 71 + b.seed) : 1,
+        out = ease(b.open);
+      for (const s of [-1, 1]) {
+        const a = mix(1.35, 0.12, out),
+          c = Math.cos(a) * mix(0.35, 1, out),
+          n = Math.sin(a) * mix(0.5, 1, out),
+          hx = s * 0.05,
+          hy = build.neck + 0.07,
+          span = 0.98,
+          deep = 0.52 * beat;
+        put(
+          (m0 * s * c + m2 * n) * span,
+          (m1 * s * c + m3 * n) * span,
+          (m0 * -s * n + m2 * c) * deep,
+          (m1 * -s * n + m3 * c) * deep,
+          px(hx, hy),
+          py(hx, hy),
+          dark ? WING_SHADE : WING,
+          0,
+          0.3,
+          0.5,
+          0,
+          0,
+          0,
+          b.seed,
+          0,
+          (dark ? 0.16 : 0.78) * out,
+        );
+      }
+    }
+  }
+  /* ================= the wall as a whole ================= */
+
+  const wall = $('#wall'),
+    clay = $('#clay'),
+    sceneBox = $('#scene'),
+    panel = $('#panel'),
+    proof = $('#proof'),
+    tag = $('#tag'),
+    status = $('#status');
+  const gl = clay.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
+  let R = null; // the WebGL studio
+  let W = 0,
+    H = 0,
+    scene = null,
+    unit = 1; // size of the wall, the rings, and 1 for a wide screen
+  let clock = 0,
+    lastScare = -9,
+    year = G.now,
+    skill = null,
+    playing = null;
+  let places = new Map(),
+    layouts = new Map(),
+    zones = [],
+    leaves = [],
+    line = null,
+    hero = null,
+    bead = null,
+    ball = null;
+  let wave = { x: 0, y: 0, r: 0, power: 0 },
+    eye = { x: 0, y: 0 };
+  const glow = { x: 0, y: 0, power: 0, to: 0 };
+  const pointer = { x: -999, y: -999, t: 0, speed: 0, over: null, downX: 0, downY: 0 };
+
+  const refresh = () => {
+    if (G.calm.matches) stage?.redraw();
+    else stage?.wake();
+  };
+
+  /* ---- measuring: the rings, the leaves and the hiding places ---- */
+  function measure(w, h) {
+    W = w;
+    H = h;
+    layouts = new Map();
+    const s = sceneBox.getBoundingClientRect(),
+      o = clay.getBoundingClientRect(),
+      x = s.left - o.left,
+      y = s.top - o.top,
+      narrow = w < 640,
+      stacked = w < 1100;
+    // on wide screens the picture may use the full height of the wall
+    const top = stacked ? y - 8 : 0,
+      bottom = stacked ? y + s.height + 8 : h,
+      cx = narrow ? w / 2 : x + s.width / 2,
+      cy = (top + bottom) / 2;
+    unit = clamp(Math.min(s.width, bottom - top) / 820, 0.42, 1.25);
+    scene = {
+      x,
+      y: top,
+      w: s.width,
+      h: bottom - top,
+      cx,
+      cy,
+      hx: narrow ? w / 2 - 4 : s.width / 2 + 14,
+      hy: (bottom - top) / 2 - 8 * unit,
+      power: narrow ? 6 : 4,
+      gap: 6 * unit,
+      clear: [],
+      narrow,
+      stacked,
+      base: narrow ? 14 : 9,
+    };
+    plantLeaves();
+    // the largest scale at which everybody finds a place
+    const all = sizes(G.now, scene.base),
+      shells = [...all.jewel, ...all.gold].reduce((a, p) => a + p.area, 0);
+    let fit;
+    scene.scale = Math.sqrt((scene.hx * scene.hy * 3) / shells);
+    while (!(fit = rings(all, scene.scale, scene)) && scene.scale > 0.3) scene.scale *= 0.988;
+    if (fit) layouts.set(G.now, fit);
+    const o2 = narrow ? [0, y - 4, w, y + s.height + 4] : stacked ? [x - 6, y - 8, w, y + s.height + 8] : [x - 14, -60, x + s.width + 14, h + 60];
+    R.plaster(w, h, clamp(devicePixelRatio || 1, 1, 1.5), o2, [cx, cy], fit?.edges || [], unit);
+    eye = { x: cx, y: cy };
+  }
+  function plantLeaves() {
+    const { x, y, w, h, narrow, stacked } = scene,
+      long = clamp(Math.min(w, h) * (narrow ? 0.36 : 0.34), 96, 300),
+      rnd = G.random('leaves');
+    leaves = [];
+    zones = [];
+    const left = narrow ? 0 : x,
+      right = narrow ? W : x + w;
+    // [root x, root y, direction of the fan, how wide it opens, number]
+    const fans = stacked
+      ? [
+          [left - (narrow ? 14 : 0), y + h * 0.06, 0.35, 1.5, 3],
+          [right + (narrow ? 14 : 24), y + h * 0.05, Math.PI - 0.35, 1.5, 3],
+          [left - (narrow ? 14 : 0), y + h * 0.95, -0.35, 1.5, 3],
+          [right + (narrow ? 14 : 24), y + h * 0.95, Math.PI + 0.35, 1.5, 3],
+        ]
+      : [
+          [left - 4, -30, 0.78, 1.25, 4],
+          [right + 4, -30, Math.PI - 0.78, 1.25, 4],
+          [left - 4, h + 30, -0.78, 1.25, 4],
+          [right + 4, h + 30, Math.PI + 0.78, 1.25, 4],
+        ];
+    for (const [rx, ry, aim, open, n] of fans) {
+      for (let i = 0; i < n; i++) {
+        const dir = aim + ((i + 0.5) / n - 0.5) * open + (rnd() - 0.5) * 0.12,
+          L = long * (0.78 + rnd() * 0.42) * (i % 2 ? 0.86 : 1);
+        leaves.push({
+          sheet: leafSheets[(i + leaves.length) % leafSheets.length],
+          rx,
+          ry,
+          dir,
+          L,
+          bend: (rnd() - 0.5) * 0.12,
+          seed: rnd() * 9,
+          push: 0,
+          v: 0,
+          order: i % 2,
+        });
+      }
+      zones.push({ x: rx + Math.cos(aim) * long * 0.36, y: ry + Math.sin(aim) * long * 0.36, r: long * 0.32, leaf: true });
+      scene.clear.push({ x: rx + Math.cos(aim) * long * 0.34, y: ry + Math.sin(aim) * long * 0.34, r: long * 0.52 });
+    }
+    leaves.sort((a, b) => a.order - b.order);
+  }
+  const layoutFor = (y) => {
+    if (!layouts.has(y)) {
+      let s = scene.scale,
+        fit = null;
+      while (!fit && s > 0.1) {
+        fit = rings(sizes(y, scene.base), s, scene);
+        s *= 0.94;
+      }
+      layouts.set(y, fit);
+    }
+    return layouts.get(y);
+  };
+
+  // Everybody gets a place for this year. how: 'set' = at once, 'walk' = on foot, 'fly' = newcomers fly in.
+  function settle(y, how) {
+    year = y;
+    places = new Map((layoutFor(y)?.places || []).map((p) => [p.b, p]));
+    for (const b of beetles) {
+      const p = places.get(b);
+      if (!p) {
+        if (how === 'set' || b.mode === 'gone') b.mode = 'gone';
+        else if (b.mode !== 'held') {
+          b.mode = 'leave';
+          b.goal = escape(b, scene.cx, scene.cy);
+        }
+        continue;
+      }
+      b.home = { x: p.x, y: p.y, a: p.a, ring: p.ring };
+      b.size = p.L;
+      if (how === 'set') {
+        Object.assign(b, { x: p.x, y: p.y, a: p.a, L: p.L, z: 0, open: 0, openTo: 0, hop: 0, pop: 0, stride: 0, speed: 0, m: null });
+        b.mode = 'home';
+        continue;
+      }
+      if (b.mode === 'held' || b.mode === 'stuck') continue;
+      if (b.mode === 'gone') {
+        const from = arrival(b);
+        b.x = from.x;
+        b.y = from.y;
+        b.L = p.L;
+        b.a = Math.atan2(p.x - b.x, b.y - p.y);
+        if (how === 'fly' && b.layer === 3) {
+          takeOff(b, 0.1 + b.luck * 0.75);
+          continue;
+        }
+      }
+      if (b.mode !== 'fly') b.mode = 'home';
+    }
+  }
+  const arrival = (b) => {
+    const z = zones[G.hash(b.id) % zones.length],
+      side = b.luck * TAU;
+    return b.layer === 1 ? { x: z.x, y: z.y } : { x: scene.cx + Math.sin(side) * scene.w * 0.75, y: scene.cy - Math.cos(side) * scene.h * 0.72 };
+  };
+  const takeOff = (b, wait = 0) => {
+    b.mode = 'fly';
+    b.fly = { x: b.x, y: b.y, t: -wait, time: 0.55 + b.luck * 0.3 + Math.hypot(b.home.x - b.x, b.home.y - b.y) / (1500 * unit) };
+  };
+
+  // The best way out: a leaf or the edge, near by and away from what is coming.
+  function escape(b, x, y) {
+    const dx = b.x - x,
+      dy = b.y - y,
+      d = Math.hypot(dx, dy) || 1,
+      r = b.L * 0.7 + 20,
+      out = scene.stacked
+        ? []
+        : [
+            { x: b.x + dx * 0.5, y: -r, r: 0 },
+            { x: b.x + dx * 0.5, y: H + r, r: 0 },
+          ];
+    if (scene.stacked) {
+      out.push({ x: W + r, y: b.y + dy * 0.4, r: 0 });
+      if (scene.narrow) out.push({ x: -r, y: b.y + dy * 0.4, r: 0 });
+    }
+    let best = null,
+      least = Infinity;
+    for (const z of [...zones, ...out]) {
+      const zx = z.x - b.x,
+        zy = z.y - b.y,
+        far = Math.hypot(zx, zy),
+        cost = far - 0.75 * ((zx * dx + zy * dy) / d) + (z.leaf ? 0 : 40 * unit);
+      if (cost < least) {
+        least = cost;
+        best = z;
+      }
+    }
+    const a = b.luck * TAU + d,
+      k = Math.sqrt((b.seed % 1) * 0.9) * best.r;
+    return { x: clamp(best.x + Math.cos(a) * k, scene.x - (scene.narrow ? 200 : -10), scene.x + scene.w + (scene.stacked ? 200 : -10)), y: best.y + Math.sin(a) * k };
+  }
+
+  function scare(x, y, reach) {
+    if (skill || hero?.open || ball || G.calm.matches) return;
+    let any = false;
+    for (const b of beetles) {
+      if (b.mode !== 'home' && b.mode !== 'run') continue;
+      const d = Math.hypot(b.x - x, b.y - y);
+      if (d > reach * (b.layer === 1 ? 0.85 : 1.3) + b.L * 0.3) continue;
+      if (b.mode === 'run' && clock - b.since < 0.35) continue;
+      b.goal = escape(b, x, y);
+      b.mode = 'run';
+      b.since = clock;
+      b.alert = 1;
+      any = true;
+      if (b.layer === 3 && b.luck > 0.86) {
+        b.openTo = 0.8;
+      }
+    }
+    if (any) {
+      lastScare = clock;
+      pointer.over = null;
+      tag.hidden = true;
+      stage.wake();
+    }
+  }
+  function knock(x, y, reach) {
+    ripple(x, y, 0.55);
+    scare(x, y, reach);
+  }
+  function ripple(x, y, power, all) {
+    if (!G.calm.matches) {
+      wave = { x, y, r: 0, power, all };
+      stage?.wake();
+    }
+  }
+
+  /* ---- one step in time ---- */
+  function live(b, h) {
+    const m = Math.min(scene.w, scene.h) * (stage.slow ? 1.6 : 1),
+      slow = b.layer === 1;
+    let busy = false;
+    if (Math.abs(b.size - b.L) > 0.2) {
+      b.L = mix(b.L, b.size, 1 - Math.exp(-6 * h));
+      busy = true;
+    } else b.L = b.size;
+    if (b.pop > 0) {
+      b.pop = Math.max(0, b.pop - h * 0.8);
+      busy = true;
+    }
+    if (b.alert > 0) b.alert = Math.max(0, b.alert - h * 0.9);
+    if (b.flap) {
+      const t = clock - b.flap;
+      b.openTo = t < 0.3 ? 0.85 : 0;
+      if (t > 0.3) b.flap = 0;
+      busy = true;
+    }
+    if (b.jump) {
+      const t = (clock - b.jump) / 0.32;
+      if (t >= 1) {
+        b.hop = 0;
+        b.jump = 0;
+      } else if (t > 0) {
+        b.hop = Math.sin(t * Math.PI);
+      }
+      busy = true;
+    }
+    if (b.twirl) {
+      const t = (clock - b.twirl) / 1.1;
+      busy = true;
+      if (t >= 1) {
+        b.twirl = 0;
+        b.a = b.home.a;
+        b.openTo = 0;
+      } else if (t > 0) {
+        const was = b.a;
+        b.a = b.home.a + ease(t) * TAU;
+        b.openTo = t < 0.7 ? 0.9 : 0;
+        stepLegs(b, 0, 0, turnTo(was, b.a), h);
+      }
+      if (b.mode === 'home') {
+        opening(b, h);
+        return true;
+      }
+    }
+    switch (b.mode) {
+      case 'home':
+        if (walk(b, b.home.x, b.home.y, b.home.a, m * (slow ? 0.55 : 0.85), h)) busy = true;
+        break;
+      case 'run':
+        busy = true;
+        if (!walk(b, b.goal.x, b.goal.y, b.a, m * (slow ? 0.62 : 1.15), h) || Math.hypot(b.goal.x - b.x, b.goal.y - b.y) < 3) {
+          b.mode = 'hidden';
+          b.openTo = 0;
+          rustle(b.x, b.y, 1);
+        }
+        break;
+      case 'hidden':
+        if (hero?.open) break;
+        busy = true;
+        stepLegs(b, 0, 0, 0, h);
+        if (clock - lastScare > 0.8 + b.luck * 0.5) b.mode = 'home';
+        break;
+      case 'leave':
+        busy = true;
+        if (!walk(b, b.goal.x, b.goal.y, b.a, m * (slow ? 1.1 : 1.6), h) || Math.hypot(b.goal.x - b.x, b.goal.y - b.y) < 3) {
+          b.mode = 'gone';
+          rustle(b.x, b.y, 0.7);
+        }
+        break;
+      case 'line': {
+        const p = line.at(b.place - line.rest);
+        if (walk(b, p.x, p.y, line.rest > 1 ? p.a : 0, m * 2.1, h) || line.rest > 1) busy = true;
+        break;
+      }
+      case 'fly': {
+        const f = b.fly,
+          was = b.a;
+        busy = true;
+        f.t += h / f.time;
+        const t = clamp(f.t, 0, 1),
+          e = ease(t),
+          nx = mix(f.x, b.home.x, e),
+          ny = mix(f.y, b.home.y, e),
+          bow = Math.sin(t * Math.PI) * 60 * unit * (b.luck - 0.5) * 3;
+        const dx = b.home.x - f.x,
+          dy = b.home.y - f.y,
+          d = Math.hypot(dx, dy) || 1;
+        b.x = nx - (dy / d) * bow;
+        b.y = ny + (dx / d) * bow;
+        b.z = Math.sin(Math.min(1, t * 1.06) * Math.PI) ** 0.6 * 62 * unit;
+        if (t > 0.94) b.z *= (1 - t) / 0.06;
+        b.openTo = t > 0 && t < 0.86 ? 1 : 0;
+        const to = t < 0.8 ? Math.atan2(dx, -dy) : b.home.a;
+        b.a += turnTo(was, to) * (1 - Math.exp(-9 * h));
+        if (f.t >= 1) {
+          b.mode = 'home';
+          b.z = 0;
+          b.jump = clock;
+        }
+        break;
+      }
+      default:
+        return b.mode === 'stuck';
+    }
+    if (opening(b, h)) busy = true;
+    return busy;
+  }
+  const opening = (b, h) => {
+    if (b.open === b.openTo) return false;
+    const step = h * 5.5;
+    b.open = Math.abs(b.openTo - b.open) < step ? b.openTo : b.open + Math.sign(b.openTo - b.open) * step;
+    return true;
+  };
+  function rustle(x, y, power) {
+    for (const l of leaves) {
+      const mx = l.rx + Math.cos(l.dir) * l.L * 0.5,
+        my = l.ry + Math.sin(l.dir) * l.L * 0.5;
+      if (Math.hypot(mx - x, my - y) < l.L * 0.6) l.v += (G.hash(x) % 2 ? 1 : -1) * power * 1.1;
+    }
+  }
+
+  function advance(dt) {
+    let busy = false;
+    const n = Math.max(1, Math.min(5, Math.ceil(dt * 30))),
+      h = dt / n;
+    for (let i = 0; i < n; i++) {
+      clock += h;
+      if (line && line.rest > 0) {
+        line.rest = Math.max(0, line.rest - h * Math.max((line.length / 1.5) * Math.min(1, line.rest / (line.length * 0.3)), 260 * unit));
+        busy = true;
+      }
+      for (const b of beetles) if (b.mode !== 'gone' && b.mode !== 'held' && live(b, h)) busy = true;
+      for (const l of leaves) {
+        if (l.push || l.v) {
+          l.v += (-l.push * 90 - l.v * 5) * h;
+          l.push += l.v * h;
+          busy = true;
+          if (Math.abs(l.push) < 0.001 && Math.abs(l.v) < 0.01) l.push = l.v = 0;
+        }
+      }
+      if (ball) {
+        roll(h);
+        busy = true;
+      }
+      if (bead) {
+        dropping(h);
+        busy = true;
+      }
+    }
+    if (wave.power > 0) {
+      const before = wave.r,
+        reach = Math.hypot(scene.w, scene.h);
+      wave.r += dt * reach * 0.5;
+      wave.power = Math.max(0, wave.power - dt * 0.5);
+      busy = true;
+      for (const b of beetles) {
+        const d = Math.hypot(b.x - wave.x, b.y - wave.y);
+        if (b.mode === 'home' && d > before && d <= wave.r) {
+          b.jump = clock;
+          if (wave.all) b.flap = clock;
+        }
+      }
+    }
+    if (hero && moveHero(dt)) busy = true;
+    const gx = glow.power;
+    glow.power = Math.abs(glow.to - glow.power) < 0.01 ? glow.to : mix(glow.power, glow.to, 1 - Math.exp(-8 * dt));
+    if (gx !== glow.power) busy = true;
+    const ex = scene.cx + (glow.to ? (pointer.x - scene.cx) * 0.6 : 0),
+      ey = scene.cy + (glow.to ? (pointer.y - scene.cy) * 0.6 : 0),
+      far = Math.hypot(ex - eye.x, ey - eye.y);
+    if (far > 1) {
+      eye.x = mix(eye.x, ex, 1 - Math.exp(-7 * dt));
+      eye.y = mix(eye.y, ey, 1 - Math.exp(-7 * dt));
+      busy = true;
+    }
+    return busy;
+  }
+
+  let quick = 0;
+  function paint({ dt, w, h, still }) {
+    if (!R) return false;
+    const busy = still ? false : advance(dt),
+      t = clock,
+      on = beetles.filter((b) => b.mode !== 'gone' && b.mode !== 'held');
+    const low = (b) => b.layer === 1 && !b.m,
+      up = (b) => b.mode === 'fly' && b.z > 1;
+    if (ball) drawBall(false, t);
+    for (const b of on) if (low(b)) beetle(R, b, true, t);
+    for (const b of on) if (low(b)) beetle(R, b, false, t);
+    for (const b of on) if (b.layer === 3 && !b.m && b.mode !== 'line') beetle(R, b, true, t);
+    for (const b of on) if (b.layer === 3 && !b.m && b.mode !== 'line' && !up(b)) beetle(R, b, false, t);
+    if (ball) drawBall(true, t);
+    for (const l of leaves) leaf(l, true, t);
+    for (const l of leaves) leaf(l, false, t);
+    // the line walks over the leaves, so that nobody in it is hidden
+    for (const dark of [true, false]) for (const b of on) if (b.mode === 'line') beetle(R, b, dark, t);
+    for (const b of on) if (up(b)) beetle(R, b, false, t);
+    if (bead) {
+      const r = 15 * unit,
+        z = bead.z;
+      R.put(bead.x + 0.01 + z * 0.5, bead.y + z * 0.85, r, r, bead.x + z * 0.5, bead.y + z * 0.85, LIMB_SHADE, 3 + z * 0.1, 0, 0, 0, 0, 0, 0, 0, 0.45);
+      const k = r * (1 + z * 0.004);
+      R.put(bead.x + 0.01, bead.y - z * 0.3, k, k, bead.x, bead.y - z * 0.3, LIMB, 0, 0, 0, 1, 0, 0, 1, 0, 1);
+    }
+    if (hero) drawHero(t);
+    R.show({
+      w,
+      h,
+      W: clay.width,
+      H: clay.height,
+      glow: [glow.x, glow.y, 190 * unit, glow.power * 0.34],
+      wave: [wave.x, wave.y, wave.r, wave.power],
+      eye: [eye.x, eye.y, Math.max(380, scene.w * 0.62)],
+    });
+    if (!still) quick = mix(quick, dt < 0.026 ? 1 : 0, 0.12);
+    return busy || (quick > 0.5 && 'idle'); // feelers and breath only where they cost nothing
+  }
+  function leaf(l, shadow, t) {
+    const a = l.dir - Math.PI / 2 + Math.sin(t * 0.9 + l.seed) * 0.014 + l.push * 0.12,
+      c = Math.cos(a) * l.L,
+      s = Math.sin(a) * l.L,
+      x = l.rx - s * 0.5,
+      y = l.ry + c * 0.5,
+      b = l.sheet.cell;
+    if (shadow) R.put(c, s, -s, c, x + 11 * unit, y + 17 * unit, SHADE, 9 * unit, b.build.index * 4 + 3, 0, 0, 0, 0, 0, l.bend, 0.5);
+    else R.put(c, s, -s, c, x, y, LEAF, 0, ...b.uv, l.sheet.row, b.build.index, l.bend, 1);
+  }
+
+  /* ---- the caught beetle: it comes near, lifts its cases, and the wings carry the text ---- */
+  function hold(b, project) {
+    release(true);
+    if (!b) return;
+    const from = b.mode === 'gone' ? { x: scene.cx, y: scene.cy, L: scene.scale * 8, a: 0 } : { x: b.x, y: b.y, L: b.L, a: b.a };
+    const drawing = b.layer === 1 ? `gold ${golds.indexOf(b) % sheets.length}` : b.id;
+    R.portrait(drawing, b.b, (pen) => paintBeetle(pen, b.kind, drawing));
+    hero = { b, back: b.mode === 'gone' ? 'gone' : b.mode === 'line' ? 'line' : 'home', from, t: G.calm.matches ? 1 : 0, open: true, project };
+    b.mode = 'held';
+    b.stride = 0;
+    if (!skill && !G.calm.matches) {
+      const p = heroPlace();
+      lastScare = clock;
+      for (const o of beetles)
+        if (o !== b && o.mode === 'home' && Math.abs(o.x - p.cx) < p.w / 2 + o.L * 0.4 && o.y > p.top - 10 && o.y < p.bottom + o.L * 0.4) {
+          o.goal = escape(o, p.cx, (p.top + p.bottom) / 2);
+          o.mode = 'run';
+          o.since = clock;
+          o.alert = 1;
+        }
+    }
+    stage.wake();
+  }
+  function heroPlace() {
+    const p = panel.getBoundingClientRect(),
+      o = clay.getBoundingClientRect(),
+      half = panel.querySelector('.half').getBoundingClientRect(),
+      last = [...panel.querySelectorAll('.half')].at(-1).getBoundingClientRect(),
+      cx = p.left - o.left + p.width / 2,
+      top = half.top - o.top,
+      bottom = last.bottom - o.top;
+    const cape = last.top > half.top + 4,
+      L = cape ? 128 : clamp((half.top - p.top) * 1.95, 150, 312);
+    return {
+      cx,
+      cape,
+      L,
+      w: p.width,
+      top: cape ? top - 14 : top,
+      bottom: cape ? Math.max(bottom + 14, p.bottom - o.top) : bottom,
+      y: cape ? top - 14 + L * 0.2 : top + (bottom - top) * 0.3 + L * 0.17,
+    };
+  }
+  function moveHero(dt) {
+    const was = hero.t;
+    hero.t = clamp(hero.t + (hero.open ? dt / 0.62 : -dt / 0.36), 0, 1);
+    if (!hero.open && hero.t === 0) {
+      const { b, back } = hero;
+      b.mode = back;
+      b.open = b.openTo = 0;
+      b.x = hero.from.x;
+      b.y = hero.from.y;
+      b.a = hero.from.a;
+      hero = null;
+      if (back === 'home' && !places.has(b)) b.mode = 'gone';
+      return true;
+    }
+    if (hero.open && !skill && hero.t > 0.9) lastScare = Math.max(lastScare, clock - 0.4); // the others wait until the wings are closed
+    return hero.t !== was;
+  }
+  function drawHero(t) {
+    const { b, from } = hero,
+      p = (hero.place = hero.open || !hero.place ? heroPlace() : hero.place),
+      come = ease(hero.t / 0.6),
+      lift = ease((hero.t - 0.38) / 0.45),
+      spread = ease((hero.t - 0.5) / 0.5);
+    const g = {
+      ...b,
+      x: mix(from.x, p.cx, come),
+      y: mix(from.y, p.y, come),
+      a: from.a + turnTo(from.a, 0) * come,
+      z: come * 34,
+      L: mix(from.L, p.L, come),
+      size: 0,
+      open: lift * 1.86,
+      hop: 0,
+      pop: 0,
+      m: null,
+      stride: 0,
+    };
+    beetle(R, { ...g, open: 0 }, true, t);
+    beetle(R, g, false, t, g.L, HERO, p.cape ? 0 : 1);
+    if (spread > 0)
+      for (const dark of [true, false]) {
+        const kind = dark ? WING_SHADE : WING,
+          ox = dark ? 12 : 0,
+          oy = dark ? 20 : 0,
+          alpha = dark ? 0.32 * spread : 1,
+          high = p.bottom - p.top;
+        if (p.cape) R.put(p.w * mix(0.3, 1, spread), 0, 0, high * mix(0.4, 1, spread), p.cx + ox, p.top + oy, kind, 0, 0, dark ? 0 : 0.05, 1, 0.5, 0, b.seed, 0, alpha);
+        else
+          for (const s of [-1, 1]) {
+            const span = (p.w / 2 - 40) * mix(0.35, 1, spread),
+              a = (1 - spread) * 0.9,
+              c = Math.cos(a),
+              n = Math.sin(a),
+              deep = high * mix(0.45, 1, spread);
+            R.put(
+              s * c * span,
+              n * span,
+              -s * n * deep,
+              c * deep,
+              p.cx + s * 40 * come + ox,
+              p.top + high * 0.3 + oy,
+              kind,
+              0,
+              0.3,
+              dark ? 0 : 0.05,
+              0,
+              0,
+              0,
+              b.seed,
+              0,
+              alpha,
+            );
+          }
+      }
+    if (!p.cape) beetle(R, g, false, t, g.L, HERO, 2);
+  }
+  function release(now) {
+    if (!hero) return;
+    hero.open = false;
+    lastScare = clock - 0.3;
+    if (now || G.calm.matches) {
+      const { b, back, from } = hero;
+      b.mode = back === 'home' && !places.has(b) ? 'gone' : back;
+      Object.assign(b, { x: from.x, y: from.y, a: from.a, open: 0, openTo: 0 });
+      hero = null;
+    }
+    stage?.wake();
+  }
+
+  /* ---- a species marches out in one line ---- */
+  function march(lang) {
+    const own = jewels.filter((b) => b.project.lang === lang).sort((a, b) => b.project.n - a.project.n),
+      n = own.length,
+      w = sceneBox.clientWidth,
+      h = sceneBox.clientHeight;
+    let cols = 1,
+      best = 0;
+    for (let c = 1; c <= n; c++) {
+      const cw = w / c,
+        ch = h / Math.ceil(n / c),
+        fit = Math.min(cw * 1.05, (ch - 60) * 0.94);
+      if (cw >= 124 && fit > best) {
+        best = fit;
+        cols = c;
+      }
+    }
+    const beside = best < 58;
+    if (beside) cols = Math.max(1, Math.min(Math.floor(w / 164), Math.ceil(n / Math.floor(h / 48))) || 1);
+    if (beside) while (Math.ceil(n / cols) * 48 > h + 8 && w / (cols + 1) > 130) cols++;
+    proof.style.setProperty('--cols', cols);
+    proof.classList.toggle('beside', beside);
+    proof.replaceChildren(
+      ...own.map((b) =>
+        G.el(
+          'li',
+          {},
+          G.el(
+            'button',
+            { type: 'button', className: 'plate', onclick: (e) => openProject(b.id, e.currentTarget) },
+            b.project.name.replace(/[_-](?=.)|[a-z](?=[A-Z])/g, '$&\u200b'),
+          ),
+        ),
+      ),
+    );
+    const o = clay.getBoundingClientRect(),
+      spots = [...proof.children].map((li, i) => {
+        const q = li.getBoundingClientRect(),
+          bh = li.firstChild.offsetHeight;
+        return beside
+          ? { x: q.left - o.left + 27, y: q.top - o.top + q.height / 2, L: Math.min(56, q.height * 0.98) }
+          : {
+              x: q.left - o.left + q.width / 2,
+              y: q.top - o.top + (q.height - bh) / 2,
+              L: Math.min(best, 190 * unit) * clamp(0.62 + Math.sqrt(own[i].project.n) * 0.045, 0.62, 1),
+            };
+      });
+    // the line runs through the rows, to the right and back again
+    const way = spots.map((_, i) => {
+        const row = Math.floor(i / cols),
+          k = i % cols,
+          last = Math.min(cols, n - row * cols) - 1;
+        return row * cols + (row % 2 ? last - k : k);
+      }),
+      points = way.map((i) => spots[i]),
+      s = [0];
+    for (let i = 1; i < n; i++) s.push(s[i - 1] + Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y));
+    const at = (d) => {
+      if (d <= 0 || n < 2)
+        return scene.narrow ? { x: points[0].x + Math.min(0, d), y: points[0].y, a: Math.PI / 2 } : { x: points[0].x, y: points[0].y + Math.min(0, d), a: Math.PI };
+      let i = 1;
+      while (i < n - 1 && s[i] < d) i++;
+      const p = points[i - 1],
+        q = points[i],
+        t = clamp((d - s[i - 1]) / (s[i] - s[i - 1] || 1), 0, 1);
+      return { x: mix(p.x, q.x, t), y: mix(p.y, q.y, t), a: Math.atan2(q.x - p.x, p.y - q.y) };
+    };
+    line = { at, length: s.at(-1) + w * 0.5, rest: G.calm.matches ? 0 : s.at(-1) + w * 0.5 };
+    for (const b of beetles) {
+      if (b.mode === 'held') release(true);
+      if (b.project?.lang !== lang) {
+        if (b.mode !== 'gone') {
+          if (G.calm.matches) b.mode = 'gone';
+          else {
+            b.goal = escape(b, scene.cx, scene.cy);
+            b.mode = 'leave';
+            b.alert = 1;
+          }
+        }
+      }
+    }
+    way.forEach((i, k) => {
+      const b = own[i];
+      b.place = s[k];
+      b.size = spots[i].L;
+      b.z = 0;
+      b.openTo = 0;
+      b.twirl = 0;
+      if (b.mode === 'gone') {
+        const from = arrival(b);
+        b.x = from.x;
+        b.y = from.y;
+        b.L = b.size;
+      }
+      b.mode = 'line';
+      if (G.calm.matches) Object.assign(b, { x: spots[i].x, y: spots[i].y, a: 0, L: b.size });
+    });
+  }
+
+  /* ---- a single commit: a golden bead falls on one beetle, and the whole wall feels it ---- */
+  let commits = 0;
+  function commit() {
+    dropBall();
+    clearSkill();
+    shut();
+    stop();
+    const newest = [...jewels].filter((b) => places.has(b)).sort((a, b) => (a.project.to < b.project.to ? 1 : -1)),
+      b = newest[(commits++ * 5) % Math.min(20, newest.length)];
+    if (!b) return;
+    status.textContent = `One new commit lands on ${b.project.name}. Its beetle grows a little, and the whole wall feels it.`;
+    if (G.calm.matches) return;
+    look(b);
+    tag.textContent = `${b.project.name}: one new commit`;
+    setTimeout(() => {
+      if (tag.textContent.endsWith('one new commit')) look(null);
+    }, 4000);
+    bead = { b, x: b.x, y: b.y, z: 620 * unit, v: 0 };
+    b.alert = 1;
+    stage.wake();
+  }
+  function dropping(h) {
+    const { b } = bead;
+    bead.v += 2300 * unit * h;
+    bead.z -= bead.v * h;
+    bead.x = b.x;
+    bead.y = b.y;
+    if (bead.z > 0) return;
+    ripple(b.x, b.y, 1, true);
+    b.pop = 1;
+    b.size *= Math.sqrt((b.project.n + 1 + scene.base) / (b.project.n + scene.base));
+    b.openTo = 0.95;
+    setTimeout(() => {
+      if (b.mode !== 'held') b.openTo = 0;
+      stage.wake();
+    }, 900);
+    bead = null;
+  }
+
+  /* ---- go crazy: a giant scarab rolls a ball of clay down the wall, and everybody sticks to it ---- */
+  function rollBall() {
+    if (ball) return;
+    clearSkill();
+    shut();
+    release(true);
+    stop();
+    if (year !== G.now) showYear(G.now, 'walk');
+    const r = Math.min(scene.w, scene.h) * 0.26,
+      giant = born('giant', GOLD, 9, sheets[0], null);
+    R.portrait('gold 0', GILT, (pen) => paintBeetle(pen, GOLD, 'gold 0'));
+    giant.size = giant.L = Math.min(scene.w * 0.95, scene.h * 0.74);
+    ball = { giant, r, x: scene.cx, y: scene.y - r * 1.3, from: scene.y - r * 1.3, to: scene.y + scene.h - r * 0.55, t: 0, turn: 0, stuck: 0, burst: 0 };
+    giant.x = ball.x;
+    giant.a = 0;
+    status.textContent = 'Somebody has made a very big ball. Hold on, everybody.';
+    stage.wake();
+  }
+  const GILT = BUILDS.scarab;
+  function roll(h) {
+    const g = ball.giant;
+    ball.t += h;
+    if (!ball.burst) {
+      const t = clamp(ball.t / 3.9, 0, 1),
+        was = ball.y;
+      ball.y = mix(ball.from, ball.to, t < 0.5 ? 2 * t * t * 0.82 + t * 0.09 * 2 : mix(0.5, 1, ease((t - 0.5) * 2) * 0.35 + (t - 0.5) * 1.3));
+      ball.x = scene.cx + Math.sin(t * 9) * scene.w * 0.06;
+      const moved = Math.max(0, ball.y - was);
+      ball.turn += moved / ball.r;
+      for (const b of beetles) {
+        if (['home', 'run', 'hidden', 'fly'].includes(b.mode)) {
+          const dx = ball.x - b.x,
+            dy = ball.y - b.y,
+            d = Math.hypot(dx, dy);
+          if (dy > -ball.r * 0.3 && d > ball.r) {
+            b.mode = 'pulled';
+            b.alert = 1;
+          } else if (d <= ball.r) stick(b);
+        }
+        if (b.mode === 'pulled') {
+          const dx = ball.x - b.x,
+            dy = ball.y - b.y,
+            d = Math.hypot(dx, dy),
+            go = Math.min(d, scene.w * 1.35 * h);
+          b.x += (dx / d) * go;
+          b.y += (dy / d) * go;
+          b.a += h * 9;
+          b.openTo = 1;
+          opening(b, h);
+          if (d < ball.r * 0.9) stick(b);
+        }
+      }
+      g.x = ball.x + Math.sin(ball.t * 5) * 6;
+      g.y = ball.y - ball.r * 0.9 - g.L * 0.44;
+      g.a = Math.sin(ball.t * 6) * 0.05;
+      stepLegs(g, 0, moved, 0, h);
+      g.alert = 0.6;
+      if (t >= 1) {
+        // it bursts at the lower edge
+        ball.burst = ball.t;
+        ripple(ball.x, ball.y, 1);
+        for (const b of beetles)
+          if (b.p3 || b.mode === 'pulled') {
+            b.m = null;
+            b.p3 = null;
+            b.L = b.size;
+            if (b.layer === 3) {
+              takeOff(b, b.luck * 0.12);
+              b.fly.time = 0.8 + b.luck * 0.7;
+            } else {
+              b.mode = 'home';
+              b.openTo = 0;
+            }
+          }
+      }
+    } else {
+      const t = ball.t - ball.burst;
+      g.alert = 1;
+      g.a = Math.sin(t * 12) * 0.08 * Math.max(0, 1 - t * 1.6);
+      if (t > 0.75) {
+        const go = scene.h * 1.7 * h;
+        g.y -= go;
+        g.a = 0;
+        stepLegs(g, 0, -go, 0, h);
+      }
+      if (t > 1.9) {
+        ball = null;
+        say();
+      }
+    }
+    if (ball && !ball.burst) for (const b of beetles) if (b.p3) onBall(b);
+  }
+  // Any press ends the stunt at once: everybody drops off and walks home.
+  function dropBall() {
+    if (!ball) return;
+    for (const b of beetles)
+      if (b.p3 || b.mode === 'pulled') {
+        Object.assign(b, { m: null, p3: null, L: b.size, mode: 'home', openTo: 0 });
+      }
+    ball = null;
+  }
+  function stick(b) {
+    // spread over the ball, so that it ends up full
+    const n = ball.stuck++,
+      x = ((n * 0.618) % 1) * 1.8 - 0.9,
+      z = Math.sqrt(1 - x * x),
+      a = ((n * 0.382 + b.luck * 0.2) % 1) * 2.7 - 1.75;
+    b.mode = 'stuck';
+    b.openTo = b.open = 0;
+    b.p3 = [x, Math.sin(a) * z, Math.cos(a) * z];
+    b.turn0 = ball.turn;
+    b.way = b.luck * TAU;
+    b.z = 0;
+    onBall(b);
+  }
+  // Its place on the ball, turned with the ball, and its picture tilted to lie on the surface.
+  function onBall(b) {
+    const w = ball.turn - b.turn0,
+      c = Math.cos(w),
+      s = Math.sin(w),
+      spin = ([x, y, z]) => [x, y * c + z * s, z * c - y * s],
+      n = spin(b.p3),
+      L = Math.min(b.L, ball.r * 0.62);
+    const e = Math.abs(b.p3[0]) > 0.9 ? [0, 1, 0] : [1, 0, 0],
+      k = e[0] * b.p3[0] + e[1] * b.p3[1],
+      u0 = e.map((v, i) => v - k * b.p3[i]),
+      ul = Math.hypot(...u0),
+      u = u0.map((v) => v / ul),
+      v = [b.p3[1] * u[2] - b.p3[2] * u[1], b.p3[2] * u[0] - b.p3[0] * u[2], b.p3[0] * u[1] - b.p3[1] * u[0]],
+      ca = Math.cos(b.way),
+      sa = Math.sin(b.way);
+    const right = spin(u.map((q, i) => q * ca + v[i] * sa)),
+      down = spin(v.map((q, i) => q * ca - u[i] * sa)),
+      flat = (q) => (Math.abs(q) < 0.02 ? 0.02 : q);
+    b.front = n[2];
+    b.x = ball.x + n[0] * ball.r * 1.03;
+    b.y = ball.y + n[1] * ball.r * 1.03;
+    b.m = [flat(right[0]) * L, right[1] * L, down[0] * L, flat(down[1]) * L];
+  }
+  function drawBall(front, t) {
+    const g = ball.giant,
+      on = beetles.filter((b) => b.p3);
+    if (!front) {
+      beetle(R, g, true, t);
+      if (!ball.burst)
+        R.put(
+          ball.x + ball.r * 0.24,
+          ball.y + ball.r * 0.34,
+          ball.r,
+          ball.r,
+          ball.x + ball.r * 0.2,
+          ball.y + ball.r * 0.3,
+          LIMB_SHADE,
+          40 * unit,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.5,
+        );
+      return;
+    }
+    if (!ball.burst) {
+      for (const b of on) if (b.front <= 0) beetle(R, b, false, t);
+      R.put(ball.r, 0, 0, ball.r, ball.x, ball.y, BALL, 0, 0, 0, 0, 0, 0, ball.turn, 0, 1);
+      on.filter((b) => b.front > 0)
+        .sort((a, b) => a.front - b.front)
+        .forEach((b) => beetle(R, b, false, t));
+    }
+    beetle(R, g, false, t, g.L, HERO);
+  }
+
+  /* A secret: knock three times on the clay and they dance. */
+  let knocks = [];
+  function dance() {
+    for (const b of beetles)
+      if (b.mode === 'home') {
+        b.twirl = clock + Math.hypot(b.x - scene.cx, b.y - scene.cy) / (760 * unit);
+      }
+    status.textContent = 'You knocked three times. They know that rhythm.';
+    ripple(scene.cx, scene.cy, 1);
+    lastScare = -9;
+  }
+
+  /* ================= the pointer ================= */
+  const placeOf = (e) => {
+    const o = clay.getBoundingClientRect();
+    return [e.clientX - o.left, e.clientY - o.top];
+  };
+  function under(x, y, slack) {
+    let best = null,
+      least = Infinity;
+    for (const b of beetles) {
+      if (!['home', 'line', 'run'].includes(b.mode)) continue;
+      const dx = x - b.x,
+        dy = y - b.y,
+        c = Math.cos(b.a),
+        s = Math.sin(b.a),
+        u = c * dx + s * dy,
+        v = -s * dx + c * dy,
+        d = Math.hypot(u / (b.b.wide * b.L + slack), v / (b.L * 0.5 + slack)) + (b.layer === 1 ? 0.35 : 0);
+      if (d < (b.layer === 1 ? 1.25 : 1) && d < least) {
+        least = d;
+        best = b;
+      }
+    }
+    return best;
+  }
+  function look(b) {
+    if (b === pointer.over && !tag.hidden) return;
+    pointer.over = b;
+    wall.style.cursor = b ? 'pointer' : '';
+    if (!b) {
+      tag.hidden = true;
+      return;
+    }
+    b.alert = 1;
+    tag.textContent = b.project ? `${b.project.name}, ${G.many(b.project.n, 'commit')}` : 'Private work';
+    tag.hidden = false;
+    const w = tag.offsetWidth,
+      y = b.y - b.L * 0.5 - 44;
+    tag.style.transform = `translate(${clamp(b.x - w / 2, 8, W - w - 8)}px, ${y < 8 ? b.y + b.L * 0.5 + 12 : y}px)`;
+  }
+  wall.addEventListener('pointermove', (e) => {
+    if (!scene) return;
+    const [x, y] = placeOf(e),
+      now = e.timeStamp,
+      dt = Math.max(1, now - pointer.t),
+      far = Math.hypot(x - pointer.x, y - pointer.y);
+    if (dt < 8 && far < 2) return;
+    const speed = (far / Math.min(dt, 200)) * 1000;
+    pointer.speed = dt > 200 ? speed : mix(pointer.speed, speed, 0.5);
+    Object.assign(pointer, { x, y, t: now });
+    Object.assign(glow, { x, y, to: 1 });
+    const inScene = x > scene.x - 30 && x < scene.x + scene.w + 30 && y > scene.y && y < scene.y + scene.h;
+    if (hero || e.target.closest('button, a, #panel') || !inScene) {
+      look(null);
+      return;
+    }
+    const swipe = e.pointerType !== 'mouse' && Math.hypot(x - pointer.downX, y - pointer.downY) > 12; // a finger that moves always chases
+    if (pointer.speed > 420 * unit || swipe) {
+      look(null);
+      scare(x, y, clamp(80 + pointer.speed * 0.05, 90, 200) * Math.max(0.55, unit));
+    } else if (e.pointerType === 'mouse') look(under(x, y, 7));
+    stage.wake();
+  });
+  wall.addEventListener('pointerenter', (e) => {
+    const [x, y] = placeOf(e);
+    Object.assign(pointer, { x, y, t: e.timeStamp, speed: 0 });
+  });
+  wall.addEventListener('pointerdown', (e) => {
+    [pointer.downX, pointer.downY] = placeOf(e);
+  });
+  wall.addEventListener('pointerleave', () => {
+    glow.to = 0;
+    look(null);
+    stage?.wake();
+  });
+  wall.addEventListener('pointerup', (e) => {
+    if (e.pointerType !== 'mouse') glow.to = 0;
+  });
+  wall.addEventListener('pointercancel', () => {
+    glow.to = 0;
+  });
+  wall.addEventListener('click', (e) => {
+    if (!R || e.target.closest('button, a, #panel') || ball) return;
+    const [x, y] = placeOf(e);
+    if (Math.hypot(x - pointer.downX, y - pointer.downY) > 12) return; // that was a swipe
+    const b = !hero && under(x, y, e.pointerType === 'mouse' ? 7 : 14);
+    if (hero) {
+      shut();
+      return;
+    }
+    if (b) {
+      if (b.project) openProject(b.id);
+      else openPrivate(b);
+      return;
+    }
+    if (skill || G.calm.matches) return;
+    knocks = [...knocks.filter((t) => e.timeStamp - t < 1400), e.timeStamp];
+    if (knocks.length === 3) {
+      knocks = [];
+      dance();
+    } else knock(x, y, 150 * unit);
+  });
+  $('#chase').addEventListener('click', () => {
+    dropBall();
+    clearSkill();
+    shut();
+    stop();
+    if (G.calm.matches) {
+      status.textContent = 'They are hiding under the leaves. They will be back.';
+      beetles.forEach((b) => {
+        b.mode = 'gone';
+      });
+      stage.redraw();
+      setTimeout(() => {
+        settle(year, 'set');
+        say();
+        stage.redraw();
+      }, 1600);
+      return;
+    }
+    knock(scene.cx, scene.cy, 2000);
+  });
+
+  /* ================= skills, years, panels ================= */
+  const sheet = G.panel(panel, {
+    onclose: () => {
+      release();
+      document.body.classList.remove('open');
+      cover();
+      if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    },
+  });
+  const shut = () => sheet.close(false);
+  // On small screens the wings may need the place of the title.
+  function cover() {
+    const p = panel.getBoundingClientRect();
+    for (const e of [...wall.children]) {
+      if (e === clay || e === sceneBox || e === tag) continue;
+      const q = e.getBoundingClientRect();
+      e.classList.toggle('covered', sheet.isOpen && p.left < q.right - 1 && p.right > q.left + 1 && p.top < q.bottom - 1 && p.bottom > q.top + 1);
+    }
+    proof.classList.toggle('covered', sheet.isOpen);
+  }
+  const cross = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
+  function fillPanel(left, right, b, project, opener) {
+    const x = G.el('button', { type: 'button', className: 'close niche', innerHTML: cross, onclick: () => sheet.close() });
+    x.setAttribute('aria-label', 'Close');
+    stop();
+    bead = null;
+    look(null);
+    panel.replaceChildren(G.el('div', { className: 'half' }, ...left), G.el('div', { className: 'half' }, ...right), x);
+    sheet.open(opener);
+    cover();
+    if (R) {
+      hold(b, project);
+      refresh();
+    }
+    if (innerWidth < 1100) sceneBox.scrollIntoView({ block: 'nearest', behavior: G.calm.matches ? 'auto' : 'smooth' });
+  }
+  function openProject(id, opener) {
+    const p = G.byId[id],
+      b = byProject.get(id);
+    if (!p) return;
+    dropBall();
+    const others = (p.langs || [])
+      .map((l) => (Array.isArray(l) ? l[0] : l))
+      .filter((l) => l !== p.lang)
+      .slice(0, 3);
+    const facts = G.el(
+      'dl',
+      {},
+      ...[
+        ['Skill', [p.lang === 'Other' ? 'Other files' : p.lang, ...others].join(', ')],
+        ['Commits', G.num(p.n)],
+        [p.from === p.to ? 'Day' : 'First', G.date(p.from, 'short')],
+        p.from !== p.to && ['Last', G.date(p.to, 'short')],
+      ]
+        .filter(Boolean)
+        .flatMap(([k, v]) => [G.el('dt', {}, k), G.el('dd', {}, v)]),
+    );
+    fillPanel(
+      [G.el('h2', { id: 'panel-name' }, p.name), p.text && G.el('p', {}, p.text)].filter(Boolean),
+      [facts, G.el('div', { className: 'links' }, G.el('a', { href: p.repo }, 'Code on GitHub'), p.live && G.el('a', { href: p.live }, 'Open it'))],
+      b,
+      p,
+      opener,
+    );
+    if (location.hash !== '#' + id) history.replaceState(null, '', '#' + encodeURIComponent(id));
+  }
+  function openPrivate(b, opener) {
+    dropBall();
+    clearSkill();
+    const row = (cell, ...t) =>
+      G.el(
+        'tr',
+        {},
+        ...t.map((v, i) => {
+          const e = G.el(i && cell === 'td' ? 'td' : 'th', {}, v);
+          if (cell === 'th') e.scope = 'col';
+          else if (!i) e.scope = 'row';
+          return e;
+        }),
+      );
+    fillPanel(
+      [
+        G.el('h2', { id: 'panel-name' }, `${G.num(G.private)} of ${G.num(G.total)}`),
+        G.el(
+          'p',
+          {},
+          `This much of the work is private. One golden scarab stands for ${G.num(PER_SCARAB)} contributions, and all the gold together is as large as the true share.`,
+        ),
+      ],
+      [
+        G.el(
+          'table',
+          {},
+          G.el('thead', {}, row('th', 'Year', 'Private', 'All')),
+          G.el('tbody', {}, ...G.years.map((y) => row('td', String(y), G.num(D.priv[y]), G.num(D.years[y])))),
+        ),
+      ],
+      b || golds.find((g) => g.mode === 'home') || golds[0],
+      null,
+      opener,
+    );
+  }
+  $('#private').append(`${G.num(G.private)} private contributions`);
+  $('#private').addEventListener('click', (e) => openPrivate(null, e.currentTarget));
+
+  function say() {
+    if (skill) {
+      const l = G.langs.find((q) => q.name === skill);
+      status.textContent = `${skill === 'Other' ? 'Other files' : skill}: ${G.many(l.projects.length, 'project')} with ${G.many(l.commits, 'commit')}. Choose a beetle to read about it.`;
+      return;
+    }
+    if (year !== G.now || playing) {
+      const s = G.at(year);
+      status.textContent = `End of ${year}: ${G.many(s.projects.length, 'public project')} and ${G.many(s.total, 'contribution')}, ${G.num(s.private)} of them private.`;
+      return;
+    }
+    status.textContent = G.touch.matches
+      ? `${G.projects.length} public projects, each a beetle of its own. Swipe across and they run. Tap one to catch it.`
+      : `${G.projects.length} public projects, each a beetle of its own. Move fast and they run. Move slowly, then click to catch one.`;
+  }
+  function press(all, chosen, key) {
+    for (const e of all) e.setAttribute('aria-pressed', String(e.dataset[key] === String(chosen)));
+  }
+  function clearSkill(quiet) {
+    if (!skill) return;
+    skill = null;
+    line = null;
+    proof.replaceChildren();
+    press(skillButtons, null, 'lang');
+    if (!quiet) {
+      settle(year, G.calm.matches ? 'set' : 'walk');
+      say();
+      refresh();
+    }
+  }
+  function chooseSkill(name) {
+    dropBall();
+    stop();
+    shut();
+    if (skill === name) {
+      clearSkill();
+      return;
+    }
+    clearSkill(true);
+    skill = name;
+    year = G.now;
+    press(yearButtons, year, 'year');
+    press(skillButtons, name, 'lang');
+    if (R) {
+      march(name);
+      refresh();
+    } else {
+      proof.replaceChildren(
+        ...G.langs
+          .find((l) => l.name === name)
+          .projects.map((p) => G.el('li', {}, G.el('button', { type: 'button', className: 'plate', onclick: (e) => openProject(p.id, e.currentTarget) }, p.name))),
+      );
+      proof.style.setProperty('--cols', 2);
+    }
+    say();
+    if (innerWidth < 1100) sceneBox.scrollIntoView({ block: 'nearest', behavior: G.calm.matches ? 'auto' : 'smooth' });
+  }
+  function showYear(y, how) {
+    dropBall();
+    shut();
+    clearSkill(true);
+    press(yearButtons, y, 'year');
+    if (R) settle(y, G.calm.matches ? 'set' : how);
+    year = y;
+    say();
+    refresh();
+  }
+  const skillButtons = G.langs.map((l) => {
+    const e = G.el(
+      'button',
+      { type: 'button', className: 'niche skill', onclick: () => chooseSkill(l.name) },
+      G.el('canvas', { width: 120, height: 80 }),
+      G.el('span', {}, l.name === 'Other' ? 'Other files' : l.name),
+      G.el('small', {}, String(l.projects.length)),
+    );
+    e.dataset.lang = l.name;
+    e.setAttribute('aria-pressed', 'false');
+    e.lastChild.setAttribute('aria-hidden', 'true');
+    return e;
+  });
+  const yearButtons = G.years.map((y) => {
+    const e = G.el(
+      'button',
+      {
+        type: 'button',
+        className: 'niche year',
+        onclick: () => {
+          stop();
+          showYear(y, 'fly');
+        },
+      },
+      G.el('b', {}, String(y)),
+      G.el('span', {}, G.num(D.years[y])),
+    );
+    e.dataset.year = y;
+    e.setAttribute('aria-pressed', String(y === G.now));
+    e.setAttribute('aria-label', `${y}, ${G.many(D.years[y], 'contribution')}`);
+    return e;
+  });
+  $('#skills').append(...skillButtons);
+  $('#time').append(...yearButtons);
+  function stop() {
+    if (!playing) return;
+    clearTimeout(playing);
+    playing = null;
+    $('#play').setAttribute('aria-pressed', 'false');
+    $('#play span').textContent = 'Play the years';
+  }
+  $('#play').addEventListener('click', () => {
+    dropBall();
+    if (playing) {
+      stop();
+      say();
+      return;
+    }
+    shut();
+    clearSkill(true);
+    $('#play').setAttribute('aria-pressed', 'true');
+    $('#play span').textContent = 'Stop';
+    let i = 0;
+    const each = 12000 / G.years.length;
+    const next = () => {
+      if (i === G.years.length) {
+        stop();
+        say();
+        return;
+      }
+      playing = setTimeout(next, each);
+      showYear(G.years[i], 'fly');
+      i++;
+    };
+    if (R && !G.calm.matches)
+      for (const b of beetles) {
+        b.goal = escape(b, scene.cx, scene.cy);
+        b.mode = 'leave';
+      }
+    playing = setTimeout(next, 400);
+  });
+  $('#demo').addEventListener('click', commit);
+
+  /* ================= small pictures for the buttons and the list ================= */
+  function portraits(list, cw, ch, angle, ratio) {
+    if (!list.length) return;
+    const k = ratio,
+      free = 40,
+      cols = Math.max(1, Math.floor(2000 / ((cw + free) * k))),
+      w = Math.min(cols, list.length) * (cw + free),
+      h = Math.ceil(list.length / cols) * (ch + free);
+    list.forEach(([b], i) => {
+      const long = angle ? Math.min(cw * 0.78, (ch * 0.94) / (b.b.wide * 2 + 0.3)) : Math.min(ch * 0.8, (cw * 0.96) / (b.b.wide * 2 + 0.3)),
+        g = {
+          ...b,
+          x: (i % cols) * (cw + free) + cw / 2,
+          y: Math.floor(i / cols) * (ch + free) + ch * (angle ? 0.5 : 0.53),
+          a: angle,
+          L: long,
+          z: 0,
+          m: null,
+          open: 0,
+          hop: 0,
+          pop: 0,
+          stride: 0,
+          alert: 0,
+        };
+      beetle(R, g, true, 0, long);
+      beetle(R, g, false, 0, long);
+    });
+    const PW = Math.round(w * k),
+      PH = Math.round(h * k),
+      px = R.show({ w, h, W: PW, H: PH, glow: [0, 0, 1, 0], wave: [0, 0, -9999, 0], eye: [w / 2, h / 2, w * 1.1], read: true });
+    list.forEach(([, canvas], i) => {
+      const iw = Math.floor(cw * k),
+        ih = Math.floor(ch * k),
+        x0 = Math.round((i % cols) * (cw + free) * k),
+        y0 = Math.round(Math.floor(i / cols) * (ch + free) * k),
+        img = new ImageData(iw, ih),
+        out = img.data;
+      for (let y = 0; y < ih; y++)
+        for (let x = 0; x < iw; x++) {
+          const s = ((PH - 1 - y0 - y) * PW + x0 + x) * 4,
+            d = (y * iw + x) * 4,
+            a = px[s + 3];
+          if (!a) continue;
+          const f = 255 / a;
+          out[d] = px[s] * f;
+          out[d + 1] = px[s + 1] * f;
+          out[d + 2] = px[s + 2] * f;
+          out[d + 3] = a;
+        }
+      canvas.width = iw;
+      canvas.height = ih;
+      canvas.getContext('2d').putImageData(img, 0, 0);
+    });
+  }
+  const faces = G.langs.map((l) => byProject.get([...l.projects].sort((a, b) => b.n - a.n)[0].id));
+
+  /* ================= the start ================= */
+  $('#all-title').textContent = `All ${G.projects.length} beetles`;
+  G.list($('#list'));
+  G.footer($('#foot'));
+  say();
+  let stage = null;
+  const small = () => {
+    portraits(
+      faces.map((b, i) => [b, skillButtons[i].querySelector('canvas')]),
+      60,
+      40,
+      Math.PI / 2,
+      2,
+    );
+  };
+  if (gl) {
+    try {
+      R = studio(gl, cells, palette);
+    } catch (error) {
+      console.warn(error.message);
+    }
+  }
+  if (R) {
+    stage = G.stage(clay, {
+      gl,
+      draw: paint,
+      size: ({ w, h }) => {
+        if (w === W && h === H) return;
+        dropBall();
+        measure(w, h);
+        if (skill) march(skill);
+        else settle(year, 'set');
+        if (sheet.isOpen) cover();
+      },
+    });
+    small();
+    clay.addEventListener('webglcontextrestored', () => {
+      shut();
+      clearSkill(true);
+      R = studio(gl, cells, palette);
+      measure(clay.clientWidth, clay.clientHeight);
+      settle(year, 'set');
+      stage.redraw();
+    });
+    // the pictures of the list are made when the page is quiet
+    const items = [...$('#list').querySelectorAll('.g-name')]
+      .map((a) => {
+        const c = G.el('canvas');
+        a.closest('li').prepend(c);
+        return [byProject.get(a.href.split('/').pop()), c];
+      })
+      .filter(([b]) => b);
+    const later = () => portraits(items, 96, 108, 0, 1.5);
+    new IntersectionObserver(
+      (seen, me) => {
+        if (seen.some((s) => s.isIntersecting)) {
+          me.disconnect();
+          later();
+        }
+      },
+      { rootMargin: '600px' },
+    ).observe($('#list'));
+  } else {
+    document.body.classList.add('plain');
+    status.textContent = 'Your browser cannot show the living wall. All projects are listed below, with links.';
+    G.ready();
+  }
+  const fromAddress = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (G.byId[id]) openProject(id);
+  };
+  addEventListener('hashchange', fromAddress);
+  requestAnimationFrame(() => {
+    if (scene || !R) fromAddress();
+    else {
+      stage.start();
+      fromAddress();
+    }
+  });
+  G.crazy(rollBall);
+}
+</script>
+</body>
+</html>

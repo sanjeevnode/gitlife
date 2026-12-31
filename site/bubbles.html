@@ -1,0 +1,1368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A bubble bath of code</title>
+<script src="links.js"></script>
+<meta name="claude:search" content="Sanjeev's public code projects float as soap bubbles in a teal bathroom, and his private work is the gold foam in the tub. Visitors blow and pop bubbles, pick a skill and fill the tub year by year.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;700&family=Sniglet:wght@800&display=swap">
+<style>
+/* Hallmark · v2.0.0 · theme: custom · idea: "four years of work fill one bathtub: public projects float as soap bubbles, private work is the gold foam" · vibe: "wet teal tiles, coral enamel, real soap colours, silly duck"
+   paper: teal glaze · display: Sniglet · body: Hanken Grotesk · posture: dark/rounded-heavy/chromatic · hero: the bathroom itself */
+/* Hallmark · pre-emit critique: P5 H4 E4 S5 R4 V5 · weakest: H, on a phone the smallest bubbles need the hint or the list to be understood */
+:root {
+  color-scheme: light;
+  --wall: #06555a; --deep: #053238; --ink: #04343a; --white: #fbfffd; --mint: #d8f5ee; --line: #9fd6cd;
+  --coral: #ff7468; --gold: #ffc21c; --shade: rgb(3 38 43 / .82);
+  --shine: rgb(255 255 255 / .8); --shine-mid: rgb(255 255 255 / .32); --shine-low: rgb(255 255 255 / .12); --dent: rgb(4 52 58 / .27); --drop: rgb(2 30 34 / .5); --drop-warm: rgb(70 6 10 / .55); --suds: #b9e4dd;
+  --display: "Sniglet", "Baloo 2", "Arial Rounded MT Bold", sans-serif;
+  --body: "Hanken Grotesk", "Segoe UI", system-ui, sans-serif;
+  --t1: 14px; --t2: 16px; --t3: 22px; --t4: 42px;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
+  --edge: var(--s7);
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { overflow-x: clip; }
+html { background: var(--wall); }
+body { font: 400 var(--t2)/1.5 var(--body); color: var(--ink); font-synthesis: none; -webkit-text-size-adjust: 100%; }
+[hidden] { display: none !important; }
+h1, h2, h3 { font-family: var(--display); font-weight: 800; line-height: 1.15; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+a { color: inherit; text-underline-offset: 3px; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--white); outline-offset: 2px; box-shadow: 0 0 0 7px var(--ink); }
+
+/* first screen: the whole bathroom */
+.hero { position: relative; height: 100svh; min-height: 640px; color: var(--white); }
+#bath { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: crosshair; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#bath.on { cursor: pointer; }
+#title { position: absolute; top: var(--s5); left: var(--edge); right: calc(var(--edge) + 168px + var(--many) * 77px); max-width: 556px; pointer-events: none; transition: opacity .3s; } #title.away { opacity: 0; }
+h1 { font-size: var(--t4); margin-bottom: var(--s2); word-spacing: -.08em; }
+#title p + p { margin-top: var(--s1); }
+#board { position: absolute; top: var(--s5); right: var(--edge); display: grid; gap: var(--s3); justify-items: end; }
+.row { display: flex; gap: var(--s2); }
+#say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#names { position: absolute; inset: 0; pointer-events: none; overflow: clip; font-size: var(--t1); line-height: 20px; font-weight: 700; }
+#names span { position: absolute; left: 0; top: 0; padding-inline: var(--s2); border-radius: 10px; background: var(--shade); white-space: nowrap; transition: opacity .2s; }
+#names span.off { opacity: 0; }
+#tag { position: absolute; left: 0; top: 0; max-width: calc(100% - var(--s4)); pointer-events: none; z-index: 2; background: var(--deep); border-radius: var(--s3); padding: var(--s2) var(--s3); font-size: var(--t1); line-height: 1.4; }
+#tag b { display: block; font-size: var(--t2); }
+
+/* enamel knobs, glazed tiles and bars of soap */
+.knob, .tile, .soap { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; min-width: 48px; color: var(--ink); font-weight: 700; text-decoration: none; white-space: nowrap; transition: transform .14s; }
+.knob { gap: var(--s2); padding: 0 var(--s5); border-radius: 24px; background: var(--white); box-shadow: inset 0 3px 0 var(--shine), inset 0 -5px 7px var(--dent), 0 5px 10px var(--drop); }
+.knob svg { width: 18px; height: 18px; flex: none; }
+.knob.warm { background: var(--coral); } .knob.gold { background: var(--gold); } .knob.quiet { background: var(--line); }
+#play { min-width: 160px; }
+.tile { flex-direction: column; min-width: 68px; min-height: 56px; padding: var(--s1) var(--s2); border-radius: 7px; background: var(--white); line-height: 1.15; box-shadow: inset 2px 3px 0 var(--white), inset -3px -4px 5px var(--dent), 0 3px 7px var(--drop); }
+.tile b { font: 800 var(--t3)/1.1 var(--display); } .tile small { font-size: var(--t1); font-weight: 400; font-variant-numeric: tabular-nums; }
+.tile[aria-pressed="true"] { background: var(--deep); color: var(--white); box-shadow: inset 2px 3px 0 var(--shine-mid), 0 0 0 3px var(--white), 0 6px 12px var(--drop); transform: translateY(-3px); }
+#skills { position: absolute; left: var(--edge); right: var(--edge); bottom: var(--s5); display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s3) var(--s3); }
+.soap { min-width: 60px; padding: 0 var(--s4); border-radius: 17px / 22px; text-shadow: 0 1px 0 var(--shine); background: radial-gradient(120% 90% at 30% 8%, var(--shine), var(--shine-mid) 46%, var(--shine-low)), var(--dye); box-shadow: inset 0 2px 1px var(--shine), inset 0 -6px 7px var(--dent), inset 0 0 0 5px var(--shine-low), 0 7px 9px -1px var(--drop-warm); }
+.soap[aria-pressed="true"] { transform: translateY(-7px); box-shadow: inset 0 2px 1px var(--shine), inset 0 -6px 7px var(--dent), 0 0 0 4px var(--white), 0 0 0 7px var(--ink), 0 16px 14px var(--drop-warm); }
+.soap[aria-pressed="true"]::after { content: ""; position: absolute; right: -9px; top: -13px; width: 36px; height: 27px; background: radial-gradient(circle at 10px 16px, var(--white) 0 7px, var(--suds) 8px 9px, transparent 9.500px), radial-gradient(circle at 23px 10px, var(--white) 0 8px, var(--suds) 9px 10px, transparent 10.500px), radial-gradient(circle at 27px 20px, var(--white) 0 5px, var(--suds) 6px, transparent 6.500px); }
+@media (hover: hover) {
+  .knob:hover { transform: translateY(-2px); } .tile[aria-pressed="false"]:hover, .soap[aria-pressed="false"]:hover { transform: translateY(-3px); }
+}
+.knob:active, .tile:active, .soap:active { transform: translateY(1px); }
+
+/* a white enamel sign for one project, the private work or the proof of a skill */
+.sign { position: absolute; z-index: 3; right: var(--edge); width: 420px; padding: var(--s5); color: var(--ink); background: var(--white); border-radius: 26px; box-shadow: inset 0 0 0 5px var(--white), inset 0 0 0 8px var(--ink), inset 0 -14px 18px -6px var(--dent), 0 14px 26px var(--drop); }
+.sign:focus { outline: none; }
+.sign h2 { font-size: var(--t3); padding-right: var(--s7); }
+.sign h2 + p { margin-top: var(--s2); }
+.sign .toy { display: none; }
+#panel::after { content: ""; position: absolute; top: calc(100% - 4px); right: calc(var(--tail, 0px) - 15px); border: solid transparent; border-width: 22px 16px 0; border-top-color: var(--white); }
+.facts { margin-top: var(--s2); }
+.links { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s4); }
+.links .knob { box-shadow: inset 0 3px 0 var(--shine), inset 0 -5px 7px var(--dent); } .links .knob:not(.warm) { background: var(--line); }
+.sign :focus-visible { outline-color: var(--ink); box-shadow: 0 0 0 6px var(--white); }
+.close { position: absolute; top: var(--s3); right: var(--s3); width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--mint); }
+.close svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+.sign table { width: 100%; margin-top: var(--s3); border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.sign th, .sign td { padding: var(--s1) 0; text-align: right; font-weight: 400; border-top: 1px solid var(--line); } .sign th:first-child { text-align: left; } .sign thead th { border: 0; font-size: var(--t1); } .sign tbody th { font-weight: 700; }
+#proof { overflow: auto; } #proof.away { visibility: hidden; }
+#proof ul { list-style: none; padding: 0; margin-top: var(--s2); columns: 2; column-gap: var(--s4); }
+#proof li { break-inside: avoid; }
+#proof li button { width: 100%; min-height: 44px; display: flex; justify-content: space-between; align-items: center; gap: var(--s2); text-align: left; font-weight: 700; line-height: 1.15; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+#proof li small { white-space: nowrap; font-size: var(--t1); font-weight: 400; font-variant-numeric: tabular-nums; }
+@media (hover: hover) { #proof li button:hover { background: var(--mint); } }
+
+/* every project as text */
+.all { background: var(--mint); padding: var(--s8) var(--edge) var(--s8); }
+.all > h2 { font-size: var(--t4); margin-bottom: var(--s6); }
+#list { columns: 4 320px; column-gap: var(--s7); }
+.g-group { margin-bottom: var(--s7); }
+.g-group h3 { font-size: var(--t3); break-after: avoid; margin-bottom: var(--s3); }
+.g-group h3 small { margin-left: var(--s1); font: 400 var(--t1)/1.5 var(--body); }
+.g-group ul { list-style: none; padding: 0; }
+.g-group li { position: relative; break-inside: avoid; min-height: 72px; padding: var(--s2) 0 var(--s3) var(--s8); }
+.toy { position: absolute; left: -4px; top: 6px; width: 56px; height: 56px; }
+.g-group li a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; margin-block: calc(-1 * var(--s2)); font-weight: 700; overflow-wrap: anywhere; }
+.g-group li a.g-live { font-weight: 400; margin-block: calc(-1 * var(--s1)); }
+.g-facts { font-size: var(--t1); font-variant-numeric: tabular-nums; }
+.all :focus-visible { outline-color: var(--ink); box-shadow: none; }
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s3); padding: var(--s6) var(--edge); color: var(--white); background: var(--deep); }
+footer a { display: inline-flex; align-items: center; min-height: 44px; margin-right: var(--s5); font-weight: 700; }
+
+/* phones and small windows: the picture first, then the controls under it */
+@media (max-width: 1199px), (max-height: 639px) {
+  :root { --edge: var(--s5); --t4: 32px; }
+  .hero { height: auto; min-height: 0; padding-bottom: var(--s6); background: linear-gradient(var(--shine-low) 0 1px, transparent 1px 40px, var(--shade) 40px 43px) 0 0 / 43px 43px, linear-gradient(90deg, var(--shine-low) 0 1px, transparent 1px 40px, var(--shade) 40px 43px) 0 0 / 43px 43px, var(--wall); }
+  .scene { position: relative; height: clamp(320px, 78svh, 900px); }
+  #board, #skills { position: static; padding-inline: var(--edge); margin-top: var(--s4); }
+  #board { justify-items: start; } #skills { justify-content: flex-start; }
+  #title { top: var(--s4); max-width: 620px; right: var(--edge); } #count { display: none; }
+  .sign { width: auto; }
+  #panel { position: fixed; left: var(--s4); right: var(--s4); bottom: var(--s4); max-width: 520px; max-height: 70svh; margin-inline: auto; overflow: auto; } #panel::after { display: none; }
+  .sign .toy { position: static; display: block; width: 88px; height: 88px; margin: 0 0 var(--s2) calc(-1 * var(--s1)); } /* here the sign covers the sponge, so the toy moves in */
+  #proof { position: static; margin: var(--s4) var(--edge) 0; }
+}
+@media (max-width: 1360px) { #skills { gap: var(--s3) var(--s2); } .soap { padding-inline: var(--s3); } }
+@media (max-width: 759px) {
+  :root { --edge: var(--s4); --t4: 27px; --t3: 20px; }
+  .scene { height: clamp(430px, 70svh, 640px); }
+  #board { justify-items: stretch; } #board .row { display: grid; }
+  #play { grid-column: 1 / -1; order: 1; }
+  #time { grid-template-columns: 1fr; } #years { display: grid; grid-template-columns: repeat(var(--many), minmax(0, 1fr)); gap: var(--s2); } #years .tile { min-width: 0; padding-inline: 0; }
+  #more { grid-template-columns: 1fr 1fr; } #more .knob { padding-inline: var(--s2); } #demo { grid-column: 1 / -1; order: -1; }
+  #skills { gap: var(--s2); } .soap { flex: 1 0 auto; }
+  .all { padding-block: var(--s7); }
+}
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <section class="hero" aria-label="Bubble bath to play with">
+    <div class="scene">
+      <canvas id="bath" role="img"></canvas>
+      <div id="names" aria-hidden="true"></div>
+      <header id="title">
+        <h1>Sanjeev’s bubble bath</h1>
+        <p id="hint"></p>
+        <p id="count"></p>
+      </header>
+      <div id="tag" hidden></div>
+      <p id="say" role="status"></p>
+    </div>
+    <div id="board">
+      <div class="row" id="time">
+        <button class="knob warm" id="play" type="button" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path fill="currentColor" d="M9 1.500C12.500 6 15 8.500 15 11.500a6 6 0 0 1-12 0C3 8.500 5.500 6 9 1.500Z"/></svg>Fill the tub</button>
+        <div class="row" id="years" role="group" aria-label="Pick a year"></div>
+      </div>
+      <div class="row" id="more">
+        <button class="knob gold" id="private" type="button">Private work</button>
+        <button class="knob" id="demo" type="button">Play single commit</button>
+        <button class="knob quiet" id="sound" type="button" aria-pressed="true">Sound is on</button>
+      </div>
+    </div>
+    <div id="skills" role="group" aria-label="Pick a skill"></div>
+    <section id="proof" class="sign" aria-label="Projects with this skill" hidden></section>
+    <aside id="panel" class="sign" role="dialog" aria-labelledby="panel-title" hidden></aside>
+  </section>
+  <section class="all" aria-labelledby="all-title">
+    <h2 id="all-title">All public projects</h2>
+    <div id="list"></div>
+  </section>
+</main>
+<footer id="footer"></footer>
+<script src="data.js"></script>
+<script src="about.js"></script>
+<script src="gitlife.js"></script>
+<script>
+{
+  const { el, num, many, date } = G;
+  const $ = (id) => document.getElementById(id);
+  G.list($('list')); G.footer($('footer')); // first of all, so that the text is there even if the picture fails
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const mix = (a, b, t) => a + (b - a) * t;
+  const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+  const TAU = Math.PI * 2;
+
+  // One soap dye for each language. A new language gets one of these too.
+  const DYES = {
+    TypeScript: '#3d93ff', Dart: '#2fe6c0', Python: '#a4ee3a', JavaScript: '#ff62ae', Java: '#ff5b3d', 'C++': '#b795ff',
+    AutoHotkey: '#33cf63', Rust: '#e9793f', Go: '#7fdcff', Kotlin: '#cb58ff', HTML: '#ff9d7e', Other: '#d5dde2',
+  };
+  const dyeOf = (lang) => G.pick(DYES, lang);
+  const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const linear = (hex) => rgb(hex).map((v) => v ** 2.2);
+  const shade = (hex, by) => `rgb(${rgb(hex).map((v) => Math.round(255 * (by < 0 ? v * (1 + by) : v + (1 - v) * by))).join()})`;
+
+  /* ---- the small things inside the bubbles: puffy bath toys, drawn once into one sheet ----
+     A toy is a list of pairs [paint, path] in a box of 100 x 100. L is the dye of the language.
+     'r' = a puffy part, '.r' = flat, '~r4' = a flat line of 4, '=r10' = a round tube of 10. */
+  const PAINT = { w: '#fff6e8', k: '#12313a', y: '#ffd12b', r: '#ff4b45', g: '#35c767', b: '#2f83ff', o: '#ff8b2a', p: '#ff6db0', v: '#9568ff', s: '#b4c8d1', n: '#a9653b', t: '#12b5ae', c: '#ffdcae', a: '#e0a02c', l: '#b79bff' };
+  const box = (x, y, w, h, r = 0) => `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${2 * r - w}a${r} ${r} 0 0 1 ${-r} ${-r}v${2 * r - h}a${r} ${r} 0 0 1 ${r} ${-r}Z`;
+  const oval = (x, y, a, b = a) => `M${x - a} ${y}a${a} ${b} 0 1 0 ${2 * a} 0a${a} ${b} 0 1 0 ${-2 * a} 0Z`;
+  const dots = (r, ...at) => at.map(([x, y]) => oval(x, y, r)).join('');
+  const TOYS = {
+    'sanjeevnode.github.io': ['r', box(66, 14, 12, 28, 2), 'w', box(17, 44, 66, 48, 6), 'L', 'M44 11Q50 5 56 11L95 47Q98 56 89 56H11Q2 56 5 47Z', 'o', box(42, 62, 18, 30, 6), '.k', oval(55, 78, 2), 'y', box(23, 62, 13, 13, 3) + box(66, 62, 13, 13, 3)],
+    secure_note: ['=s9', 'M32 46V30A18 18 0 0 1 68 30V46', 'L', box(16, 42, 68, 52, 12), 'w', box(27, 53, 46, 31, 4), '~k4', 'M34 62H66M34 70H66M34 78H52'],
+    myblog: ['L', 'M50 96L22 50Q18 42 24 34L36 14H64L76 34Q82 42 78 50Z', 'y', box(32, 4, 36, 16, 5), '~k4', 'M50 92V58', 'k', oval(50, 53, 7)],
+    Trimly: ['=s9', 'M34 62L72 8M66 62L28 8', '=L10', oval(24, 77, 13) + oval(76, 77, 13), 'y', oval(50, 40, 5)],
+    privacyglass: ['L', 'M22 12H78Q94 12 94 28V58Q94 74 78 74H46L24 94V74H22Q6 74 6 58V28Q6 12 22 12Z', '=k5', 'M8 34L22 36M92 34L78 36', 'k', 'M18 32H47Q50 36 53 32H82Q84 56 68 56Q55 56 51 40H49Q45 56 32 56Q16 56 18 32Z', '.w', 'M24 37L36 37L28 48ZM60 37L72 37L64 48Z', '~k4', 'M40 64Q50 70 60 64'],
+    'emergent-world': ['L', oval(50, 60, 36), 'g', 'M18 50Q26 30 44 30Q56 36 46 46Q50 58 36 62Q24 66 18 50ZM62 60Q76 52 84 60Q80 80 66 84Q56 72 62 60Z', '=p6', 'M38 27V18M62 27V14', 'p', oval(38, 14, 10), 'y', oval(62, 11, 10), '.w', dots(4, [35, 13], [42, 13], [59, 10], [66, 10]), '.k', dots(2, [36, 13], [43, 13], [60, 10], [67, 10])],
+    authforge: ['L', oval(50, 52, 42), 'k', box(20, 36, 60, 30, 8), '.y', dots(3.6, [28, 51], [37, 51], [46, 51], [55, 51], [64, 51], [73, 51]), '=w5', 'M50 16A36 36 0 0 1 80 32'],
+    'authforge-server': ['L', 'M50 4Q70 16 90 17V48Q88 78 50 96Q12 78 10 48V17Q30 16 50 4Z', 'w', 'M50 26A13 13 0 0 1 57 50L62 70H38L43 50A13 13 0 0 1 50 26Z'],
+    'authforge-client': ['n', 'M20 96V40A30 30 0 0 1 80 40V96Z', 'L', 'M28 96V42A22 22 0 0 1 72 42V96Z', 'y', oval(63, 68, 5), 'w', 'M40 30H60V44H40Z', '~k3', 'M50 30V44M40 37H60'],
+    IndiCraze: ['L', 'M62 4Q58 22 40 30Q8 46 14 72Q22 98 54 94Q92 86 90 48Q86 16 62 4Z', 'y', 'M58 26Q56 40 44 46Q28 56 32 70Q40 84 58 78Q78 68 74 46Q70 32 58 26Z', 'L', oval(54, 60, 11), '.w', dots(3, [22, 60], [24, 76], [36, 87], [54, 88], [70, 80], [81, 66], [83, 50], [79, 34])],
+    win_rewrite_app: ['s', box(8, 22, 72, 70, 12), 'w', box(16, 26, 56, 52, 9), 'k', 'M36 66L44 38H50L58 66H51L49.500 60H44L42.500 66Z', 'L', 'M58 60L86 14L98 22L70 68L56 76Z', '.k', 'M58 65L63 71L56 76Z', 'p', 'M84 17L90 8L102 15L96 25Z'],
+    mypassword: ['=L13', oval(30, 34, 19), '=L12', 'M44 48L86 90M72 76L84 64M60 64L70 54', '.w', oval(20, 22, 4)],
+    'rms-microservices': ['o', 'M8 44Q8 10 50 10Q92 10 92 44Z', '.w', 'M30 24l7 3l-2 3l-7 -3ZM48 18l7 2l-2 3l-7 -2ZM66 26l7 -3l1 3l-7 3Z', 'g', 'M4 46Q12 40 20 46Q30 40 40 46Q50 40 60 46Q70 40 80 46Q90 40 96 46V54H4Z', 'n', box(8, 53, 84, 15, 7), 'L', 'M10 62H90L76 72L64 64L50 74L36 64L24 72Z', 'o', 'M10 72H90V80Q90 92 76 92H24Q10 92 10 80Z'],
+    KManager: ['k', box(16, 86, 16, 10, 3) + box(68, 86, 16, 10, 3), 'L', box(8, 10, 84, 80, 12), 'w', oval(50, 50, 24), '=k6', 'M50 34V66M34 50H66', 'y', oval(50, 50, 9)],
+    'mango-chat': ['L', 'M16 6H76Q90 6 90 20V56Q90 70 76 70H42L22 90V70H16Q4 70 4 56V20Q4 6 16 6Z', 'y', 'M58 20Q78 26 74 46Q66 64 44 60Q22 54 24 40Q34 38 40 28Q46 18 58 20Z', 'o', 'M66 28Q76 34 72 46Q66 58 50 58Q64 48 66 28Z', 'g', 'M56 21Q60 8 76 12Q72 24 56 21Z'],
+    airtone: ['=L11', 'M22 12Q4 50 32 78M78 12Q96 50 68 78', '~y3', 'M36 24V80M45 24V82M55 24V82M64 24V80', 'L', box(16, 14, 68, 11, 5), 'n', 'M22 74H78Q74 94 50 94Q26 94 22 74Z', 'y', oval(22, 11, 7) + oval(78, 11, 7)],
+    MERN: ['g', 'M10 70L50 88L90 70V80Q70 96 50 98Q30 96 10 80Z', 'w', 'M10 52L50 70L90 52V66L50 86L10 66Z', 'b', 'M10 34L50 52L90 34V48L50 68L10 48Z', 'L', 'M50 4L94 24Q96 28 92 31L50 50L8 31Q4 28 6 24Z'],
+    'blog-api': ['=s4', 'M50 6V22', 'b', 'M8 60H92Q88 94 64 94H36Q12 94 8 60Z', 'L', box(18, 42, 20, 18, 3) + box(62, 42, 20, 18, 3), 'w', box(40, 42, 20, 18, 3), 'y', box(29, 23, 20, 18, 3), 'r', box(51, 23, 20, 18, 3), '.w', dots(4, [26, 74], [42, 74], [58, 74], [74, 74])],
+    Locraft: ['=k6', 'M34 30V18H66V30', 's', 'M62 34L78 4L88 9L74 36Z', 'L', box(6, 30, 88, 58, 9), 'k', box(6, 50, 88, 7, 2), 'y', box(42, 44, 16, 20, 4), '.w', 'M16 66H34V80H16ZM66 66H84V80H66Z'],
+    kagazz: ['w', 'M50 8L74 58H26Z', 'c', 'M50 8L74 58H50Z', 'w', 'M2 52L26 60L50 58L74 60L98 52L78 88H22Z', 'c', 'M2 52L50 62L26 88H22Z', '~L4', 'M34 74H66M40 81H60', 'L', 'M50 8V-4L70 2L50 8Z'],
+    'go-video-downloader': ['k', box(4, 14, 92, 58, 12), 'L', box(11, 21, 78, 44, 7), 'w', 'M42 30L62 43L42 56Z', 'y', 'M42 66H58V78H70L50 98L30 78H42Z'],
+    'The-Secure-Note': ['w', 'M12 8H70L88 26V92H12Z', 'c', 'M70 8L88 26H70Z', '~L5', 'M24 28H58M24 40H74M24 52H48', '=s5', 'M56 66V58A9 9 0 0 1 74 58V66', 'L', box(48, 64, 34, 26, 6), '.k', oval(65, 76, 4)],
+    easyrelay: ['L', 'M4 26H60V10L98 34L60 58V44H4Q0 35 4 26Z', 'w', 'M96 60H40V46L2 70L40 94V80H96Q100 70 96 60Z', '~k4', 'M54 70H84'],
+    LMS: ['k', 'M22 46H78V70Q64 84 50 84Q36 84 22 70Z', 'L', 'M50 14L98 38L50 62L2 38Z', '=y4', 'M50 38L84 46V72', 'y', oval(84, 78, 7)],
+    diabetes_predict_api: ['L', 'M50 4Q84 46 84 64A34 34 0 0 1 16 64Q16 46 50 4Z', 'w', 'M43 48H57V60H69V74H57V86H43V74H31V60H43Z'],
+    vanishcam: ['k', 'M8 34Q8 26 16 26H30L36 14H64L70 26H84Q92 26 92 34V80Q92 88 84 88H16Q8 88 8 80Z', 'L', oval(50, 57, 27), 'w', 'M34 84V54A16 16 0 0 1 66 54V84L60 77L55 84L50 77L45 84L40 77Z', '.k', oval(44, 54, 3, 4.5) + oval(56, 54, 3, 4.5)],
+    'Patient-Management-System': ['=k6', 'M36 26V14H64V26', 'w', box(6, 24, 88, 64, 12), 'L', 'M42 34H58V48H72V64H58V78H42V64H28V48H42Z'],
+    fetchnow: ['L', 'M30 57L57 30Q50 12 64 8Q78 6 79 21Q94 22 92 36Q88 50 70 43L43 70Q50 88 36 92Q22 94 21 79Q6 78 8 64Q12 50 30 57Z'],
+    terminal_error_sound: ['k', box(4, 18, 70, 62, 10), '~L6', 'M16 36L28 46L16 56M34 60H48', '~y5', 'M80 34Q90 49 80 64M88 24Q104 49 88 74'],
+    'fitness-app': ['=s9', 'M20 50H80', 'L', box(18, 22, 15, 56, 6) + box(67, 22, 15, 56, 6), 'k', box(5, 32, 13, 36, 5) + box(82, 32, 13, 36, 5)],
+    hasspass: ['L', 'M6 26H94V42A9 9 0 0 0 94 60V76H6V60A9 9 0 0 0 6 42Z', '~w3', 'M66 30V74', 'w', 'M36 34L40.500 45L52 46L43 53L46 65L36 58L26 65L29 53L20 46L31.500 45Z', '.w', box(74, 38, 12, 5, 2) + box(74, 48, 12, 5, 2) + box(74, 58, 12, 5, 2)],
+    'droid-rewrite': ['k', box(24, 2, 52, 96, 12), 'w', box(30, 12, 40, 72, 4), '.L', box(35, 34, 30, 9, 3) + box(35, 47, 20, 9, 3), '~k3', 'M35 21H62M35 28H56M35 65H62M35 73H50', 'L', oval(56, 58, 5), '.w', oval(50, 91, 3)],
+    autoflow: ['L', box(2, 20, 96, 62, 10), 'w', box(14, 28, 72, 34, 6), 'k', oval(32, 45, 12) + oval(68, 45, 12), '.w', oval(32, 45, 5) + oval(68, 45, 5), 'k', 'M26 82L32 68H68L74 82Z', 'r', oval(50, 75, 5)],
+    'easyrelay-ui': ['k', box(6, 10, 88, 80, 12), '=s5', 'M18 30H82M18 50H82M18 70H82', 'L', oval(62, 30, 9), 'y', oval(34, 50, 9), 'p', oval(72, 70, 9)],
+    portfolio: ['=k7', 'M36 28V16H64V28', 'L', box(4, 26, 92, 62, 11), 'n', box(4, 48, 92, 8, 2), 'y', box(42, 44, 16, 17, 4)],
+    'prompt-master': ['=k9', 'M16 92L56 46', '=w9', 'M12 96L20 87', 'L', 'M64 4L72 26L96 28L77 43L84 66L64 53L44 66L51 43L32 28L56 26Z', '.w', dots(3, [22, 22], [88, 80], [14, 48])],
+    Threads: ['n', box(18, 4, 64, 15, 6) + box(18, 81, 64, 15, 6), 'L', box(26, 18, 48, 64, 5), '~w2', 'M26 28L74 34M26 38L74 44M26 48L74 54M26 58L74 64M26 68L74 74', '=L3', 'M74 60Q94 58 90 78Q86 92 98 94'],
+    diabetes_predict_web_app: ['w', box(16, 4, 68, 92, 14), 'k', box(25, 14, 50, 36, 6), '~g4', 'M30 36L40 30L48 38L58 24L70 28', 'L', 'M50 56Q64 72 64 78A14 14 0 0 1 36 78Q36 72 50 56Z'],
+    'mango-chat-client': ['y', 'M12 6H60Q72 6 72 18V42Q72 54 60 54H34L18 70V54H12Q2 54 2 42V18Q2 6 12 6Z', 'L', 'M46 36H88Q98 36 98 48V70Q98 82 88 82H84V96L68 82H46Q36 82 36 70V48Q36 36 46 36Z', '.w', dots(4.5, [54, 59], [67, 59], [80, 59])],
+    TicTacToe: ['w', box(4, 4, 92, 92, 14), '~k5', 'M36 12V88M64 12V88M12 36H88M12 64H88', '=L7', 'M14 14L28 28M28 14L14 28M43 43L57 57M57 43L43 57M72 72L86 86M86 72L72 86', '=b6', oval(79, 21, 7) + oval(21, 50, 7)],
+    PlantDiseaseClassification: ['=n6', 'M10 96L34 68', 'g', 'M22 82Q-2 26 92 6Q104 76 40 86Q28 88 22 82Z', '~w3', 'M26 78L78 24', '.n', dots(5, [44, 40], [70, 52], [52, 72]), 'L', 'M56 24L78 42L70 52L48 34Z'],
+    myBlogApp: ['L', 'M22 62L66 18L84 36L40 80Z', 'c', 'M22 62L40 80L12 92Z', '.k', 'M16 81L21 86L12 92Z', 's', 'M66 18L72 12L90 30L84 36Z', 'p', 'M72 12Q80 4 90 12Q98 22 90 30Z'],
+    Evently: ['w', box(8, 16, 84, 78, 12), 'L', 'M20 16H80Q92 16 92 28V40H8V28Q8 16 20 16Z', '=s7', 'M30 8V26M70 8V26', 'y', 'M50 44L56 58L72 59L60 69L64 84L50 76L36 84L40 69L28 59L44 58Z'],
+    jobManager: ['n', box(12, 10, 76, 86, 10), 'w', box(20, 20, 60, 68, 4), 's', box(34, 4, 32, 18, 6), '=g6', 'M28 40L34 46L44 34M28 64L34 70L44 58', '~k4', 'M52 41H72M52 65H72'],
+    'mail-service': ['w', box(4, 18, 92, 66, 9), 'L', 'M6 22Q8 18 14 18H86Q92 18 94 22L56 54Q50 58 44 54Z', '~s3', 'M10 80L38 54M90 80L62 54'],
+    'Rock-Paper-Scisors': ['w', 'M46 6L96 14L88 66L40 58Z', '~L4', 'M56 20L84 24M54 30L82 34', 's', 'M8 66Q6 44 28 38Q50 30 64 46Q82 56 76 76Q70 94 42 92Q12 92 8 66Z', '.k', oval(32, 62, 4, 6) + oval(52, 62, 4, 6), '~k4', 'M36 76Q44 82 52 75'],
+    Datastructures: ['=k5', 'M50 20L26 52L12 84M50 20L74 52L88 84M26 52L42 84', 'L', oval(50, 18, 14), 'y', oval(25, 52, 11), 'p', oval(75, 52, 11), 't', oval(12, 86, 9) + oval(43, 86, 9) + oval(88, 86, 9)],
+    'Alice-Ai-Desktop-Assistance-': ['=s5', 'M50 22V8', 'r', oval(50, 7, 6), 'L', box(10, 20, 80, 66, 18), 'k', box(20, 34, 60, 28, 12), '.y', oval(37, 48, 6) + oval(63, 48, 6), '~k4', 'M38 74H62', 's', box(2, 42, 9, 22, 4) + box(89, 42, 9, 22, 4)],
+    SnakeGame: ['=L15', 'M14 88H66Q86 88 86 72Q86 58 68 58H34Q16 58 16 42Q16 26 34 26H56', '.w', dots(4, [58, 21], [58, 31]), '.k', dots(2, [59, 21], [59, 31]), 'r', oval(84, 28, 11), '=g4', 'M84 18Q86 10 92 9'],
+    SnakeLadder: ['=c7', 'M30 4V96M66 4V96M30 20H66M30 38H66M30 56H66M30 74H66', '=L11', 'M84 14Q50 18 52 40Q56 58 32 62Q12 68 16 90', '.k', dots(2, [82, 11], [84, 18])],
+    SpaceInvader: ['L', 'M28 8H40V20H60V8H72V20H84V32H96V68H84V56H78V74H66V86H54V74H46V86H34V74H22V56H16V68H4V32H16V20H28Z', '.k', 'M30 36H42V48H30ZM58 36H70V48H58Z'],
+    SuperMarketBilling: ['w', 'M34 6H66V50H34Z', '~s3', 'M40 16H60M40 24H60M40 32H54', '=n6', 'M16 46L34 20M84 46L66 20', 'L', 'M4 42H96L86 86Q84 92 78 92H22Q16 92 14 86Z', '~w3', 'M28 52L32 82M50 52V82M72 52L68 82'],
+    BankManagementSystem: ['p', oval(50, 54, 40, 31), 'p', box(24, 76, 13, 18, 5) + box(62, 76, 13, 18, 5), 'L', 'M22 30L18 10L38 22ZM62 24L78 10L80 30Z', 'p', oval(16, 58, 13, 11), '.k', dots(2.4, [12, 57], [19, 57]) + oval(33, 47, 4), '.k', box(46, 27, 20, 4, 2), 'y', oval(56, 12, 10)],
+    GraphicalPassword: ['k', box(6, 6, 88, 88, 14), '~L7', 'M24 24L50 50L76 24V76', 'w', dots(7, [50, 24], [24, 50], [76, 50], [24, 76], [50, 76]), 'L', dots(9, [24, 24], [50, 50], [76, 24], [76, 76])],
+    'NEXT-Auth': ['=L6', 'M30 2L50 24L70 2', 'w', box(16, 22, 68, 74, 10), 's', box(42, 18, 16, 10, 4), 'L', box(27, 38, 46, 30, 6), 'w', oval(50, 48, 7) + 'M36 68Q38 56 50 56Q62 56 64 68Z', '~k4', 'M30 78H70M30 86H56'],
+    'blog-app': ['w', box(6, 12, 80, 78, 8), 'c', 'M86 34H94V82Q94 90 86 90Z', 'L', box(15, 22, 62, 14, 3), 'b', box(15, 44, 28, 24, 3), '~k4', 'M50 47H77M50 56H77M50 65H77M16 78H77'],
+    'notion-clone': ['L', box(16, 6, 72, 90, 9), 'w', 'M26 12H82V90H26Z', '=k5', 'M10 24H26M10 42H26M10 60H26M10 78H26', '~k4', 'M38 30H70M38 44H72M38 58H60'],
+    'My-Gifphy': ['L', box(4, 12, 92, 76, 10), 'w', box(16, 22, 68, 56, 4), 'b', 'M16 66L36 44L50 60L62 50L84 70V74Q84 78 80 78H20Q16 78 16 74Z', 'y', oval(68, 36, 8), '.k', box(8, 24, 4, 8, 1) + box(8, 46, 4, 8, 1) + box(8, 68, 4, 8, 1) + box(88, 24, 4, 8, 1) + box(88, 46, 4, 8, 1) + box(88, 68, 4, 8, 1)],
+    matrix_client: ['k', box(4, 4, 92, 92, 14), 'L', box(10, 10, 24, 24, 5) + box(66, 38, 24, 24, 5) + box(38, 66, 24, 24, 5), 'y', box(38, 10, 24, 24, 5) + box(10, 66, 24, 24, 5), 'w', box(66, 10, 24, 24, 5) + box(38, 38, 24, 24, 5), 'r', box(10, 38, 24, 24, 5) + box(66, 66, 24, 24, 5)],
+    nort: ['y', oval(50, 54, 42), 'w', oval(50, 54, 33), 'r', 'M50 24L59 54H41Z', 'L', 'M50 84L59 54H41Z', 'k', oval(50, 54, 5), 'y', box(43, 2, 14, 12, 4)],
+    gotask: ['w', box(6, 14, 78, 78, 14), '=L13', 'M24 50L44 70L90 14'],
+    'mysql-monitoring': ['L', oval(50, 52, 44), 'w', oval(50, 52, 34), '~g6', 'M26 62A26 26 0 0 1 36 32', '~y6', 'M42 28A26 26 0 0 1 62 30', '~r6', 'M67 33A26 26 0 0 1 74 62', '=k5', 'M50 58L64 38', 'k', oval(50, 58, 7)],
+    'react-framer-motion': ['~L6', 'M8 50A42 16 0 1 0 92 50A42 16 0 1 0 8 50Z', '~L6', 'M29 14A42 16 60 1 0 71 86A42 16 60 1 0 29 14Z', '~L6', 'M71 14A42 16 -60 1 0 29 86A42 16 -60 1 0 71 14Z', 'y', oval(50, 50, 10)],
+    'bounce-ball': ['w', oval(50, 50, 42), 'L', 'M50 8Q22 28 28 86A42 42 0 0 1 17 24Q30 8 50 8ZM54 8Q82 26 80 80Q100 50 84 26Q72 10 54 8Z', 'r', 'M52 8Q74 40 66 88Q52 95 40 91Q30 40 52 8Z', 'y', oval(52, 11, 7, 5)],
+    csr_data_correction: ['L', 'M34 90L6 62Q2 56 8 50L36 22L78 64L52 90Z', 'w', 'M36 22L52 8Q58 4 64 10L92 38Q96 44 90 50L78 64Z', '~k3', 'M30 96H92'],
+    'pruduct-manager': ['n', 'M8 32L50 48V96L10 80Q8 78 8 74Z', 'c', 'M92 32L50 48V96L90 80Q92 78 92 74Z', 'c', 'M50 14L92 32L50 48L8 32Z', 'L', 'M28 23L70 40V58L62 54V43L20 27Z'],
+    Listenit: ['=k9', 'M16 62V48A34 34 0 0 1 84 48V62', 'L', box(6, 52, 22, 36, 9) + box(72, 52, 22, 36, 9), '~w3', 'M40 60V74M48 52V82M56 58V76M64 64V70'],
+    handyman: ['=n8', 'M86 4L50 50', 'L', 'M40 36L64 56L56 68L30 48Z', 'y', 'M30 48L56 68L40 96Q16 90 4 74Z', '~n3', 'M34 58L14 78M42 64L26 86M48 68L38 92'],
+  };
+  // Projects nobody has drawn yet get one of these, always the same one.
+  const SPARE_TOYS = [
+    ['L', 'M4 56H96Q90 88 68 88H32Q10 88 4 56Z', 'w', box(28, 36, 40, 20, 5), 'y', box(44, 12, 16, 24, 4), '.k', dots(4, [38, 46], [50, 46], [62, 46])],
+    ['L', 'M50 4L62 36L97 38L70 60L80 94L50 74L20 94L30 60L3 38L38 36Z', '.k', dots(4, [42, 50], [58, 50]), '~k4', 'M44 60Q50 66 56 60'],
+    ['y', 'M66 50L96 26Q90 50 96 74Z', 'L', oval(42, 50, 38, 27), 'w', 'M36 26Q52 34 50 50Q52 66 36 74Q46 50 36 26Z', '.w', oval(20, 44, 7), '.k', oval(18, 44, 3.5)],
+    ['L', 'M50 92Q14 78 6 40Q14 14 30 20Q38 6 50 14Q62 6 70 20Q86 14 94 40Q86 78 50 92Z', '~w4', 'M50 84L28 28M50 84V22M50 84L72 28M50 84L14 42M50 84L86 42'],
+    ['L', 'M10 56A40 40 0 0 1 90 56V66H10Z', '=L8', 'M18 66Q14 80 22 92M34 66Q28 82 38 94M50 66V94M66 66Q72 82 62 94M82 66Q86 80 78 92', '.w', oval(36, 48, 8) + oval(64, 48, 8), '.k', oval(37, 50, 4) + oval(63, 50, 4)],
+  ];
+  const toyOf = (p) => TOYS[p.id] || SPARE_TOYS[G.hash(p.id) % SPARE_TOYS.length];
+
+  const paper = (w, h = w) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c.getContext('2d'); };
+  // Yellow and orange get warm shadows. Plain darker yellow looks like mud.
+  const WARM = { '#ffd12b': '#b45f00', '#ffdf1f': '#c96e00', '#e0a02c': '#7a3a00', '#ff8b2a': '#b23a0c', '#ffdcae': '#b0703c', '#fff6e8': '#93a3a6' };
+  // Paint the parts with light from the upper left: a dark inner edge below, a bright one above, a small gloss.
+  function puff(g, scale, x, y, parts, dye, soft = 1) {
+    const place = () => g.setTransform(scale, 0, 0, scale, x, y);
+    const inner = (path, colour, blur, dx, dy) => { // the shadow of everything outside the part falls into it
+      const outside = new Path2D('M-200 -200H300V300H-200Z'); outside.addPath(path);
+      g.shadowColor = colour; g.shadowBlur = blur * scale; g.shadowOffsetX = dx * scale; g.shadowOffsetY = dy * scale;
+      g.fillStyle = '#000'; g.fill(outside, 'evenodd'); g.shadowColor = 'transparent';
+    };
+    g.lineCap = g.lineJoin = 'round';
+    for (let i = 0; i < parts.length; i += 2) {
+      const [, kind, key, wide] = parts[i].match(/^([.~=]?)([A-Za-z])([\d.]*)$/), path = new Path2D(parts[i + 1]);
+      const colour = key === 'L' ? dye : PAINT[key];
+      place();
+      if (kind === '.') { g.fillStyle = colour; g.fill(path); continue; }
+      if (kind === '~') { g.strokeStyle = colour; g.lineWidth = +wide; g.stroke(path); continue; }
+      if (kind === '=') {
+        for (const [c, w, d] of [[WARM[colour] || shade(colour, -0.45), 1, 0], [colour, 0.78, -0.04], [shade(colour, 0.55), 0.24, -0.16]]) {
+          g.setTransform(scale, 0, 0, scale, x + d * wide * scale, y + d * wide * scale); g.strokeStyle = c; g.lineWidth = wide * w; g.stroke(path);
+        }
+        continue;
+      }
+      g.fillStyle = colour; g.fill(path); g.save(); g.clip(path);
+      inner(path, WARM[colour] || shade(colour, -0.62), 9 * soft, -5 * soft, -7 * soft);
+      inner(path, shade(colour, 0.5), 4 * soft, 2.5 * soft, 3 * soft);
+      inner(path, 'rgba(255,255,255,.55)', 1.5, 1.2, 1.4);
+      g.restore();
+    }
+    g.setTransform(1, 0, 0, 1, 0, 0);
+  }
+  const CELL = 160, COLUMNS = 10, ROWS = Math.ceil(G.projects.length / COLUMNS);
+  const toySheet = paper(CELL * COLUMNS, CELL * ROWS);
+  const toyCell = (i) => [i % COLUMNS, Math.floor(i / COLUMNS)];
+  G.projects.forEach((p, i) => { const [cx, cy] = toyCell(i); puff(toySheet, CELL * 0.0088, (cx + 0.06) * CELL, (cy + 0.06) * CELL, toyOf(p), dyeOf(p.lang)); });
+
+  /* ---- the larger things in the room, each in a square of its own ---- */
+  const BIG = 512, PROPS = ['stool', 'sponge', 'tap', 'foot'];
+  const propSheet = paper(BIG * PROPS.length, BIG);
+  const at = (name) => PROPS.indexOf(name) * BIG;
+  {
+    const g = propSheet, k = BIG / 100;
+    puff(g, k, at('stool'), 0, [
+      'n', 'M44 20H56L58 96H42Z', '=n5', 'M22 66H78',
+      'n', 'M18 20H31L18 98H6Z', 'n', 'M69 20H82L94 98H82Z',
+      'n', 'M2 12A48 11.5 0 0 0 98 12V20A48 11.5 0 0 1 2 20Z', 'c', oval(50, 12, 48, 11.5),
+    ], '', 0.7);
+    g.save(); g.setTransform(k, 0, 0, k, at('stool'), 0); g.beginPath(); g.ellipse(50, 12, 46, 10, 0, 0, TAU); g.clip(); // rings in the wood
+    g.strokeStyle = 'rgba(150,84,40,.45)'; g.lineWidth = 0.7;
+    for (let i = 1; i < 9; i++) { g.beginPath(); g.ellipse(42 + i * 0.6, 12.5, i * 7.5, i * 1.9, 0, 0, TAU); g.stroke(); }
+    g.restore();
+
+    const body = 'M7 60C5 44 13 42 24 42C38 38 58 42 76 40C90 40 95 46 93 60C95 74 92 84 78 83C62 86 40 82 24 85C10 84 4 78 7 60Z';
+    puff(g, k, at('sponge'), 0, ['l', body], '', 1.4);
+    g.save(); g.setTransform(k, 0, 0, k, at('sponge'), 0); g.clip(new Path2D(body)); // the holes of the sponge
+    const rnd = G.random('sponge'), holes = [];
+    for (let i = 0; i < 900 && holes.length < 150; i++) {
+      const h = [7 + rnd() * 86, 41 + rnd() * 44, 0.6 + rnd() ** 3 * 3.6];
+      if (holes.every((o) => Math.hypot(o[0] - h[0], o[1] - h[1]) > o[2] + h[2] + 0.5)) holes.push(h);
+    }
+    for (const [x, y, r] of holes) {
+      const turn = rnd() * 3, wide = 1 + rnd() * 0.4;
+      g.fillStyle = 'rgba(238,226,255,.8)'; g.beginPath(); g.ellipse(x + r * 0.16, y + r * 0.22, r * wide, r, turn, 0, TAU); g.fill();
+      g.fillStyle = '#5b36b8'; g.beginPath(); g.ellipse(x, y, r * wide * 0.94, r * 0.92, turn, 0, TAU); g.fill();
+      g.fillStyle = '#39208a'; g.beginPath(); g.ellipse(x - r * 0.1, y - r * 0.16, r * wide * 0.62, r * 0.6, turn, 0, TAU); g.fill();
+    }
+    g.restore();
+
+    puff(g, k, at('tap'), 0, [
+      '=a5', 'M14 44V26M4 26H24', '=a5', 'M58 44V30M48 30H68', '=a9', 'M36 44V26Q36 9 53 9H71Q88 9 88 26V40',
+      'a', box(4, 41, 64, 13, 6), 'a', box(81, 38, 14, 9, 3), 'w', oval(14, 26, 5.5) + oval(58, 30, 5.5), 'r', oval(14, 26, 2.4), 'b', oval(58, 30, 2.4),
+    ], '', 0.7);
+    puff(g, k, at('foot'), 0, ['=o17', 'M50 -10V56', 'o', 'M41 46H59Q68 60 95 78Q103 89 92 93Q82 95 74 88Q64 101 50 93Q38 101 27 88Q18 95 8 93Q-3 89 5 78Q34 60 41 46Z', '~o2', 'M44 60L30 82M56 60L70 82'], '', 1);
+  }
+  // The rubber duck is the guest of honour: it gets a large sheet, because it also comes in giant.
+  const DUCK = 900;
+  const duckSheet = paper(DUCK);
+  {
+    const g = duckSheet, k = DUCK / 100, yellow = '#ffdf1f';
+    puff(g, k, 0, 0, ['L', 'M5 40Q12 50 26 51H54Q90 50 92 70Q92 95 48 96Q10 96 8 68Q8 54 1 44Q0 38 5 40Z'], yellow, 2.2);
+    puff(g, k, 0, 0, ['L', oval(60, 31, 25)], yellow, 2.4);
+    puff(g, k, 0, 0, ['L', 'M16 64Q34 56 56 63Q62 80 42 85Q22 86 16 64Z'], yellow, 1.1);
+    puff(g, k, 0, 0, ['r', 'M79 37Q92 36 95 40Q92 47 82 45Q76 42 79 37Z', 'o', 'M78 28Q84 23 92 28Q101 30 98 36Q90 41 79 39Q73 34 78 28Z', 'L', 'M52 9Q48 0 56 1Q58 -1 62 4Q68 0 68 6Q64 11 58 10Z'], yellow, 0.9);
+    puff(g, k, 0, 0, ['w', oval(68, 24, 6.6, 8.4), 'k', oval(70, 25, 4.2, 5.6), '.w', oval(68.4, 22.6, 1.8, 2.2) + oval(71.6, 28, 0.9)], yellow, 0.4);
+    const gloss = (x, y, a, b, turn, strong) => { g.save(); g.setTransform(k, 0, 0, k, 0, 0); g.translate(x, y); g.rotate(turn); g.scale(a, b); const f = g.createRadialGradient(0, 0, 0, 0, 0, 1); f.addColorStop(0, `rgba(255,255,255,${strong})`); f.addColorStop(0.5, `rgba(255,255,255,${strong * 0.7})`); f.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = f; g.fillRect(-1, -1, 2, 2); g.restore(); };
+    gloss(47, 18, 9, 5, -0.8, 0.95); gloss(20, 58, 9, 3, 0.25, 0.7); gloss(76, 58, 10, 3.4, 0.35, 0.55);
+  }
+
+  /* ---- shaders ---- */
+  const HEAD = `#version 300 es
+precision highp float;
+`;
+  const FULL = HEAD + 'void main() { gl_Position = vec4(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1., 0, 1); }';
+  // What every shiny thing mirrors: a tall window at the upper left, two by two panes. "a" is the slope of the surface.
+  const WINDOW = `
+float pane(vec2 a, float s) {
+  vec2 w = (a - vec2(-1.2, .3)) / vec2(.82, 1.);
+  vec2 k = smoothstep(-s, s, w) * (1. - smoothstep(1. - s, 1. + s, w)) * smoothstep(.035 - s, .035 + s, abs(w - .5));
+  return k.x * k.y;
+}`;
+
+  // The wall, the light on it and the floor: painted once for each size.
+  const ROOM = HEAD + `
+uniform vec2 uSize, uText; uniform float uPx, uTile, uWall; uniform vec4 uTub, uStool; uniform sampler2D uNoise; out vec4 o;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+vec4 noise(vec2 p) { return textureLod(uNoise, p, 0.); }
+float sun(vec2 p) {                                     // daylight through a window with a plant in front of it
+  float big = min(uWall, uSize.x * .9); vec2 q = (p - vec2(uSize.x * .56, max(uWall * .40, big * .43 + (uSize.x < 760. ? 104. : 0.)))) / big; q.x += q.y * .55; q /= vec2(.92, .86);
+  vec2 k = smoothstep(vec2(0), vec2(.03), q + .5) * (1. - smoothstep(vec2(.97), vec2(1.), q + .5));
+  vec2 f = abs(fract((q + .5) * vec2(3, 2)) - .5); k *= 1. - smoothstep(vec2(.455, .465), vec2(.475, .485), f);
+  float s = k.x * k.y;
+  vec2 l = (q - vec2(.50, -.30)) * vec2(1.1, 1.); float a = atan(l.x, l.y), d = length(l);    // one big leaf with cuts
+  float leaf = .36 + .05 * cos(a * 2.) - .15 * pow(abs(sin(a * 5.5 + .4)), 3.);
+  s *= mix(.12, 1., smoothstep(-.03, .05, d - leaf * .9));
+  l = q - vec2(.18, -.55); a = atan(l.x, l.y); d = length(l); leaf = .27 - .12 * pow(abs(sin(a * 5. + 1.1)), 3.);
+  return s * mix(.15, 1., smoothstep(-.03, .05, d - leaf));
+}
+vec3 wall(vec2 p) {
+  vec2 g = p / uTile + (noise(p / uTile / 9.).xy - .5) * .05, c = floor(g), f = fract(g) - .5;
+  float h = hash(c), h2 = hash(c + 17.);
+  vec4 n1 = noise(p / uTile / 38. + h), n2 = noise(p / uTile / 2.1 + h2);
+  vec2 e = .5 - abs(f); float edge = min(e.x, e.y), wob = (n2.x - .5) * .022;
+  float grout = smoothstep(.030, .018, edge + wob);
+  vec2 bev = -sign(f) * smoothstep(.115, .03, e) * vec2(-1);
+  vec2 tilt = (vec2(h, h2) - .5) * .42 + (n1.xy - .5) * .9;
+  vec3 base = mix(vec3(.0030, .060, .072), vec3(.0065, .135, .135), h) * mix(.72, 1.35, n2.y);
+  base = mix(base, vec3(.004, .05, .085), step(.88, h2) * .7);
+  base *= mix(.62, 1., smoothstep(.03, .17, edge));      // glaze runs thin at the edge
+  float quiet = smoothstep(-12., 60., max(p.x - uText.x, p.y - uText.y)); // no bright light behind the words
+  float s = sun(p) * mix(.10, 1., quiet), far = length((p - vec2(uSize.x * .1, 0.)) / uSize.x);
+  vec3 light = vec3(.95, 1., 1.02) * mix(1.35, .62, smoothstep(0., .95, far));
+  vec3 col = base * (light + s * vec3(4.7, 3.7, 2.3));
+  vec2 m = (p / uSize - vec2(.27, .3)) * vec2(1.5, 1.9) + tilt * .8 + bev * .12;     // each tile mirrors its own bit of the window
+  vec2 k = smoothstep(vec2(.27, .30), vec2(.23, .26), abs(m)) * smoothstep(.015, .035, abs(m + vec2(0, .02)));
+  col += vec3(.075, .125, .12) * k.x * k.y * (.6 + .5 * n2.z) * mix(.25, 1., quiet);
+  float lit = max(0., dot(normalize(vec3(bev * 1.4 + tilt * .3, 1.)), normalize(vec3(-.6, -.7, .42))));
+  col += vec3(.10, .15, .14) * pow(lit, 5.) * smoothstep(.12, .05, edge) * (.5 + s);
+  vec3 gr = vec3(.010, .052, .056) * (light * .8 + s * vec3(3., 2.6, 1.9));
+  return mix(col, gr, grout);
+}
+void main() {
+  vec2 p = vec2(gl_FragCoord.x, uSize.y * uPx - gl_FragCoord.y) / uPx; vec3 c;
+  vec2 t = (p - uTub.xy) / uTub.z;                       // tub: middle of the rim, half width; w = height to the floor
+  float skirt = uTile * .34;
+  if (p.y < uWall - skirt) {
+    c = wall(p);
+    vec2 q = (t - vec2(.13, .10)) / vec2(1.06, .30);      // soft shadow of tub and foam
+    c *= mix(.34, 1., smoothstep(.45, 1.35, length(q)));
+    q = (p - uStool.xy - vec2(uStool.z * .34, uStool.z * .3)) / uStool.z / vec2(.62, .7); c *= mix(.45, 1., smoothstep(.4, 1.2, length(q)));
+    c *= mix(.5, 1., smoothstep(0., uTile * .5, uWall - skirt - p.y) * .5 + .5);
+  } else if (p.y < uWall) {                              // a round moulding of white enamel
+    float v = (p.y - uWall + skirt) / skirt, y = v * 2. - 1.; vec3 n = vec3(0, -y, sqrt(max(0., 1. - y * y * .96)));
+    float seam = smoothstep(.0, .012, abs(fract(p.x / uTile / 1.7) - .5) - .001);
+    c = vec3(.86, .80, .66) * (.24 + .9 * pow(max(0., dot(n, normalize(vec3(-.3, .75, .6)))), 1.2)) * mix(1.3, .75, p.x / uSize.x) * mix(.6, 1., seam);
+    c += vec3(.8) * smoothstep(.05, .0, abs(v - .24)) * mix(.8, .15, p.x / uSize.x);
+    c *= mix(.35, 1., smoothstep(.3, 1.25, length((t - vec2(.13, .22)) / vec2(1.08, .3))));
+  } else {                                               // the floor: pink and cream tiles, seen flat
+    float hor = uWall - uTub.z * .62, z = (uSize.y - hor) / (p.y - hor);
+    vec2 g = vec2((p.x - uSize.x * .5) / uTile * z * 1.1, z * uSize.y / uTile * .95) * mat2(.7071, .7071, -.7071, .7071);
+    vec2 w = vec2(1.4) * z / uTile, f = abs(fract(g) - .5), id = floor(g); float odd = mod(id.x + id.y, 2.);
+    float edge = .5 - max(f.x, f.y), h = hash(id);
+    c = mix(vec3(.88, .20, .16), vec3(1., .74, .56), odd) * mix(.90, 1.06, h) * (.92 + .16 * noise(g * .11 + h).x);
+    c = mix(c * .42, c, smoothstep(.012, .012 + w.x, edge));
+    c *= mix(1.05, .5, smoothstep(0., 1., p.x / uSize.x));
+    vec2 q = (p - vec2(uTub.x + uTub.z * .1, uTub.y + uTub.w)) / uTub.z; c *= mix(.24, 1., smoothstep(.35, 1.2, length(q / vec2(.95, .10))));
+    q = (p - vec2(uStool.x + uStool.z * .1, uTub.y + uTub.w)) / uStool.z; c *= mix(.35, 1., smoothstep(.2, 1.25, length(q / vec2(.62, .16))));
+    float deepness = (p.y - uTub.y - uTub.w) / uTub.w;    // the tub mirrored in the polish
+    c = mix(c, vec3(.55, .035, .04), .30 * smoothstep(.55, -.05, deepness) * smoothstep(1., .6, abs(t.x)));
+  }
+  c *= mix(.55, 1., smoothstep(1.15, .35, length((p / uSize - vec2(.40, .45)) * vec2(1., .95))));
+  c += (hash(p) - .5) * .004;
+  o = vec4(sqrt(clamp(c, 0., 1.)), 1);
+}`;
+
+  // The bathtub: a boat of coral enamel with a thick cream rim. Position in half widths, y up from the middle of the rim.
+  const SHELL = `
+const float OPEN = .056, RIM = .021;
+float lift(float x) { return .115 * pow(abs(x), 2.6); }`;
+  const TUB = HEAD + WINDOW + SHELL + `
+uniform vec2 uSize; uniform float uPx; uniform vec4 uTub; uniform sampler2D uNoise; out vec4 o;
+void main() {
+  vec2 p = vec2(gl_FragCoord.x, uSize.y * uPx - gl_FragCoord.y) / uPx, t = (p - uTub.xy) / uTub.z; t.y = -t.y;
+  float aa = 1. / (uTub.z * uPx), H = uTub.w / uTub.z * .90; vec4 r = vec4(0);
+  float x = t.x / .985, y = t.y - lift(x), E = pow(abs(x), 3.4) + y * y / (OPEN * OPEN) - 1.;
+  vec2 g = vec2(3.4 * pow(abs(x), 2.4) * sign(x) - 2. * y / (OPEN * OPEN) * .299 * pow(abs(x), 1.6) * sign(x), 2. * y / (OPEN * OPEN));
+  float gl = max(length(g), 1e-3), d = E / gl; g /= gl;
+  // body
+  float v = max(0., -y) / H, ex = pow(abs(t.x) / .968, 3.2), ev = pow(v, 2.5), B = ex + ev - 1.;
+  float bd = B / length(vec2(3.2 * pow(abs(t.x) / .968, 2.2) / .968, 2.5 * pow(v + .001, 1.5) / H));
+  if (d > 0. && y < .02) {
+    vec3 n = vec3(sign(t.x) * sqrt(ex), -sqrt(ev), 0); n.z = sqrt(max(.0, 1. - ex - ev)); n = normalize(n + vec3(0, .04, .02));
+    vec3 coral = vec3(1.0, .125, .125);
+    float dif = max(0., dot(n, normalize(vec3(-.62, .42, .66))));
+    vec3 c = coral * (.26 + 1.0 * dif);
+    vec3 m = 2. * n.z * n - vec3(0, 0, 1); vec2 a = n.xy / max(n.z, .02);
+    float fr = .05 + .95 * pow(1. - n.z, 4.);
+    float win = smoothstep(-1.62, -1.56, a.x) * (1. - smoothstep(-.98, -.92, a.x)) * smoothstep(.0, .03, abs(a.x + 1.27) - .012) * smoothstep(.0, .03, abs(a.y + .16) - .012) * smoothstep(-.62, -.56, a.y);
+    c += vec3(1., .95, .88) * win * .62;
+    c += vec3(1., .82, .75) * .12 * smoothstep(-.25, .1, a.y) * smoothstep(-.9, .3, a.x);       // bright room above the horizon
+    c = mix(c, vec3(.80, .30, .22) * .8, fr * smoothstep(-.1, -.7, n.y));                       // the floor below it
+    c += vec3(.9, .8, .7) * smoothstep(.05, .0, abs(a.x - 1.75)) * smoothstep(-.7, -.4, a.y) * .28;
+    c *= mix(.42, 1., smoothstep(RIM * .4, RIM * 3.4, d));                                      // shadow under the rim
+    float cover = 1. - smoothstep(-aa, aa, bd); r = vec4(c, 1) * cover;
+  }
+  if (d <= 0.) {                                          // the far wall inside
+    float up = clamp((y / OPEN + 1.) * .5, 0., 1.), water = pow(abs(x) / .97, 3.4) + pow((y / OPEN + .30) / .92, 2.) - 1.;
+    vec3 c = vec3(1., .90, .70) * mix(.30, .95, smoothstep(.35, 1., up)) * mix(.75, 1.05, smoothstep(-.9, .7, x));
+    vec4 w = textureLod(uNoise, vec2(t.x * .55, y * 4.), 0.);
+    vec3 wet = mix(vec3(.10, .52, .50), vec3(.42, .86, .80), smoothstep(.35, .7, w.x)) * mix(.55, 1.05, up) + vec3(1., .95, .8) * smoothstep(.66, .74, w.y) * .5;
+    c = mix(wet, c * mix(.6, 1., smoothstep(0., .5, water)), smoothstep(-.02, .02, water));
+    r = vec4(c, 1);
+  }
+  if (abs(d) < RIM + aa) {
+    float k = clamp(d / RIM, -1., 1.); vec3 n = vec3(g * k, sqrt(1. - k * k));
+    float dif = max(0., dot(n, normalize(vec3(-.5, .72, .5)))); vec2 a = n.xy / max(n.z, .03);
+    vec3 c = vec3(.95, .87, .70) * (.16 + .95 * dif);
+    c += vec3(1.) * smoothstep(.12, .2, a.y) * (1. - smoothstep(.62, .74, a.y)) * smoothstep(-1.05, -.8, t.x) * (1. - smoothstep(.1, .9, t.x) * .8) * .75;
+    c = mix(c, vec3(.9, .2, .18) * .7, smoothstep(-.35, -1., n.y) * .45);
+    float cover = 1. - smoothstep(RIM - aa, RIM + aa, abs(d)); r = mix(r, vec4(c, 1), cover);
+  }
+  if (r.a < .003) discard; o = vec4(sqrt(clamp(r.rgb / max(r.a, .003), 0., 1.)) * r.a, r.a);
+}`;
+
+  // Pictures in the scene: the baked room, toys, props, the duck. One quad for each.
+  const PLATE = HEAD + `
+layout(location = 0) in vec4 aAt; layout(location = 1) in vec4 aFrom; layout(location = 2) in vec4 aMore; // middle, half size / place in the sheet / turn, cut, strength
+uniform vec2 uSize; out vec2 uv; flat out vec4 more; out float yy;
+void main() {
+  vec2 q = vec2(gl_VertexID & 1, gl_VertexID >> 1), p = (q * 2. - 1.) * aAt.zw; float c = cos(aMore.x), s = sin(aMore.x);
+  p = aAt.xy + vec2(p.x * c - p.y * s, p.x * s + p.y * c); uv = aFrom.xy + q * aFrom.zw; more = aMore; yy = p.y;
+  gl_Position = vec4(p.x / uSize.x * 2. - 1., 1. - p.y / uSize.y * 2., 0, 1);
+}`;
+  const PRINT = HEAD + `
+in vec2 uv; flat in vec4 more; in float yy; uniform sampler2D uSheet; out vec4 o;
+void main() { o = texture(uSheet, uv) * more.z; if (yy > more.y) o = vec4(0); }`;
+
+  // The soap film. Its colour comes from its thickness: light that bounces off the front and off the back of the film adds up or cancels.
+  const FILM_AT = HEAD + `
+layout(location = 0) in vec4 aBall; layout(location = 1) in vec4 aWave; layout(location = 2) in vec4 aDye; layout(location = 3) in vec4 aHole;
+layout(location = 4) in vec4 aWallA; layout(location = 5) in vec4 aWallB; layout(location = 6) in vec4 aWallC;
+uniform vec2 uSize; out vec2 q; flat out vec4 ball, wave, dye, hole, wallA, wallB, wallC;
+void main() {
+  q = (vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.) * 1.3; ball = aBall; wave = aWave; dye = aDye; hole = aHole; wallA = aWallA; wallB = aWallB; wallC = aWallC;
+  vec2 p = aBall.xy + q * vec2(1, -1) * aBall.z; gl_Position = vec4(p.x / uSize.x * 2. - 1., 1. - p.y / uSize.y * 2., 0, 1);
+}`;
+  const FILM = HEAD + WINDOW + `
+in vec2 q; flat in vec4 ball, wave, dye, hole, wallA, wallB, wallC;
+uniform float uTime, uPx; uniform vec2 uSize; uniform vec4 uRim; uniform sampler2D uNoise, uRainbow; out vec4 o;
+vec3 rainbow(float nm) { vec3 c = textureLod(uRainbow, vec2(nm / 1600., .5), 0.).rgb; c *= c * 2.2; return max(vec3(0), mix(vec3(dot(c, vec3(.3, .5, .2))), c, 1.35)); }
+vec3 room(vec3 r) {                                     // the bright bathroom around the bubble, without the window
+  vec3 c = mix(vec3(1., .62, .50), vec3(.92, 1.05, 1.1), smoothstep(-.6, .5, r.y));
+  return c * (.55 + .75 * smoothstep(.5, -.9, r.x) + .35 * smoothstep(.2, 1., r.y));
+}
+float cut(vec4 w, float aa, inout float line, inout float lens) {   // the shared wall where two bubbles stick together
+  if (w.z > 1.4) return 1.;
+  vec2 t = vec2(-w.y, w.x); float across = dot(q, t), half2 = max(.0001, 1. - w.z * w.z), s = dot(q, w.xy) - w.z - w.w * (half2 - across * across);
+  line = max(line, (1. - smoothstep(.014 + aa * .5, .014 + aa * 1.8, abs(s))) * step(across * across, half2 * 1.05));
+  float e = s * s / (half2 * .03) + across * across / half2; lens = max(lens, (1. - smoothstep(.7, 1., e)) * .5 + smoothstep(.82, .97, e) * (1. - smoothstep(.98, 1.06, e)));
+  return 1. - smoothstep(aa * .2, aa * 1.4, s);          // both sides reach over the wall a little: no gap
+}
+void main() {
+  if (uRim.w > 0.) {                                    // behind the rim of the tub
+    vec2 t = (vec2(gl_FragCoord.x, uSize.y * uPx - gl_FragCoord.y) / uPx - uRim.xy) / uRim.z; float x = abs(t.x);
+    if (x < 1. && t.y > .056 * sqrt(1. - pow(x, 3.4)) - .024 - .115 * pow(x, 2.6)) discard;
+  }
+  float l = max(length(q), 1e-4), aa = 1. / (ball.z * uPx); vec2 u = q / l;
+  float f = 1. + wave.x * (u.x * u.x - u.y * u.y) + wave.y * 2. * u.x * u.y + wave.z * u.x * (4. * u.x * u.x - 3.) + wave.w * u.y * (3. - 4. * u.y * u.y);
+  float sq = pow(pow(abs(q.x), 7.) + pow(abs(q.y), 7.), 1. / 7.) * 1.12, e = mix(l, sq, hole.w) / f;
+  if (e > 1. + aa) discard;
+  float bent = mix(e, pow(e, 6.), hole.w), z = sqrt(max(0., 1. - bent * bent)); vec3 n = vec3(u * min(e, 1.), z); n.xy = mix(n.xy, sign(q) * pow(min(abs(q), 1.), vec2(5.)), hole.w);
+  float line = 0., lens = 0., cover = (1. - smoothstep(1. - aa, 1. + aa, e)) * cut(wallA, aa, line, lens) * cut(wallB, aa, line, lens) * cut(wallC, aa, line, lens);
+  float torn = 0.;
+  if (hole.z > 0.) {                                    // bursting: a round hole runs over the film, its edge rolls up
+    float away = acos(clamp(dot(n, normalize(vec3(hole.xy, .75))), -1., 1.)) / 3.1416, edge = hole.z * 1.05 + .02 * sin(atan(q.y - hole.y, q.x - hole.x) * 9. + ball.w);
+    cover *= smoothstep(edge - .02, edge, away); torn = smoothstep(edge + .11, edge, away);
+  }
+  if (cover < .004) discard;
+  // thickness in nanometres: soap sinks, so the top is thin and dark, the bottom thick; slow whirls stir the bands
+  vec2 s = n.xy / (.75 + .45 * z); float a = uTime * .05 + ball.w; mat2 turn = mat2(cos(a), -sin(a), sin(a), cos(a));
+  float fine = clamp(log2(170. / (ball.z * uPx)) + 1.3, 0., 5.);        // no whirl smaller than a few pixels
+  vec4 w1 = textureLod(uNoise, turn * s * .13 + ball.w * .37, fine);
+  vec4 w2 = textureLod(uNoise, s * vec2(.21, .30) + (w1.xy - .5) * .42 + vec2(ball.w, uTime * .006), fine);
+  float high = n.y + (w1.z - .5) * .5;
+  float calm = smoothstep(6., 46., ball.z * uPx);                // small ones have room for a few bands only
+  float thick = mix(130., 640., pow(clamp(.5 - .5 * high, 0., 1.), .85)) + ((w2.x - .5) * 420. + (w1.w - .5) * 130.) * mix(.35, 1., calm);
+  thick = max(8., thick * dye.w) * smoothstep(.98, .52, high + (w2.y - .5) * .5);
+  float slow = sqrt(1. - (1. - z * z) / 1.77);
+  float way = 2.66 * thick * slow, back0 = 2.66 * (thick * .8 + 90. + (w2.z - .5) * 260. * calm) * slow, blur = smoothstep(70., 300., (way * .57 * e / slow + 1100. * calm) / (ball.z * uPx));
+  vec3 front = mix(rainbow(way), vec3(1.), blur), back = mix(rainbow(back0), vec3(1.), blur);
+  float graze = pow(1. - z, 2.4), fr = .055 + .85 * graze;
+  vec3 r = vec3(2. * z * n.xy, 2. * z * z - 1.); vec2 k = n.xy / max(z, .02);
+  vec3 c = front * room(r) * fr * .8 + back * room(vec3(-r.xy, r.z)) * fr * .6 * (1. - graze * .6);
+  float g = .025 + .8 * aa;
+  c += (front * .5 + .5) * vec3(1., .99, .95) * pane(k, g) * .95 + (back * .7 + .25) * vec3(.9, .96, 1.) * pane(-k * vec2(.92, .95), g) * .26;
+  c += dye.rgb * (.05 + .95 * pow(1. - z, 1.6) * (1. - .55 * smoothstep(.5, 1., n.y)));   // the dye in the soap
+  c += (front * .7 + .5) * smoothstep(.93 - aa * 2., 1. - aa * .5, e) * .5 * (1. - .6 * smoothstep(.45, .95, n.y));     // the thin bright edge
+  c = mix(c, front * .55 + vec3(.55, .6, .62), line * .8) + (back * .22 + .06) * lens;
+  c += torn * vec3(1., 1., 1.) * .9;
+  float dark = clamp(.13 + .60 * graze + .35 * line + torn * .5, 0., .9);
+  c = c / (1. + .22 * max(c.r, max(c.g, c.b)));
+  o = vec4(sqrt(clamp(c, 0., 1.)) * mix(.55, 1., clamp(dot(c, vec3(.5)) * 2.5, 0., 1.)), dark) * cover;
+}`;
+
+  // Gold foam: thousands of small bubbles that press into each other. Depth decides which dome is in front.
+  const FOAM_AT = HEAD + `
+layout(location = 0) in vec4 aBall; layout(location = 1) in vec4 aMore;   // place in the heap and radius / order, light, seed, side
+uniform vec4 uBox; uniform float uCount, uDeep; uniform vec3 uShake; uniform vec4 uDent[4];
+out vec2 q; flat out vec4 more; flat out vec2 deep;
+void main() {
+  float grow = clamp((uCount - aMore.x) * .16 + .0, 0., 1.); grow = grow * grow * (3. - 2. * grow); float r = aBall.w * grow;
+  vec2 p = aBall.xy; float high = max(0., uShake.z - p.y) * .01;
+  p += vec2(uShake.x * high, uShake.y * high) + vec2(sin(aMore.z * 40. + uShake.x), cos(aMore.z * 60.)) * abs(uShake.x) * .08;
+  for (int i = 0; i < 4; i++) { vec2 d = p - uDent[i].xy; float l = length(d); p += d / max(l, 1.) * uDent[i].z * exp(-l * l / (uDent[i].w * uDent[i].w)); }
+  q = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.; more = aMore; deep = vec2(aBall.z, r) / uDeep;
+  p += q * vec2(1, -1) * r; gl_Position = r < .4 ? vec4(2) : vec4((p - uBox.xy) / uBox.zw * vec2(2, -2) + vec2(-1, 1), 0, 1);
+}`;
+  const FOAM = HEAD + WINDOW + `
+in vec2 q; flat in vec4 more; flat in vec2 deep; uniform sampler2D uRainbow, uNoise; uniform float uSoft; out vec4 o;
+void main() {
+  float l = dot(q, q); if (l > 1.) discard; float z = sqrt(1. - l); vec3 n = vec3(q, z);
+  gl_FragDepth = clamp(.5 - .42 * (deep.x + deep.y * z), 0., 1.);
+  vec4 w = textureLod(uNoise, q * .11 + more.z * 7.3, 0.);
+  float light = more.y, thick = 190. + 260. * (.5 - .5 * q.y) + (w.x - .5) * 300. + more.z * 160.;
+  vec3 f = textureLod(uRainbow, vec2(thick * 2.66 * sqrt(1. - l / 1.77) / 1600., .5), 0.).rgb; f *= f;
+  float band = dot(f, vec3(.5, .4, .1)) * 2., dif = clamp(dot(n, normalize(vec3(-.55, .68, .5))), -1., 1.) * .5 + .5, rim = pow(1. - z, 1.7);
+  float glow = pow(clamp(dot(q, normalize(vec2(.55, -.83))), 0., 1.), 1.5) * smoothstep(.25, .8, l);   // light gathers on the far side
+  vec3 c = mix(vec3(.13, .034, .001), vec3(1., .50, .015), light * light * (.12 + .88 * dif));      // looking into the honey
+  c += vec3(1., .66, .09) * light * (glow * .62 + rim * .74 * (.45 + .75 * band));
+  c += (f - .35) * vec3(.13, .09, .12) * light * (.4 + rim * 1.4);                           // a little of the other colours
+  c += vec3(1., .82, .34) * smoothstep(.80, .97, l) * .5 * light;
+  vec2 k = q / max(z, .05); c += vec3(1., .97, .88) * pane(k, .06) * (.45 + .75 * light) + vec3(1., .88, .55) * pane(-k * 1.2, .1) * .20 * light;
+  o = vec4(sqrt(clamp(c, 0., 1.)), 1) * (uSoft > 0. ? smoothstep(1., 1. - uSoft, l) : 1.);
+}`;
+
+  // Water: drops, splashes and the jet of the tap.
+  const DROP_AT = HEAD + `
+layout(location = 0) in vec4 aAt; layout(location = 1) in vec4 aLook; uniform vec2 uSize; out vec2 q; flat out vec4 look;
+void main() { q = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.; look = aLook; vec2 d = vec2(cos(aLook.x), sin(aLook.x));
+  vec2 p = aAt.xy + d * q.x * aAt.z + vec2(-d.y, d.x) * q.y * aAt.w; gl_Position = vec4(p.x / uSize.x * 2. - 1., 1. - p.y / uSize.y * 2., 0, 1); }`;
+  const DROP = HEAD + `
+in vec2 q; flat in vec4 look; out vec4 o;
+void main() { float l = dot(q, q); if (l > 1.) discard; float c = smoothstep(1., .75, l), e = smoothstep(.35, 1., l);
+  float spot = smoothstep(.35, .1, length(q - vec2(-.3, -.35)));
+  vec3 k = mix(vec3(.55, .8, .85), look.yzw, .5) * (.25 + .75 * e) + spot; o = vec4(k, .25 + .5 * e) * c * .9; }`;
+
+  /* ---- textures ---- */
+  // Colours of a soap film by its thickness: white daylight, reflected from both faces of the film and added up for the eye.
+  const rainbow = (() => {
+    const W = 512, out = new Uint8Array(W * 4), hump = (l, m, a, b) => Math.exp(-0.5 * ((l - m) * (l < m ? a : b)) ** 2);
+    const eye = [], sum = [0, 0, 0];
+    for (let l = 390; l <= 710; l += 10) {
+      const x = 1.056 * hump(l, 599.8, 0.0264, 0.0323) + 0.362 * hump(l, 442, 0.0624, 0.0374) - 0.065 * hump(l, 501.1, 0.049, 0.0382);
+      const y = 0.821 * hump(l, 568.8, 0.0213, 0.0247) + 0.286 * hump(l, 530.9, 0.0613, 0.0322), z = 1.217 * hump(l, 437, 0.0845, 0.0278) + 0.681 * hump(l, 459, 0.0385, 0.0725);
+      const c = [3.24 * x - 1.54 * y - 0.5 * z, -0.97 * x + 1.88 * y + 0.04 * z, 0.06 * x - 0.2 * y + 1.06 * z];
+      eye.push([l, c]); c.forEach((v, i) => { sum[i] += v / 2; });
+    }
+    for (let i = 0; i < W; i++) {
+      const nm = (i / (W - 1)) * 1600, c = [0, 0, 0];
+      for (const [l, e] of eye) { const s = Math.sin((Math.PI * nm) / l) ** 2; for (let k = 0; k < 3; k++) c[k] += e[k] * s; }
+      for (let k = 0; k < 3; k++) out[i * 4 + k] = Math.round(255 * Math.sqrt(clamp(c[k] / sum[k] / 2.2)));
+      out[i * 4 + 3] = 255;
+    }
+    return { data: out, w: W, h: 1 };
+  })();
+  // Four soft random fields that repeat without a seam.
+  const noise = (() => {
+    const N = 256, out = new Uint8Array(N * N * 4), rnd = G.random('soap'), field = new Float32Array(N * N);
+    for (let k = 0; k < 4; k++) {
+      field.fill(0);
+      for (let cells = 8, amp = 0.5; cells <= 64; cells *= 2, amp *= 0.5) {
+        const grid = Float32Array.from({ length: cells * cells }, rnd), step = N / cells;
+        const ease = Float32Array.from({ length: step }, (_, i) => smooth(0, 1, i / step));
+        for (let y = 0; y < N; y++) {
+          const gy = Math.floor(y / step), v = ease[y % step], up = gy * cells, down = ((gy + 1) % cells) * cells;
+          for (let x = 0; x < N; x++) {
+            const gx = Math.floor(x / step), u = ease[x % step], right = (gx + 1) % cells;
+            field[y * N + x] += amp * mix(mix(grid[up + gx], grid[up + right], u), mix(grid[down + gx], grid[down + right], u), v);
+          }
+        }
+      }
+      for (let i = 0; i < N * N; i++) out[i * 4 + k] = clamp((field[i] / 0.9375 - 0.5) * 1.5 + 0.5) * 255;
+    }
+    return { data: out, w: N, h: N };
+  })();
+
+  /* ---- WebGL ---- */
+  const canvas = $('bath');
+  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
+  if (!gl) { $('hint').textContent = 'This browser cannot draw the bubbles. All projects are listed below.'; throw new Error('This browser has no WebGL2'); }
+  const compile = (type, text) => { const s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s); return s; };
+  function program(vertex, fragment, sheets = {}) {
+    const p = gl.createProgram(), v = compile(gl.VERTEX_SHADER, vertex), f = compile(gl.FRAGMENT_SHADER, fragment);
+    gl.attachShader(p, v); gl.attachShader(p, f); gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getShaderInfoLog(v) || gl.getShaderInfoLog(f) || gl.getProgramInfoLog(p));
+    const at = {};
+    for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const u = gl.getActiveUniform(p, i).name; at[u.replace('[0]', '')] = gl.getUniformLocation(p, u); }
+    return { p, at, sheets };
+  }
+  function texture(source, { mips = false, repeat = false } = {}) {
+    const t = gl.createTexture(), way = repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE; gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !source.data);
+    if (source.data) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, source.w, source.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, source.data);
+    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, source);
+    if (mips) gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mips ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, way); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, way);
+    return t;
+  }
+  function layer(deep = false) { // a picture kept for later; resized when needed
+    const t = gl.createTexture(), f = gl.createFramebuffer(), z = deep && gl.createRenderbuffer(); let w = 0, h = 0;
+    return {
+      t,
+      begin(nw, nh) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+        if (nw !== w || nh !== h) {
+          w = nw; h = nh; gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+          for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR);
+          for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+          gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+          if (z) { gl.bindRenderbuffer(gl.RENDERBUFFER, z); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, z); }
+        }
+        gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      },
+    };
+  }
+  const SHEET = { noise: texture(noise, { repeat: true, mips: true }), rainbow: texture(rainbow), toys: texture(toySheet.canvas, { mips: true }), props: texture(propSheet.canvas, { mips: true }), duck: texture(duckSheet.canvas, { mips: true }) };
+  const paint = {
+    room: program(FULL, ROOM, { uNoise: 'noise' }), tub: program(FULL, TUB, { uNoise: 'noise' }), plate: program(PLATE, PRINT),
+    film: program(FILM_AT, FILM, { uNoise: 'noise', uRainbow: 'rainbow' }), foam: program(FOAM_AT, FOAM, { uNoise: 'noise', uRainbow: 'rainbow' }), drop: program(DROP_AT, DROP),
+  };
+  const roomLayer = layer(), tubLayer = layer(), foamLayer = layer(true), nothing = gl.createVertexArray();
+  function use(kind, values = {}) {
+    const { p, at, sheets } = paint[kind]; gl.useProgram(p); let unit = 0;
+    for (const [name, sheet] of Object.entries(sheets)) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, SHEET[sheet]); gl.uniform1i(at[name], unit++); }
+    for (const [name, v] of Object.entries(values)) if (at[name]) (v.length ? gl[`uniform${v.length > 4 ? 4 : v.length}fv`](at[name], v) : gl.uniform1f(at[name], v));
+  }
+  // Many small rectangles in one go. "wide" = numbers for each, always groups of four.
+  function crowd(wide, usage = gl.DYNAMIC_DRAW) {
+    const v = gl.createVertexArray(), b = gl.createBuffer(); let room = 0;
+    const point = (from) => { for (let i = 0; i < wide / 4; i++) gl.vertexAttribPointer(i, 4, gl.FLOAT, false, wide * 4, (from * wide + i * 4) * 4); };
+    gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    for (let i = 0; i < wide / 4; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribDivisor(i, 1); }
+    point(0); gl.bindVertexArray(null);
+    return {
+      fill(data, n) { gl.bindBuffer(gl.ARRAY_BUFFER, b); if (n * wide > room) { room = n * wide * 2; gl.bufferData(gl.ARRAY_BUFFER, room * 4, usage); } gl.bufferSubData(gl.ARRAY_BUFFER, 0, data, 0, n * wide); },
+      draw(n, from = 0) { if (n < 1) return; gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, b); point(from); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); },
+    };
+  }
+  const plates = crowd(12), films = crowd(28), foam = crowd(8, gl.STATIC_DRAW), drawDrops = crowd(8), goldBalls = crowd(8);
+  const plateData = new Float32Array(12 * 256);
+  // list = [x, y, half width, half height, u, v, du, dv, turn, cut, strength]
+  function stick(sheet, list, size) {
+    list.forEach((p, i) => { plateData.set(p, i * 12); plateData[i * 12 + 9] = p[9] ?? 1e6; plateData[i * 12 + 10] = p[10] ?? 1; });
+    use('plate', { uSize: size }); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, sheet); gl.uniform1i(paint.plate.at.uSheet, 0);
+    plates.fill(plateData, list.length); plates.draw(list.length);
+  }
+  const prop = (name, x, y, w, h, turn = 0) => [x, y, w, h, PROPS.indexOf(name) / PROPS.length, 0, 1 / PROPS.length, 1, turn];
+
+  /* ---- where everything stands, in CSS pixels ---- */
+  const L = { w: 0, h: 0 };
+  const boatLift = (x) => 0.115 * Math.abs(x) ** 2.6; // the same curve as in the shader of the tub
+  const OPEN = 0.056;
+  function place(w, h) {
+    const small = w < 760, floor = floorLine(w, h);
+    const half = (small ? w * 0.79 : Math.min(w * 0.66, h * 1.42)) / 2, edge = small ? 10 : w < 1100 ? 28 : 48;
+    const tub = { x: edge + half * 1.01, half, high: half * (small ? 0.52 : 0.40) }; tub.y = floor - tub.high; const deep = (tub.deep = half * (small ? 0.62 : 0.42));
+    const right = tub.x + half, room = w - right;
+    const stool = { w: Math.min(half * 0.42, room * 0.72) }; stool.x = right + room * 0.5; stool.y = floor + stool.w * 0.04 - stool.w * 0.74;
+    Object.assign(L, { words: [inPicture($('title')).right, inPicture($('title')).bottom], w, h, small, floor, tub, stool, one: Math.min((small ? 0.0134 : 0.0124) * Math.sqrt(w * h), Math.cbrt((0.13 * h * Math.PI * half * deep) / (4.19 * Math.max(1500, G.private)))), tile: small ? 44 : clamp(h * 0.1, 60, 92), wall: floor - half * 0.09 });
+    heap();
+  }
+  const sizeOf = (commits) => L.one * Math.cbrt(commits); // the same air for each commit
+
+  /* ---- the gold foam: one bubble for each private contribution, packed into a heap ---- */
+  const HILLS = [[-0.36, 0.05, 1, 0.3], [0.2, -0.1, 0.78, 0.24], [0.62, 0.1, 0.5, 0.2], [-0.78, 0, 0.42, 0.16], [-0.08, 0.3, 0.55, 0.2]];
+  const hill = (x, z) => {
+    const e = x * x + z * z; if (e >= 1) return 0;
+    return (0.16 + HILLS.reduce((a, [hx, hz, top, wide]) => a + top * Math.exp(-((x - hx) ** 2 + ((z - hz) * 0.55) ** 2) / (2 * wide * wide)), 0)) * (1 - e ** 4) ** 0.45;
+  };
+  const DRIPS = [[-0.62, 0.17, 0.13], [-0.2, 0.09, 0.2], [0.3, 0.22, 0.12], [0.71, 0.1, 0.12]];
+  let heapData = null, fullTop = null, heapTop = null, topKey = '';
+  function heap() {
+    const { half, x: cx, y: cy } = L.tub, depth = L.tub.deep, one = L.one, a = 1.81 * one, rnd = G.random('foam'), all = [];
+    const flat = a * Math.sqrt(3) / 2, layerUp = a * Math.sqrt(2 / 3), want = G.private;
+    for (let k = 0; k * layerUp < half * 1.4; k++) for (let j = -Math.ceil(depth / flat); j * flat < depth; j++) for (let i = -Math.ceil(half / a) - 1; i * a < half; i++) {
+      const X = (i + (j & 1) * 0.5 + (k & 1) * 0.5 + (rnd() - 0.5) * 0.5) * a / half, Z = (j + (k & 1) / 3 + (rnd() - 0.5) * 0.5) * flat / depth, y = (k + 0.35 + (rnd() - 0.5) * 0.5) * layerUp, up = hill(X, Z);
+      if (up > 0.05) all.push([X, y, Z, y / half / up + 0.10 * Math.hypot(X + 0.36, Z * 0.5)]);
+    }
+    all.sort((p, q) => p[3] - q[3]);
+    // The last ones run over the rim.
+    const over = [];
+    if (want > 800) for (const [dx, long, wide] of DRIPS) for (let y = 0; y < long * half * 1.6; y += a * 0.62) for (let x = -wide * half; x <= wide * half; x += a * 0.8) {
+      const X = dx + (x + (rnd() - 0.5) * a * 0.7) / half, low = long * half * Math.sqrt(Math.max(0, 1 - ((X - dx) / wide) ** 2)) * 1.25;
+      if (y < low) over.push([X, -y + a * 0.5, 1 + 0.12 * rnd(), 0]);
+    }
+    const chosen = [...all.slice(0, Math.max(0, want - over.length)), ...over].slice(0, want), last = chosen.length;
+    const sun = [-0.5, 0.66, 0.56], data = new Float32Array(last * 8), e = 0.02;
+    L.foamTop = cy; L.foamLow = cy;
+    chosen.forEach(([X, y, Z], i) => {
+      const dx = (hill(X + e, Z) - hill(X - e, Z)) / (2 * e), dz = (hill(X, Z + e) - hill(X, Z - e)) / (2 * e) * 2.4, f = y < 0 ? 0 : 0.42, long = Math.hypot(dx * f, 1, dz * f);
+      const n = Z > 0.99 ? [-0.25, 0.5, 0.83] : [-dx * f / long, 1 / long, -dz * f / long];
+      const light = clamp(0.24 + 1.02 * (n[0] * sun[0] + n[1] * sun[1] + n[2] * sun[2]), 0.16, 1.06) * mix(0.72, 1, smooth(0, half * 0.12, y)) * mix(0.88, 1.08, rnd());
+      const r = one * 1.2 * mix(0.55, 1.3, rnd()), sx = cx + X * half, sy = cy - boatLift(X) * half + Math.min(Z, 1) * OPEN * half - y;
+      data.set([sx, sy, Z * depth + y * 0.12, r, i, light, rnd(), X], i * 8);
+      L.foamTop = Math.min(L.foamTop, sy - r); L.foamLow = Math.max(L.foamLow, sy + r);
+    });
+    heapData = data; L.foamDeep = depth * 1.3 + one; L.foamMany = last; topKey = ''; measure(last); fullTop = heapTop;
+    foam.fill(data, last);
+    const pad = 46; L.foamBox = [L.tub.x - half - pad, L.foamTop - pad * 1.5, half * 2 + pad * 2, L.foamLow - L.foamTop + pad * 2.5];
+  }
+  function measure(count) { // the upper edge of the foam, one height for each 8 pixels
+    const n = Math.min(L.foamMany, Math.round(count)), key = [n, L.w, L.h].join(); if (key === topKey) return; topKey = key;
+    const { x, y, half } = L.tub; heapTop = Array.from({ length: Math.ceil(L.w / 8) }, (_, i) => (Math.abs(i * 8 - x) < half * 0.96 ? y - boatLift((i * 8 - x) / half) * half : L.floor));
+    for (let i = 0; i < n * 8; i += 8) { const r = heapData[i + 3], a = Math.max(0, Math.floor((heapData[i] - r) / 8)), z = Math.min(heapTop.length - 1, Math.ceil((heapData[i] + r) / 8)), up = heapData[i + 1] - r * 0.8; for (let k = a; k <= z; k++) if (up < heapTop[k]) heapTop[k] = up; }
+  }
+  const topAt = (x, edge = heapTop) => edge[clamp(Math.floor(x / 8), 0, edge.length - 1)];
+
+  /* ---- painting ---- */
+  let baked = '', foamKey = '';
+  function bake(px) { // room and tub, once for each size
+    const key = [L.w, L.h, L.floor, L.words, px].join(); if (key === baked) return; baked = key;
+    const size = [L.w, L.h], W = Math.round(L.w * px), H = Math.round(L.h * px), { tub, stool, tile, wall } = L;
+    const uTub = [tub.x, tub.y, tub.half, tub.high];
+    gl.disable(gl.BLEND); roomLayer.begin(W, H); use('room', { uSize: size, uPx: px, uTile: tile, uWall: wall, uTub, uText: L.words, uStool: [stool.x, stool.y, stool.w, 0] });
+    gl.bindVertexArray(nothing); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    const tap = tub.half * 0.17;
+    stick(SHEET.props, [prop('tap', tub.x - tub.half * 0.79, tub.y - tub.half * 0.36, tap, tap), prop('stool', stool.x, stool.y + stool.w * 0.29, stool.w / 2, stool.w * 0.39)], size);
+    tubLayer.begin(W, H); const foot = tub.high * 0.27;
+    stick(SHEET.props, [prop('foot', tub.x - tub.half * 0.52, L.floor - foot * 0.86, foot * 1.15, foot, 0.12), prop('foot', tub.x + tub.half * 0.52, L.floor - foot * 0.86, foot * 1.15, foot, -0.12)], size);
+    use('tub', { uSize: size, uPx: px, uTub }); gl.bindVertexArray(nothing); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  const shake = { x: 0, vx: 0, y: 0, vy: 0, dents: [], count: G.private };
+  function paintFoam(px, still) {
+    const [x, y, w, h] = L.foamBox, fine = px * (still ? Math.min(2, 2.6 / px) : 1), dents = new Float32Array(16);
+    shake.dents.forEach((d, i) => dents.set([d.x, d.y, d.push, d.wide], i * 4));
+    const key = [baked, fine, shake.count.toFixed(2), shake.x.toFixed(2), shake.y.toFixed(2), dents.join()].join(); if (key === foamKey) return; foamKey = key;
+    foamLayer.begin(Math.round(w * fine), Math.round(h * fine));
+    gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST);
+    use('foam', { uBox: L.foamBox, uCount: shake.count, uDeep: L.foamDeep, uShake: [shake.x, shake.y, L.tub.y], uSoft: 0 }); gl.uniform4fv(paint.foam.at.uDent, dents);
+    const to = Math.min(L.foamMany, Math.ceil(shake.count)), from = Math.max(0, to - 1700); foam.draw(to - from, from); // the ones deep inside cannot be seen
+    gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND);
+  }
+
+  /* ---- sound: small wet pops and one squeaky duck, made on the spot ---- */
+  const sound = (() => {
+    let audio = null, out = null, hiss = null, on = true, last = 0;
+    const wake = () => {
+      if (!on) return;
+      if (!audio) {
+        audio = new AudioContext(); const limit = audio.createDynamicsCompressor(); out = audio.createGain(); out.gain.value = 0.62; out.connect(limit); limit.connect(audio.destination);
+        hiss = audio.createBuffer(1, audio.sampleRate, audio.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      }
+      if (audio.state === 'suspended') audio.resume();
+    };
+    const ready = () => on && audio?.state === 'running';
+    const fade = (loud, long, rise = 0.003) => { const g = audio.createGain(), t = audio.currentTime; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(loud, t + rise); g.gain.exponentialRampToValueAtTime(0.0001, t + long); g.connect(out); return g; };
+    const tone = (type, steps, loud, long) => { const o = audio.createOscillator(), t = audio.currentTime; o.type = type; o.frequency.setValueAtTime(steps[0], t); steps.slice(1).forEach((f, i) => o.frequency.exponentialRampToValueAtTime(f, t + (long * (i + 1)) / (steps.length - 1))); o.connect(fade(loud, long)); o.start(t); o.stop(t + long + 0.02); };
+    const air = (kind, from, to, loud, long, rise) => { const s = audio.createBufferSource(), f = audio.createBiquadFilter(), t = audio.currentTime; s.buffer = hiss; f.type = kind; f.Q.value = 1.2; f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + long); s.connect(f); f.connect(fade(loud, long, rise)); s.start(t, Math.random() * 0.5, long + 0.05); };
+    addEventListener('pointerdown', wake); addEventListener('pointerup', wake); addEventListener('click', wake);
+    return {
+      pop(r, loud = 1) { if (!ready() || performance.now() - last < 14) return; last = performance.now(); const f = clamp(26000 / (r + 14), 240, 1500) * (0.9 + Math.random() * 0.2); tone('sine', [f, f * 2.3], 0.5 * loud, 0.07); air('highpass', 2500, 5200, 0.32 * loud, 0.045); },
+      squish() { if (ready()) { air('lowpass', 900, 180, 0.6, 0.16); tone('sine', [190, 90], 0.35, 0.12); } },
+      blow(long) { if (ready()) air('bandpass', 500, 1300, 0.12, long, long * 0.4); },
+      squeak(low = 1) { if (ready()) { tone('triangle', [720 * low, 1500 * low, 1250 * low, 1650 * low], 0.42, 0.16); setTimeout(() => ready() && tone('triangle', [1350 * low, 760 * low], 0.34, 0.2), 170); } },
+      boom() { if (ready()) { tone('sine', [150, 420], 0.8, 0.22); air('highpass', 700, 3800, 0.7, 0.5); } },
+      rumble() { if (ready()) { air('lowpass', 140, 420, 0.8, 0.9, 0.3); } },
+      set(v) { on = v; if (v) wake(); },
+    };
+  })();
+
+  /* ---- what is where: bubbles, guests, drops ---- */
+  const wide = matchMedia('(min-width: 1200px) and (min-height: 640px)'); // then the controls stand in the picture
+  const seeds = G.random('bubbles');
+  const bubbles = G.projects.map((p, i) => ({
+    p, i, dye: linear(dyeOf(p.lang)), seed: seeds() * 6.28, tilt: (seeds() - 0.5) * 0.5, had: p.n, r: 0, size: 0, x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0,
+    wave: [0, 0, 0, 0], wv: [0, 0, 0, 0], toy: { x: 0, y: 0, vx: 0, vy: 0, turn: 0, spin: 0, size: 0 }, state: 'air', deep: false, burst: 0, tear: [0, 0], boost: 0,
+  }));
+  const GOLD = linear('#ffb40a'), WHITE = [0.8, 0.95, 1];
+  let guests = [], drops = [], time = 0, skill = null, year = G.now, tour = null, stunt = null, resting = null, breath = null, note = null, touched = false;
+  const sponge = { squash: 0, v: 0 }, duck = { squash: 0, v: 0, calls: 0, gone: 0 }, giant = { up: 0, r: 0, x: 0, y: 0, burst: 0 };
+  const still = () => G.calm.matches;
+  const joined = (a, b) => 0.5 * (Math.sqrt(a * a + b * b - a * b) + 0.82 * (a + b)); // how close two bubbles come when they stick
+  const inPicture = (e) => { const a = canvas.getBoundingClientRect(), b = e.getBoundingClientRect(); return { left: b.left - a.left, right: b.right - a.left, top: b.top - a.top, bottom: b.bottom - a.top }; };
+  function floorLine(w, h) { return wide.matches ? inPicture($('skills')).top - 12 : h - 14; }
+
+  let moving = 0; // until then the bubbles hurry a little
+  // Free places in the air: large ones first, about half of the small ones stick to a neighbour.
+  function spread(list, name, { grow = 1, room = 0, guestShare = 0.5, right = L.w, done = [], shut = null } = {}) {
+    const pick = G.random(name), title = inPicture($('title')), board = wide.matches ? inPicture($('board')) : { left: 1e6, bottom: 0 }, { tub, stool } = L;
+    const duckX = tub.x + tub.half * 0.44, duckY = topAt(duckX, fullTop) - tub.half * 0.1;
+    const top = (x, r) => Math.max(12, x - r < title.right + 20 ? title.bottom + 10 : 0, x + r > board.left - 20 ? board.bottom + 14 : 0) + r;
+    const bottom = (x, r) => Math.min(topAt(x, fullTop) - r - 8, topAt(x - r * 0.8, fullTop) - r * 0.6, topAt(x + r * 0.8, fullTop) - r * 0.6, x + r > stool.x - stool.w * 0.6 ? stool.y - stool.w * 0.5 - r : 1e6, x > tub.x + tub.half * 0.95 ? L.floor - r - tub.high * 0.4 : 1e6) - room;
+    const fits = (x, y, r) => !(shut && x + r > shut.left - 10 && y + r > shut.top - 10 && y - r < shut.bottom + 24) && x > r + 8 && x < right - r - 8 && y > top(x, r) && y < bottom(x, r) && Math.hypot(x - duckX, y - duckY) > tub.half * 0.19 + r;
+    for (const b of [...list].sort((p, q) => q.p.n - p.p.n || p.i - q.i)) {
+      const r = sizeOf(b.p.n) * grow; let best = null, score = -1e9;
+      const sticks = done.length > 4 && pick() < guestShare;
+      for (let t = 0; t < 150; t++) {
+        let x, y, host = null;
+        if (sticks && t < 110) { host = done[Math.floor(pick() * done.length)]; const a = pick() * TAU, d = joined(host.r, r); x = host.x + Math.cos(a) * d; y = host.y + Math.sin(a) * d; }
+        else { x = pick() * right; const a = top(x, r), z = bottom(x, r); if (z < a) continue; y = mix(a, z, pick()); }
+        if (!fits(x, y, r)) continue;
+        let near = 1e9; for (const o of done) if (o !== host) near = Math.min(near, Math.hypot(o.x - x, (o.y - y) * (room ? 0.8 : 1)) - o.r - r);
+        const s = Math.min(near, L.one * 5) + (near < 5 ? -500 + near : 0) + (host ? host.r * 0.2 : 0);
+        if (s > score) { score = s; best = [x, y]; }
+      }
+      if (shut && score < 0) best = [mix(shut.left + r, shut.right - r, pick()), shut.top + r + 14]; // no room: it waits behind the sign
+      best ||= [mix(tub.x, right * 0.5, pick()), top(tub.x, r)];
+      done.push({ b, x: best[0], y: best[1], r });
+    }
+    return done;
+  }
+
+  // Where each bubble wants to be now. A chosen skill rises, everything else sinks into the foam.
+  let homes = new Map(), aside = new Map();
+  function stepAside(shut) { // bubbles make room for the sign
+    aside = new Map(); moving = time + 2.5;
+    if (shut && !skill) {
+      const all = [...homes.values()], under = (o) => o.x + o.r > shut.left - 10 && o.y + o.r > shut.top - 10 && o.y - o.r < shut.bottom + 24;
+      const done = spread(all.filter(under).map((o) => o.b), 'aside', { done: all.filter((o) => !under(o)), shut });
+      aside = new Map(done.map((o) => [o.b.i, o]));
+    }
+    aim();
+  }
+  function arrange() {
+    const proof = $('proof'), right = wide.matches && !proof.hidden ? inPicture(proof).left - 16 : L.w;
+    if (skill) {
+      const own = bubbles.filter((b) => b.p.lang === skill && b.had > 0), area = Math.PI * own.reduce((a, b) => a + sizeOf(b.p.n) ** 2, 0) || 1;
+      const grow = clamp(Math.sqrt((right * (L.foamTop - 40) * 0.24) / area), 1, 2.1);
+      homes = new Map(spread(own, skill, { grow, room: 20, guestShare: 0, right }).map((o) => [o.b.i, o]));
+    } else homes = new Map(spread(bubbles, 'homes').map((o) => [o.b.i, o]));
+    aside.clear(); moving = time + 2.5; aim();
+  }
+  function aim() {
+    const { tub } = L;
+    for (const b of bubbles) {
+      const home = aside.get(b.i) || homes.get(b.i), out = b.had > 0;
+      if (out && home) { b.size = home.r * Math.cbrt(b.had / b.p.n); b.tx = home.x; b.ty = home.y; b.sunk = false; if (b.deep) b.wasIn = true; }
+      else {
+        const x = tub.x + (((b.i * 0.618) % 1) * 2 - 1) * tub.half * 0.84; b.size = out ? sizeOf(b.had) : 0; b.tx = x; b.ty = topAt(x) + b.size * 0.78 + (out ? 0 : 20); b.sunk = true;
+      }
+    }
+  }
+  function jump() { // no movement wanted: everything is in its place at once
+    for (const b of bubbles) if (b.state === 'air') { b.x = b.tx; b.y = b.ty; b.vx = b.vy = 0; b.r = b.size; b.deep = b.sunk; b.wasIn = false; b.wave.fill(0); b.wv.fill(0); b.burst = 0; settleToy(b); }
+    shake.count = shake.goal; Object.assign(shake, { x: 0, y: 0, vx: 0, vy: 0, dents: [] });
+  }
+  const settleToy = (b) => Object.assign(b.toy, { x: b.x, y: b.y + b.r * 0.05, vx: 0, vy: 0, turn: b.tilt, spin: 0, size: b.r * 0.66 });
+  shake.goal = G.private;
+
+  /* ---- time ---- */
+  const DAY = 864e5, dayOf = (iso) => Date.parse(iso + 'T00:00Z');
+  const yearsTo = (iso) => { const y = +iso.slice(0, 4), a = Date.UTC(y, 0), z = Date.UTC(y + 1, 0); return y - G.first + (dayOf(iso) - a + DAY) / (z - a); }; // every year takes the same time
+  const growth = bubbles.map((b) => { let sum = 0; return Object.entries(b.p.by).sort().map(([d, n]) => [yearsTo(d), (sum += n)]); });
+  const goldGrowth = (() => { // the days give the shape inside a year, the total of the year is exact
+    const list = []; let before = 0;
+    for (const y of G.years) {
+      const days = D.days.filter((d) => +d[0].slice(0, 4) === y).map(([d, all, open]) => [yearsTo(d), Math.max(0, all - open)]), all = days.reduce((a, d) => a + d[1], 0) || 1; let sum = 0;
+      for (const [at, n] of days) if (n) list.push([at, before + ((sum += n) / all) * D.priv[y]]);
+      before += D.priv[y]; list.push([y - G.first + 1, before]);
+    }
+    return list;
+  })();
+  const reached = (list, at) => { let v = 0; for (const [when, n] of list) { if (when > at) break; v = n; } return v; };
+  function setTime(at) { // at = years since the start, 1 = end of the first year
+    let changed = false;
+    bubbles.forEach((b, i) => {
+      const had = reached(growth[i], at); if (had === b.had) return; changed = true;
+      if (!b.had && had && b.state === 'air') { const x = L.tub.x + (((b.i * 0.618) % 1) * 2 - 1) * L.tub.half * 0.7; Object.assign(b, { x, y: topAt(x) + 14, vx: 0, vy: -90, r: 1, deep: true, wasIn: true }); settleToy(b); ripple(x, 5); sound.pop(sizeOf(had), 0.3); }
+      else if (had > b.had && b.state === 'air') kick(b, 0, 0.10);
+      b.had = had;
+    });
+    shake.goal = reached(goldGrowth, at); if (changed) aim();
+  }
+
+  /* ---- movement ---- */
+  const kick = (b, angle, by) => { b.wv[0] += Math.cos(2 * angle) * by * 14; b.wv[1] -= Math.sin(2 * angle) * by * 14; b.wv[2] += (Math.sin(b.seed * 7 + time) * by) * 9; };
+  function ripple(x, push) { shake.vx += (G.random(x)() - 0.5) * push * 3; shake.vy += push; }
+  function dent(x, y, push, wideness) { shake.dents.unshift({ x, y, push: 0, v: push * 13, wide: wideness }); shake.dents.length = Math.min(4, shake.dents.length); }
+  function splash(x, y, r, colour, many, speed = 1) {
+    for (let i = 0; i < many && drops.length < 760; i++) {
+      const a = Math.random() * TAU, v = (60 + Math.random() * 260) * speed * (0.6 + r / 70);
+      drops.push({ x: x + Math.cos(a) * r * 0.95, y: y + Math.sin(a) * r * 0.95, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60 * speed, r: (0.8 + Math.random() ** 2 * 3.4) * (L.small ? 0.8 : 1), life: 0.5 + Math.random() * 0.5, colour });
+    }
+  }
+  function burst(b, x = b.x, y = b.y) { // the film tears where it was touched
+    b.tear = [clamp((x - b.x) / b.r, -0.8, 0.8), clamp((b.y - y) / b.r, -0.8, 0.8)]; b.burst = 0.001; splash(b.x, b.y, b.r, b.dye, Math.min(34, 8 + b.r * 0.4)); sound.pop(b.r);
+  }
+  function pour(dt) { // the tap runs while the years go by
+    const { tub } = L, x = tub.x - tub.half * 0.66, y = tub.y - tub.half * 0.36;
+    for (let n = dt * 240 + Math.random(); n >= 1; n--) drops.push({ x: x + (Math.random() - 0.5) * tub.half * 0.03, y: y + Math.random() * 8, vx: 0, vy: 160 + Math.random() * 60, r: tub.half * (0.006 + Math.random() * 0.006), life: 3, colour: WHITE, pours: true });
+  }
+  const restAt = () => ({ x: L.stool.x, y: L.stool.y - L.stool.w * (0.235 - sponge.squash * 0.1), size: L.stool.w * 0.21 });
+  function fall(b) { // the thing inside drops onto the sponge
+    const to = restAt(), t = 0.72, g = 2600; b.state = 'fall'; Object.assign(b.toy, { g, vx: (to.x - b.toy.x) / t, vy: (to.y - b.toy.y) / t - 0.5 * g * t, spin: (to.x > b.toy.x ? 1 : -1) * 8.7, turn: 0, left: t });
+  }
+  function wrap(b) { // a new film grows around it and carries it home
+    if (b.state === 'air') return;
+    b.state = 'air'; b.burst = 0; b.x = b.toy.x; b.y = b.toy.y; b.vx = -20; b.vy = -120; b.r = b.toy.size * 1.1; b.deep = false; kick(b, 1.5, 0.3); sound.blow(0.25);
+  }
+  const live = () => [...bubbles.filter((b) => b.state === 'air' && (b.r > 2 || b.size > 2) && !b.burst), ...guests.filter((g) => !g.burst)];
+
+  function step(dt) {
+    const all = live(), wind = pointer.wind, busy = stunt || tour || moving > time;
+    for (const b of all) {
+      const guest = !b.p, held = breath && breath.b === b, bob = still() ? 0 : Math.sin(time * 0.7 + b.seed) * 3.5;
+      let ax, ay;
+      if (held) { ax = (pointer.x - b.x) * 160 - b.vx * 18; ay = (pointer.y - b.r * 0.4 - b.y) * 160 - b.vy * 18; }
+      else if (guest) { ax = Math.sin(time * 0.5 + b.seed) * 10 - b.vx * 1.1; ay = -9 - b.vy * 1.1 + Math.max(0, 40 + b.r - b.y) * 4; }
+      else {
+        const sink = b.sunk;
+        const pull = busy || sink || skill ? 5 : 1.7, drag = busy || sink || skill ? 3.6 : 1.9;
+        ax = (b.tx - b.x) * pull - b.vx * drag; ay = (b.ty + bob - b.y) * pull - b.vy * drag;
+        if (b.wasIn && b.y < topAt(b.x) - b.r) { b.wasIn = false; b.deep = false; }
+        if (sink && b.y > topAt(b.x) - b.r * 0.9) b.deep = true;
+      }
+      if (wind.power > 0 && !held) {
+        const dx = b.x - wind.x, dy = b.y - wind.y, reach = (L.small ? 80 : 150) + b.r, near = Math.exp(-(dx * dx + dy * dy) / (reach * reach)) * wind.power * (40 / (b.r + 22));
+        ax += wind.vx * near * 4.2; ay += wind.vy * near * 4.2;
+      }
+      b.away = !guest && Math.hypot(b.tx - b.x, b.ty - b.y) > b.r + 40; // on a long way home it passes the others
+      b.vx += ax * dt; b.vy += ay * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+      b.boost *= Math.exp(-dt * 1.6); const grow = (b.size * (1 + b.boost) - b.r) * (1 - Math.exp(-dt * (held ? 9 : 5))); b.r += grow;
+      const stiff = 170 * Math.sqrt(40 / Math.max(14, b.r));
+      for (let k = 0; k < 4; k++) { b.wv[k] += (-b.wave[k] * stiff * (k > 1 ? 1.9 : 1) - b.wv[k] * 3) * dt; b.wave[k] = clamp(b.wave[k] + b.wv[k] * dt, -0.13, 0.13); }
+    }
+    for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) { // bubbles that touch: some stick, some bounce
+      const a = all[i], b = all[j]; if (a.sunk || b.sunk || a.away || b.away) continue;
+      const dx = b.x - a.x, dy = b.y - a.y, far = a.r + b.r, d = Math.hypot(dx, dy) || 1; if (d > far + 3) continue;
+      const nx = dx / d, ny = dy / d, sticks = !skill && (!a.p || !b.p || Math.hypot(a.tx - b.tx, a.ty - b.ty) < far * 1.05), want = sticks ? joined(a.r, b.r) : far + 1.5;
+      if (!sticks && d > want) continue;
+      const v = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny, f = ((want - d) * (sticks ? 26 : 60) - v * 5) * dt, ma = 1 / (a.r * a.r), mb = 1 / (b.r * b.r), s = f / (ma + mb);
+      a.vx -= nx * s * ma; a.vy -= ny * s * ma; b.vx += nx * s * mb; b.vy += ny * s * mb;
+      if (Math.abs(v) > 30) { const h = Math.min(Math.abs(v), 260) * dt * 0.012, angle = Math.atan2(ny, nx); kick(a, angle + Math.PI / 2, h); kick(b, angle + Math.PI / 2, h); }
+    }
+    for (const b of bubbles) {
+      const t = b.toy;
+      if (b.state === 'air') { // it swings inside its bubble
+        t.vx += ((b.x - t.x) * 70 - (t.vx - b.vx) * 9) * dt; t.vy += ((b.y + b.r * 0.05 - t.y) * 70 - (t.vy - b.vy) * 9) * dt; t.x += t.vx * dt; t.y += t.vy * dt;
+        const dx = t.x - b.x, dy = t.y - b.y, d = Math.hypot(dx, dy), most = b.r * 0.3; if (d > most) { t.x = b.x + (dx / d) * most; t.y = b.y + (dy / d) * most; }
+        t.spin += ((b.tilt - t.turn) * 12 - t.spin * 2.2 + (b.vx - t.vx) * 0.02) * dt; t.turn += t.spin * dt; t.size += (b.r * 0.66 - t.size) * (1 - Math.exp(-dt * 8));
+      } else if (b.state === 'fall') {
+        const to = restAt(); t.vy += t.g * dt; t.x += t.vx * dt; t.y += t.vy * dt; t.turn += t.spin * dt; t.left -= dt; t.size += (to.size - t.size) * (1 - Math.exp(-dt * 5));
+        if (t.left <= 0) { b.state = 'rest'; t.turn = 0; t.spin = 0; sponge.v = 11; splash(to.x, to.y + to.size, to.size * 0.8, [0.6, 0.45, 1], 18, 0.8); sound.squish(); }
+      } else if (b.state === 'rest') { const to = restAt(); t.x += (to.x - t.x) * 0.3; t.y = to.y; t.size += (to.size - t.size) * 0.2; }
+      else if (b.state === 'tumble') { // after the big pop
+        t.vy += 1900 * dt; t.x += t.vx * dt; t.y += t.vy * dt; t.turn += t.spin * dt;
+        const over = Math.abs(t.x - L.tub.x) < L.tub.half * 0.98, ground = (over ? topAt(t.x) + t.size * 0.2 : L.floor - 4 + (b.i % 5) * 5) - t.size * 0.72;
+        if (t.y > ground && t.vy > 0) { t.y = ground; if (t.vy > 260) { if (over) dent(t.x, t.y + 30, 5, 60); if (b.i % 4 === 0) sound.pop(20 + b.i % 30, 0.25); } t.vy *= -(over ? 0.42 : 0.5); t.vx = t.vx * 0.72 + (over ? (t.x - L.tub.x) * 0.25 : 0); t.spin = t.vx * 0.03; }
+        if (t.x < t.size || t.x > L.w - t.size) { t.x = clamp(t.x, t.size, L.w - t.size); t.vx *= -0.6; }
+      }
+      if (b.burst) { b.burst += dt / 0.17; if (b.burst >= 1) b.burst = b.state === 'air' ? 0 : 1; }
+    }
+    for (const g of guests) { if (g.burst) g.burst += dt / 0.16; else if (!breath || breath.b !== g) { g.life -= dt; if (g.life < 0 || g.y < g.r - 30) burst(g); } }
+    guests = guests.filter((g) => g.burst < 1);
+    if (tour && tour.at < G.years.length - 0.15) pour(dt);
+    for (const d of drops) { if (d.pours && d.y > topAt(d.x) + 6) { d.life = 0; if (Math.random() < 0.1) splash(d.x, d.y - 8, 6, WHITE, 2, 0.5); } d.vy += 1100 * dt; d.vx *= 1 - 1.6 * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.life -= dt; }
+    drops = drops.filter((d) => d.life > 0 && d.y < L.h + 20);
+    // foam, sponge and duck are springs
+    shake.vx += (-shake.x * 120 - shake.vx * 5) * dt; shake.x += shake.vx * dt; shake.vy += (-shake.y * 150 - shake.vy * 6) * dt; shake.y += shake.vy * dt;
+    for (const d of shake.dents) { d.v += (-d.push * 90 - d.v * 6) * dt; d.push += d.v * dt; }
+    shake.dents = shake.dents.filter((d) => Math.abs(d.push) + Math.abs(d.v) > 0.4);
+    for (const s of [sponge, duck]) { s.v += (-s.squash * 260 - s.v * 11) * dt; s.squash += s.v * dt; }
+    wind.power = Math.max(0, wind.power - dt * 5);
+  }
+  const energy = () => Math.abs(shake.x) + Math.abs(shake.y) + Math.abs(shake.vx) * 0.1 + shake.dents.length + Math.abs(shake.goal - shake.count) + drops.length + guests.length * 0.1 + Math.abs(sponge.v) + Math.abs(duck.v)
+    + bubbles.reduce((a, b) => a + (b.state === 'fall' || b.state === 'tumble' || b.burst % 1 ? 9 : b.state === 'air' && b.r > 1 ? Math.max(0, Math.hypot(b.vx, b.vy) - 16) * 0.2 + Math.abs(b.size - b.r) * 0.2 : 0), 0);
+
+  /* ---- things that happen ---- */
+  let errands = [], clump = [], commits = 0;
+  const guest = (x, y, r, more = {}) => { const g = { i: 100 + guests.length, x, y, vx: 0, vy: 0, r, size: r, boost: 0, seed: Math.random() * 6.28, dye: [0.55, 0.8, 0.85], wave: [0, 0, 0, 0], wv: [0, 0, 0, 0], tear: [0, 0], burst: 0, life: 9 + Math.random() * 7, ...more }; guests.push(g); if (guests.length > 16) burst(guests.find((o) => !o.burst && o !== g)); return g; };
+
+  // A new commit: the duck blows a small bubble that flies off and joins its project, or the foam.
+  const newest = bubbles.reduce((a, b) => (b.p.to > a.p.to ? b : a), bubbles[0]);
+  function oneCommit() {
+    if (stunt) return;
+    if (skill) pickSkill(null); if (tour || year !== G.now) pickYear(G.now);
+    if (newest.state !== 'air') closePanel();
+    const gold = commits++ % 2 === 1;
+    const start = mouth(); duck.v = 9; sound.squeak(1.15);
+    const target = gold ? { x: L.tub.x - L.tub.half * 0.25, y: topAt(L.tub.x - L.tub.half * 0.25) } : newest;
+    say(gold ? 'One new private commit: one more gold bubble in the foam.' : `One new commit in ${newest.p.name}: its bubble grows.`, target);
+    if (still()) { if (!gold) { newest.boost = 0.3; newest.r *= 1.3; } view.redraw(); return; }
+    errands.push({ x: start.x, y: start.y, from: start, target, gold, t: 0, r: 2, seed: 1.2, dye: gold ? GOLD : newest.dye, wave: [0, 0, 0, 0], burst: 0 }); view.wake();
+  }
+  function runErrands(dt) {
+    for (const e of errands) {
+      e.t += dt / 1.5; const s = smooth(0.12, 1, e.t), to = e.target, r = L.small ? 9 : 16; e.r = r * smooth(0, 0.22, e.t);
+      e.x = mix(e.from.x + e.r, to.x, s); e.y = mix(e.from.y, to.y, s) - Math.sin(s * Math.PI) * L.h * 0.14; e.wave[0] = Math.sin(e.t * 22) * 0.06;
+      if (e.t < 1) continue;
+      if (e.gold) { dent(to.x, to.y + 26, 16, 90); shake.vy += 26; splash(to.x, to.y, 16, GOLD, 16); sound.pop(16, 0.7); }
+      else { newest.boost = 0.42; kick(newest, 0.6, 0.6); for (const o of live()) if (o !== newest) { const d = Math.hypot(o.x - to.x, o.y - to.y); if (d < newest.r * 3) { o.vx += ((o.x - to.x) / d) * 60; o.vy += ((o.y - to.y) / d) * 60; } } sound.pop(34, 0.8); }
+    }
+    errands = errands.filter((e) => e.t < 1);
+  }
+
+  // The duck is only a duck. After a few squeaks it can blow a bubble that should not exist.
+  function squeak() {
+    duck.v = 16; duck.calls++; sound.squeak();
+    if (duck.calls % 3 === 0) { const m = mouth(), g = guest(m.x + 10, m.y, 3, { square: 1, size: L.tub.half * 0.075, vx: 60, vy: -20, life: 16, dye: [1, 0.55, 0.75] }); kick(g, 0.3, 0.3); }
+    view.wake();
+  }
+
+  // Go crazy: a giant duck comes out of the tub and blows one bubble that is larger than the room.
+  function goCrazy() {
+    if (stunt || still()) return;
+    if (tour) stopTour(); closePanel(false); if (skill) pickSkill(null); if (year !== G.now) pickYear(G.now);
+    scrollTo({ top: 0, behavior: 'smooth' });
+    touched = true; stunt = { t: 0, hop: 0, did: {} }; $('title').classList.add('away'); sound.rumble(); view.wake();
+  }
+  function play(dt) {
+    runErrands(dt);
+    for (const c of clump) c.r += (c.size - c.r) * (1 - Math.exp(-dt * 7));
+    if (breath) breathe(dt);
+    if (!stunt) return;
+    const s = stunt, once = (at, name, act) => { if (s.t >= at && !s.did[name]) { s.did[name] = true; act(); } }; s.t += dt;
+    s.hop = s.t < 1.5 ? Math.sin(s.t * 38) * smooth(0, 0.3, s.t) * smooth(1.5, 0.9, s.t) * 2.2 : s.t > 3.2 ? Math.sin(s.t * 34) * 2.4 * smooth(4, 3.2, s.t) : 0;
+    if (s.t < 1.4) { shake.vx += Math.sin(s.t * 31) * 60 * dt * 10; duck.gone = smooth(0.1, 0.55, s.t); }
+    once(0.75, 'rise', () => { const x = L.tub.x, y = topAt(x); for (let i = -3; i < 4; i++) splash(x + i * L.tub.half * 0.1, y, 50, GOLD, 26, 1.7); for (const i of [-1, 0, 1]) dent(x + i * L.tub.half * 0.22, y + 60, 40, L.tub.half * 0.3); sound.squish(); });
+    once(1.15, 'call', () => { duck.v = 14; sound.squeak(0.45); });
+    const up = clamp((s.t - 0.7) / 0.6), down = smooth(5.2, 5.9, s.t); giant.up = (1 - (1 - up) ** 3 + Math.sin(up * Math.PI) * 0.12) * (1 - down);
+    const blow = clamp((s.t - 1.65) / 1.75);
+    if (blow > 0 && giant.burst < 1 && giant.mouth) {
+      once(1.65, 'blow', () => sound.blow(1.7));
+      const far = Math.hypot(L.w, L.h) * 0.60, r = far * blow ** 1.9; giant.r = Math.max(2, r); const free = smooth(0.35, 1, blow);
+      giant.x = mix(giant.mouth.x + giant.r * 0.96, L.w / 2, free); giant.y = mix(giant.mouth.y, L.h / 2, free);
+      for (const b of live()) { const dx = b.x - giant.x, dy = b.y - giant.y, d = Math.hypot(dx, dy) || 1; if (Math.abs(d - giant.r) < 40) { b.vx += (dx / d) * 900 * dt; b.vy += (dy / d) * 900 * dt; } }
+    }
+    once(3.4, 'pop', () => {
+      giant.burst = 0.001; sound.boom(); shake.vy += 60; duck.v = 18;
+      for (let i = 0; i < 240; i++) splash(Math.random() * L.w, Math.random() * L.h, 26, [0.5, 0.85, 0.9], 1, 1.6);
+      for (const g of guests) if (!g.burst) burst(g);
+      bubbles.forEach((b) => { if (b.r < 2) return; burst(b); b.state = 'tumble'; b.deep = false; Object.assign(b.toy, { vx: (b.x - L.w / 2) * 0.5 + (b.seed - 3) * 60, vy: -240 - b.seed * 60, spin: (b.seed - 3) * 5 }); });
+    });
+    if (giant.burst) { giant.burst += dt / 0.32; if (giant.burst >= 1) giant.r = 0; }
+    once(4.7, 'last', () => { duck.v = 14; sound.squeak(0.4); });
+    bubbles.forEach((b) => { if (b.state === 'tumble' && s.t > 5.2 + (b.seed / 6.28) * 0.8) wrap(b); });
+    if (s.t > 5.9) duck.gone = smooth(6.5, 5.9, s.t);
+    if (s.t > 6.6) { stunt = null; $('title').classList.remove('away'); giant.up = giant.r = giant.burst = 0; duck.gone = 0; bubbles.forEach((b) => b.state === 'tumble' && wrap(b)); }
+  }
+
+  /* ---- playing the years ---- */
+  const LONG = 12;
+  function startTour() { closePanel(); tour = { at: 0 }; setTime(0); shake.count = shake.goal; mark(G.first); $('play').setAttribute('aria-pressed', 'true'); $('play').lastChild.data = 'Stop'; view.wake(); }
+  function stopTour() { tour = null; $('play').setAttribute('aria-pressed', 'false'); $('play').lastChild.data = 'Fill the tub'; }
+  function travel(dt) {
+    if (!tour) return;
+    tour.at = Math.min(G.years.length, tour.at + (dt / LONG) * G.years.length); setTime(tour.at);
+    const now = G.years[Math.min(G.years.length - 1, Math.floor(tour.at))]; if (now !== year) mark(now);
+    if (tour.at >= G.years.length) { stopTour(); tell(); }
+  }
+  function pickYear(y) {
+    if (tour) stopTour(); if (resting && !(reached(growth[resting.i], y - G.first + 1) > 0)) closePanel(false);
+    mark(y); setTime(y - G.first + 1); aim(); tell();
+    if (still()) { jump(); view.redraw(); } else view.wake();
+  }
+
+  /* ---- the pointer: blow, hold, pop ---- */
+  const pointer = { x: 0, y: 0, t: 0, wind: { x: 0, y: 0, vx: 0, vy: 0, power: 0 }, down: null };
+  function hit(x, y) {
+    let best = null, score = G.touch.matches ? 14 : 4;
+    for (const b of bubbles) if (b.state === 'air' && b.r > 2 && !b.burst && !(b.deep && y > topAt(x))) { const d = Math.hypot(b.x - x, b.y - y) - b.r; if (d < score) { score = d; best = b; } }
+    return best;
+  }
+  const overDuck = (x, y) => { const d = duckAt(); return Math.abs(x - d.x) < d.s && Math.abs(y - d.y) < d.s * 0.95 && y < topAt(x) + 6; };
+  const overFoam = (x, y) => shake.count > 0 && y > topAt(x) && y < L.tub.y + L.tub.half * 0.12 && Math.abs(x - L.tub.x) < L.tub.half;
+  const placeOf = (e) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  function moved(e) {
+    const [x, y] = placeOf(e), dt = Math.max(8, e.timeStamp - pointer.t) / 1000, vx = (x - pointer.x) / dt, vy = (y - pointer.y) / dt, v = Math.hypot(vx, vy), first = pointer.t === 0; Object.assign(pointer, { x, y, t: e.timeStamp });
+    if (first || still()) return;
+    if (v > 240 && v < 9000) { const f = Math.min(1, 1300 / v); Object.assign(pointer.wind, { x, y, vx: vx * f, vy: vy * f, power: 1 }); if (overFoam(x, y) && Math.random() < 0.3) { dent(x, y, 9, 60); shake.vx += clamp(vx, -900, 900) * 0.01; } view.wake(); }
+  }
+  function breathe(dt) {
+    breath.t += dt; if (breath.t < 0.18) return;
+    if (!breath.b) { breath.b = guest(pointer.x, pointer.y, 3, { inside: Math.random() < 0.2 }); sound.blow(1.2); hideTag(); }
+    breath.b.size = (L.small ? 34 : 74) * (1 - Math.exp(-breath.t / 1.0)) + 8; if (Math.random() < 0.12) kick(breath.b, Math.random() * 6, 0.05);
+  }
+  function release(e, keep = true) {
+    const down = pointer.down; pointer.down = null; if (!down) return;
+    const made = breath?.b; breath = null;
+    if (made) { made.vx = clamp(pointer.wind.vx * 0.1, -80, 80); made.vy = -30; kick(made, 1, 0.35); return; }
+    if (!keep || Math.hypot(pointer.x - down.x, pointer.y - down.y) > 12 || e.timeStamp - down.t > 600) return;
+    const { x, y } = down, b = hit(x, y);
+    if (b) openProject(b.p.id, x, y); else if (overDuck(x, y)) squeak(); else if (overFoam(x, y)) openPrivate(x, y);
+    else if (!still()) { for (let i = 0; i < 3; i++) guest(x + (i - 1) * 9, y - i * 5, 2, { size: (L.small ? 6 : 9) + i * 4, vx: (i - 1) * 46, vy: -30 - i * 26, life: 3 + i }); sound.blow(0.3); view.wake(); }
+  }
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.button || stunt) return; const [x, y] = placeOf(e); Object.assign(pointer, { x, y, t: e.timeStamp, down: { x, y, t: e.timeStamp } });
+    if (!still() && !hit(x, y) && !overDuck(x, y) && !overFoam(x, y)) { breath = { t: 0, b: null }; view.wake(); }
+    if (e.pointerType === 'mouse') canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', (e) => { moved(e); if (e.pointerType === 'mouse' && !breath?.b) hover(pointer.x, pointer.y); });
+  canvas.addEventListener('pointerup', (e) => release(e));
+  canvas.addEventListener('pointercancel', (e) => release(e, false));
+  canvas.addEventListener('pointerleave', () => hideTag());
+  canvas.addEventListener('contextmenu', (e) => { if (breath || G.touch.matches) e.preventDefault(); });
+
+  /* ---- one picture ---- */
+  const filmData = new Float32Array(28 * 128), dropData = new Float32Array(8 * 800);
+  const NOWHERE = [0, 0, 9, 0];
+  function writeFilm(n, b, near = []) {
+    const k = n * 28; filmData.set([b.x, b.y, b.r, b.seed], k); filmData.set(b.wave, k + 4); filmData.set(b.dye, k + 8); filmData[k + 11] = 0.82 + ((b.seed * 3.7) % 1) * 0.4;
+    filmData.set([b.tear?.[0] || 0, b.tear?.[1] || 0, b.burst || 0, b.square || 0], k + 12);
+    for (let i = 0; i < 3; i++) {
+      const o = near[i]; if (!o) { filmData.set(NOWHERE, k + 16 + i * 4); continue; }
+      const dx = o.x - b.x, dy = o.y - b.y, d = Math.hypot(dx, dy) || 1, wall = (d * d + b.r * b.r - o.r * o.r) / (2 * d * b.r);
+      filmData.set([dx / d, -dy / d, wall, clamp((o.r - b.r) / (2 * o.r), -0.5, 0.5)], k + 16 + i * 4);
+    }
+  }
+  function filmsOf(list, size, px, rim = false) {
+    if (!list.length) return;
+    list.slice(0, 128).forEach((b, i) => writeFilm(i, b, b.burst || b.square ? [] : list.filter((o) => o !== b && !o.burst && !o.square && o.r > 3 && Math.hypot(o.x - b.x, o.y - b.y) < (o.r + b.r) * 0.985 && Math.hypot(o.x - b.x, o.y - b.y) > Math.abs(o.r - b.r) * 1.02).slice(0, 3)));
+    const { tub } = L; use('film', { uSize: size, uPx: px, uTime: time, uRim: [tub.x, tub.y, tub.half, rim ? 1 : 0] });
+    films.fill(filmData, Math.min(128, list.length)); films.draw(Math.min(128, list.length));
+  }
+  function goldOnes(list, size) { // the same gold bubbles as in the foam, on their own
+    if (!list.length) return;
+    const data = new Float32Array(list.length * 8); list.forEach((b, i) => data.set([b.x, b.y, 0, Math.max(1, b.r), 0, 0.95, b.seed % 1, 0], i * 8));
+    use('foam', { uBox: [0, 0, ...size], uCount: 1e4, uDeep: 1, uShake: [0, 0, 0], uSoft: 0.12 }); gl.uniform4fv(paint.foam.at.uDent, new Float32Array(16)); goldBalls.fill(data, list.length); goldBalls.draw(list.length);
+  }
+  const toyPlate = (b) => { const [cx, cy] = toyCell(b.i), t = b.toy, flat = b.state === 'rest' ? sponge.squash * 0.35 : 0; return [t.x, t.y + t.size * flat, t.size * (1 + flat), t.size * (1 - flat), cx / COLUMNS, cy / ROWS, 1 / COLUMNS, 1 / ROWS, t.turn]; };
+  const rimAt = (x) => { const u = clamp((x - L.tub.x) / L.tub.half, -0.98, 0.98); return L.tub.y + L.tub.half * (OPEN * Math.sqrt(1 - Math.abs(u) ** 3.4) - 0.024 - boatLift(u)); };
+  const duckAt = () => { const s = L.tub.half * 0.17, x = L.tub.x + L.tub.half * 0.44, y = topAt(x) - s * 0.62 + (still() ? 0 : Math.sin(time * 0.9) * 2.5) + shake.y * 0.5 + duck.gone * s * 2.4; return { x, y, s }; };
+  const mouth = () => { const d = duckAt(); return { x: d.x + d.s * 0.98, y: d.y - d.s * 0.34 }; };
+  const whole = (dx = 0, dy = 0) => [L.w / 2 + dx, L.h / 2 + dy, L.w / 2, L.h / 2, 0, 1, 1, -1, 0];
+
+  function render(px, isStill) {
+    const size = [L.w, L.h], shown = bubbles.filter((b) => b.r > 1.5), air = shown.filter((b) => b.state === 'air' || b.burst % 1 > 0), below = air.filter((b) => b.deep), above = air.filter((b) => !b.deep);
+    bake(Math.min(1.5, Math.max(1, devicePixelRatio || 1))); paintFoam(px, isStill);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.disable(gl.BLEND); stick(roomLayer.t, [whole()], size); gl.enable(gl.BLEND);
+    const hop = stunt ? stunt.hop : 0; stick(tubLayer.t, [whole(hop * 2, -Math.abs(hop) * 3)], size);
+    if (giant.up > 0) {
+      const s = Math.min(L.h * 0.40, L.w * 0.42, L.tub.half * 0.62), x = L.tub.x + L.tub.half * 0.02, y = mix(rimAt(x) + s, rimAt(x) - s * 0.72, giant.up) + Math.sin(time * 7) * s * 0.012;
+      giant.mouth = { x: x + s * 0.98, y: y - s * 0.32 }; stick(SHEET.duck, [[x, y, s * (1 + duck.squash * 0.12), s * (1 - duck.squash * 0.12), 0, 0, 1, 1, Math.sin(time * 5) * 0.03, rimAt(x)]], size);
+    }
+    if (duck.gone < 0.98) { const d = duckAt(), q = duck.squash * 0.35; stick(SHEET.duck, [[d.x, d.y + d.s * q, d.s * (1 + q), d.s * (1 - q), 0, 0, 1, 1, -0.08 + Math.sin(time * 0.6) * 0.03, rimAt(d.x)]], size); }
+    if (below.length) { stick(SHEET.toys, below.filter((b) => b.state === 'air').map(toyPlate), size); filmsOf(below, size, px, true); }
+    const [fx, fy, fw, fh] = L.foamBox; stick(foamLayer.t, [[fx + fw / 2 + hop * 2, fy + fh / 2 - Math.abs(hop) * 3, fw / 2, fh / 2, 0, 1, 1, -1, 0]], size);
+    const sw = L.stool.w * 0.42, flat = sponge.squash * 0.16; stick(SHEET.props, [prop('sponge', L.stool.x, L.stool.y - L.stool.w * 0.1 + sw * flat * 0.6, sw * (1 + flat * 0.5), sw * (1 - flat))], size);
+    const duckling = guests.filter((g) => g.inside && g.r > 8).map((g) => [g.x, g.y + g.r * 0.1, g.r * 0.6, g.r * 0.6, 0, 0, 1, 1, Math.sin(time + g.seed) * 0.2]);
+    if (duckling.length) stick(SHEET.duck, duckling, size);
+    stick(SHEET.toys, [...above.filter((b) => b.state === 'air'), ...bubbles.filter((b) => b.state !== 'air')].map(toyPlate), size);
+    filmsOf([...above, ...guests, ...errands.filter((e) => !e.gold)], size, px); goldOnes([...clump, ...errands.filter((e) => e.gold)], size);
+    if (giant.r > 1) filmsOf([{ x: giant.x, y: giant.y, r: giant.r, seed: 2.1, dye: [0.05, 0.16, 0.2], wave: [Math.sin(time * 6) * 0.012, Math.cos(time * 5) * 0.012, 0, 0], burst: giant.burst, tear: [0.1, 0.1] }], size, px);
+    if (drops.length) {
+      drops.forEach((d, i) => { const v = Math.hypot(d.vx, d.vy), s = d.r * clamp(d.life * 5); dropData.set([d.x, d.y, s * (1 + v / 420), s, Math.atan2(d.vy, d.vx), ...d.colour], i * 8); });
+      use('drop', { uSize: size }); stickDrops(drops.length);
+    }
+    names(isStill);
+  }
+  function stickDrops(n) { drawDrops.fill(dropData, n); drawDrops.draw(n); }
+
+  let heavy = 0; // slow pictures so far
+  const view = G.stage(canvas, {
+    gl,
+    draw({ dt, w, h, px, still: isStill }) {
+      if (w !== L.w || h !== L.h || floorLine(w, h) !== L.floor) { place(w, h); arrange(); jump(); }
+      time += dt;
+      const parts = Math.min(5, Math.ceil(dt / 0.017)); for (let i = 0; i < parts; i++) step(Math.min(0.017, dt / parts));
+      if (dt) { travel(dt); play(dt); shake.count += (shake.goal - shake.count) * (1 - Math.exp(-dt * 9)); if (Math.abs(shake.goal - shake.count) < 0.4) shake.count = shake.goal; }
+      measure(shake.count); render(px, isStill);
+      if (dt > 0.03) heavy++;
+      if (!touched) return still() || heavy > 1 ? false : 'idle'; // nobody has played yet: a gentle drift, and none on a slow computer
+      return Boolean(tour || stunt || breath || errands.length || energy() > 1.2) || (still() ? false : 'idle');
+    },
+  });
+
+  /* ---- words and controls ---- */
+  const since = date(D.days.find((d) => d[1] > 0)[0]).replace(/^\d+ /, '');
+  const tag = $('tag'), nameBox = $('names');
+  function showTag(x, y, name, text) { tag.replaceChildren(el('b', {}, name), text); tag.hidden = false;
+    const w = tag.offsetWidth, h = tag.offsetHeight, words = inPicture($('title')), left = clamp(x - w / 2, 8, L.w - w - 8), top = y - h - 10; tag.style.transform = `translate(${left}px, ${top < (left < words.right ? words.bottom + 8 : 8) ? y + 26 : top}px)`; }
+  function hideTag() { if (!note) tag.hidden = true; }
+  function hover(x, y) {
+    if (note) return; const b = hit(x, y), duckHere = !b && overDuck(x, y), foamHere = !b && !duckHere && overFoam(x, y); canvas.classList.toggle('on', Boolean(b || duckHere || foamHere));
+    if (b) showTag(b.x, b.y - b.r, b.p.name, `${many(b.had, 'commit')}, ${langName(b.p.lang)}`); else if (foamHere) showTag(x, y - 6, 'Private work', `${num(Math.round(shake.goal))} gold bubbles, one for each contribution`); else hideTag();
+  }
+  function say(text, at) { // a short message in the picture, also read aloud
+    $('say').textContent = text; clearTimeout(note); note = setTimeout(() => { note = null; hideTag(); }, 4600);
+    const y = at.r ? at.y - at.r : at.y; showTag(at.tx ?? at.x, at.ty ? at.ty - (at.size || 0) : y, text, '');
+  }
+  const langName = (l) => (l === 'Other' ? 'Other files' : l);
+
+  // Names under the larger bubbles, as long as there is room for them.
+  const labels = new Map(); let labelTime = -1;
+  function names(now) {
+    if (!now && labelTime >= 0 && time - labelTime < 0.12) { for (const [b, l] of labels) if (!l.off) l.e.style.transform = `translate(${b.x + l.dx}px, ${b.y + l.dy}px)`; return; }
+    labelTime = time; const taken = [], air = bubbles.filter((b) => b.state === 'air' && !b.burst && b.r > 3), box = nameBox.getBoundingClientRect().width;
+    const wanted = tour || stunt ? [] : air.filter((b) => !b.sunk && (skill || b.r > L.one * 2.2)).sort((p, q) => q.r - p.r).slice(0, L.small && !skill ? 9 : 22);
+    for (const b of wanted) if (!labels.has(b)) { const e = nameBox.appendChild(el('span', { textContent: b.p.name })); labels.set(b, { e, w: e.offsetWidth, off: true }); }
+    const swim = duckAt(), clear = (b, x, y, w) => x > 6 && x + w < box - 6 && y > 4 && y + 22 < topAt(b.x) && taken.every((t) => x > t[0] + t[2] + 4 || x + w + 4 < t[0] || Math.abs(y - t[1]) > 24)
+      && air.every((o) => o.x + o.r < x || o.x - o.r > x + w || o.y + o.r < y + 2 || o.y - o.r > y + 20) && !(x + w > swim.x - swim.s && x < swim.x + swim.s && y + 22 > swim.y - swim.s) && !crowded.some((c) => x + w > c.left && x < c.right && y + 22 > c.top && y < c.bottom);
+    const crowded = [$('title'), ...(wide.matches ? [$('board'), $('panel'), $('proof')] : [])].filter((e) => e.offsetWidth).map(inPicture).concat({ left: L.stool.x - L.stool.w / 2, right: L.stool.x + L.stool.w / 2, top: L.stool.y - L.stool.w * 0.4, bottom: L.h });
+    for (const [b, l] of labels) {
+      l.off = true;
+      if (wanted.includes(b) && Math.hypot(b.vx, b.vy) < 60) for (const [dx, dy] of [[-l.w / 2, b.r + 3], [-l.w / 2, -b.r - 23], [b.r + 4, -10], [-b.r - l.w - 4, -10], [b.r * 0.55, b.r * 0.85], [-b.r * 0.55 - l.w, b.r * 0.85]]) // under it, over it or beside it
+        if (clear(b, b.x + dx, b.y + dy, l.w)) { l.off = false; l.dx = dx; l.dy = dy; taken.push([b.x + dx, b.y + dy, l.w]); l.e.style.transform = `translate(${b.x + dx}px, ${b.y + dy}px)`; break; }
+      l.e.classList.toggle('off', l.off);
+    }
+  }
+
+  function mark(y) { year = y; for (const b of document.querySelectorAll('[data-year]')) b.setAttribute('aria-pressed', String(+b.dataset.year === y)); count(); }
+  function count() { const s = G.at(year); $('count').textContent = `${num(s.total)} contributions ${year === G.now ? `since ${since}` : `by the end of ${year}`}. Gold foam: the ${s.private === 1 ? 'private one' : `${num(s.private)} private ones`}.`; }
+  const tell = () => { $('say').textContent = $('count').textContent; };
+
+  /* the sign over the sponge: one project, or the private work */
+  const sign = $('panel'), panel = G.panel(sign, { onclose() {
+    $('proof').classList.remove('away'); if (resting) { wrap(resting); resting = null; } clump = []; stepAside(null);
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    if (still()) { bubbles.forEach((b) => { b.state = 'air'; }); jump(); view.redraw(); } else view.wake();
+  } });
+  const closePanel = (back = true) => panel.close(back);
+  const closer = () => { const b = el('button', { className: 'close', type: 'button', ariaLabel: 'Close', innerHTML: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg>' }); b.onclick = () => closePanel(); return b; };
+  function putSign() { // the sign hangs right above the sponge, or stays at the bottom of a small screen
+    if (!wide.matches) { sign.style.cssText = ''; return; }
+    $('proof').classList.add('away');
+    const top = inPicture($('board')).bottom + 16, foot = L.stool.y - L.stool.w * 0.52; sign.style.cssText = `top:auto;bottom:${L.h - foot}px;max-height:${foot - top}px;--tail:${sign.getBoundingClientRect().right - canvas.getBoundingClientRect().left - L.stool.x}px`;
+    stepAside({ ...inPicture(sign), bottom: L.stool.y });
+  }
+  function toyPicture(p) {
+    const [cx, cy] = toyCell(G.projects.indexOf(p)), g = paper(CELL); g.drawImage(toySheet.canvas, cx * CELL, cy * CELL, CELL, CELL, 0, 0, CELL, CELL);
+    g.canvas.className = 'toy'; g.canvas.ariaHidden = 'true'; return g.canvas;
+  }
+  function openProject(id, x, y, from) {
+    const p = G.byId[id]; if (!p || stunt) return; const b = bubbles[G.projects.indexOf(p)]; if (resting === b && panel.isOpen) return;
+    if (tour || !b.had) pickYear(G.now);
+    if (resting) { const old = resting; resting = null; wrap(old); } clump = [];
+    sign.replaceChildren(closer(), toyPicture(p), el('h2', { id: 'panel-title' }, p.name), p.text && el('p', {}, p.text),
+      el('p', { className: 'facts' }, `${langName(p.lang)}. ${many(p.n, 'commit')}, ${p.from === p.to ? `on ${date(p.from)}` : `from ${date(p.from)} to ${date(p.to)}`}.`),
+      el('div', { className: 'links' }, el('a', { className: 'knob', href: p.repo }, 'Code on GitHub'), p.live && el('a', { className: 'knob warm', href: p.live }, `Open ${p.name}`)));
+    hideTag(); panel.open(from); putSign();
+    resting = b; b.deep = false; if (b.r < 8) { b.x = b.toy.x = L.tub.x; b.y = b.toy.y = topAt(L.tub.x); b.r = 8; }
+    if (still()) { b.state = 'rest'; Object.assign(b.toy, restAt(), { turn: 0 }); view.redraw(); } else { burst(b, x, y); fall(b); view.wake(); }
+    if (decodeURIComponent(location.hash.slice(1)) !== id) history.replaceState(null, '', '#' + encodeURIComponent(id));
+  }
+  function openPrivate(x = L.tub.x - L.tub.half * 0.3, y = topAt(x), from) {
+    if (stunt) return; if (tour) pickYear(G.now); if (panel.isOpen) { const old = resting; resting = null; if (old) wrap(old); if (location.hash) history.replaceState(null, '', location.pathname + location.search); }
+    sign.replaceChildren(closer(), el('h2', { id: 'panel-title' }, 'Private work'),
+      el('p', {}, `${num(G.private)} of ${num(G.total)} contributions are private. Each one is a gold bubble in the tub. What it is stays private, only the amount is shown.`),
+      el('table', {}, el('thead', {}, el('tr', {}, ...['Year', 'Private', 'All'].map((t) => el('th', { scope: 'col' }, t)))),
+        el('tbody', {}, ...G.years.map((n) => el('tr', {}, el('th', { scope: 'row' }, String(n)), el('td', {}, num(D.priv[n])), el('td', {}, num(D.years[n])))))));
+    hideTag(); panel.open(from); putSign();
+    const to = restAt(), s = L.stool.w; clump = [[-0.17, 0.05, 0.1], [0.02, 0.03, 0.13], [0.2, 0.06, 0.09], [-0.07, -0.13, 0.09], [0.11, -0.15, 0.075], [0.03, -0.27, 0.06]].map(([a, b, r], i) => ({ x: to.x + a * s, y: to.y + (b + 0.09) * s, r: still() ? r * s : 1, size: r * s, seed: i * 1.7, dye: GOLD, wave: [0, 0, 0, 0], burst: 0 }));
+    if (still()) view.redraw(); else { splash(x, y, 40, GOLD, 40, 1.3); dent(x, y, 26, L.tub.half * 0.2); shake.vy += 24; sound.squish(); view.wake(); }
+  }
+
+  function pickSkill(name) {
+    closePanel(false); skill = name; for (const b of document.querySelectorAll('[data-lang]')) b.setAttribute('aria-pressed', String(b.dataset.lang === name));
+    const proof = $('proof'), l = G.langs.find((o) => o.name === name); proof.hidden = !l;
+    if (l) {
+      if (tour) stopTour(); if (year !== G.now) { mark(G.now); setTime(G.years.length); }
+      proof.replaceChildren(el('h2', {}, langName(l.name)), el('p', {}, `${many(l.projects.length, 'project')}, ${many(l.commits, 'commit')}`),
+        el('ul', {}, ...[...l.projects].sort((a, b) => b.n - a.n).map((p) => { const b = el('button', { type: 'button' }, el('span', {}, p.name.replace(/[_-]/g, '$&\u200b')), el('small', {}, num(p.n))); b.onclick = () => openProject(p.id, undefined, undefined, b); return el('li', {}, b); })));
+      if (wide.matches) proof.style.cssText = `top:${inPicture($('board')).bottom + 16}px;max-height:${L.floor - inPicture($('board')).bottom - 20}px`; else proof.style.cssText = '';
+    }
+    arrange(); if (still()) { jump(); view.redraw(); } else { shake.vy += l ? 22 : -14; view.wake(); }
+  }
+
+  $('years').append(...G.years.map((y) => { const b = el('button', { className: 'tile', type: 'button' }, el('b', {}, String(y)), el('small', {}, num(D.years[y]))); b.dataset.year = y; b.ariaLabel = `${y}, ${many(D.years[y], 'contribution')}`; b.setAttribute('aria-pressed', 'false'); b.onclick = () => pickYear(y); return b; }));
+  document.querySelector('.hero').style.setProperty('--many', G.years.length);
+  $('skills').append(...G.langs.map((l) => { const b = el('button', { className: 'soap', type: 'button' }, langName(l.name)); b.dataset.lang = l.name; b.style.setProperty('--dye', dyeOf(l.name)); b.setAttribute('aria-pressed', 'false'); b.onclick = () => pickSkill(skill === l.name ? null : l.name); return b; }));
+  $('play').onclick = () => { if (stunt) return; if (tour) pickYear(G.now); else { if (skill) pickSkill(null); if (still()) { const i = G.years.indexOf(year); pickYear(G.years[(i + 1) % G.years.length]); } else startTour(); } };
+  $('private').onclick = (e) => openPrivate(undefined, undefined, e.currentTarget);
+  $('demo').onclick = oneCommit;
+  $('sound').onclick = (e) => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; sound.set(on); e.currentTarget.setAttribute('aria-pressed', String(on)); e.currentTarget.textContent = on ? 'Sound is on' : 'Sound is off'; };
+  $('hint').textContent = G.touch.matches ? 'Each bubble is one public project. Tap to pop it. Hold the wall to blow a new one.' : 'Each bubble is one public project. Click one to pop it. Sweep to blow. Press and hold on the wall to make a new bubble.';
+  canvas.setAttribute('aria-label', `${G.projects.length} soap bubbles float over a bathtub full of gold foam. The list below has the same projects as text.`);
+
+  for (const a of document.querySelectorAll('#list .g-name')) a.closest('li').prepend(toyPicture(G.projects.find((p) => p.repo === a.href))); // the same toy beside its name
+  for (const kind of ['pointerdown', 'pointermove', 'keydown', 'click', 'hashchange']) addEventListener(kind, () => { touched = true; }, { capture: true, once: true });
+  mark(G.now); view.start();
+  document.fonts?.ready.then(() => { // now the words have their real size
+    for (const l of labels.values()) l.e.remove(); labels.clear();
+    const { right, bottom } = inPicture($('title')); if (L.words && Math.hypot(right - L.words[0], bottom - L.words[1]) > 4) L.w = 0;
+    view.redraw();
+  });
+  const fromAddress = () => { const id = decodeURIComponent(location.hash.slice(1)); if (id && G.byId[id]) { touched = true; openProject(id); } };
+  addEventListener('hashchange', fromAddress); fromAddress();
+  wide.addEventListener('change', () => { closePanel(false); if (skill) pickSkill(skill); });
+  G.crazy(goCrazy);
+}
+</script>
+</body>
+</html>
