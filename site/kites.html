@@ -52,7 +52,9 @@ a { color: inherit; text-underline-offset: 3px; }
 .spool { flex: 1 1 0; min-width: 0; display: grid; justify-items: center; align-content: start; line-height: 1.25; text-align: center; padding-bottom: var(--s1); }
 .spool canvas { width: 112px; max-width: 100%; aspect-ratio: 112 / 72; margin-top: -32px; transition: transform .25s; }
 .spool b { font-weight: 600; font-size: var(--t-body); }
+.spool.gold b { white-space: nowrap; }
 .spool span { font-size: var(--t-small); color: var(--ink-soft); }
+.spool.empty b { font-weight: 400; color: var(--ink-soft); } /* no kite on this thread yet */
 .spool:hover canvas { transform: translateY(-4px); }
 .spool:active canvas { transform: translateY(1px); }
 .spool[aria-pressed="true"] canvas, .spool[aria-expanded="true"] canvas { transform: translateY(-10px) scale(1.12); }
@@ -76,7 +78,7 @@ a { color: inherit; text-underline-offset: 3px; }
 .year[aria-pressed="true"] { transform: scale(1.14); z-index: 1; }
 .year[aria-pressed="true"]::before { background: var(--paper); }
 .year[aria-pressed="true"]::after { content: ""; position: absolute; left: calc(50% - 6px); top: -2px; width: 12px; height: 12px; background: var(--clay-dark); border: 2px solid var(--string); transform: rotate(45deg); }
-#status { flex: 1; min-width: 0; }
+#status { flex: 1; min-width: 0; line-height: 1.35; }
 .button { position: relative; isolation: isolate; flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: var(--s2) var(--s5); color: var(--ink); font-weight: 600; text-decoration: none; transition: transform .15s; }
 .button::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--paper); clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%); }
 .button:hover { transform: translateY(-2px); text-decoration: underline; }
@@ -128,40 +130,50 @@ footer { background: var(--clay-dark); color: var(--paper); padding: var(--s6) v
 footer a { display: inline-flex; align-items: center; min-height: 44px; margin-right: var(--s5); }
 footer :focus-visible { outline-color: var(--paper); box-shadow: none; }
 
+/* The sentence on the wall always keeps the same room: if the wall grew with it, the sky would jump. */
+@media (max-width: 1700px) { #status { font-size: var(--t-small); } }
 @media (max-width: 1500px) { .spool b { font-size: var(--t-small); } .face { gap: var(--s5); } }
+@media (max-width: 1400px) {
+  .face { flex-wrap: wrap; row-gap: var(--s4); }
+  .string { flex: 1; }
+  #status { order: 5; flex-basis: 100%; min-height: 1.35em; font-size: var(--t-body); }
+}
 @media (max-width: 1180px) {
   :root { --edge: 24px; --t-big: 32px; }
   .title { width: 360px; }
   .ledge { flex-wrap: wrap; row-gap: var(--s6); }
   .spool { flex-basis: calc(100% / 7 - var(--s2)); order: 2; }
   .spool:nth-child(-n+3) { order: 0; } .spool.gold { order: 1; } /* the gold spool stays in the middle of the first row */
-  .face { flex-wrap: wrap; }
-  #status { order: 5; flex-basis: 100%; }
+  #status { min-height: 2.7em; }
 }
 @media (max-width: 940px) {
   .title { width: 320px; }
-  .face { justify-content: space-between; row-gap: var(--s4); }
+  .face { justify-content: space-between; }
   .string { order: 3; flex: 1 0 100%; min-width: 0; padding: 0; }
   .string::before { left: calc(-1 * var(--edge)); right: calc(-1 * var(--edge)); }
 }
 @media (max-width: 700px) {
   :root { --edge: 16px; --t-big: 28px; --s6: 24px; }
-  .scene { grid-template-rows: max(52vh, 370px) auto; min-height: 0; }
+  .scene { grid-template-rows: minmax(400px, 1fr) auto; }
   .title { top: var(--s4); right: var(--edge); width: auto; }
-  .title p { margin-top: var(--s2); font-size: var(--t-small); line-height: 1.35; max-width: 34ch; }
-  .ledge { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s1) 0; padding-bottom: var(--s2); }
-  .spool { padding-bottom: 0; line-height: 1.15; } .spool:nth-child(3) { order: 2; }
-  .spool canvas { width: 66px; margin-top: 0; }
+  .title p { margin-top: var(--s2); font-size: var(--t-small); line-height: 1.35; max-width: none; }
+  .ledge { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s1) 0; padding-block: var(--s2); }
+  .spool { padding-bottom: 0; line-height: 1.15; } .spool:nth-child(n+2) { order: 2; }
+  .spool canvas { width: 56px; margin-top: 0; }
   .spool b { border-bottom-width: 3px; }
   .spool span { display: none; }
-  .face { gap: var(--s3); padding: var(--s3) var(--edge) var(--s5); }
-  #play { min-width: 0; flex: 1; gap: var(--s2); white-space: nowrap; }
+  .spool.gold { order: 1; grid-column: span var(--cells); grid-template-columns: auto auto; justify-content: center; align-content: center; column-gap: var(--s2); text-align: left; justify-items: start; }
+  .spool.gold canvas { grid-row: span 2; width: 66px; }
+  .spool.gold b { align-self: end; }
+  .spool.gold span { display: block; }
+  .face { gap: var(--s2) var(--s3); padding: var(--s3) var(--edge); }
+  #play { min-width: 0; min-height: 52px; flex: 1; gap: var(--s2); white-space: nowrap; }
   #play svg { width: 48px; height: 52px; }
   .string { gap: var(--s1); }
-  .year { flex: 1; width: auto; min-width: 0; }
+  .year { flex: 1; width: auto; min-width: 0; height: 60px; padding-top: var(--s2); }
   .year b { font-size: var(--t-small); line-height: 1.4; }
   .year[aria-pressed="true"] { transform: scale(1.06); }
-  #status { min-height: 3em; }
+  #status { order: -1; height: 2.7em; font-size: var(--t-small); } /* the answer stands right under the sky */
   #demo { padding-inline: var(--s3); white-space: nowrap; }
   #proof { left: 0; right: 0; bottom: var(--s3); flex-wrap: nowrap; justify-content: start; overflow-x: auto; padding: var(--s1) var(--edge); pointer-events: auto; scrollbar-width: none; }
   .chip { flex: none; }
@@ -169,6 +181,7 @@ footer :focus-visible { outline-color: var(--paper); box-shadow: none; }
   .g-group { grid-template-columns: minmax(0, 1fr); }
   .g-group ul { grid-template-columns: minmax(0, 1fr); }
 }
+@media (max-width: 375px) { #status { height: 4.05em; } }
 @media (max-height: 480px) and (min-width: 701px) {
   :root { --t-big: 22px; }
   .title { top: var(--s4); width: 440px; }
@@ -187,7 +200,7 @@ footer :focus-visible { outline-color: var(--paper); box-shadow: none; }
       <canvas id="sky" role="img" aria-label="Paper kites and gold kites over the roofs of an old town. The list further down holds the same projects as text."></canvas>
       <div class="title">
         <h1>Sanjeev’s code is up in the air</h1>
-        <p>Each paper kite is a public project. Drag a kite to steer it. Swipe across the lines to cut them.</p>
+        <p>Paper kites are public projects, gold is private work. Drag one to steer it, swipe across the lines to cut them.</p>
       </div>
       <div id="tag" aria-hidden="true" hidden></div>
       <div id="proof" role="group" hidden></div>
@@ -773,7 +786,7 @@ footer :focus-visible { outline-color: var(--paper); box-shadow: none; }
 
   /* ================= gold foil: not a picture but a surface, so that it can catch the light =================
    red and green = slope, blue = how worn it is, alpha = the sheet */
-  function paintFoil(S, seed) {
+  function paintFoil(S, seed, sun = true) {
     const r = G.random('foil' + seed),
       make = () => Object.assign(document.createElement('canvas'), { width: S, height: S }).getContext('2d', { willReadFrequently: true });
     const c = make();
@@ -791,7 +804,7 @@ footer :focus-visible { outline-color: var(--paper); box-shadow: none; }
         q = 0.15 + r() * 0.5,
         g = c.createLinearGradient(x, y, x + Math.cos(a) * q, y + Math.sin(a) * q),
         v = r() > 0.5 ? 255 : 0;
-      g.addColorStop(0, `rgba(${v},${v},${v},${0.16 + r() * 0.2})`);
+      g.addColorStop(0, `rgba(${v},${v},${v},${(0.16 + r() * 0.2) * (sun ? 1 : 0.55)})`);
       g.addColorStop(1, `rgba(${v},${v},${v},0)`);
       c.fillStyle = g;
       c.fill(
@@ -814,12 +827,15 @@ footer :focus-visible { outline-color: var(--paper); box-shadow: none; }
     press(new Path2D(`M-.95 ${tip}Q0 ${tip - 0.98} .95 ${tip}`), 0.07);
     press(new Path2D(`M0 ${NOSE}V${FOOT}`), 0.07);
     c.save();
-    c.translate(0, tip + 0.1); // a pressed sun, the same on every gold kite: it says "sealed", nothing more
-    press(new Path2D(dot(0, 0, 0.24)), 0.07);
-    for (let i = 0; i < 16; i++) {
-      const a = (i * Math.PI) / 8,
-        q = i % 2 ? 0.5 : 0.42;
-      press(new Path2D(`M${Math.cos(a) * 0.32} ${Math.sin(a) * 0.32}L${Math.cos(a) * q} ${Math.sin(a) * q}`), 0.05);
+    c.clip(edge);
+    c.translate(0, tip + 0.1); // a pressed sun, the same on every gold kite: it says "sealed", nothing more. The giant has rays only, round its face
+    if (sun) press(new Path2D(dot(0, 0, 0.24)), 0.07);
+    const rays = sun ? 16 : 36;
+    for (let i = 0; i < rays; i++) {
+      const a = (i * 2 * Math.PI) / rays,
+        from = sun ? 0.32 : i % 2 ? 0.7 : 0.64,
+        to = sun ? (i % 2 ? 0.5 : 0.42) : 1.2;
+      press(new Path2D(`M${Math.cos(a) * from} ${Math.sin(a) * from}L${Math.cos(a) * to} ${Math.sin(a) * to}`), 0.05);
     }
     c.restore();
     const h = c.getImageData(0, 0, S, S).data,
@@ -830,15 +846,60 @@ footer :focus-visible { outline-color: var(--paper); box-shadow: none; }
     sheet.addPath(shape([0, FOOT - 0.28], [0.22, 0.98], [0, 0.9], [-0.22, 0.98]));
     m.setTransform(S / 2.04, 0, 0, S / 2.04, S / 2, S / 2);
     m.fill(sheet);
-    const out = m.getImageData(0, 0, S, S);
+    const out = m.getImageData(0, 0, S, S),
+      reach = Math.max(1, Math.round(S / 256)); // a finer picture needs a wider look to feel the same slope
     for (let y = 0; y < S; y++)
       for (let x = 0; x < S; x++) {
         const i = (y * S + x) * 4;
-        out.data[i] = 128 + 3.2 * (at(x + 1, y) - at(x - 1, y));
-        out.data[i + 1] = 128 + 3.2 * (at(x, y + 1) - at(x, y - 1));
+        out.data[i] = 128 + 3.2 * (at(x + reach, y) - at(x - reach, y));
+        out.data[i + 1] = 128 + 3.2 * (at(x, y + reach) - at(x, y - reach));
         out.data[i + 2] = at(x, y);
       }
     return out;
+  }
+
+  /* The giant of the gold kites has two faces, painted with red lacquer: one before and one after its line is cut.
+     [path, width of the line if it is a line, 1 = wipe the lacquer off again] */
+  const MOUSTACHE = 'M0 .02C.12-.08 .3-.06 .4 .04 .48 .11 .6 .06 .57-.05 .72 .1 .58 .27 .4 .22 .22 .18 .14 .1 0 .12-.14 .1-.22 .18-.4 .22-.58 .27-.72 .1-.57-.05-.6 .06-.48 .11-.4 .04-.3-.06-.12-.08 0 .02Z';
+  const FACES = [
+    [
+      ['M-.62-.34Q-.36-.56-.13-.3M.62-.34Q.36-.56 .13-.3', 0.085],
+      ['M-.5-.14Q-.32-.36-.13-.14-.32-.02-.5-.14ZM.5-.14Q.32-.36 .13-.14 .32-.02 .5-.14Z'],
+      [dot(-0.28, -0.17, 0.075) + dot(0.34, -0.17, 0.075), 0, 1],
+      [dot(-0.265, -0.17, 0.035) + dot(0.355, -0.17, 0.035)],
+      [MOUSTACHE],
+      ['M-.34 .26Q0 .36 .34 .26 .22 .56 0 .57-.22 .56-.34 .26Z'],
+      ['M-.24 .335Q0 .39 .24 .335L.2 .42Q0 .47-.2 .42Z', 0, 1],
+      ['M-.12 .34V.45M0 .36V.47M.12 .34V.45', 0.022],
+    ],
+    [
+      ['M-.5-.46Q-.36-.56-.2-.47M.5-.46Q.36-.56 .2-.47', 0.075],
+      [dot(-0.3, -0.18, 0.2) + dot(0.3, -0.18, 0.2)],
+      [dot(-0.3, -0.18, 0.155) + dot(0.3, -0.18, 0.155), 0, 1],
+      [dot(-0.28, -0.1, 0.05) + dot(0.28, -0.1, 0.05)],
+      [MOUSTACHE],
+      [dot(0, 0.4, 0.13)],
+    ],
+  ];
+  function paintGiant(S) {
+    // both faces, one below the other. Blue = lacquer
+    const foil = paintFoil(S, 0, false),
+      both = new ImageData(S, S * 2);
+    FACES.forEach((face, n) => {
+      const c = Object.assign(document.createElement('canvas'), { width: S, height: S }).getContext('2d', { willReadFrequently: true });
+      c.fillRect(0, 0, S, S);
+      c.setTransform(S / 2.04, 0, 0, S / 2.04, S / 2, S / 2);
+      c.lineCap = 'round';
+      for (const [path, width, wipe] of face) {
+        c.fillStyle = c.strokeStyle = wipe ? '#000' : '#fff';
+        c.lineWidth = width || 0;
+        c[width ? 'stroke' : 'fill'](new Path2D(path));
+      }
+      const lacquer = c.getImageData(0, 0, S, S).data;
+      for (let i = 0; i < foil.data.length; i += 4) foil.data[i + 2] = lacquer[i];
+      both.data.set(foil.data, n * foil.data.length);
+    });
+    return both;
   }
 
   /* ================= the view from the terrace: sky, clouds and the roofs of the old town. Painted once for each size. ================= */
@@ -1264,13 +1325,15 @@ void main() {
   vec2 toSun = sun - pos; float near = exp(-dot(toSun, toSun) / (size.x * size.x * .09)); vec2 way = toSun / (length(toSun) + size.y * .5);
   vec3 n = normalize(normal); if (n.z < 0.) n = -n;
   if (info.y == 1.) {
-    vec4 f = texture(foils, vec3(uv, info.x)); if (f.a < .02) discard;
+    vec4 f = info.x < 0. ? texture(big, vec2(uv.x, (uv.y + tint.x) * .5)) : texture(foils, vec3(uv, info.x)); if (f.a < .02) discard;
     vec3 m = normalize(n + vec3((f.xy - .5) * 2.6, 0.)); vec3 r = reflect(vec3(0., 0., -1.), m);
     // what the foil mirrors: hot roofs below, a pale horizon, blue above, and the sun
     float up = -r.y, band = smoothstep(-.75, -.1, up) * (1. - .55 * smoothstep(.12, .85, up));
     float glint = pow(max(dot(r, normalize(vec3(way * 1.1, .75))), 0.), 22.);
     vec3 col = mix(vec3(.36, .14, .015), vec3(.98, .66, .09), band); col = mix(col, vec3(1., .86, .36), smoothstep(.62, 1., band) * .65);
+    if (info.x < 0.) { glint *= .45; near *= .3; } // the giant stands in front of the sun
     col += vec3(.02, .05, .12) * smoothstep(.3, .9, up); col += vec3(1., .9, .6) * glint * 1.15 + vec3(.3, .2, .05) * near;
+    if (info.x < 0.) col = mix(col, vec3(.5, .02, .05) * (.55 + .5 * band) + glint * .5, f.b); // the lacquered face of the giant
     o = vec4(min(col, 1.) * tint.w, 1.) * f.a * info.z; return;
   }
   if (info.y == 2.) {
@@ -1418,6 +1481,15 @@ void main() { float a = col.a * (1. - smoothstep(.55, 1.5, abs(side))); o = vec4
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
     smooth(gl.TEXTURE_2D);
   }
+  function showGiant() {
+    // it uses the place of the opened kite: the two are never in the air together
+    gl.activeTexture(gl.TEXTURE2);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, (giantFoil ||= paintGiant(PAPER_PX * 2)));
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    smooth(gl.TEXTURE_2D);
+  }
+  let giantFoil = null;
   const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
 
   /* ================= time: 0 is the first of January of the first year, END is the last evening of this one ================= */
@@ -1463,10 +1535,16 @@ void main() { float a = col.a * (1. - smoothstep(.55, 1.5, abs(side))); o = vec4
   });
   const kiteOf = Object.fromEntries(kites.map((k) => [k.p.id, k]));
 
+  /* A small screen holds only a crew: the biggest kite of every language first, then the next biggest ones. A spool brings the rest. */
+  const CREW = 26;
+  let narrow = innerWidth < 700;
+  const byRank = [...kites].sort((a, b) => b.p.n - a.p.n),
+    leaders = G.langs.map((l) => byRank.find((k) => k.lang === l));
+  byRank.sort((a, b) => leaders.includes(b) - leaders.includes(a));
+
   /* Gold: one kite stands for a fixed amount of private work. The amount is chosen so that the sky can hold them. */
-  const GOLD_EACH = [10, 20, 25, 50, 100, 200, 250, 500, 1000].find((n) => G.private / n <= (innerWidth < 700 ? 38 : 78)) || 2000;
-  const trains = G.years
-    .flatMap((year, i) => {
+  const GOLD_EACH = [10, 20, 25, 50, 100, 200, 250, 500, 1000].find((n) => G.private / n <= (narrow ? 38 : 78)) || 2000;
+  const strings = G.years.flatMap((year, i) => {
       const days = D.days.filter(([d]) => +d.slice(0, 4) === year),
         other = days.map(([, all, open]) => Math.max(0, all - open)),
         whole = G.sum(other) || 1;
@@ -1479,8 +1557,9 @@ void main() { float a = col.a * (1. - smoothstep(.55, 1.5, abs(side))); o = vec4
         return days.length ? timeOf(days[j][0]) : i + 0.5;
       });
       return Array.from({ length: Math.ceil(n / per) || 0 }, (_, k) => ({ units: born.slice(k * per, (k + 1) * per) }));
-    })
-    .map((train, i) => {
+    });
+  // a small screen gets one long string of gold instead of many: it grows over the sky from the first year to the last
+  const trains = (narrow ? [{ units: strings.flatMap((t) => t.units) }] : strings).map((train, i) => {
       train.ph = i * 1.7;
       train.dx = train.dy = train.vx = train.vy = 0;
       train.from = { x: 0, y: 0 };
@@ -1531,13 +1610,20 @@ void main() { float a = col.a * (1. - smoothstep(.55, 1.5, abs(side))); o = vec4
     blade = null,
     hover = null,
     runner = null,
-    guest = null; // a kite in the hand, the cutting thread, the kite under the pointer, the paper disc of the demo and its kite
+    guest = null,
+    news = false,
+    giant = null; // a kite in the hand, the cutting thread, the kite under the pointer, the paper disc of a new commit and its kite, whether the wall tells about something that will be over soon, and the giant gold kite
   const wind = { x: -999, y: -999, vx: 0, vy: 0 },
     scraps = [];
   const spoolOf = {}; // language -> its button, filled with the controls
   const visible = (k) => k.events[0][0] <= time && (!lang || k.p.lang === lang);
+  const inTheAir = () => {
+    const all = byRank.filter(visible);
+    return narrow && !lang ? all.slice(0, CREW) : all;
+  };
   const hadBy = (k, t) => k.events.reduce((a, [at, n]) => a + (at <= t ? n : 0), 0);
-  const halfWidth = (n) => (17 + 5.6 * Math.sqrt(n)) * unit;
+  const sheetOf = (n) => 17 + 5.6 * Math.sqrt(n),
+    halfWidth = (n) => sheetOf(n) * unit;
 
   /* ================= who flies where ================= */
   // The gold spool stands in the middle and its lines rise like a fountain, longest first: end and bend as shares of the sky.
@@ -1562,9 +1648,10 @@ void main() { float a = col.a * (1. - smoothstep(.55, 1.5, abs(side))); o = vec4
   function anchorOf(button, i, n) {
     // the line comes out of the spool, or from behind the wall if the spool stands lower
     const c = canvas.getBoundingClientRect(),
-      b = button?.getBoundingClientRect();
+      b = button?.getBoundingClientRect(),
+      thread = button?.firstChild.getBoundingClientRect();
     if (!b?.width) return { x: ((i + 0.5) / n) * W, y: H + 20 };
-    return { x: b.left - c.left + b.width / 2, y: Math.min(H + 24, b.top - c.top + 26) };
+    return { x: thread.left - c.left + thread.width / 2, y: Math.min(H + 24, b.top - c.top + 26) };
   }
   function titleBox() {
     const c = canvas.getBoundingClientRect(),
@@ -1572,9 +1659,12 @@ void main() { float a = col.a * (1. - smoothstep(.55, 1.5, abs(side))); o = vec4
     return { r: t.right - c.left + 16, b: t.bottom - c.top + 12 };
   }
   function layout() {
-    unit = clamp(Math.sqrt((W * H) / (1905 * 690)), 0.47, 1.16);
+    narrow = W < 700;
     const title = titleBox(),
-      narrow = W < 700;
+      crew = narrow ? byRank.slice(0, CREW) : kites;
+    unit = narrow
+      ? clamp(Math.sqrt((0.15 * W * (H - title.b)) / crew.reduce((a, k) => a + sheetOf(k.p.n) ** 2, 0)), 0.4, 1)
+      : clamp(Math.sqrt((W * H) / (1905 * 690)), 0.47, 1.16);
     let goldAnchor;
     seats.forEach((l, i) => {
       const a = anchorOf(spoolOf[l ? l.name : 'gold'], i, seats.length);
@@ -1583,17 +1673,17 @@ void main() { float a = col.a * (1. - smoothstep(.55, 1.5, abs(side))); o = vec4
     });
 
     // the gold covers the same share of the paper in the sky as private work has in the total
-    const open = kites.reduce((a, k) => a + halfWidth(k.p.n) ** 2, 0);
+    const open = crew.reduce((a, k) => a + halfWidth(k.p.n) ** 2, 0);
     goldSize = Math.sqrt((open * G.private) / Math.max(1, G.total - G.private) / Math.max(1, gold.length));
 
     // the gold lines rise at the right and lean over the whole sky, the longest one on the outside
     const long = [...trains].sort((a, b) => b.units.length - a.units.length);
     long.forEach((train, i) => {
       const r = G.random('arc' + i),
-        [tx, ty, bx, by] = ARCS[i] || [0.2 + r() * 0.6, 0.2 + r() * 0.3, 0.5, 0.4],
+        [tx, ty, bx, by] = (narrow ? [[0, 0, 1.42, -0.16]] : ARCS)[i] || [0.2 + r() * 0.6, 0.2 + r() * 0.3, 0.5, 0.4], // on a phone one high arc over all the paper
         y0 = narrow ? title.b - 10 : 0;
       train.from = goldAnchor;
-      train.top = { x: clamp(W * tx, ty < 0.3 && !narrow ? title.r + goldSize : goldSize, W - goldSize - 6), y: y0 + goldSize * 0.6 + (H - y0) * ty };
+      train.top = { x: clamp(W * tx, ty < 0.3 && !narrow ? title.r + goldSize : goldSize + 6, W - goldSize - 6), y: y0 + goldSize * 0.6 + (H - y0) * ty };
       train.bend = { x: W * bx, y: y0 + (H - y0) * by };
       if (!narrow && train.top.x < title.r) {
         train.top.y = Math.max(train.top.y, title.b + goldSize * 1.4);
@@ -1620,7 +1710,7 @@ void main() { float a = col.a * (1. - smoothstep(.55, 1.5, abs(side))); o = vec4
     // each language flies above its own spool, but the neighbours mix at the edges
     let before = 0;
     const placed = [],
-      share = (l) => Math.pow(l.projects.length, 0.6),
+      share = (l) => Math.pow(narrow ? crew.filter((k) => k.lang === l).length : l.projects.length, 0.6),
       wide = G.langs.reduce((a, l) => a + share(l), 0),
       top = narrow ? title.b + 8 : 40,
       low = H - (narrow ? 84 : 150) * Math.min(1, H / 640);
@@ -1630,7 +1720,7 @@ void main() { float a = col.a * (1. - smoothstep(.55, 1.5, abs(side))); o = vec4
       before += share(l) / wide;
     });
     const foil = gold.map((g) => along(g.train, g.at));
-    for (const k of [...kites].sort((a, b) => b.p.n - a.p.n)) {
+    for (const k of narrow ? byRank : [...kites].sort((a, b) => b.p.n - a.p.n)) {
       const r = G.random('home' + k.p.id),
         q = halfWidth(k.p.n),
         [start, part] = span[k.p.lang];
@@ -1650,10 +1740,43 @@ void main() { float a = col.a * (1. - smoothstep(.55, 1.5, abs(side))); o = vec4
       }
       best ||= { x: W * 0.6, y: (top + low) / 2, q };
       placed.push(best);
-      k.home = { x: best.x, y: best.y };
+      k.home = best;
     }
-
+    crowd = '';
     aim();
+  }
+  let crowd = ''; // who shared the small sky when the places were given out
+  function loosen(up) {
+    // on a small screen every kite pushes its neighbours away until no picture is hidden, and all stay below the high arc of gold
+    const foil = gold.filter((g) => g.born <= time).map((g) => along(g.train, g.at)),
+      now = [foil.length, ...up.map((k) => k.p.id)].join();
+    if (now === crowd) return;
+    crowd = now;
+    const top = titleBox().b,
+      spots = up.map((k) => ({ x: k.home.x, y: k.home.y, q: k.goal.size }));
+    const apart = (a, b, need, share) => {
+      // moves b away from a, and a away from b by its share. Kites are diamonds, so the distance goes round the corner
+      const dx = b.x - a.x || 0.1,
+        dy = b.y - a.y || 0.1,
+        far = Math.abs(dx) + Math.abs(dy),
+        push = Math.max(0, (need - far) / far);
+      b.x += dx * push * 0.25;
+      b.y += dy * push * 0.25;
+      a.x -= dx * push * share;
+      a.y -= dy * push * share;
+    };
+    for (let i = 0; i < 160; i++)
+      spots.forEach((a, j) => {
+        for (const b of spots.slice(j + 1)) apart(a, b, (a.q + b.q) * 1.12 + 6, 0.25);
+        let high = top + a.q + 4;
+        for (const p of foil) {
+          if (p.y < top + goldSize * 1.5 && Math.abs(p.x - a.x) < goldSize) high = Math.max(high, p.y + goldSize * 0.3 + a.q * 0.7);
+          else apart({ ...p }, a, a.q + goldSize * 0.8, 0);
+        }
+        a.x = clamp(a.x, a.q + 5, W - a.q - 5);
+        a.y = clamp(a.y, high, H - a.q - 52); // free air above the wall, where a finger cuts the lines
+      });
+    up.forEach((k, i) => (k.spot = spots[i]));
   }
   const along = (t, s) => {
     const a = (1 - s) * (1 - s),
@@ -1664,21 +1787,25 @@ void main() { float a = col.a * (1. - smoothstep(.55, 1.5, abs(side))); o = vec4
 
   // Where everything wants to be now: after a new year, a chosen skill, an opened project or a new size.
   function aim() {
-    const up = kites.filter(visible),
-      few = up.length / kites.length;
+    const up = inTheAir(),
+      few = up.length / (narrow ? CREW : kites.length);
     zoom = lang ? 1 : mix(1.6, 1, Math.sqrt(few));
     for (const k of kites) {
-      k.want = visible(k) ? 1 : 0;
+      k.want = up.includes(k) || k === guest ? 1 : 0;
       k.had = (k.want ? hadBy(k, time) : k.had) + k.extra;
       k.goal = { x: k.home.x, y: k.home.y, size: halfWidth(k.had) * zoom };
     }
     for (const g of gold) g.want = !lang && g.born <= time ? 1 : 0;
+    if (narrow && !lang) {
+      loosen(up);
+      for (const k of up) Object.assign(k.goal, { x: k.spot.x, y: k.spot.y });
+    }
     if (lang && up.length) spread(up);
     if (opened) {
       Object.assign(opened.goal, openSpot());
       opened.want = 1;
     }
-    if (guest) Object.assign(guest.goal, { x: W * (W < 700 ? 0.5 : 0.7), y: H * 0.56, size: Math.max(guest.goal.size, 84 * Math.min(1, unit * 1.2)) }); // the kite of the demo comes to the front
+    if (guest) Object.assign(guest.goal, { x: W * (W < 700 ? 0.5 : 0.7), y: H * 0.56, size: Math.max(guest.goal.size, 84 * Math.min(1, unit * 1.2)) }); // the kite with the new commit comes to the front
   }
   function spread(up) {
     // the chosen kites come to the front in rows that use the whole sky
@@ -1775,7 +1902,7 @@ void main() { float a = col.a * (1. - smoothstep(.55, 1.5, abs(side))); o = vec4
         continue;
       }
       if (k.mode === 'gone') {
-        k.wait -= dt;
+        if (!giant || giant.cut) k.wait -= dt;
         moving = true;
         if (k.wait > 0) continue;
         k.mode = 'up';
@@ -1798,6 +1925,11 @@ void main() { float a = col.a * (1. - smoothstep(.55, 1.5, abs(side))); o = vec4
         p = { x: held.x, y: held.y };
         strong = 70;
         damp = 13;
+      }
+      if (giant?.hero === k && giant.t > DASH) {
+        p = giant.goal;
+        strong = 50;
+        damp = 10;
       }
       const [gx, gy] = holding || k === opened ? [0, 0] : gustAt(k.x, k.y, reach);
       k.vx += ((p.x - k.x) * strong - k.vx * damp + gx * 6) * dt;
@@ -1830,7 +1962,7 @@ void main() { float a = col.a * (1. - smoothstep(.55, 1.5, abs(side))); o = vec4
         continue;
       }
       if (g.mode === 'gone') {
-        g.wait -= dt;
+        if (!giant || giant.cut) g.wait -= dt;
         moving = true;
         if (g.wait > 0) continue;
         g.mode = 'up';
@@ -1863,23 +1995,25 @@ void main() { float a = col.a * (1. - smoothstep(.55, 1.5, abs(side))); o = vec4
       s.y += s.vy * dt;
     }
     while (scraps[0]?.life <= 0) scraps.shift();
+    if (giant) stunt(dt);
     if (blade) {
       for (const b of blade.trail) b.life -= dt * 3.4;
       blade.trail = blade.trail.filter((b) => b.life > 0);
       if (!blade.down && !blade.trail.length) blade = null;
     }
+    if (news && !G.calm.matches && !runner && !guest && !giant && [...kites, ...gold].every((k) => k.mode === 'up' && k.out === k.want)) mark(); // all are back in the air
     wind.vx *= Math.exp(-dt * 5);
     wind.vy *= Math.exp(-dt * 5);
     if (runner) {
       runner.at += dt / 1.8;
       if (runner.at >= 1) arrive();
     }
-    return moving || scraps.length > 0 || !!blade || !!held || !!runner || Math.hypot(wind.vx, wind.vy) > 30;
+    return moving || !!giant || scraps.length > 0 || !!blade || !!held || !!runner || Math.hypot(wind.vx, wind.vy) > 30;
   }
   function fall(k, dt) {
     // a loose kite swings down like a leaf, turning over as it goes
     k.age += dt;
-    k.vy += (150 + k.size * 1.1 - k.vy) * 2.2 * dt;
+    k.vy += ((150 + k.size * 1.1) * (giant ? 2.6 : 1) - k.vy) * 2.2 * dt; // no time to lose while the giant is there
     k.vx += (-46 + Math.sin(k.age * 3.1 + k.ph) * 210 - k.vx) * 2 * dt;
     k.x += k.vx * dt;
     k.y += (k.vy - Math.abs(Math.cos(k.age * 3.1 + k.ph)) * 60) * dt;
@@ -1956,6 +2090,97 @@ void main() { float a = col.a * (1. - smoothstep(.55, 1.5, abs(side))); o = vec4
     if (free.length) onCut(free);
   }
 
+  /* ================= the big moment: a giant takes the whole sky, and the smallest kite takes the giant ================= */
+  const SWEEP = 1,
+    PROUD = 2.1,
+    DASH = 3.2; // seconds: it storms through the sky, it is proud of itself, the small one comes
+  function callGiant() {
+    if (giant || !gl || !W) return;
+    stop();
+    sheet.close(false);
+    clearTimeout(homeTimer);
+    release(false);
+    hover = guest = runner = null;
+    go();
+    const flying = kites.filter((k) => k.want),
+      size = Math.min(W * 0.32, H * (narrow ? 0.27 : 0.37)),
+      from = trains[0]?.from || { x: W / 2, y: H + 24 };
+    showGiant();
+    giant = { x: from.x, y: H + size * 1.4, vx: 0, vy: 0, size, roll: 0, ph: 1, t: 0, cut: 0, from, below: titleBox().b, hero: flying.sort((a, b) => a.p.n - b.p.n || a.size - b.size)[0] || latest, goal: { x: 0, y: 0 } };
+    tell('Here comes the giant. Hold on to your lines.');
+    stage.wake();
+  }
+  const giantLine = () => {
+    const g = giant,
+      x = g.x - Math.sin(g.roll) * g.size * 0.3,
+      y = g.y + Math.cos(g.roll) * g.size * 0.3;
+    return [g.from.x, g.from.y, (g.from.x + x) / 2 + (x - g.from.x) * 0.12, (g.from.y + y) / 2 + 20, x, y];
+  };
+  function stunt(dt) {
+    const g = giant,
+      hero = g.hero,
+      high = narrow ? g.below + g.size * 0.9 : Math.max(g.size + 10, H * 0.4);
+    g.t += dt;
+    if (g.cut) {
+      // a moment of surprise, then it goes down behind the wall
+      const falls = g.t - g.cut - 0.55;
+      if (falls > 0) {
+        g.vy += 1500 * dt;
+        g.vx += (W * 0.12 - g.vx) * dt;
+        g.roll += dt * 2.4 * Math.min(1, falls * 3);
+      } else {
+        g.vx *= 1 - 6 * dt;
+        g.vy = -40;
+        g.roll += (0 - g.roll) * 8 * dt;
+      }
+      g.x += g.vx * dt;
+      g.y += g.vy * dt;
+      hero.roll = turnOf(hero) + Math.PI * 4 * ease(clamp((g.t - g.cut) / 1.1, 0, 1)); // two rolls of joy
+      hero.spin = 0;
+      if (g.y > H + g.size * 1.6) {
+        giant = null;
+        hover = null;
+      }
+      return;
+    }
+    const [x, y] = g.t < SWEEP ? [W * 0.12, Math.max(high + H * 0.1, g.below + g.size * 0.9)] : g.t < PROUD ? [W * 1.02, high - H * 0.08] : [W * (narrow ? 0.64 : 0.7), high],
+      proud = g.t > PROUD + 0.5;
+    g.vx += ((x - g.x) * 24 - g.vx * 6.6) * dt;
+    g.vy += ((y - g.y) * 24 - g.vy * 6.6) * dt;
+    g.x += g.vx * dt;
+    g.y += g.vy * dt;
+    const to = clamp(g.vx * 0.0011, -0.9, 0.9) + (proud ? Math.sin(g.t * 24) * 0.05 : 0); // it laughs
+    g.roll += (to - g.roll) * Math.min(1, dt * 9);
+    // whatever it passes on its way to the right loses its line
+    const front = g.t > PROUD ? Infinity : g.t > SWEEP ? g.x + g.size * 0.5 : -Infinity;
+    for (const k of [...kites, ...gold]) {
+      if (k.mode !== 'up' || k.out < 0.05 || k.x > front || (k === hero && g.t > DASH)) continue;
+      const line = k.gold ? trainLine(k.train) : lineOf(k),
+        [cx, cy] = onLine(line, k.gold ? k.at * 0.9 : 0.7);
+      if (!k.gold || k.j % 5 === 0) scraps.push({ line, x: cx, y: cy, vx: 260, vy: -120, life: 1, colour: k.gold ? [1, 0.86, 0.4] : k.colours[0] });
+      k.rope = 60;
+      setLoose(k, g.vx * 0.35 + (Math.random() - 0.5) * W * 0.17, -(0.15 + Math.random() * 0.55) * H);
+    }
+    if (g.t < DASH) return;
+    const line = giantLine(),
+      [cx, cy] = onLine(line, 0.42);
+    if (hero.out < 1 || hero.mode !== 'up') {
+      // the smallest one of all jumps over the wall
+      Object.assign(hero, { mode: 'up', out: 1, want: 1, x: cx + W * 0.2, y: H + 60, vx: 0, vy: -500, roll: 0, spin: 0 });
+      hover = hero;
+    }
+    hero.goal.size = Math.max(hero.goal.size, narrow ? 20 : 30);
+    g.goal = { x: cx - W * (narrow ? 0.3 : 0.16), y: cy - H * 0.16 };
+    const s = crossing(line, hero.x, hero.y, hero.x - hero.vx * dt, hero.y - hero.vy * dt);
+    if (s < 0 && g.t < DASH + 1) return;
+    const [sx, sy] = onLine(line, Math.max(s, 0));
+    scraps.push({ line, x: sx, y: sy, vx: -60, vy: -80, life: 1, colour: [1, 0.86, 0.4] });
+    g.cut = g.t;
+    g.goal = { x: W * (narrow ? 0.3 : 0.46), y: H * (narrow ? 0.6 : 0.45) };
+    tell(`Kai po che! Little ${hero.p.name}, ${G.many(hero.had, 'commit')}, cut the giant loose.`);
+  }
+  G.crazy(callGiant);
+
   /* ================= one picture ================= */
   const order = [...kites];
   function draw({ dt, w, h, px }) {
@@ -1989,6 +2214,7 @@ void main() { float a = col.a * (1. - smoothstep(.55, 1.5, abs(side))); o = vec4
       if (k.mode === 'loose')
         thread([k.x, k.y, k.x - k.vx * 0.12, k.y + k.rope * 0.5, k.x - k.vx * 0.3 + Math.sin(k.age * 5) * 18, k.y + k.rope], 0, 1, 1.15, 0, white, 0.9);
     }
+    if (giant && !giant.cut) thread(giantLine(), 0, 1, 2.4, 0.5, [1, 0.9, 0.55], 1);
     for (const s of scraps)
       thread(
         [s.line[0], s.line[1], mix(s.line[0], s.x, 0.6) + 20, Math.max(s.line[3], s.y), s.x, s.y],
@@ -2049,9 +2275,36 @@ void main() { float a = col.a * (1. - smoothstep(.55, 1.5, abs(side))); o = vec4
         1,
       );
     }
-    const front = (k) => (k === opened ? 3 : k === held?.kite ? 2 : k === guest ? 1 : 0);
+    const drawGiant = () => {
+      const g = giant,
+        falls = g.cut && g.t - g.cut > 0.55;
+      ribbon(g, 0.22, g.size * 2.6, g.size * 0.055, [0.93, 0.16, 0.16], 9, 0);
+      ribbon(g, -0.2, g.size * 2.2, g.size * 0.05, [1, 0.8, 0.22], 0, 2);
+      ribbon(g, 0, g.size * 3, g.size * 0.04, [0.8, 0.07, 0.2], 0, 4);
+      sheets.add(
+        g.x,
+        g.y,
+        g.size * (g.cut ? 1 : 1 + Math.max(0, Math.sin(g.t * 24)) * 0.02),
+        g.roll,
+        falls ? Math.sin(g.t * 5) * 0.7 : 0.12,
+        clamp(g.vx * 0.0005, -0.5, 0.5) + Math.sin(g.t * 3) * 0.08,
+        0,
+        0.3,
+        -1,
+        GOLD,
+        1,
+        0,
+        g.cut ? 1 : 0,
+        0,
+        0,
+        1,
+      );
+    };
+    const front = (k) => (k === opened ? 3 : k === held?.kite ? 2 : k === guest || k === giant?.hero ? 1 : 0);
     order.sort((a, b) => front(a) - front(b) || a.size - b.size);
+    if (giant?.cut) drawGiant(); // now everybody else is in front again
     for (const k of order) {
+      if (giant && !giant.cut && k === giant.hero) drawGiant();
       if (k.mode === 'gone' || (k.mode === 'up' && k.out < 0.02)) continue;
       const [m, s] = k.colours,
         loose = k.mode === 'loose',
@@ -2119,10 +2372,10 @@ void main() { float a = col.a * (1. - smoothstep(.55, 1.5, abs(side))); o = vec4
   const $ = (sel) => document.querySelector(sel);
   const plain = (name) => (name === 'Other' ? 'Other files' : name);
   function paintSpool(c, w, h, colour, second, full) {
-    // a wooden spool with thread, lying on the wall; full = 0..1
+    // a wooden spool with thread, lying on the wall; full = 0..1, and 0 is the bare wood
     const r = G.random(colour + second),
       mid = h * 0.52,
-      R = h * mix(0.24, 0.36, full),
+      R = h * (full ? mix(0.24, 0.36, full) : 0.17),
       disc = h * 0.42;
     let g;
     g = c.createRadialGradient(0, 0, 0, 0, 0, 1);
@@ -2191,9 +2444,9 @@ void main() { float a = col.a * (1. - smoothstep(.55, 1.5, abs(side))); o = vec4
     barrel.closePath();
     c.save();
     c.clip(barrel);
-    c.fillStyle = colour;
+    c.fillStyle = full ? colour : '#c08a4e';
     c.fillRect(0, 0, w, h);
-    for (let x = x0 - 6; x < x1 + 4; x += 1.7) {
+    for (let x = x0 - 6; full && x < x1 + 4; x += 1.7) {
       c.strokeStyle = r() > 0.5 ? `rgba(255,255,255,${0.1 + r() * 0.3})` : `rgba(30,0,30,${0.1 + r() * 0.28})`;
       c.lineWidth = 0.9;
       const lean = (r() - 0.5) * 9;
@@ -2212,16 +2465,27 @@ void main() { float a = col.a * (1. - smoothstep(.55, 1.5, abs(side))); o = vec4
     c.restore();
     wheel(w * 0.26);
   }
-  const most = Math.max(...G.langs.map((l) => l.commits));
+  const most = Math.max(...G.langs.map((l) => l.commits)),
+    winders = []; // one for each spool: winds it to a year
   for (const l of seats) {
     const [m, s] = l ? family(l.name) : ['#f0ab12', '#dc1829'],
       face = Object.assign(document.createElement('canvas'), { width: 224, height: 144 }),
-      c = face.getContext('2d');
+      c = face.getContext('2d'),
+      note = G.el('span', {}),
+      b = G.el('button', l ? { className: 'spool' } : { className: 'spool gold', id: 'private' }, face, G.el('b', {}, l ? plain(l.name) : 'Private work'), note);
     c.scale(2, 2);
-    paintSpool(c, 112, 72, m, l?.name === 'Go' ? '#9aa3ad' : s, l ? Math.sqrt(l.commits / most) : 1);
-    const b = l
-      ? G.el('button', { className: 'spool' }, face, G.el('b', {}, plain(l.name)), G.el('span', {}, G.many(l.projects.length, 'kite')))
-      : G.el('button', { className: 'spool gold', id: 'private' }, face, G.el('b', {}, 'Private work'), G.el('span', {}, G.num(G.private)));
+    let shown = -1;
+    winders.push((then) => {
+      // as much thread and as many kites as there were at the end of that year
+      const own = l && then.projects.filter((p) => p.lang === l.name),
+        full = l ? Math.sqrt(G.sum(own.map((p) => p.had)) / most) : Math.sqrt(then.private / (G.private || 1));
+      note.textContent = l ? (own.length ? G.many(own.length, 'kite') : 'none yet') : G.num(then.private);
+      b.classList.toggle('empty', !full);
+      if (full === shown) return;
+      shown = full;
+      c.clearRect(0, 0, 112, 72);
+      paintSpool(c, 112, 72, m, l?.name === 'Go' ? '#9aa3ad' : s, full);
+    });
     if (l) {
       b.dataset.lang = l.name;
       b.setAttribute('aria-pressed', 'false');
@@ -2245,8 +2509,14 @@ void main() { float a = col.a * (1. - smoothstep(.55, 1.5, abs(side))); o = vec4
     };
     $('.string').append(b);
   }
+  $('.ledge').style.setProperty('--cells', 5 - (G.langs.length % 5)); // on a phone the gold spool takes the seats that are left, so that the rows are full
   const say = (text) => {
     if ($('#status').textContent !== text) $('#status').textContent = text;
+  };
+  const tell = (text) => {
+    // something that is over soon: mark() brings the totals back
+    say(text);
+    news = true;
   };
   function mark() {
     // which year and which skill are chosen, and one sentence about it
@@ -2255,6 +2525,8 @@ void main() { float a = col.a * (1. - smoothstep(.55, 1.5, abs(side))); o = vec4
       then = G.at(year);
     for (const b of document.querySelectorAll('[data-year]')) b.setAttribute('aria-pressed', String(+b.dataset.year === year));
     for (const l of G.langs) spoolOf[l.name].setAttribute('aria-pressed', String(l.name === lang));
+    for (const wind of winders) wind(then);
+    news = false;
     if (lang) {
       const own = kites.filter(visible);
       say(
@@ -2267,7 +2539,7 @@ void main() { float a = col.a * (1. - smoothstep(.55, 1.5, abs(side))); o = vec4
       );
     } else
       say(
-        `${i < END - 1 ? `By the end of ${year}` : 'Until now'}: ${G.many(then.total, 'contribution')}, ${G.num(then.private)} of them private, and ${G.many(then.projects.length, 'public project')}.`,
+        `${i < END - 1 ? `By the end of ${year}` : 'Until now'}: ${G.many(then.total, 'contribution')} (${G.num(then.private)} private) and ${G.many(then.projects.length, 'public project')}.${narrow && then.projects.length > CREW ? ` ${CREW} of them are up, a spool shows the rest.` : ''}`,
       );
   }
 
@@ -2309,19 +2581,22 @@ void main() { float a = col.a * (1. - smoothstep(.55, 1.5, abs(side))); o = vec4
   /* ---- playing the years ---- */
   const PLAY = clamp(END * 2.4, 10, 14); // seconds for all years
   function stop() {
+    // the years stand still, and the giant goes home
+    if (giant) giant = hover = null;
     if (!playing) return;
     playing = 0;
+    time = Math.ceil(time);
     $('#play').setAttribute('aria-pressed', 'false');
     $('#play span').textContent = 'Play the years';
   }
   $('#play').onclick = () => {
     if (playing) {
       stop();
-      time = Math.ceil(time);
       go();
       mark();
       return;
     }
+    stop();
     sheet.close(false);
     lang = null;
     playing = 0.0001;
@@ -2471,6 +2746,7 @@ void main() { float a = col.a * (1. - smoothstep(.55, 1.5, abs(side))); o = vec4
 
   /* ---- a new commit: kite flyers send a paper disc up the line, and the wind carries it to the kite ---- */
   const latest = [...kites].sort((a, b) => b.p.to.localeCompare(a.p.to))[0];
+  let homeTimer = 0;
   $('#demo').onclick = () => {
     if (runner) return;
     stop();
@@ -2483,12 +2759,12 @@ void main() { float a = col.a * (1. - smoothstep(.55, 1.5, abs(side))); o = vec4
       latest.mode = 'up';
       latest.out = 1;
     }
+    clearTimeout(homeTimer);
     runner = { kite: latest, at: 0 };
     guest = latest;
-    guestUntil = 0;
     go();
     mark();
-    say(`A new commit climbs the line to ${latest.p.name}.`);
+    tell(`A new commit climbs the line to ${latest.p.name}.`);
     if (G.calm.matches) {
       arrive();
       stage.redraw();
@@ -2503,23 +2779,21 @@ void main() { float a = col.a * (1. - smoothstep(.55, 1.5, abs(side))); o = vec4
     k.spin += 5;
     aim();
     hover = k;
-    guestUntil = clock + 3.5;
     if (G.calm.matches) rest();
-    say(`${k.p.name} grows from ${G.num(k.p.n + k.extra - 1)} to ${G.many(k.p.n + k.extra, 'commit')}. Real commits show up here within the hour.`);
+    tell(`This is how it looks when ${k.p.name} grows from ${G.num(k.p.n + k.extra - 1)} to ${G.many(k.p.n + k.extra, 'commit')}. The site updates three times a day.`);
+    homeTimer = setTimeout(() => {
+      hover = guest = null;
+      go();
+      mark();
+    }, 6000);
   }
 
   /* ---- the name of the kite under the pointer ---- */
   const tag = $('#tag');
-  let tagged = null,
-    guestUntil = 0;
+  let tagged = null;
   function moveTag() {
-    if (guestUntil && clock > guestUntil) {
-      guestUntil = 0;
-      hover = guest = null;
-      aim();
-    }
     const k = held?.kite || hover;
-    if (!k || blade || k === opened || k.mode !== 'up') {
+    if (!k || blade || k === opened || k.mode !== 'up' || (giant && narrow)) {
       if (!tag.hidden) tag.hidden = true;
       tagged = null;
       return;
@@ -2536,7 +2810,8 @@ void main() { float a = col.a * (1. - smoothstep(.55, 1.5, abs(side))); o = vec4
 
   /* ================= the pointer: wind, a hand on a line, or a sharp thread ================= */
   let last = null,
-    press = null; // press = what began with the button or finger down
+    press = null, // press = what began with the button or finger down
+    cuts = 0; // kites the visitor has cut loose so far
   const place = (e) => {
     const c = canvas.getBoundingClientRect();
     return { x: e.clientX - c.left, y: e.clientY - c.top, t: e.timeStamp };
@@ -2578,8 +2853,9 @@ void main() { float a = col.a * (1. - smoothstep(.55, 1.5, abs(side))); o = vec4
   function onCut(free) {
     const paper = free.filter((k) => !k.gold),
       foil = free.length - paper.length;
-    blade && (blade.count += free.length);
-    say(
+    if (blade) blade.count += free.length;
+    cuts += free.length;
+    tell(
       `Kai po che, cut! ${blade?.count > free.length ? `${blade.count} kites are loose now.` : paper.length === 1 && !foil ? `You cut ${paper[0].p.name} loose.` : foil && !paper.length ? `You cut ${G.many(foil, 'gold kite')} loose.` : `You cut ${G.many(free.length, 'kite')} loose.`} New ones rise in a moment.`,
     );
   }
@@ -2628,7 +2904,7 @@ void main() { float a = col.a * (1. - smoothstep(.55, 1.5, abs(side))); o = vec4
       wind.vy = mix(wind.vy, clamp((dy / ms) * 1000, -1300, 1300), 0.4);
       if (G.calm.matches) wind.vx = wind.vy = 0;
     }
-    if (!press && !guest && e.pointerType !== 'touch') {
+    if (!press && !guest && !giant && e.pointerType !== 'touch') {
       hover = kiteAt(p.x, p.y, 3);
       canvas.classList.toggle('over', !!hover);
     }
@@ -2644,7 +2920,13 @@ void main() { float a = col.a * (1. - smoothstep(.55, 1.5, abs(side))); o = vec4
       hover = null;
       if (kite.gold) openPrivate(canvas);
       else openProject(kite.p.id, canvas);
-    } else if (G.calm.matches) go();
+    } else if (G.calm.matches) {
+      go();
+      if (news) setTimeout(mark, 4000);
+    } else if (cuts > 300) {
+      cuts = 0; // so many cut lines wake somebody up
+      callGiant();
+    }
     stage.wake();
   }
   canvas.addEventListener('pointerup', () => release(true));
@@ -2706,6 +2988,7 @@ void main() { float a = col.a * (1. - smoothstep(.55, 1.5, abs(side))); o = vec4
           paintView($('#view'), w, h, titleBox());
           layout();
           rest();
+          mark();
         },
       })
     : { wake() {}, redraw() {}, start() {} };
@@ -2717,6 +3000,7 @@ void main() { float a = col.a * (1. - smoothstep(.55, 1.5, abs(side))); o = vec4
     H = canvas.clientHeight;
     paintView($('#view'), W, H, titleBox());
     layout();
+    mark();
     G.ready();
   }
   fromAddress();

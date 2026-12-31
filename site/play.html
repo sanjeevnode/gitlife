@@ -70,6 +70,7 @@ a:hover { text-decoration-thickness: 2px; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--fire); outline-offset: 3px; border-radius: var(--round); }
 .on-paper :focus-visible { outline-color: var(--ink); }
+.pointed :focus-visible { outline: 0 !important; }                  /* the ring is for the keyboard, not for a finger or a mouse */
 [hidden] { display: none !important; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -87,8 +88,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .on-paper .btn.quiet:hover { background: var(--ink); color: var(--paper); }
 
 /* ---------- first screen ---------- */
-#stage { position: relative; height: 100svh; min-height: 760px; overflow: clip; background: var(--green); isolation: isolate; user-select: none; -webkit-user-select: none; }
-#stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }                       /* hidden until a finished, sharp picture is on it */
+/* The height is only a guess until makeLayout() sets the true one. No min-height: it would stretch the picture away from its controls. */
+#stage { position: relative; height: max(100svh, 760px); overflow: clip; background: var(--green); isolation: isolate; user-select: none; -webkit-user-select: none; }
+#stage > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }                       /* hidden until a finished, sharp picture is on it */
 #gl { opacity: 0; transition: opacity .4s var(--out); }
 #gl.ready { opacity: 1; }
 #surface, #disc { position: absolute; touch-action: pan-y; }
@@ -114,6 +116,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 #clear:hover { text-decoration-thickness: 3px; }
 
 #actions { position: absolute; left: var(--margin); display: flex; gap: var(--s3); }
+/* what a gong is worth, written beside it while it is too small to carry its own number */
+.worth { position: absolute; left: 0; top: 0; width: 120px; margin: -20px 0 0 -60px; text-align: center; font-size: var(--t1); font-weight: 600; line-height: 20px; color: var(--paper-dim); pointer-events: none; }
 
 .mallet { position: absolute; display: flex; justify-content: center; align-items: flex-start; font-size: var(--t1); line-height: 20px; border-radius: var(--round); }
 .mallet span { padding: 0 var(--s1); border-radius: 4px; }
@@ -129,7 +133,29 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 #tag.on { opacity: 1; }
 #tag b { display: block; font-size: var(--t2); font-weight: 600; }
 
-@media (max-width: 599px) { #actions { right: var(--margin); } }
+/* the ring that runs out from a new commit */
+.ping { position: absolute; width: 240px; height: 240px; margin: -120px 0 0 -120px; border: 8px solid var(--paper); box-shadow: 0 0 0 8px var(--c-javascript); border-radius: 50%; pointer-events: none; animation: ping .8s var(--out) both; }
+/* the guest: a ball of wool on the run, its thread, and a paw */
+#guest { position: absolute; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; }
+#guest svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+#guest canvas, #guest .wool { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+#guest .wool::after { content: ""; position: absolute; width: calc(2 * var(--r)); height: calc(2 * var(--r)); margin: calc(-1 * var(--r)); border-radius: 50%; background: radial-gradient(circle at 33% 28%, rgb(255 255 255 / .42), rgb(255 255 255 / 0) 34%, rgb(0 0 0 / .5) 76%); }
+@keyframes ping { from { transform: scale(.08); opacity: 1; } to { transform: none; opacity: 0; } }
+
+@media (max-width: 599px) {                                         /* Play over the full width, the other two side by side below it */
+  #actions { right: var(--margin); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #actions .main { grid-column: 1 / -1; }
+  #actions .quiet { padding: 0 var(--s1); }
+  #actions .main .steady::after { content: none; }                  /* the button fills the row anyway */
+}
+@media (min-width: 600px) and (max-width: 999px) and (max-height: 519px) { /* a phone on its side: the buttons beside the title, the whole instrument below */
+  #words { right: calc(var(--margin) + 340px + var(--s5)); }
+  #intro h1, #family h2 { font-size: var(--t3); }
+  #intro p { margin-top: var(--s2); }
+  #actions { left: auto; right: var(--margin); width: 340px; display: grid; grid-template-columns: auto 1fr; }
+  #actions .main { grid-column: 1 / -1; }
+  #actions .main .steady::after { content: none; }
+}
 @media (min-width: 1000px) {
   #words { right: auto; width: 560px; }
   #intro h1, #family h2 { font-size: var(--t5); line-height: 1.08; letter-spacing: -.01em; }
@@ -137,12 +163,13 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 @media (min-width: 1000px) and (max-width: 1599px) { #words { width: 500px; } }
 
 /* ---------- the sleeve that opens for a project ---------- */
-#sleeve { position: fixed; z-index: 10; inset: auto var(--margin) var(--margin); max-height: calc(100svh - 2 * var(--margin)); color: var(--ink); visibility: hidden; opacity: 0; transform: translateY(32px); transition: transform .4s var(--out), opacity .2s, visibility 0s .4s; }
-#sleeve.open { visibility: visible; opacity: 1; transform: none; transition: transform .4s var(--out), opacity .15s, visibility 0s; }
-#sleeve .cover { position: relative; max-height: inherit; overflow: auto; background: var(--paper); border-radius: var(--round); box-shadow: 0 24px 48px rgb(0 0 0 / .5); }
+#sleeve { position: fixed; z-index: 10; inset: auto var(--margin) var(--margin); max-height: calc(100svh - 2 * var(--margin)); color: var(--ink); visibility: hidden; pointer-events: none; opacity: 0; transform: translateY(32px); transition: transform .4s var(--out), opacity .2s, visibility 0s .2s; }
+#sleeve.open { visibility: visible; pointer-events: auto; opacity: 1; transform: none; transition: transform .4s var(--out), opacity .15s, visibility 0s; }
+#sleeve .cover { position: relative; max-height: inherit; overflow: auto; background: var(--paper); border-radius: var(--round); box-shadow: 0 0 0 3px var(--ink), 0 24px 48px rgb(0 0 0 / .5); }
 #sleeve .art { display: block; width: 100%; aspect-ratio: 16 / 8; background: var(--lang); }
 #sleeve .text { padding: var(--s5); }
 #sleeve h2 { font-size: var(--t4); line-height: 1.1; }
+#sleeve h2.long { font-size: var(--t3); }
 #sleeve h2 + p { margin-top: var(--s2); }
 #sleeve dl { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: var(--s1) var(--s3); margin-top: var(--s5); }
 #sleeve dl > div { min-width: 0; }
@@ -292,7 +319,7 @@ const plural = (n, one, many = one + 's') => `${n.toLocaleString('en')} ${n === 
 
 /* ============================================================
    1. The facts. Everything the page says is counted from D and
-   ABOUT when it opens, because both are rebuilt every hour.
+   ABOUT when it opens, because both are rebuilt several times a day.
    ============================================================ */
 const YEARS = Object.keys(D.years).map(Number).sort((a, b) => a - b);
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -340,9 +367,11 @@ const bars = D.projects.map((p, i) => {
     i, id: p.id, n: p.n, from: p.from, to: p.to, lang: p.lang, skill: SKILLS[p.lang],
     name: name || p.id, what: what || '', site: site || '',
     steps, grown: steps.map(([d, c]) => [d, sum += c]),
-    extra: 0,                                                        // demo commits
+    extra: 0,                                                        // commits that the visitor played
     // moving parts
     tilt: 0, spin: 0, lift: 0, liftV: 0, show: 0, showV: 0, len: 0, damp: 0, fresh: 0,
+    // how far it is from its place while the guest is here: aside, turned, tumbling, in the air, down on the table
+    dx: 0, dy: 0, turn: 0, flip: 0, fly: 0, sink: 0,
   };
 });
 for (const s of Object.values(SKILLS)) {
@@ -378,7 +407,12 @@ const grownTo = (b, dayNo) => { let n = 0; for (const [d, c] of b.grown) { if (d
 const stage = $('stage');
 let L = null;                                                        // the current layout
 const rawLength = (n) => 22 + 18 * Math.sqrt(n);
+const PHONE_ROWS = 48 + 12 + 48;                                     // height of the buttons on a phone
 const DISC_LABEL = 72;                                               // radius of the paper label on the record
+const PAINTED = 66;                                                  // from this radius on, the number on a gong is large enough to read
+const worthOf = (g, n) => `${num(n)} in ${g.year}`;                  // what stands beside a gong that is smaller
+const ruler = document.createElement('canvas').getContext('2d');
+const worthWidth = (text) => { ruler.font = `600 ${token('--t1')} ${token('--body')}`; return ruler.measureText(text).width; };
 
 function smoothPath(points) {                                        // Catmull-Rom through [x, y, z]
   const out = [], n = points.length;
@@ -417,15 +451,17 @@ function touching(a, b, gap) {                                      // do two tu
 }
 
 function makeLayout() {
-  const W = stage.clientWidth, wide = W >= 1000, phone = W < 600;
+  const W = stage.clientWidth, wide = W >= 1000, phone = W < 600, low = !wide && !phone && innerHeight < 520; // low: a phone on its side
   const M = parseFloat(getComputedStyle($('words')).left);           // the page margin
-  const words = $('intro').offsetHeight;
-  const lay = { W, wide, phone, M };
+  const intro = $('intro'), away = intro.hidden; intro.hidden = false; const words = intro.offsetHeight; intro.hidden = away;
+  const lay = { W, wide, phone, low, M };
   lay.disc = Math.min(W - M, DISC_LABEL + 8 + 48 * NOW); lay.band = (lay.disc - 8 - DISC_LABEL) / NOW;
   // Brass and lacquer keep the true shares: private work of the biggest year against all public work.
   const part = (g) => Math.sqrt(g.n / (giant.n || 1));
   const others = gongs.filter((g) => g !== giant && g !== second), most = skills[0].commits;
-  let H, tray, limit, compose;
+  // How far apart two neighbours in a row of gongs are: neither the brass nor the words beside it touch.
+  const apart = (a, b, R, gap) => { const [r, r2] = [a, b].map((g) => Math.max(R * part(g), 6)), words = (g, r) => (r < PAINTED ? worthWidth(worthOf(g, g.n)) / 2 : 0); return Math.max(r + gap + r2, words(a, r) + 16 + words(b, r2)); };
+  let H, tray, limit, compose, pull = 0;                             // pull: how far the scene moves in from the right edge, so that no bar is cut off
   if (wide) {
     const from = lay.disc + 72, rows = Math.ceil(skills.length * 72 / (W - M - from)), each = Math.ceil(skills.length / rows), pitch = (W - M - from) / each;
     const trayH = rows === 1 ? 144 : 24 + rows * 104;
@@ -436,21 +472,21 @@ function makeLayout() {
     const thirds = others.length ? Math.max(...others.map(part)) : 0;
     limit = Math.min((tray - 64) / 2, W * .2, 74 / Math.max(thirds, .1), (tray - bottom - 68) / 2 / part(second) + (part(second) < .6 ? 999 : 0));
     compose = (R) => {
-      const r4 = R * part(second), g5 = { x: W - M - R, y: tray / 2 }, edge = g5.x - R;
+      const r4 = R * part(second), g5 = { x: W - M - R - pull, y: tray / 2 }, edge = g5.x - R;
       const room = edge - (M + 560), beside = room > 2 * r4 + 48;     // is there space for the second gong next to the title
       const g4 = beside ? { x: edge - r4 - Math.min(64, (room - 2 * r4) / 2), y: tray * .38 } : { x: edge - r4 - 20, y: Math.min(bottom + 24 + r4, tray - r4 - 44) };
-      const yA = (bottom + H - lay.disc) / 2 - 4, left = g4.x - r4, low = Math.min(tray - 84, yA + (beside ? 150 : 124));
+      const yA = (bottom + H - lay.disc) / 2 - 4, left = g4.x - r4, dip = Math.min(tray - 84, yA + (beside ? 150 : 124));
       const spots = new Map([[giant, g5], [second, g4]]);
       // small years lie in a row before the big ones, years after the giant in the free corner behind it
-      let x = left - (beside ? 72 : 24), corner = W - M;
+      let x = g4.x, last = second, gap = beside ? 72 : 24, corner = W - M;
       for (const g of others.slice().reverse()) {
         const r = Math.max(R * part(g), 6);
-        if (g.i > giant.i && r < 40) { spots.set(g, { x: corner - r, y: 32 + r }); corner -= 2 * r + 16; continue; }
-        x -= r; spots.set(g, { x, y: bottom + (beside ? 28 : 16) + Math.max(r, thirds * R * .85) }); x -= r + 40;
+        if (g.i > giant.i && r < 40) { spots.set(g, { x: corner - r, y: 48 + r }); corner -= Math.max(2 * r, worthWidth(worthOf(g, g.n))) + 16; continue; }
+        x -= apart(last, g, R, gap); last = g; gap = 40; spots.set(g, { x, y: bottom + (beside ? 28 : 16) + Math.max(r, thirds * R * .85) });
       }
       const middle = beside
-        ? [[lerp(M, left, .56), low - 8, 44], [lerp(M, left, .86), low - 4, 48], [g4.x - .55 * r4, g4.y + .92 * r4, 70], [g4.x + .1 * r4, g4.y + .55 * r4, 78], [g4.x + .85 * r4, g4.y + .5 * r4, 80], [g5.x - R * .98, g5.y + .34 * R, 90], [g5.x - R * .62, g5.y + .62 * R, 104]]
-        : [[lerp(M, left, .52), low - 14, 44], [lerp(M, left, .98), low + 34, 50], [g4.x - .1 * r4, g4.y + .5 * r4, 76], [g4.x + .85 * r4, g4.y + .42 * r4, 80], [g5.x - R * .7, g5.y + .55 * R, 100]];
+        ? [[lerp(M, left, .56), dip - 8, 44], [lerp(M, left, .86), dip - 4, 48], [g4.x - .55 * r4, g4.y + .92 * r4, 70], [g4.x + .1 * r4, g4.y + .55 * r4, 78], [g4.x + .85 * r4, g4.y + .5 * r4, 80], [g5.x - R * .98, g5.y + .34 * R, 90], [g5.x - R * .62, g5.y + .62 * R, 104]]
+        : [[lerp(M, left, .52), dip - 14, 44], [lerp(M, left, .98), dip + 34, 50], [g4.x - .1 * r4, g4.y + .5 * r4, 76], [g4.x + .85 * r4, g4.y + .42 * r4, 80], [g5.x - R * .7, g5.y + .55 * R, 100]];
       return {
         spots, mark: [-.52, -.56],
         path: smoothPath([[M + 14, yA, 44], [M + 150, yA + 26, 44], ...middle, [g5.x - R * .1, g5.y + .73 * R, 104], [g5.x + R * .42, g5.y + .6 * R, 104], [g5.x + R * .78, g5.y + .26 * R, 96], [g5.x + R * .92, g5.y - .1 * R, 92], [g5.x + R * .84, g5.y - .46 * R, 88]]),
@@ -458,9 +494,23 @@ function makeLayout() {
     };
     lay.discY = H;
     lay.mallets = skills.map((s, i) => { const c = i % each, y = tray + 16 + Math.floor(i / each) * 104; return { x: from + pitch * (c + .5), y: y + 60, left: from + pitch * c + 2, top: y, w: pitch - 4, h: rows === 1 ? 112 : 96, r: 12 + (rows === 1 ? 16 : 8) * Math.sqrt(s.commits / most), handle: rows === 1 ? 200 : 26 }; });
+  } else if (low) {                                                  // one long run over everything, so that Play and all bars are in view together
+    const top = M + words + 12, bottom = Math.max(innerHeight, 340) - 8;
+    limit = Math.min((bottom - top) / 2 - 8, W * .16);
+    compose = (R) => {
+      const r4 = R * part(second), g5 = { x: W - M - R - 12 - pull, y: bottom - 12 - R }, g4 = { x: g5.x - R - r4 - 32, y: Math.max(top + 24 + r4, bottom - 56 - 1.6 * r4) };
+      const spots = new Map([[giant, g5], [second, g4]]);
+      let x = g4.x, last = second, gap = 24;
+      for (const g of others.slice().reverse()) { x -= apart(last, g, R, gap); last = g; gap = 68; spots.set(g, { x, y: top + Math.max(40, R * part(g) + 20) }); }
+      return {
+        spots, mark: [-.52, -.56], bottom,
+        path: smoothPath([[M + 8, bottom - 74, 44], [lerp(M, g4.x, .3), bottom - 44, 44], [lerp(M, g4.x, .62), bottom - 66, 50], [g4.x, bottom - 40, 70], [g5.x - R * .8, g5.y + .34 * R, 88], [g5.x - R * .1, g5.y + .68 * R, 104], [g5.x + R * .62, g5.y + .5 * R, 100], [g5.x + R * .92, g5.y - .1 * R, 92], [g5.x + R * .8, g5.y - .58 * R, 88]]),
+      };
+    };
   } else {
     const top = M + words + (phone ? 16 : 24), reach = phone ? 3.06 : 2.3;   // reach: height of the scene in radii of the largest gong
-    limit = phone ? (W - 2 * M) / 2 - 2 : Math.min(W * .29, Math.max(innerHeight * .9, 340) / reach);
+    // on a phone the two rows of buttons fit under the instrument on the first screen, unless that would make it too small to play
+    limit = phone ? Math.min((W - 2 * M) / 2 - 2, Math.max(136, (innerHeight - top - 8 - 16 - PHONE_ROWS - 12) / reach)) : Math.min(W * .29, Math.max(innerHeight * .9, 340) / reach);
     if (part(second) > .75) limit *= .8;
     compose = (R) => {
       const bottom = top + R * reach + 8, r4 = R * part(second), inner = M + 14;
@@ -468,14 +518,14 @@ function makeLayout() {
       const pts = [], z = phone ? [60, 92, 104] : [60, 104], last = runs.length - 1;
       runs.forEach((y, k) => {                                       // straight runs joined by half circles
         const ltr = k % 2 === 0, before = k ? (y - runs[k - 1]) / 2 : 0, after = k < last ? (runs[k + 1] - y) / 2 : 0;
-        const turnIn = phone ? inner + 26 : inner, a = ltr ? (k ? turnIn : inner) + before : W - inner - before, b = ltr ? W - inner - after : (k < last ? turnIn : inner) + after;
+        const right = W - inner - pull, turnIn = phone ? inner + 26 + pull : inner, a = ltr ? (k ? turnIn : inner) + before : right - before, b = ltr ? right - after : (k < last ? turnIn : inner) + after;
         for (let s = 0; s <= 24; s++) { const t = s / 24; pts.push([lerp(a, b, t), y + Math.sin(t * Math.PI * 2) * (phone ? 5 : 14) * (ltr ? 1 : -1), z[k]]); }
         if (after) for (let s = 1; s < 20; s++) { const u = -Math.PI / 2 + Math.PI * s / 20; pts.push([b + (ltr ? 1 : -1) * Math.cos(u) * after, y + after + Math.sin(u) * after, lerp(z[k], z[k + 1], s / 20)]); }
       });
       const spots = new Map([[giant, { x: phone ? W / 2 : W - M - R, y: bottom - R }], [second, phone ? { x: W - M - r4, y: top + r4 } : { x: M + r4 + 24, y: bottom - .56 * R - .4 * r4 }]]);
-      const free = (phone ? W - 2 * M - 2 * r4 : W - 2 * M - 2 * R) - 16, widths = others.map((g) => 2 * Math.max(R * part(g), 6)), gap = clamp((free - widths.reduce((a, b) => a + b, 0)) / Math.max(1, others.length), 6, 48);
+      const free = (phone ? W - 2 * M - 2 * r4 : W - 2 * M - 2 * R) - 16, widths = others.map((g) => Math.max(2 * R * part(g), worthWidth(g.year))), tallest = Math.max(...others.map((g) => R * part(g)), 6), gap = clamp((free - widths.reduce((a, b) => a + b, 0)) / Math.max(1, others.length), 6, 48);
       let x = M + gap / 2;
-      others.forEach((g, k) => { spots.set(g, { x: x + widths[k] / 2, y: phone ? top + .2 * R : top + 1.0 * R }); x += widths[k] + gap; });
+      others.forEach((g, k) => { spots.set(g, { x: x + widths[k] / 2, y: phone ? top + 20 + tallest : top + 1.0 * R }); x += widths[k] + gap; });
       return { spots, mark: phone ? [.36, -.62] : [-.5, -.6], path: pts, bottom };
     };
   }
@@ -499,24 +549,30 @@ function makeLayout() {
     return { put, over: put[put.length - 1].d + w / 2 + 6 - walk.total };
   };
   const widest = (walk, lengthFor) => { let lo = 5, hi = 60; for (let k = 0; k < 10; k++) { const w = (lo + hi) / 2; if (thread(walk, w, lengthFor(w), 0).over > 0) hi = w; else lo = w; } return lo; };
-  let R = limit, scene, walk;
-  for (let k = 0; k < 4; k++) {
+  const beyond = (s) => { const half = (Math.abs(Math.sin(s.dir)) * s.len + Math.abs(Math.cos(s.dir)) * s.w) / 2; return Math.max(s.x + half - W, half - s.x) + (phone ? 8 : 12); }; // a bar lies across the rod
+  let R, scene, walk, w, q, best;
+  for (let round = 0; round < 5; round++) {
+    R = limit;
+    for (let k = 0; k < 4; k++) {
+      scene = compose(R); walk = measured(scene.path);
+      const w = widest(walk, (w) => w * slim), next = Math.min(limit, Math.sqrt(w * w * slim * sum / share));
+      if (Math.abs(next - R) < 1.5) break;
+      R = next;
+    }
     scene = compose(R); walk = measured(scene.path);
-    const w = widest(walk, (w) => w * slim), next = Math.min(limit, Math.sqrt(w * w * slim * sum / share));
-    if (Math.abs(next - R) < 1.5) break;
-    R = next;
+    w = Math.min(widest(walk, (w) => share * R * R / (w * sum)), Math.sqrt(share * R * R / (slim * sum))); q = share * R * R / (w * sum);
+    best = thread(walk, w, q, 0);
+    for (let k = 0, slack = 0; k < 8 && best.over < -2; k++) { slack += -best.over / (bars.length + 12); const next = thread(walk, w, q, slack); if (next.over > 0) break; best = next; }
+    const cut = Math.max(...best.put.map(beyond));
+    if (cut < .5) break;
+    pull += cut;                                                     // a long bar lies in a turn at the edge: move the turn in and thread the bars again
   }
-  scene = compose(R); walk = measured(scene.path);
-  const w = Math.min(widest(walk, (w) => share * R * R / (w * sum)), Math.sqrt(share * R * R / (slim * sum))), q = share * R * R / (w * sum), loose = bars.length + 12;
-  let best = thread(walk, w, q, 0), slack = 0;
-  for (let k = 0; k < 8 && best.over < -2; k++) { slack += -best.over / loose; const next = thread(walk, w, q, slack); if (next.over > 0) break; best = next; }
 
   if (!wide) {
     const rowH = 100, rows = Math.ceil(skills.length / 4), startX = phone ? M : lay.disc + 24, colW = (W - M - startX) / 4;
-    lay.actions = scene.bottom + (phone ? 16 : 24);
-    // On a phone the record comes right under the instrument, so both are in view while time is moved. The mallets lie below it.
-    lay.demo = 48 + 12;
-    tray = phone ? lay.actions + lay.demo + 16 + lay.disc : lay.actions + 48 + 24;
+    lay.actions = low ? M : scene.bottom + (phone ? 16 : 24);
+    // On a phone the record comes right under the buttons, and the mallets lie below it.
+    tray = phone ? lay.actions + PHONE_ROWS + 16 + lay.disc : low ? scene.bottom + 16 : lay.actions + 48 + 24;
     H = tray + (phone ? 24 + rows * rowH : Math.max(lay.disc + 24, 24 + rows * rowH));
     lay.discY = phone ? tray : H;
     lay.mallets = skills.map((s, i) => { const c = i % 4, y = tray + 16 + Math.floor(i / 4) * rowH, r = 9 + 11 * Math.sqrt(s.commits / most); return { x: startX + colW * (c + .5), y: y + 46, left: startX + colW * c + 2, top: y, w: colW - 4, h: 92, r, handle: 44 - .7 * r }; });
@@ -592,7 +648,7 @@ const samples = new Map();
 function sampleFor(kind, freq) {
   const key = kind + freq;
   if (!samples.has(key)) {
-    const data = kind === 'gong' ? gongSamples(freq) : strikeSamples(freq, TONES[kind], Math.round(freq));
+    const data = kind === 'gong' ? gongSamples(freq) : kind === 'meow' ? meowSamples() : strikeSamples(freq, TONES[kind], Math.round(freq));
     const buffer = new AudioBuffer({ length: data.length, numberOfChannels: 1, sampleRate: RATE });
     buffer.copyToChannel(data, 0);
     samples.set(key, buffer);
@@ -651,7 +707,7 @@ function hear(kind, freq, strength, x, when) { if (soundOn && desk && desk.ctx.s
 /* ============================================================
    4. The moving parts: a chain of see-saws on one rod
    ============================================================ */
-let T = NOW, picked = null;                                            // time and skill
+let T = NOW, picked = null, asked = -1;                                // time, skill, and the year that was pressed (-1: none)
 let lastTouch = performance.now();
 const present = (b) => b.target > 0;
 const awake = () => { lastTouch = performance.now(); run(); };
@@ -706,7 +762,7 @@ function move(dt) {                                                  // dt is th
   let busy = false;                                                  // is there still something an eye can see moving
   for (const b of bars) {
     const want = b.target > 0 ? 1 : 0, damp = picked && b.lang !== picked ? 1 : 0;
-    if (quiet) { b.show = want; b.len = b.target || b.len; b.damp = damp; b.fresh = demoTimer && b === demoBar && !drop ? 1 : 0; continue; }
+    if (quiet) { b.show = want; b.len = b.target || b.len; b.damp = damp; continue; }
     if (b.target > 0) b.len += (b.target - b.len) * ease(7, dt); else if (b.show < .02) { b.len = 0; b.show = b.showV = 0; }
     b.damp += (damp - b.damp) * ease(8, dt); if (Math.abs(damp - b.damp) < .004) b.damp = damp;
     if (Math.abs(b.tilt) > .005 || Math.abs(b.spin) > .05 || Math.abs(b.lift) > .2 || Math.abs(b.liftV) > 4 || Math.abs(want - b.show) > .003 || b.damp !== damp || (want && Math.abs(b.target - b.len) > .2)) busy = true;
@@ -769,7 +825,7 @@ function showEvent(e) {
   else if (!still.matches) { const g = gongs[e.hum]; g.vx += .1 * e.v * Math.cos(e.t * 5); g.vy += .1 * e.v * Math.sin(e.t * 7); }
 }
 function play() {
-  if (demoTimer) endDemo();
+  closeSleeve(); clearAdded(); asked = -1; showBars();
   const from = T >= NOW ? 0 : timeOf(T);
   const first = score.findIndex((e) => e.t >= from);
   playing = { from, since: performance.now() + 250, heard: first, seen: first, timer: setInterval(ahead, 50) };
@@ -813,8 +869,8 @@ function playFrame() {
    ============================================================ */
 if (matchMedia('(hover: none)').matches) $('hint').textContent = 'Slide across the bars. Tap one to open it.';
 const surface = $('surface'), disc = $('disc'), tag = $('tag');
+for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => document.documentElement.classList.toggle('pointed', type === 'pointerdown'), true);
 surface.setAttribute('aria-label', `${bars.length} bars and ${inWords(gongs.length)} gongs. Left and right arrow keys move along them and play them. Enter opens one.`);
-let demoTimer = 0;
 
 for (const s of skills) {
   const el = document.createElement('button');
@@ -824,6 +880,17 @@ for (const s of skills) {
   el.onclick = () => { wakeSound(); pickSkill(picked === s.name ? null : s.name); };
   s.el = el; $('mallets').append(el);
 }
+const worths = gongs.map(() => { const el = document.createElement('span'); el.className = 'worth'; el.setAttribute('aria-hidden', 'true'); tag.before(el); return el; });
+function paintWorths() {
+  gongs.forEach((g, i) => {
+    const q = L.gongs[i], r = q.r * g.show, el = worths[i];
+    el.hidden = !g.part || r >= PAINTED;
+    if (el.hidden) return;
+    const text = !L.wide && !L.low && q.r < PAINTED ? g.year : worthOf(g, g.now), below = L.wide && q.r < PAINTED, at = `translate(${q.x}px, ${Math.round(below ? q.y + r + 18 : q.y - r - 14)}px)`;
+    if (el.textContent !== String(text)) el.textContent = text;
+    if (el.style.transform !== at) el.style.transform = at;
+  });
+}
 const yearButtons = YEARS.map((year, i) => {
   const el = document.createElement('button');
   el.type = 'button'; el.className = 'year'; el.textContent = year;
@@ -831,59 +898,70 @@ const yearButtons = YEARS.map((year, i) => {
   $('years').append(el); return el;
 });
 
+// On a phone the record and the mallets lie below the instrument: bring back what they change.
+function showBars() { if (!L.wide && $('words').getBoundingClientRect().top < 0) stage.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' }); }
+
+// A skill and a time work together: neither of them changes the other.
 function pickSkill(name) {
-  picked = name;
-  const s = name && SKILLS[name];
-  $('intro').hidden = !!s; $('family').hidden = !s;
-  if (s) {
-    if (T < NOW) { stop(); setTime(NOW); }
-    $('family-name').textContent = name;
-    $('family-text').textContent = `${plural(s.bars.length, 'project')}, ${plural(s.commits, 'commit')}.${s.bars.length === bars.length ? '' : ' The rest is damped.'}`;
-    const list = $('family-list'); list.textContent = '';
-    for (const b of s.bars) {
-      const li = document.createElement('li'), el = document.createElement('button');
-      el.type = 'button'; el.textContent = b.name; el.onclick = () => { wakeSound(); strikeBar(b, .6, .7); openProject(b, el); };
-      li.append(el); list.append(li);
-    }
-    if (list.offsetHeight > 90) {                                    // two lines of names, the longest bars first. The rest is one click away.
-      const li = document.createElement('li'), a = document.createElement('a'); a.href = '#' + s.anchor; a.textContent = `All ${s.bars.length} in the list`; li.append(a); list.append(li);
-      while (list.offsetHeight > 90 && list.childElementCount > 2) li.previousElementSibling.remove();
-    }
-    // on a phone the mallets lie below the instrument: bring the bars back into view
-    if (!L.wide && $('words').getBoundingClientRect().top < 0) stage.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' });
-    // the freed bars introduce themselves, deep to high
-    s.bars.slice(0, 12).forEach((b, k) => setTimeout(() => { if (picked === name) strikeBar(b, .5, k % 2 ? .7 : -.7); }, 120 + k * 95));
-    $('live').textContent = $('family-text').textContent;
-  }
+  clearAdded();
+  picked = name; listed = '';
+  $('intro').hidden = !!name; $('family').hidden = !name;
   paintControls(); awake();
+  if (!name) return;
+  showBars();
+  // the freed bars introduce themselves, deep to high
+  if (!playing) SKILLS[name].bars.filter(present).slice(0, 12).forEach((b, k) => setTimeout(() => { if (picked === name) strikeBar(b, .5, k % 2 ? .7 : -.7); }, 120 + k * 95));
+  $('live').textContent = $('family-text').textContent;
 }
-$('clear').onclick = () => { const old = SKILLS[picked]; pickSkill(null); old?.el.focus({ preventScroll: true }); };
+$('clear').onclick = () => { const old = SKILLS[picked]; pickSkill(null); old.el.focus({ preventScroll: true }); };
+
+let listed = '';                                                     // the bars that are named now
+function paintFamily(when) {                                         // when: the month or year on the record, empty for today
+  const s = SKILLS[picked], there = s.bars.filter(present), text = $('family-text'), list = $('family-list');
+  const words = !there.length ? `No ${s.name} project yet by ${when}.`
+    : `${when ? `By ${when}: ` : ''}${plural(there.length, 'project')}, ${plural(there.reduce((t, b) => t + b.now, 0), 'commit')}.${when || s.bars.length === bars.length ? '' : ' The rest is damped.'}`;
+  if (text.textContent !== words) text.textContent = words;
+  const key = s.name + there.map((b) => b.i);
+  if (key === listed) return;
+  listed = key; list.textContent = ''; $('family-name').textContent = s.name;
+  for (const b of there) {
+    const li = document.createElement('li'), el = document.createElement('button');
+    el.type = 'button'; el.textContent = b.name; el.onclick = () => { wakeSound(); strikeBar(b, .6, .7); openProject(b, el); };
+    li.append(el); list.append(li);
+  }
+  const room = L.low ? 46 : 90;
+  if (list.offsetHeight > room) {                                    // one or two lines of names, the longest bars first. The rest is one click away.
+    const li = document.createElement('li'), a = document.createElement('a'); a.href = '#' + s.anchor; a.textContent = `All ${s.bars.length} in the list`; li.append(a); list.append(li);
+    while (list.offsetHeight > room && list.childElementCount > 2) li.previousElementSibling.remove();
+  }
+}
 
 function goYear(i) {
-  closeSleeve();
-  stop(); if (demoTimer) endDemo();
-  setTime(i + 1);
-  if (picked && i < NOW - 1) leaveSkill();
-  const g = gongs[i];
-  setTimeout(() => strikeGong(g, .55, .2, .3), 250);
-  paintControls();
-  $('live').textContent = $('status').textContent;
+  closeSleeve(); stop(); clearAdded();
+  const again = asked === i;                                         // the chosen year pressed once more: back to all years
+  asked = again ? -1 : i;
+  setTime(again ? NOW : i + 1);
+  setTimeout(() => strikeGong(gongs[i], .55, .2, .3), 250);
+  paintControls(); showBars();
+  $('live').textContent = $(picked ? 'family-text' : 'status').textContent;
 }
-function leaveSkill() { picked = null; $('intro').hidden = false; $('family').hidden = true; }
 
 function paintSound() { const b = $('sound'); b.setAttribute('aria-pressed', soundOn); b.querySelector('.steady').textContent = soundOn ? 'Sound is on' : 'Sound is off'; b.querySelector('.wave').style.visibility = soundOn ? '' : 'hidden'; }
 const playAll = `Play ${YEARS[0]} to ${YEARS[NOW - 1]}`;
 $('go').querySelector('.steady').dataset.widest = playAll;
 let paintedText = '';
 function paintControls() {
-  const m = moment(Math.max(T, .001)), status = $('status');
+  const m = moment(Math.max(T, .001)), status = $('status'), y = YEARS[m.y], today = T >= NOW && !playing;
+  const month = `${MONTHS[+m.day.date.slice(5, 7) - 1]} ${y}`, n = bars.filter((b) => b.now).length;
+  if (picked) paintFamily(today ? '' : asked >= 0 ? `the end of ${y}` : month);
   let html;
-  if (demoTimer) html = `<b>${num(TOTAL + 1)}</b> contributions. The last one was just played, on ${esc(demoBar.name)}.`;
-  else if (T >= NOW && !playing) html = `Each bar is a public project. The brass gongs are private work: ${num(PRIVATE)} of ${num(TOTAL)} contributions.`;
-  else if (playing || T % 1) html = `<b>${num(m.count)}</b> contributions by ${MONTHS[+m.day.date.slice(5, 7) - 1]} ${YEARS[m.y]}`;
-  else { const y = YEARS[m.y], n = bars.filter((b) => b.now).length; html = `<b>${y}</b> had ${plural(D.years[y], 'contribution')}, ${num(secret(y))} of them private. The instrument had ${plural(n, 'bar')} by then.`; }
+  if (added) html = `<b>${num(TOTAL + added)}</b> contributions. The last one was just played, on ${esc(addedBar.name)}.`;
+  else if (asked >= 0) html = `<b>${y}</b> had ${plural(D.years[y], 'contribution')}, ${num(secret(y))} of them private. The instrument ${today ? `has ${plural(n, 'bar')} now` : `had ${plural(n, 'bar')} by then`}.`;
+  else if (today) html = `Each bar is a public project. The brass gongs are private work: ${num(PRIVATE)} of ${num(TOTAL)} contributions.`;
+  else html = `<b>${num(m.count)}</b> contributions by ${month}`;
   if (html !== paintedText) status.innerHTML = paintedText = html;
-  yearButtons.forEach((b, i) => b.setAttribute('aria-pressed', i === m.y));
+  // today without a pressed year means all years together, so none is marked
+  yearButtons.forEach((b, i) => b.setAttribute('aria-pressed', i === m.y && (asked >= 0 || !today)));
   for (const s of skills) s.el.setAttribute('aria-pressed', s.name === picked);
   const go = $('go');
   { const label = go.querySelector('.steady'), text = playing ? 'Stop' : T < NOW && T > 0 ? 'Play from here' : playAll; if (label.textContent !== text) label.textContent = text; }
@@ -895,40 +973,65 @@ $('sound').onclick = () => {
   if (soundOn) { wakeSound(); hear('vibes', 440, .5, L.W / 2); } else hush();
 };
 
-/* --- the demo: one commit arrives --- */
+/* --- one more commit arrives: it flies from the button to a bar --- */
 const active = bars.slice().sort((a, b) => (a.to < b.to ? 1 : -1)).slice(0, 5); // it lands on a project that is really in work
-let demoBar = null, demoCount = 0, drop = null;
+const FLIGHT = .85;
+let added = 0, addedBar = null, addedTimer = 0, drop = null;
 $('demo').onclick = () => {
-  wakeSound(); stop(); if (demoTimer) endDemo();
+  wakeSound(); closeSleeve(); stop(); if (drop) landDrop();
   if (picked) pickSkill(null);
-  if (T < NOW) setTime(NOW);
-  demoBar = active[demoCount++ % active.length];
-  demoTimer = setTimeout(endDemo, 9000);
-  if (still.matches) landDrop(); else drop = { bar: demoBar, t: 0 };
-  paintControls(); awake();
+  asked = -1; if (T < NOW) setTime(NOW);
+  const from = $('demo').getBoundingClientRect(), here = stage.getBoundingClientRect();
+  drop = { bar: active[added % active.length], t: 0, x: from.left + from.width / 2 - here.left, y: from.top - here.top };
+  showBars(); paintControls();
+  if (still.matches) landDrop(); else awake();
 };
-function landDrop() {
-  const b = demoBar; drop = null;
-  b.extra = 1; b.fresh = 1; setTime(NOW); b.len += 30;
-  strikeBar(b, .85, 1);
-  strikeGong(giant, .25, .1, .1, false);
-  showTag(b, `${b.n} + 1 commits`);
-  $('live').textContent = `One new commit lands on ${b.name}.`;
+// Where a bar is now: in its place on the rod, or out on the table while the guest is here.
+const spotOf = (b) => { const p = L.bars[b.i]; return { x: p.x + b.dx, y: p.y + b.dy, z: p.z - b.sink, up: p.up + b.turn }; };
+function chip() {                                                    // where the flying commit is now
+  const p = spotOf(drop.bar), t = clamp(drop.t / FLIGHT, 0, 1), e = t * t * (3 - 2 * t), end = drop.bar.len / 2;
+  return { x: lerp(drop.x, p.x + Math.cos(p.up) * end, e), y: lerp(drop.y, p.y + Math.sin(p.up) * end, e), z: p.z + 900 * t * (1 - t), size: lerp(L.wide ? 72 : 48, L.w, t ** 3), turn: p.up + (1 - t) * 9, tumble: (1 - t) * 11 };
 }
-function endDemo() { clearTimeout(demoTimer); demoTimer = 0; drop = null; if (demoBar) { demoBar.extra = 0; demoBar.fresh = 0; } if (T >= NOW) setTime(NOW); hideTag(); paintControls(); }
+const hop = (b, speed) => { if (b && !still.matches) b.liftV += speed; };
+function landDrop() {
+  const b = addedBar = drop.bar, at = spotOf(b); drop = null; added++;
+  clearTimeout(addedTimer); addedTimer = setTimeout(clearAdded, 12000);
+  b.extra++; b.fresh = 1; setTime(NOW); b.len += 30;
+  strikeBar(b, .9, 1); strikeGong(giant, .3, .1, .1, false);
+  if (!still.matches) {
+    const ring = document.createElement('i'); ring.className = 'ping'; ring.onanimationend = () => ring.remove();
+    ring.style.left = at.x + Math.cos(at.up) * b.len / 2 + 'px'; ring.style.top = at.y + Math.sin(at.up) * b.len / 2 + 'px'; stage.append(ring);
+    // the hit runs along the rod to both sides, softer with every bar
+    for (let k = 1; k <= 12; k++) setTimeout(() => { for (const side of [-1, 1]) { const n = bars[b.i + side * k], v = Math.exp(-k / 7); if (n) { strikeBar(n, .4 * v, side * .8); hop(n, 760 * v); } } }, k * 45);
+  }
+  showTag(b, `${plural(b.n + b.extra, 'commit')}, ${b.extra} new`); pinned = true;
+  paintControls(); recount();
+  $('live').textContent = `One new commit lands on ${b.name}. That makes ${num(TOTAL + added)} contributions.`;
+}
+function clearAdded() {
+  if (!added && !drop) return;
+  clearTimeout(addedTimer); added = 0; drop = null;
+  for (const b of bars) b.extra = b.fresh = 0;
+  setTime(T); hideTag(); paintControls(); recount();
+}
 
 /* --- the little label --- */
+let tagTimer = 0, tagged = null, pinned = false;                       // tagged: the bar or gong it names, and its own size. pinned: it stays when the mouse leaves
 function showTag(o, note) {
-  const isBar = o.id !== undefined, p = isBar ? L.bars[o.i] : L.gongs[o.i];
+  clearTimeout(tagTimer); pinned = false;
+  const isBar = o.id !== undefined;
   tag.innerHTML = '<b></b><span></span>';
   tag.firstChild.textContent = isBar ? o.name : `${num(o.now)} private`;
   tag.lastChild.textContent = note || (isBar ? `${o.lang}, ${plural(o.now, 'commit')}` : `Work of ${o.year}`);
-  const w = tag.offsetWidth, h = tag.offsetHeight, half = isBar ? Math.max(Math.abs(Math.sin(p.up)) * o.len / 2, 12) : Math.min(p.r, 60);
+  tagged = { o, isBar, w: tag.offsetWidth, h: tag.offsetHeight };
+  placeTag(); tag.classList.add('on');
+}
+function placeTag() {                                                // again with every picture, because a bar can move with its label
+  const { o, isBar, w, h } = tagged, p = isBar ? spotOf(o) : L.gongs[o.i], half = isBar ? Math.max(Math.abs(Math.sin(p.up)) * o.target / 2, 12) : Math.min(p.r, 60);
   const x = clamp(p.x - w / 2, 8, L.W - w - 8), above = p.y - half - h - 14;
   tag.style.transform = `translate(${Math.round(x)}px, ${Math.round(above < 8 ? p.y + half + 14 : above)}px)`;
-  tag.classList.add('on');
 }
-const hideTag = () => tag.classList.remove('on');
+const hideTag = () => { clearTimeout(tagTimer); tagged = null; pinned = false; tag.classList.remove('on'); };
 
 /* --- playing with the pointer --- */
 const hand = { x: 0, y: 0, in: false, down: false, hit: 9, mouse: false };
@@ -937,8 +1040,8 @@ function barAt(x, y, slackSide, slackEnd) {
   let best = null, near = 1e9;
   for (const b of bars) {
     if (!b.target) continue;
-    const p = L.bars[b.i], dx = x - p.x, dy = y - p.y;
-    const along = dx * Math.cos(p.up) + dy * Math.sin(p.up), across = Math.abs(-dx * Math.sin(p.up) + dy * Math.cos(p.up));
+    const p = L.bars[b.i], dx = x - p.x - b.dx, dy = y - p.y - b.dy, up = p.up + b.turn;
+    const along = dx * Math.cos(up) + dy * Math.sin(up), across = Math.abs(-dx * Math.sin(up) + dy * Math.cos(up));
     if (across <= p.w / 2 + slackSide && Math.abs(along) <= b.target / 2 + slackEnd && across < near) { near = across; best = { bar: b, at: clamp(along / (b.target / 2), -1, 1) }; }
   }
   return best;
@@ -989,22 +1092,23 @@ surface.addEventListener('pointermove', (e) => {
     const hit = barAt(x, y, 3, 4) || gongAt(x, y), thing = hit && (hit.bar || hit.gong);
     if (thing !== over) {
       over = thing;
-      if (thing) { showTag(thing); if (hit.bar) strikeBar(hit.bar, .1, hit.at || .5, false); } else if (!demoTimer) hideTag();
+      if (thing) { showTag(thing); if (hit.bar) strikeBar(hit.bar, .1, hit.at || .5, false); } else if (!pinned) hideTag();
     }
   }
   awake();
 });
 surface.addEventListener('pointerup', (e) => {
   if (!gesture) return;
-  const g = gesture, [x, y] = local(e); 
-  if (!g.moved) {
-    const hit = g.touch ? press(x, y, true) : barAt(x, y, 3, 4) || gongAt(x, y);
-    if (hit?.bar) openProject(hit.bar, surface); else if (hit?.gong) openGong(hit.gong, surface); else closeSleeve();
-  }
+  const g = gesture, [x, y] = local(e), hit = !g.touch ? barAt(x, y, 3, 4) || gongAt(x, y) : g.moved ? null : press(x, y, true), thing = hit?.bar || hit?.gong;
+  if (g.moved) {                                                     // a drag ends: the label tells what lies under the pointer now
+    over = thing; if (thing) showTag(thing); else tagTimer = setTimeout(hideTag, 600);
+  } else if (hit?.bar) openProject(thing, surface); else if (thing) openGong(thing, surface); else closeSleeve();
   gesture = null; hand.down = false; if (g.touch) hand.in = false; awake();
 });
+// After a tap the browser sends a click to whatever lies there by then: that would be a link in the panel that has just opened.
+surface.addEventListener('touchend', (e) => { if (e.cancelable) e.preventDefault(); });
 surface.addEventListener('pointercancel', () => { gesture = null; hand.down = hand.in = false; hideTag(); awake(); });
-surface.addEventListener('pointerleave', () => { if (!gesture) { hand.in = false; over = null; if (!demoTimer) hideTag(); awake(); } });
+surface.addEventListener('pointerleave', () => { if (!gesture) { hand.in = false; over = null; if (!pinned) hideTag(); awake(); } });
 surface.addEventListener('keydown', (e) => {
   const all = [...bars.filter(present), ...gongs.filter((g) => g.part)], move = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
   if (move || e.key === 'Home' || e.key === 'End') {
@@ -1025,13 +1129,13 @@ disc.addEventListener('pointerdown', (e) => { if (e.button) return; wakeSound();
 disc.addEventListener('pointermove', (e) => {
   if (!needle) return;
   if (!needle.moved && Math.hypot(e.clientX - needle.x, e.clientY - needle.y) < 6) return;
-  if (!needle.moved) { needle.moved = true; stop(); if (demoTimer) endDemo(); if (picked) leaveSkill(); }
+  if (!needle.moved) { needle.moved = true; stop(); clearAdded(); asked = -1; }
   const before = new Set(bars.filter(present));
   setTime(Math.max(.02, timeAt(e).t));
   for (const b of bars) if (present(b) && !before.has(b)) strikeBar(b, .45, .7);
   paintControls();
 });
-disc.addEventListener('pointerup', (e) => { if (needle && !needle.moved) { const p = timeAt(e); if (p.rho < DISC_LABEL) $('go').click(); else goYear(clamp(Math.ceil(p.t) - 1, 0, NOW - 1)); } needle = null; });
+disc.addEventListener('pointerup', (e) => { if (needle && !needle.moved) { const p = timeAt(e); if (p.rho < DISC_LABEL) $('go').click(); else goYear(clamp(Math.ceil(p.t) - 1, 0, NOW - 1)); } else if (needle) showBars(); needle = null; });
 disc.addEventListener('pointercancel', () => { needle = null; });
 
 /* ============================================================
@@ -1040,12 +1144,16 @@ disc.addEventListener('pointercancel', () => { needle = null; });
 // Sleeve picture: one dot for one commit, set in a pattern that belongs to the project.
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const prose = (s) => esc(s).replace(/\d+-\w+/g, '<span class="nb">$&</span>');
+// A long name may break after _ and - and before a capital, never inside a word.
+const parts = (name) => name.split(/(?<=[_-])|(?<=[a-z])(?=[A-Z])/);
+const nameHTML = (name) => parts(name).map(esc).join('<wbr>');
 function sleeveArt(b, w, h) {
-  const n = b.n, seed = [...b.id].reduce((s, c) => (s * 31 + c.charCodeAt(0)) % 9973, 7), kind = n < 3 ? 0 : seed % 4;
+  const n = b.n + b.extra, seed = [...b.id].reduce((s, c) => (s * 31 + c.charCodeAt(0)) % 9973, 7), kind = n < 3 ? 0 : seed % 4;
   const inks = b.skill.light ? ['--paper', '--c-javascript', '--c-html', '--c-kotlin'] : ['--ink', '--c-typescript', '--ink', '--vinyl'];
   const one = inks[seed % 4], two = inks[(seed + 1) % 4], dots = [];
   const put = (x, y, r, k) => dots.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="var(${k ? two : one})"/>`);
-  const cols = Math.max(1, Math.round(Math.sqrt(n * w / h))), rows = Math.ceil(n / cols), cell = Math.min(w / (cols + .6), h / (rows + .6));
+  const wide = w > h ? w - 48 : w;                                   // a wide picture has the close button in its corner: no dot goes there
+  const cols = Math.max(1, Math.round(Math.sqrt(n * wide / h))), rows = Math.ceil(n / cols), cell = Math.min(wide / (cols + .6), h / (rows + .6));
   if (kind === 0) for (let i = 0; i < n; i++) { const c = i % cols, r = Math.floor(i / cols); put(w / 2 + (c - (cols - 1) / 2) * cell, h / 2 + (r - (rows - 1) / 2) * cell, cell * .4, (c + r) % (2 + seed % 3) === 0 && n > 2); }
   else if (kind === 1) { const step = Math.min(w, h) * .47 / (Math.sqrt(n) + .84); for (let i = 0; i < n; i++) { const a = i * 2.39996, d = step * Math.sqrt(i + .5); put(w / 2 + Math.cos(a) * d, h / 2 + Math.sin(a) * d, step * (.5 + .34 * i / n), i % 5 === seed % 5); } }
   else if (kind === 2) for (let i = 0; i < n; i++) { const c = i % cols, r = Math.floor(i / cols), slip = Math.sin(c * 1.1 + seed) * cell * .4; put(w / 2 + (c - (cols - 1) / 2) * cell * .95, h / 2 + (r - (rows - 1) / 2) * cell * .88 + slip, cell * (.2 + .24 * Math.abs(Math.sin(c * .8 + seed))), c % 3 === seed % 3); }
@@ -1053,37 +1161,54 @@ function sleeveArt(b, w, h) {
   return `<svg class="art" viewBox="0 0 ${w} ${h}" aria-hidden="true"><rect width="${w}" height="${h}" fill="var(--c-${b.skill.key})"/>${dots.join('')}</svg>`;
 }
 const sleeve = $('sleeve');
-let opener = null;
+let opener = null, shown = null;                                       // what was pressed to open it, and the project in it
 const cross = '<button id="shut" type="button" aria-label="Close"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>';
-function showSleeve(html, colour, fromRight, by) {
+function showSleeve(html, colour, place, by) {
+  // it opens on the side where it does not cover what was pressed
+  const from = by && !stage.contains(by) && by.getBoundingClientRect();
+  const fromRight = from ? from.left + from.width / 2 < innerWidth / 2 : place.x < 660 && place.y < 660;
   $('cover').innerHTML = cross + html; $('cover').scrollTop = 0;
   sleeve.style.setProperty('--lang', colour);
   if (!sleeve.classList.contains('open')) { sleeve.classList.toggle('right', fromRight); void sleeve.offsetWidth; }
   else if (sleeve.classList.contains('right') !== fromRight) sleeve.classList.toggle('right', fromRight);
   sleeve.classList.add('open'); stage.classList.toggle('reading', !fromRight);
   if (by && !sleeve.contains(by)) opener = by;
-  $('shut').onclick = closeSleeve; $('shut').focus({ preventScroll: true });
+  shown = null;
+  $('shut').onclick = (e) => { crossAt = e; closeSleeve(); }; $('shut').focus({ preventScroll: true });
 }
-const besides = (p) => p.x < 660 && p.y < 660;                       // would the left side cover it
+// The panel can lie over the controls, so the music waits. The thing that was pressed still rings.
 function openProject(b, by) {
+  if (playing) { stop(); strikeBar(b, .5, .7); }
   const links = (b.site ? `<a class="btn main" href="${esc(b.site)}">Open the site</a>` : '') + `<a class="btn quiet" href="https://github.com/sanjeevnode/${encodeURIComponent(b.id)}">See the code</a>`;
-  showSleeve(`${sleeveArt(b, 160, 80)}<div class="text"><h2 id="sleeve-name">${esc(b.name)}</h2>${b.what ? `<p>${prose(b.what)}</p>` : ''}
-    <dl><div><dt>Skill</dt><dd>${esc(b.lang)}</dd></div><div><dt>Commits</dt><dd>${b.n}</dd></div><div><dt>First</dt><dd>${niceDate(b.from)}</dd></div><div><dt>Last</dt><dd>${niceDate(b.to)}</dd></div></dl>
-    <div class="links">${links}</div></div>`, b.skill.colour, besides(L.bars[b.i]), by);
+  showSleeve(`${sleeveArt(b, 160, 80)}<div class="text"><h2 id="sleeve-name"${parts(b.name).some((w) => w.length > 15) ? ' class="long"' : ''}>${nameHTML(b.name)}</h2>${b.what ? `<p>${prose(b.what)}</p>` : ''}
+    <dl><div><dt>Skill</dt><dd>${esc(b.lang)}</dd></div><div><dt>Commits</dt><dd id="commits">${b.n + b.extra}</dd></div><div><dt>First</dt><dd>${niceDate(b.from)}</dd></div><div><dt>Last</dt><dd>${niceDate(b.to)}</dd></div></dl>
+    <div class="links">${links}</div></div>`, b.skill.colour, L.bars[b.i], by);
+  shown = b;
+}
+function recount() {                                                 // a played commit landed or went away while its project is open
+  if (!shown) return;
+  $('commits').textContent = shown.n + shown.extra;
+  $('cover').querySelector('.art').outerHTML = sleeveArt(shown, 160, 80);
 }
 function openGong(g, by) {
+  if (playing) { stop(); strikeGong(g, .6, .2, .2); }
   const year = g.year;
   showSleeve(`<svg class="art" viewBox="0 0 160 80" aria-hidden="true"><rect width="160" height="80" fill="#d9a13b"/>${[34, 27, 20, 13, 6].map((r, i) => `<circle cx="80" cy="40" r="${r}" fill="${i % 2 ? '#d9a13b' : '#8a5714'}"/>`).join('')}</svg>
     <div class="text"><h2 id="sleeve-name">${num(g.n)} private in ${year}</h2>
-    <p>That is private work, ${num(g.n)} of ${plural(D.years[year], 'contribution')} that year. This sleeve stays closed: only the amount is public.</p></div>`, '#d9a13b', besides(L.gongs[g.i]), by);
+    <p>That is private work, ${num(g.n)} of ${plural(D.years[year], 'contribution')} that year. This sleeve stays closed: only the amount is public.</p></div>`, '#d9a13b', L.gongs[g.i], by);
 }
 function closeSleeve() {
   if (!sleeve.classList.contains('open')) return;
   const inside = sleeve.contains(document.activeElement);
   sleeve.classList.remove('open'); stage.classList.remove('reading');
   if (inside && opener?.isConnected) opener.focus({ preventScroll: true });
-  opener = null; hideTag();
+  opener = shown = null; hideTag();
 }
+// A closed panel lets the pointer through at once. The second half of a double click on its cross must not open what lies below.
+let crossAt = null;
+for (const type of ['pointerdown', 'click']) addEventListener(type, (e) => {
+  if (crossAt?.detail && e.timeStamp - crossAt.timeStamp < 400 && Math.hypot(e.clientX - crossAt.clientX, e.clientY - crossAt.clientY) < 12) { e.preventDefault(); e.stopPropagation(); }
+}, true);
 addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (sleeve.classList.contains('open')) closeSleeve(); else if (picked) pickSkill(null); } });
 
 /* ============================================================
@@ -1094,8 +1219,8 @@ $('title').textContent = `Play ${inWords(span)} ${span === 1 ? 'year' : 'years'}
 $('wall-title').textContent = `The ${inWords(wall.length)} longest bars`;
 $('list-title').textContent = `All ${bars.length} public projects`;
 $('updated').textContent = `Updated ${+D.updated.slice(8, 10)} ${MONTHS[+D.updated.slice(5, 7) - 1]} ${D.updated.slice(0, 4)}`;
-$('sleeves').innerHTML = wall.map((b) => `<li><button type="button" data-bar="${b.i}">${sleeveArt(b, 160, 160)}<span class="n"><span>${esc(b.name)}</span><span>${plural(b.n, 'commit')}</span></span>${b.what ? `<span class="d">${prose(b.what)}</span>` : ''}</button></li>`).join('');
-const groupHTML = skills.map((s) => `<section class="group" id="${s.anchor}" style="--lang:var(--c-${s.key})"><h3><span>${esc(s.name)}</span><span>${plural(s.bars.length, 'project')}, ${plural(s.commits, 'commit')}</span></h3><ul>${s.bars.map((b) => `<li class="row"><button class="bar" type="button" data-bar="${b.i}" aria-label="Play and open ${esc(b.name)}"><i style="width:${Math.round(14 + 58 * Math.sqrt(b.n / longest[0].n))}px"></i></button><div><div class="name"><a href="https://github.com/sanjeevnode/${encodeURIComponent(b.id)}">${esc(b.name)}</a>${b.site ? `<a href="${esc(b.site)}" aria-label="${esc(b.name)}, open the site">Site</a>` : ''}</div>${b.what ? `<p class="what">${prose(b.what)}</p>` : ''}</div><p class="num"><b>${b.n}</b><small>${niceDate(b.from) === niceDate(b.to) ? niceDate(b.to) : niceDate(b.from) + ' to ' + niceDate(b.to)}</small></p></li>`).join('')}</ul></section>`);
+$('sleeves').innerHTML = wall.map((b) => `<li><button type="button" data-bar="${b.i}">${sleeveArt(b, 160, 160)}<span class="n"><span>${nameHTML(b.name)}</span><span>${plural(b.n, 'commit')}</span></span>${b.what ? `<span class="d">${prose(b.what)}</span>` : ''}</button></li>`).join('');
+const groupHTML = skills.map((s) => `<section class="group" id="${s.anchor}" style="--lang:var(--c-${s.key})"><h3><span>${esc(s.name)}</span><span>${plural(s.bars.length, 'project')}, ${plural(s.commits, 'commit')}</span></h3><ul>${s.bars.map((b) => `<li class="row"><button class="bar" type="button" data-bar="${b.i}" aria-label="Play and open ${esc(b.name)}"><i style="width:${Math.round(14 + 58 * Math.sqrt(b.n / longest[0].n))}px"></i></button><div><div class="name"><a href="https://github.com/sanjeevnode/${encodeURIComponent(b.id)}">${nameHTML(b.name)}</a>${b.site ? `<a href="${esc(b.site)}" aria-label="${esc(b.name)}, open the site">Site</a>` : ''}</div>${b.what ? `<p class="what">${prose(b.what)}</p>` : ''}</div><p class="num"><b>${b.n}</b><small>${niceDate(b.from) === niceDate(b.to) ? niceDate(b.to) : niceDate(b.from) + ' to ' + niceDate(b.to)}</small></p></li>`).join('')}</ul></section>`);
 function fillColumns() {
   const count = innerWidth >= 1600 ? 3 : innerWidth >= 1000 ? 2 : 1, box = $('groups');
   if (box.childElementCount === count) return;
@@ -1104,10 +1229,10 @@ function fillColumns() {
   box.innerHTML = cols.map((c) => `<div class="col">${c.html}</div>`).join('');
 }
 fillColumns();
-document.addEventListener('click', (e) => { const el = e.target.closest('[data-bar]'); if (!el) return; const b = bars[el.dataset.bar]; wakeSound(); if (T < NOW) { stop(); setTime(NOW); } strikeBar(b, .65, .7); openProject(b, el); });
+document.addEventListener('click', (e) => { const el = e.target.closest('[data-bar]'); if (!el) return; const b = bars[el.dataset.bar]; wakeSound(); stop(); clearAdded(); if (picked && picked !== b.lang) pickSkill(null); if (T < NOW) { asked = -1; setTime(NOW); paintControls(); } strikeBar(b, .65, .7); openProject(b, el); });
 
 /* ============================================================
-   11. The real thing: lacquer, wood and brass in 3D.
+   9. The real thing: lacquer, wood and brass in 3D.
    One unit is one screen pixel. The camera looks straight down
    through a shifted lens, so round gongs stay round and sizes stay true.
    ============================================================ */
@@ -1392,7 +1517,7 @@ async function makeGL(THREE, context) {
     const r = L.gongs[g.i].r, x = d.canvas.getContext('2d'), big = r * .2, small = Math.max(13.5, r * .062), k = d.k;
     x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, d.canvas.width, d.canvas.height); x.scale(k, k); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
     x.font = `${big}px ${token('--display')}`; x.fillText(num(g.now), d.w / 2, big);
-    if (r > 80) { x.font = `600 ${small}px ${token('--body')}`; x.fillText(`private in ${g.year}`, d.w / 2, big + small * 1.35); }
+    x.font = `600 ${small}px ${token('--body')}`; x.fillText(`private in ${g.year}`, d.w / 2, big + small * 1.35);
     d.shown = g.now; d.at = performance.now(); d.map.needsUpdate = true;
   }
 
@@ -1429,8 +1554,8 @@ async function makeGL(THREE, context) {
     gongMeshes = gongs.map((g, i) => {
       const q = L.gongs[i], mesh = add(gongShape, brass[i], { mine: false, twin: true });
       brass[i].normalScale.setScalar(clamp(q.r / 220, .12, .5));  // small gongs show finer hammer marks
-      if (q.r > 48) {
-        const w = q.r > 80 ? Math.max(q.r * 1.1, 124) : q.r * 1.2, h = Math.max(q.r * .42, q.r * .2 + 24), k = Math.min(3, 1024 / w), canvas = paper(Math.ceil(w * k), Math.ceil(h * k)), map = new THREE.CanvasTexture(canvas); map.anisotropy = maxAniso;
+      if (q.r >= PAINTED) {
+        const w = Math.max(q.r * 1.1, 124), h = Math.max(q.r * .42, q.r * .2 + 24), k = Math.min(3, 1024 / w), canvas = paper(Math.ceil(w * k), Math.ceil(h * k)), map = new THREE.CanvasTexture(canvas); map.anisotropy = maxAniso;
         const geo = new THREE.PlaneGeometry(w / q.r, h / q.r); own.push(geo);
         const print = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: '#1c0a01', transparent: true, roughness: .8, envMap: environment, envMapIntensity: .2, polygonOffset: true, polygonOffsetFactor: -2 }));
         print.material.alphaMap = map; print.material.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <alphamap_fragment>', 'diffuseColor.a *= texture2D(alphaMap, vAlphaMapUv).a;'); };
@@ -1473,8 +1598,8 @@ async function makeGL(THREE, context) {
 
     chosen += ((picked ? 1 : 0) - chosen) * (still.matches ? 1 : ease(8, dt));
     bars.forEach((b, i) => {
-      const p = L.bars[i], h = p.z + b.lift + chosen * (1 - b.damp) * 14 + (1 - clamp(b.show, 0, 1)) * -30, s = b.len > 0 ? Math.max(.0001, b.show) * p.w * shrink(h) : .0001;
-      place(p.x, p.y, h, v3); q4.setFromAxisAngle(Z, -p.up - Math.PI / 2).multiply(qt.setFromAxisAngle(X, b.tilt));
+      const p = L.bars[i], h = p.z + b.lift + b.fly - b.sink + chosen * (1 - b.damp) * 14 + (1 - clamp(b.show, 0, 1)) * -30, s = b.len > 0 ? Math.max(.0001, b.show) * p.w * shrink(h - b.fly) : .0001;
+      place(p.x + b.dx, p.y + b.dy, h, v3); q4.setFromAxisAngle(Z, -p.up - b.turn - Math.PI / 2).multiply(qt.setFromAxisAngle(X, b.tilt + b.flip));
       barMesh.setMatrixAt(i, m4.compose(v3, q4, s3.set(s, s, s)));
       aHalf.setX(i, Math.max(.55, b.len / p.w / 2)); aLook.setX(i, b.damp); aLook.setY(i, b.fresh);
     });
@@ -1485,16 +1610,17 @@ async function makeGL(THREE, context) {
       m.visible = g.show > .01; place(q.x, q.y, q.z + 2, m.position); m.scale.setScalar(r); m.rotation.set(-g.ty * .5, g.tx * .5, 0);
       brass[i].userData.hit.value.set(g.hx, g.hy, g.age, still.matches ? 0 : g.ring);
     });
+    for (const d of decals) d.mesh.visible = L.gongs[d.g.i].r * d.g.show >= PAINTED;
     for (const d of decals) if (d.shown !== d.g.now && (performance.now() - d.at > 180 || !playing)) paintNumber(d, d.g);
 
-    malletMeshes.forEach((g, i) => { const s = skills[i]; g.position.copy(g.userData.home); g.position.y += s.rise * 9; g.position.z += s.rise * 26; g.scale.setScalar(1 + s.rise * .12); });
+    malletMeshes.forEach((g, i) => { const s = skills[i]; g.position.copy(g.userData.home); g.position.y += s.rise * 9; g.position.z += s.rise * 26; g.scale.setScalar(1 + s.rise * .12); g.children[0].visible = i > 0 || !woolAway(); });
     held.visible = hand.in && (hand.mouse || hand.down);
     if (held.visible) {
       const knock = still.matches ? 0 : Math.exp(-hand.hit * 11), h = 178 - knock * 34;
       held.userData.wool.color.set(handColour()).multiplyScalar(.66); held.position.copy(place(hand.x + 6, hand.y - 6, h)); held.rotation.set(-.24 + knock * .12, .3, .62);
     }
     slab.visible = !!drop;
-    if (drop) { const p = L.bars[drop.bar.i], t = clamp(drop.t / .62, 0, 1), l = drop.bar.len / 2; place(p.x + Math.cos(p.up) * l, p.y + Math.sin(p.up) * l, p.z + 900 * (1 - t * t), slab.position); slab.scale.setScalar(p.w); slab.rotation.set((1 - t) * 5, (1 - t) * 3, -p.up - Math.PI / 2); }
+    if (drop) { const q = chip(); place(q.x, q.y, q.z, slab.position); slab.scale.setScalar(q.size * shrink(q.z)); slab.rotation.set(q.tumble, q.tumble * .6, -q.turn - Math.PI / 2); }
     const rho = needleRho(); place(rho * Math.SQRT1_2, L.discY - rho * Math.SQRT1_2, rider.userData.z, rider.position); vinylT.value = shownT; label.rotation.z = -spin;
 
     world.updateMatrixWorld(); for (const [a, b] of mirrored) { b.visible = a.visible; b.matrix.multiplyMatrices(mirror, a.matrixWorld); }
@@ -1541,7 +1667,7 @@ async function makeGL(THREE, context) {
 }
 
 /* ============================================================
-   9. The quick painter. It shows the instrument at once, while
+   10. The quick painter. It shows the instrument at once, while
    the 3D library loads, and for good on a computer without a
    real graphics chip. All that lies still is painted once into
    images; a new picture only moves these images.
@@ -1637,11 +1763,12 @@ const flat = {
     if (w >= 15 && c.measureText(b.name).width < l - w * (b.skill.bands ? 2.1 : 1.1)) { c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = b.skill.light ? '#fff3dc' : '#04180f'; c.fillText(b.name, l / 2, w / 2 + 1); }
     return canvas;
   },
-  paintBall(r, colour, k) {
+  paintBall(r, colour, k, lit = true) {
     const [canvas, c] = sheet(2 * r + 4, 2 * r + 4, k), n = chance(Math.round(r * 7)); c.translate(r + 2, r + 2);
     c.beginPath(); c.arc(0, 0, r, 0, 7); c.fillStyle = colour; c.fill(); c.save(); c.clip();
     for (let i = 0; i < 34; i++) { const a = n() * 3.2, d = (n() - .5) * 2.1 * r, b = r * (.2 + n() * .6); c.save(); c.rotate(a); for (const [v, lw, o] of [['0 0 0', r * .1, 0], ['255 255 255', r * .045, -r * .045]]) { c.strokeStyle = `rgb(${v} / ${v < '1' ? .08 : .2})`; c.lineWidth = lw; c.beginPath(); c.moveTo(-r, d + o); c.quadraticCurveTo(0, d + b + o, r, d + o); c.stroke(); } c.restore(); }
-    const g = c.createRadialGradient(-r * .35, -r * .45, r * .05, 0, 0, r); g.addColorStop(0, 'rgb(255 255 255 / .42)'); g.addColorStop(.45, 'rgb(255 255 255 / 0)'); g.addColorStop(1, 'rgb(0 0 0 / .5)'); c.fillStyle = g; c.fillRect(-r, -r, 2 * r, 2 * r); c.restore();
+    if (lit) { const g = c.createRadialGradient(-r * .35, -r * .45, r * .05, 0, 0, r); g.addColorStop(0, 'rgb(255 255 255 / .42)'); g.addColorStop(.45, 'rgb(255 255 255 / 0)'); g.addColorStop(1, 'rgb(0 0 0 / .5)'); c.fillStyle = g; c.fillRect(-r, -r, 2 * r, 2 * r); }
+    c.restore();
     return canvas;
   },
 
@@ -1660,14 +1787,15 @@ const flat = {
       c.save(); c.translate(q.x + g.tx * r * .04, q.y - g.ty * r * .04); c.transform(1 - Math.abs(g.tx) * .2, 0, 0, 1 - Math.abs(g.ty) * .2, 0, 0); c.rotate(g.tx * .5 - g.ty * .35);
       c.drawImage(art.canvas, -side / 2, -side / 2, side, side); c.rotate(g.ty * .35 - g.tx * .5);
       if (g.ring * Math.exp(-g.age) > .04) { c.lineWidth = Math.max(1, r * .012); for (const far of [0, .16, .32]) { const at = (g.age * 1.5 - far) % 1.2; if (at > 0 && at < 1) { c.strokeStyle = `rgb(255 240 190 / ${.5 * g.ring * Math.exp(-g.age) * (1 - at)})`; c.beginPath(); c.arc(0, 0, r * at, 0, 7); c.stroke(); } } }
-      if (q.r > 48) { c.fillStyle = '#1c0a01'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `${r * .2}px ${token('--display')}`; c.fillText(num(g.now), 0, r * (q.mark - .11)); if (r > 80) { const small = Math.max(13.5, r * .062); c.font = `600 ${small}px ${token('--body')}`; c.fillText(`private in ${g.year}`, 0, r * (q.mark - .01) + small); } }
+      if (r >= PAINTED) { c.fillStyle = '#1c0a01'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `${r * .2}px ${token('--display')}`; c.fillText(num(g.now), 0, r * (q.mark - .11)); const small = Math.max(13.5, r * .062); c.font = `600 ${small}px ${token('--body')}`; c.fillText(`private in ${g.year}`, 0, r * (q.mark - .01) + small); }
       c.restore();
     });
     c.fillStyle = 'rgb(0 14 6 / .38)';                               // all shadows first, so none falls on a neighbour's name
     for (const b of bars) {
       if (b.show < .02) continue;
       const p = L.bars[b.i], w = p.w * b.show, l = b.len * b.show;
-      c.save(); c.translate(p.x + 12 + p.z * .1, p.y + 16 + p.z * .32); c.rotate(p.up); c.beginPath(); c.roundRect(-l / 2, -w / 2, l, w, w * .3); c.fill(); c.restore();
+      const high = p.z + b.fly - b.sink;
+      c.save(); c.translate(p.x + b.dx + 12 + high * .1, p.y + b.dy + 16 + high * .32); c.rotate(p.up + b.turn); c.scale(Math.abs(Math.cos(b.flip)), 1); c.beginPath(); c.roundRect(-l / 2, -w / 2, l, w, w * .3); c.fill(); c.restore();
     }
     const thick = Math.max(4, L.w * .26); c.lineCap = 'round';
     c.save(); c.translate(7, 34); c.strokeStyle = 'rgb(0 14 6 / .35)'; c.lineWidth = thick; c.stroke(this.rod); c.restore();
@@ -1678,26 +1806,31 @@ const flat = {
       // a bar that grows is stretched for a moment and painted again when it has its new length
       if (!this.bars[i] || (Math.abs(this.barAt[i] - b.len) > 1 && Math.abs(b.len - b.target) < .6 && !playing)) { this.bars[i] = this.paintBar(b, k); this.barAt[i] = b.len; }
       const picture = this.bars[i], raise = b.lift + (picked && !b.damp ? 5 : 0);
-      c.save(); c.translate(p.x, p.y - raise * .6); c.rotate(p.up); c.scale(Math.cos(b.tilt), 1 + b.tilt * .12);
+      const near = 1 + b.fly * .0009;
+      c.save(); c.translate(p.x + b.dx, p.y + b.dy - raise * .6 - b.fly * .3); c.rotate(p.up + b.turn); c.scale(near * Math.abs(Math.cos(b.tilt + b.flip)), near * (1 + b.tilt * .12));
       c.drawImage(picture, -l / 2 - 2, -w / 2 - 2, l + 4, w + 4);
       if (Math.abs(b.tilt) > .01) { c.globalAlpha = Math.min(.5, Math.abs(b.tilt) * 3); c.fillStyle = '#fff'; c.beginPath(); c.roundRect(b.tilt > 0 ? 0 : -l / 2, -w * .3, l / 2, w * .3, w * .15); c.fill(); }
       if (b.fresh) { c.globalAlpha = 1; c.fillStyle = '#fff3dc'; c.beginPath(); c.roundRect(l / 2 - w * .62, -w / 2, w * .62, w, w * .3); c.fill(); }
       if (b.damp > .02) { c.globalAlpha = .74 * b.damp; c.fillStyle = '#06301f'; c.beginPath(); c.roundRect(-l / 2, -w / 2, l, w, w * .3); c.fill(); }
       c.restore();
     }
-    skills.forEach((s, i) => this.mallet(this.balls[i], s.at.x, s.at.y - s.rise * 10, s.at.r, s.at.handle, Math.PI / 2, 5));
+    skills.forEach((s, i) => this.mallet(i || !woolAway() ? this.balls[i] : null, s.at.x, s.at.y - s.rise * 10, s.at.r, s.at.handle, Math.PI / 2, 5));
     const rho = needleRho(), reach = L.disc + 16; c.save(); c.translate(0, L.discY); c.rotate(-Math.PI / 4);
     c.fillStyle = 'rgb(0 0 0 / .3)'; c.fillRect(8, 14, reach, 6); c.fillStyle = '#7a4710'; c.fillRect(0, -3.4, reach, 6.8); c.fillStyle = '#e3a540'; c.fillRect(0, -2.6, reach, 3.6); c.fillStyle = '#fff0b8'; c.fillRect(0, -1.9, reach, 1);
     c.fillStyle = '#8a5314'; c.beginPath(); c.arc(reach, 0, 13, 0, 7); c.fill(); c.fillStyle = '#f0bb58'; c.beginPath(); c.arc(reach - 2, -3, 8, 0, 7); c.fill();
     c.fillStyle = '#9c3412'; c.beginPath(); c.roundRect(rho - 16, -11, 34, 26, 4); c.fill(); c.fillStyle = token('--fire'); c.beginPath(); c.roundRect(rho - 17, -13, 34, 24, 4); c.fill(); c.fillStyle = '#f5c566'; c.fillRect(rho - 2, -13, 4, 24); c.restore();
-    if (drop) { const p = L.bars[drop.bar.i], t = clamp(drop.t / .62, 0, 1), l = drop.bar.len / 2; c.save(); c.translate(p.x + Math.cos(p.up) * l, p.y + Math.sin(p.up) * l - 420 * (1 - t * t)); c.rotate(p.up + (1 - t) * 4); c.fillStyle = '#fff3dc'; c.beginPath(); c.roundRect(-p.w * .3, -p.w / 2, p.w * .6, p.w, 4); c.fill(); c.restore(); }
+    if (drop) {
+      const q = chip(), w = q.size * .62 * (.45 + .55 * Math.abs(Math.cos(q.tumble))), h = q.size;
+      const block = (x, y, v, tall = h) => { c.save(); c.translate(q.x + x, q.y + y); c.rotate(q.turn); c.fillStyle = v; c.beginPath(); c.roundRect(-w / 2, -h / 2, w, tall, h * .2); c.fill(); c.restore(); };
+      block(12 + q.z * .1, 16 + q.z * .32, 'rgb(0 14 6 / .38)'); block(2, 3, '#a98a5c'); block(0, 0, '#fff3dc'); block(0, 0, '#ffffff', h * .4);
+    }
     if (hand.in && (hand.mouse || hand.down)) { const colour = handColour(); this.palm[colour] = this.palm[colour] || this.paintBall(16, colour, k); this.mallet(this.palm[colour], hand.x + 6, hand.y - 6 - (still.matches ? 0 : 14 * (1 - Math.exp(-hand.hit * 11))), 16, 230, .95, 26); }
   },
   mallet(ball, x, y, r, handle, turn, high) {
     const c = this.ctx; c.save(); c.translate(x, y);
-    c.fillStyle = 'rgb(0 0 0 / .3)'; c.beginPath(); c.arc(high + 4, high + 4, r, 0, 7); c.fill();
+    if (ball) { c.fillStyle = 'rgb(0 0 0 / .3)'; c.beginPath(); c.arc(high + 4, high + 4, r, 0, 7); c.fill(); }
     c.rotate(turn); c.fillStyle = '#8b5a26'; c.fillRect(0, -3.6, handle + r, 7.2); c.fillStyle = '#e8bd84'; c.fillRect(0, -3.2, handle + r, 4.6); c.fillStyle = '#d9992f'; c.fillRect(r - 1, -5, 7, 10); c.rotate(-turn);
-    c.drawImage(ball, -r - 2, -r - 2, 2 * r + 4, 2 * r + 4); c.restore();
+    if (ball) c.drawImage(ball, -r - 2, -r - 2, 2 * r + 4, 2 * r + 4); c.restore();
   },
   keepPace(gap) {                                                    // slow pictures: fewer pixels
     if (!gap || gap < 34 || !settled()) { this.slowFor = 0; return; }
@@ -1714,7 +1847,166 @@ let shownT = NOW;                                                    // where th
 const needleRho = () => L.disc - 8 - shownT * L.band;
 
 /* ============================================================
-   10. The loop. It sleeps when nothing moves, when the first
+   11. The guest. Where there are balls of wool, there is a cat.
+   The page around this one can ask for it. The first ball rolls
+   off over the bars, a huge paw hunts it and throws the bars about,
+   then the thread pulls the ball home and every bar hops back.
+   All of it is computed from the seconds since the start, so a slow
+   computer shows fewer pictures of the same story.
+   ============================================================ */
+const POUNCES = [1, 1.35, 1.7, 2.05, 2.4], ROLL = [.55, 2.55], SLAM = 3.2, LEAVE = 3.6, GONE = 4.15, TUG = 4.35, HOME = 4.75, MEOW = 5.15, PATS = [5.3, 5.55], END = 6;
+let guest = null;
+const woolAway = () => guest !== null && guest.s < HOME;             // the painters leave the first mallet without its ball
+const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+const arch = (t) => (t > 0 && t < 1 ? 4 * t * (1 - t) : 0);          // up and down again
+
+/* --- a paw seen from above, hair by hair. The middle of the paw is at (w * .75, length); the arm goes up from there. --- */
+function paintPaw(w, length, k) {
+  const [canvas, c] = sheet(w * 1.5, length + w * .75, k), n = chance(11), far = -length / w;
+  c.translate(w * .75, length); c.scale(w, w); c.lineCap = 'round';
+  const mix = (stops, t) => { t = clamp(t, 0, .999) * (stops.length - 1); const i = Math.floor(t), a = stops[i], b = stops[i + 1]; return `rgb(${a.map((v, j) => Math.round(lerp(v, b[j], t - i))).join(' ')})`; };
+  const white = [[104, 92, 78], [178, 164, 146], [232, 222, 207], [255, 252, 244], [255, 255, 255]], black = [[3, 4, 7], [12, 14, 20], [30, 34, 44], [62, 68, 82], [116, 124, 142]];
+  const hair = (x, y, turn, long, wide, colour) => { const bend = turn + (n() - .5) * .7; c.strokeStyle = colour; c.lineWidth = wide; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + Math.cos(turn) * long * .5, y + Math.sin(turn) * long * .5, x + Math.cos(bend) * long, y + Math.sin(bend) * long); c.stroke(); };
+  // one rounded part: a dark edge to its neighbours, then hair that is lit from the upper left
+  const lump = (x, y, rx, ry, turn, hairs) => {
+    c.save(); c.translate(x, y); c.rotate(turn);
+    c.fillStyle = 'rgb(58 46 34 / .5)'; c.beginPath(); c.ellipse(.008, .012, rx * 1.05, ry * 1.05, 0, 0, 7); c.fill();
+    c.fillStyle = mix(white, .5); c.beginPath(); c.ellipse(0, 0, rx, ry, 0, 0, 7); c.fill(); c.restore();
+    const cos = Math.cos(turn), sin = Math.sin(turn), spots = Array.from({ length: hairs }, () => { const a = n() * 6.283, q = Math.sqrt(n()); return [Math.cos(a) * q, Math.sin(a) * q]; }).sort((a, b) => b[1] - a[1]);
+    for (const [u, v] of spots) {
+      const px = x + u * rx * cos - v * ry * sin, py = y + u * rx * sin + v * ry * cos, wx = u * cos - v * sin, wy = u * sin + v * cos;
+      const light = -wx * .5 - wy * .42 + Math.sqrt(1 - Math.min(1, u * u + v * v)) * .66;
+      hair(px, py, Math.atan2(py + .62, px * 1.1), .045 + n() * .035, .006 + n() * .006, mix(white, .2 + light * .72 + (n() - .5) * .2));
+    }
+  };
+  const toes = [[-.345, .19, .155, .22, .32], [.345, .19, .155, .22, -.32], [-.125, .32, .158, .23, .09], [.125, .32, .158, .23, -.09]];
+  for (const [x, y, , ry, turn] of toes) {                           // claws, only just out
+    c.save(); c.translate(x, y); c.rotate(turn); const g = c.createLinearGradient(-.03, 0, .04, 0); g.addColorStop(0, '#fff6e2'); g.addColorStop(1, '#a87c4c');
+    c.fillStyle = g; c.beginPath(); c.moveTo(-.036, ry - .03); c.quadraticCurveTo(-.03, ry + .06, .014, ry + .092); c.quadraticCurveTo(.034, ry + .04, .036, ry - .03); c.fill(); c.restore();
+  }
+  for (const [x, y, rx, ry, turn] of toes) lump(x, y, rx, ry, turn, 620);
+  lump(0, -.1, .435, .36, 0, 2200);
+  for (const x of [-.24, 0, .24]) for (let i = 0; i < 60; i++) { const t = n(); hair(x * lerp(1, .62, t) + (n() - .5) * .022, lerp(.2, -.06, t), 1.57 - x * .8, .05, .007, `rgb(96 82 66 / ${.5 * (1 - t)})`); } // the grooves between the toes run on
+  // the arm: black from the wrist up. It is laid from the paw to the shoulder, so the hairs overlap like tiles.
+  const half = (y) => .3 + .035 * Math.cos(clamp((y + .2) * 3.4, -Math.PI, 0)) + clamp(-y - 1, 0, 3) * .035, edge = (x) => -.62 + .05 * Math.sin(x * 17) - .1 * Math.cos(x * 5);
+  c.fillStyle = mix(black, .3); c.beginPath(); c.moveTo(-half(-.75), -.75); for (let y = -.75; y >= far; y -= .1) c.lineTo(-half(y), y); for (let y = far; y <= -.75; y += .1) c.lineTo(half(y), y); c.fill();
+  c.fillStyle = mix(white, .7); c.fillRect(-.26, -.8, .52, .6);
+  const hairs = Math.round(-far * 3400);
+  for (let i = 0; i < hairs; i++) {
+    const y = lerp(-.24, far, i / hairs) + (n() - .5) * .08, side = 2 * n() - 1, u = side * (1.3 - .3 * Math.abs(side)), x = u * half(y), light = -u * .55 + Math.sqrt(1 - u * u) * .62;
+    const dark = y < edge(x) + (n() - .5) * .12;
+    hair(x, y, 1.57 - u * (y > -.5 ? -.5 : .22), .06 + n() * .05, .006 + n() * .007, dark ? mix(black, light * light * 1.25 + (n() - .5) * .22) : mix(white, .12 + light * .86 + (n() - .5) * .2));
+  }
+  // its soft shadow is a small, blurred copy in one colour
+  const [shade, s] = sheet(canvas.width / k, canvas.height / k, .25); s.shadowColor = '#000d06'; s.shadowBlur = w * .02; s.shadowOffsetX = 4000; s.drawImage(canvas, -16000, 0, canvas.width / k, canvas.height / k);
+  return { canvas, shade };
+}
+// "Meow": a voice whose vowel moves from i over a to u
+function meowSamples() {
+  const n = Math.round(.85 * RATE), out = new Float32Array(n), along = (t, ...v) => { const p = t * (v.length - 1), i = Math.min(v.length - 2, Math.floor(p)); return lerp(v[i], v[i + 1], p - i); };
+  let phase = 0, amps = [];
+  for (let i = 0; i < n; i++) {
+    const t = i / n, pitch = along(t, 420, 610, 690, 640, 520, 400) * (1 + .012 * Math.sin(i / RATE * 38));
+    if (i % 128 === 0) { const f1 = along(t, 320, 640, 980, 900, 560, 380), f2 = along(t, 2400, 2100, 1500, 1250, 950, 800); amps = Array.from({ length: Math.floor(7000 / pitch) }, (_, k) => { const f = (k + 1) * pitch; return (1 / (1 + ((f - f1) / 160) ** 2) + .5 / (1 + ((f - f2) / 220) ** 2) + .05) / Math.sqrt(k + 1); }); }
+    phase += 2 * Math.PI * pitch / RATE;
+    let v = 0; for (let k = 0; k < amps.length; k++) v += amps[k] * Math.sin(phase * (k + 1));
+    out[i] = v * Math.min(1, t / .12) * Math.min(1, (1 - t) / .35);
+  }
+  return level(out);
+}
+
+function invite() {
+  if (guest) return;
+  closeSleeve(); if (playing) { stop(); setTime(NOW); paintControls(); } clearAdded(); hideTag();
+  if (stage.getBoundingClientRect().top < -40) stage.scrollIntoView({ behavior: 'smooth' });
+  if (allowed()) wakeSound();
+  const { W, tray, M } = L, deep = Math.max(...L.rod.points.map((p) => p[1])), w = Math.min(deep * .46, W * .42, 320), length = deep * 1.1 + w * .4, // deep: how far down the paw has to reach
+     k = flat.fine, art = paintPaw(w, length, k), first = skills[0], r = Math.max(30, first.at.r * 1.7);
+  const box = document.createElement('div'); box.id = 'guest'; box.setAttribute('aria-hidden', 'true');
+  box.innerHTML = `<svg><path stroke="#000d06" stroke-opacity=".4"/><path stroke="${first.colour}"/><path stroke="#fff" stroke-opacity=".35" stroke-dasharray="3 5"/></svg><div class="wool" style="--r:${r}px"></div>`;
+  const paths = [...box.querySelectorAll('path')], wool = box.querySelector('.wool'), thick = Math.max(4, r * .13);
+  paths.forEach((p, i) => p.setAttribute('stroke-width', thick * [1.1, 1, .4][i]));
+  const skin = flat.paintBall(r, first.colour, k, false); wool.append(skin);
+  for (const el of [skin, art.shade, art.canvas]) el.style.width = (el === skin ? 2 * r + 4 : w * 1.5) + 'px';
+  box.append(art.shade, art.canvas); stage.append(box);
+  // where the paw is when: [second, x, y, height, extra height on the way]
+  const centre = L.gongs[giant.i], cx = centre.x - centre.r * .06, cy = centre.y + centre.r * .04, g = guest = { s: 0, w, length, r, paths, wool, skin, box, ...art, cx, cy, deep, thrown: [], trail: [], angle: 0, home: { x: first.at.x, y: first.at.y, r: first.at.r } };
+  const prey = POUNCES.map((t) => ballAt(t - .17)), out = -w * 1.1, x9 = clamp(cx - w * 1.3, w * .6, W - w);
+  g.keys = [[.6, lerp(prey[0].x, W / 2, .4), out, .8, 0], ...POUNCES.map((t, i) => [t, prey[i].x, prey[i].y, 0, i ? .45 : 0]), [2.85, cx, cy - w * .1, 1, 0], [3.1, cx, cy - w * .14, 1.2, 0], [SLAM, cx, cy, 0, 0], [LEAVE, cx, cy, 0, 0], [GONE, cx - w * .2, out, .1, 0],
+    [5, x9, out, .4, 0], [5.22, x9, w * .32, .4, 0], [PATS[0], x9, w * .4, 0, 0], [5.46, x9 + w * .5, w * .32, .4, 0], [PATS[1], x9 + w * .5, w * .42, 0, 0], [5.68, x9 + w * .5, w * .42, 0, 0], [END, x9 + w * .3, out, .2, 0]];
+  // each bar flies off when the paw comes down near it, to a free place on the table, and hops back in its turn
+  const reachOf = prey.map((p) => p.d + w * .45), quiet = [$('words'), $('actions')].map((el) => [el.offsetLeft - 60, el.offsetTop - 60, el.offsetLeft + el.offsetWidth + 60, el.offsetTop + el.offsetHeight + 60]);
+  const top = L.wide ? 50 : $('words').offsetTop + $('words').offsetHeight + 40, bottom = L.wide ? L.H - 50 : tray - 60, rnd = chance(Math.round(performance.now()) + 1);
+  const isFree = (x, y) => x > M && x < W - M && y > top && y < bottom && !quiet.some(([a, b, c, d]) => x > a && x < c && y > b && y < d);
+  bars.filter(present).forEach((b, i, all) => {
+    const p = L.bars[b.i], k = reachOf.findIndex((d) => p.d < d), at = k < 0 ? SLAM : POUNCES[k];
+    let x = p.x, y = p.y;
+    for (let t = 0; t < 20; t++) { const a = rnd() * 6.283, far = Math.min(W, 1300) * (.14 + rnd() * .34), u = p.x + Math.cos(a) * far, v = p.y + Math.sin(a) * far; if (isFree(u, v)) { x = u; y = v; break; } }
+    const under = L.gongs.find((q) => Math.hypot(x - q.x, y - q.y) < q.r), floor = y > tray ? 40 : under ? under.z + under.r * .11 + 14 : 16;
+    g.thrown.push({ b, at: at + rnd() * .05, long: .5 + rnd() * .3, x: x - p.x, y: y - p.y, turn: (rnd() - .5) * 9, turns: 1 + Math.floor(rnd() * 2), high: 160 + rnd() * 200, sink: Math.max(0, p.z - floor), back: 3.95 + 1.15 * i / all.length, rung: false, hit: false, home: false });
+  });
+  if (desk) sampleFor('meow', 440);
+  $('live').textContent = 'A giant cat paw hunts a ball of wool over the instrument.';
+  awake();
+}
+function ballAt(s) {                                                 // place of the wool: x, y, height, and d on the rod
+  const g = guest, rod = L.rod, on = (t) => { const d = rod.total * .97 * (t * .6 + smooth(t) * .4), p = rod.walk(d); return { x: p.x, y: p.y, up: 0, d }; };
+  if (s < ROLL[0]) { const t = s / ROLL[0], a = on(0); return { x: lerp(g.home.x, a.x, smooth(t)), y: lerp(g.home.y, a.y, smooth(t)), up: arch(t), d: 0 }; }
+  if (s < ROLL[1]) return on((s - ROLL[0]) / (ROLL[1] - ROLL[0]));
+  if (s < LEAVE) { const t = smooth((s - ROLL[1]) / .3), a = on(1); return { x: lerp(a.x, g.cx, t), y: lerp(a.y, g.cy + g.w * .1, t), up: arch(t) * .3, d: a.d }; }
+  if (s < TUG) { const p = pawAt(s), t = smooth((s - LEAVE) / .2); return { x: p.x, y: p.y + g.w * lerp(.1, .5, t), up: 0, d: rod.total }; } // under the claws
+  const t = clamp((s - TUG) / (HOME - TUG), 0, 1); return { x: lerp(g.cx, g.home.x, t), y: lerp(-g.r * 3, g.home.y, t * t), up: 0, d: rod.total };
+}
+function pawAt(s) {
+  const keys = guest.keys, i = clamp(keys.findIndex((k) => k[0] > s), 1, keys.length - 1), a = keys[i - 1], b = keys[i], t = clamp((s - a[0]) / (b[0] - a[0]), 0, 1), e = b[0] === SLAM ? t ** 3 : smooth(t);
+  return { x: lerp(a[1], b[1], e), y: lerp(a[2], b[2], e), up: lerp(a[3], b[3], e) + b[4] * arch(t) };
+}
+function thud(x, y, strength) { const hit = gongAt(x, y); if (hit) strikeGong(hit.gong, strength, hit.hx, hit.hy); else hear('wood', 92.5, strength, x); }
+function act(dt) {
+  const g = guest, was = g.s, s = g.s = was + dt, now = (t) => was < t && s >= t, ball = ballAt(s), paw = pawAt(s), { w } = g;
+  if (s >= END) { endGuest(); return; }
+  if (s > ROLL[0]) for (const f of g.thrown) if (!f.rung && L.bars[f.b.i].d < ball.d) { f.rung = true; if (!f.hit) strikeBar(f.b, .4, f.b.i % 2 ? .8 : -.8); }
+  for (const t of POUNCES) if (now(t)) thud(paw.x, paw.y, .55);
+  for (const t of PATS) if (now(t)) thud(paw.x, paw.y, .4);
+  if (now(SLAM)) {
+    for (const q of gongs) strikeGong(q, q === giant ? 1 : .6, .5, q.i % 2 ? .4 : -.4, q === giant);
+    stage.animate([0, 12, -9, 6, -3, 0].map((y) => ({ transform: `translateY(${y}px)` })), { duration: 420, easing: 'ease-out' });
+  }
+  if (now(HOME)) { g.wool.remove(); for (const p of g.paths) p.remove(); skills[0].rise = 1; hear(skills[0].tone, 293.66, .8, g.home.x); }
+  if (now(MEOW)) hear('meow', 440, .5, paw.x);
+
+  for (const f of g.thrown) {
+    const { b } = f, k = clamp((s - f.at) / f.long, 0, 1), back = clamp((s - f.back) / .42, 0, 1), out = (1 - (1 - k) ** 2) * (1 - smooth(back));
+    if (!f.hit && k > 0) f.hit = true;
+    b.dx = f.x * out; b.dy = f.y * out; b.turn = f.turn * out; b.sink = f.sink * k * (1 - back);
+    b.fly = f.high * arch(k) + 130 * arch(back) + 90 * arch((s - SLAM) / .4) * (k === 1 ? 1 : 0); // those that lie there jump when the paw slams down
+    b.flip = back < 1 ? 2 * Math.PI * (f.turns * k + smooth(back)) : 0;
+    if (back === 1 && !f.home) { f.home = true; strikeBar(b, .42, b.i % 2 ? .7 : -.7); }
+  }
+
+  const size = lerp(g.home.r / g.r, 1, smooth(s / .3) * (1 - smooth((s - TUG) / (HOME - TUG)))), y = ball.y - ball.up * w * .5;
+  if (s < SLAM && s > g.trail.length * .04) g.trail.push([ball.x, y]);
+  g.angle += Math.hypot(ball.x - (g.lastX ?? ball.x), ball.y - (g.lastY ?? ball.y)) / g.r; g.lastX = ball.x; g.lastY = ball.y;
+  g.wool.style.transform = `translate(${ball.x}px, ${y}px) scale(${size * (1 + ball.up * .5)})`;
+  g.skin.style.transform = `rotate(${g.angle}rad) translate(${-g.r - 2}px, ${-g.r - 2}px)`;
+  // the thread lies loose where the ball ran, then the paw pulls it tight
+  const tight = smooth((s - LEAVE) / (GONE - LEAVE)), n = g.trail.length, line = g.trail.map(([x, v], i) => { const loose = Math.sin(i * 1.7) * g.r * .5 * Math.min(1, i / 4), hum = Math.sin(i / n * Math.PI) * Math.sin(s * 70) * 9 * arch((s - GONE) / (HOME - GONE)); return [lerp(x + loose, lerp(g.home.x, ball.x, i / n) + hum, tight), lerp(v + Math.cos(i * 2.3) * g.r * .4 * Math.min(1, i / 4), lerp(g.home.y, y, i / n), tight)]; }).concat([[ball.x, y]]);
+  const d = line.map(([x, v], i) => (i ? `Q${line[i - 1].map((q) => q.toFixed(1))} ${((line[i - 1][0] + x) / 2).toFixed(1)},${((line[i - 1][1] + v) / 2).toFixed(1)}` : `M${x.toFixed(1)},${v.toFixed(1)}`)).join('') + `L${ball.x.toFixed(1)},${y.toFixed(1)}`;
+  if (s < HOME) { for (const p of g.paths) p.setAttribute('d', d); g.paths[0].setAttribute('transform', 'translate(5 8)'); }
+
+  // the cat sits behind the upper edge, so the arm always comes from there
+  const shiver = s > 2.8 && s < 3.1 ? Math.sin(s * 95) * w * .012 : 0, turn = Math.atan2(lerp(paw.x, L.W * .55, .3) - paw.x, paw.y + g.deep * .7), press = paw.up < .02 ? 1.04 : 1 + paw.up * .12;
+  const lay = (el, dx, dy, z) => { el.style.transform = `translate(${paw.x + shiver + dx}px, ${paw.y - paw.up * w * .18 + dy}px) rotate(${turn}rad) scale(${z}) translate(${-w * .75}px, ${-g.length}px)`; };
+  lay(g.canvas, 0, 0, press); lay(g.shade, w * (.05 + .16 * paw.up), w * (.08 + .34 * paw.up), press); g.shade.style.opacity = .55 - .16 * Math.min(1, paw.up);
+}
+function endGuest() {
+  guest.box.remove(); guest = null;
+  for (const b of bars) b.dx = b.dy = b.turn = b.flip = b.fly = b.sink = 0;
+}
+addEventListener('message', (e) => { if (e.source === parent && e.data === 'gitlife:crazy' && !still.matches) { parent.postMessage('gitlife:wow', '*'); invite(); } });
+
+/* ============================================================
+   12. The loop. It sleeps when nothing moves, when the first
    screen is out of view and when the tab is hidden.
    ============================================================ */
 let opened = false;                                                  // true when the first picture is on the screen
@@ -1729,16 +2021,18 @@ function frame(now) {
   shownT += (T - shownT) * (still.matches || playing || needle ? 1 : ease(7, dt)); if (Math.abs(T - shownT) > .004) busy = true; else shownT = T;
   if (playing) spin += dt * 3.4;
   for (const s of skills) { const want = s.name === picked ? 1 : 0; s.rise += (want - s.rise) * (still.matches ? 1 : ease(12, dt)); if (Math.abs(want - s.rise) > .01) busy = true; else s.rise = want; }
-  if (drop) { drop.t += dt; if (drop.t > .62) landDrop(); busy = true; }
+  if (drop) { drop.t += dt; if (drop.t > FLIGHT) landDrop(); busy = true; }
+  if (guest) { act(dt); busy = true; }
+  if (tagged) placeTag();
+  paintWorths();
   painter.draw(dt, inRow ? gap : 0);
   if (playing || busy || now - lastTouch < 200) { chained = true; run(); } else { settle(); painter.rest(); }
 }
 for (const s of skills) s.rise = 0;
 function placeAll() {
+  if (guest) endGuest();
   L = makeLayout();
   $('actions').style.top = L.actions + 'px';
-  // on a phone the demo button sits in the free corner beside the record
-  Object.assign($('demo').style, L.phone ? { position: 'absolute', top: L.demo + 'px', right: 0 } : { position: '', top: '', right: '' });
   skills.forEach((s, i) => { s.at = L.mallets[i]; Object.assign(s.el.style, { left: s.at.left + 'px', top: s.at.top + 'px', width: s.at.w + 'px', height: s.at.h + 'px' }); });
   yearButtons.forEach((b, i) => { const r = L.disc - 8 - L.band * (i + .5), a = 72 * Math.PI / 180; b.style.left = r * Math.cos(a) + 'px'; b.style.top = L.discY - r * Math.sin(a) + 'px'; });
   Object.assign(disc.style, { width: L.disc + 'px', height: L.disc + 'px', top: L.discY - L.disc + 'px' });
@@ -1746,7 +2040,7 @@ function placeAll() {
   setTime(T);
   for (const b of bars) { b.len = b.target; b.show = b.target ? 1 : 0; }
   for (const g of gongs) g.show = Math.sqrt(g.part);
-  hideTag(); paintControls();
+  hideTag(); paintControls(); paintWorths();
 }
 let resizeTimer = 0, lastW = 0, lastH = 0;
 addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => {
