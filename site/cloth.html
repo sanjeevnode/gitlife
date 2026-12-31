@@ -289,7 +289,7 @@ body > section > h2 + p { margin-top: var(--space-4); }
       <svg class="shuttle" id="shuttle" width="20" height="60" viewBox="0 0 20 60" aria-hidden="true"><use href="#shuttle-shape"/></svg>
       <input id="when" type="range" min="0" step="1" aria-label="Woven until">
     </div>
-    <button class="tag" id="demo" type="button">New commit (demo)</button>
+    <button class="tag" id="demo" type="button">Play single commit</button>
     <div class="years" id="years" role="group" aria-label="Year"></div>
   </div>
 </div>
@@ -1200,7 +1200,7 @@ $('#demo').onclick = () => {
   if (demo) return;
   closePiece(true); if (chosen) choose(null); stopPlay(); glide = null; hideHint(); hideReading(); woven = DAYS - 1; camTo = null; showTime();
   if (extra.length >= SPARE - 4) extra = [];
-  const p = DEMO[demos++ % DEMO.length], note = `<b>Demo: 6 new commits in ${esc(p.name)}</b><p>Each new day adds one thread to this edge. The site looks for new commits every hour.</p>`;
+  const p = DEMO[demos++ % DEMO.length], note = `<b>6 new commits in ${esc(p.name)}</b><p>Each new day adds one thread to this edge. The site looks for new commits every hour.</p>`;
   const button = $('#demo'); button.disabled = true;
   const add = () => { extra.push({ date: 'demo', all: 6, open: 6, gold: 0, projects: [{ ...p, by: { demo: 6 } }] }); grid = weaveAll(null); sheet.load(grid); sheet.u.wipe = 1e6; };
   const done = () => { demo = null; button.disabled = false; zoomTo = 1; hideReading(); shuttle.remove(); ask(); };

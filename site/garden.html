@@ -276,7 +276,7 @@ footer a { min-height: 44px; display: inline-flex; align-items: center; font-wei
     </div>
     <div class="shelf">
       <div class="packets" id="packets" role="group" aria-label="Pick a language"></div>
-      <button class="demo" id="demo" type="button">New commit <span>(a demo)</span></button>
+      <button class="demo" id="demo" type="button">Play <span>single commit</span></button>
     </div>
   </div>
 </section>
@@ -1205,7 +1205,7 @@ const tag = $('tag'), ring = $('ring'); let tagBox = null;
 function setHover(h) { if (hover === h) return; hover = h; showTag(); wake(); }
 function showTag() {
   const h = demo ? demo.head : hover ?? reader; tag.hidden = !h || (focus && h.plant === focus && !demo); ring.hidden = !reader; if (!h) return;
-  tagBox = null; const p = h.plant; tag.replaceChildren(Object.assign(document.createElement('b'), { textContent: demo ? 'Demo: one new commit' : p.bud ? 'Private work' : nameOf(p.p) }), demo ? demo.text : p.bud ? `${plural(p.n, 'contribution')} in ${p.year}` : `${plural(p.p.n, 'commit')}, ${p.p.lang === 'Other' ? 'no main language' : p.p.lang}`);
+  tagBox = null; const p = h.plant; tag.replaceChildren(Object.assign(document.createElement('b'), { textContent: demo ? 'One new commit' : p.bud ? 'Private work' : nameOf(p.p) }), demo ? demo.text : p.bud ? `${plural(p.n, 'contribution')} in ${p.year}` : `${plural(p.p.n, 'commit')}, ${p.p.lang === 'Other' ? 'no main language' : p.p.lang}`);
 }
 function follow() {      // keeps the label and the ring on their flower
   const h = demo ? demo.head : hover ?? reader;

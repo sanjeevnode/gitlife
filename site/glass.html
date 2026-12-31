@@ -234,7 +234,7 @@ footer a { font-weight: 700; display: inline-flex; align-items: center; min-heig
 
   <div class="acts">
     <button type="button" class="btn main" id="openBtn" aria-pressed="false">Open the window</button>
-    <button type="button" class="btn" id="demoBtn">Demo: add a commit</button>
+    <button type="button" class="btn" id="demoBtn">Play single commit</button>
   </div>
 
   <div class="chips" id="chips" role="group" aria-label="Light only one kind of glass"></div>
@@ -668,7 +668,7 @@ void main() {
     wallc = mix(wallc, vec3(1), smoothstep(-lw * 2.2, -lw * .6, side) * (.40 + .4 * max(-facing, 0.)));
     col = mix(wallc, col, top); metal *= top;
   }
-  col = mix(col, col * 1.18 + tint * .10 + .05, glow);
+  col = mix(col, col * 1.18 + tint * .10 + .05, glow * (1. - min(fC.w * 1.4, 1.)));
   col = mix(col, vec3(1), glow * smoothstep(-lw * 3.2, -lw * 1.6, d) * step(d, 0.) * .9);
   if (uScreen > .5) o = vec4(col, all);
   else o = vec4(mix(textureLod(uPrev, vW / uSize, 0.).rgb, col, all), metal);
@@ -1253,6 +1253,20 @@ const openScale = () => S.wide ? 1.72 : 1.6;
 function setMirrors() { const k = ease(S.opened); chamber.half = mix(WEDGE / 2, Math.PI, S.opened > 0 ? k : 0); chamber.scale = mix(1, openScale(), k); }
 const nameTags = chamber.pieces.filter((p) => !p.gold).map((p) => { const e = make('span', { textContent: nameOf(p.project) }); e.hidden = true; $('names').append(e); return { p, e }; });
 nameTags.sort((a, b) => b.p.project.n - a.p.project.n);
+// Does another piece lie on top of the words on this one? c, s: direction of the words on the window.
+function covered(p, half, c, s) {
+  const at = chamber.pieces.indexOf(p);
+  return chamber.pieces.some((q, i) => {
+    if (q === p || q.off || q.layer < p.layer || (q.layer === p.layer && i < at)) return false;
+    const reach = q.reach * q.s + half + 0.03; if (Math.abs(q.x - p.x) > reach || Math.abs(q.y - p.y) > reach) return false;
+    const qc = Math.cos(q.a) / q.s, qs = Math.sin(q.a) / q.s;
+    for (let u = -1; u <= 1; u += 0.25) for (const v of [-9 / S.Rg, 9 / S.Rg]) {
+      const x = p.x + u * half * c - v * s - q.x, y = p.y + u * half * s + v * c - q.y;
+      if (inside(q.planes, qc * x + qs * y, -qs * x + qc * y) * q.s < 0.02) return true;       // 0.02: its cut side and shadow
+    }
+    return false;
+  });
+}
 function names() {                   // the name is written on every piece that is large enough for it, level or along its length
   const show = S.opened > 0.98 && S.open && !S.held;
   if (!show && !S.namesOn) return; S.namesOn = show;
@@ -1266,7 +1280,7 @@ function names() {                   // the name is written on every piece that 
       if (!ok && fits(p.long)) { ok = true; a = Math.atan(Math.tan(p.long + turned)); }
       if (ok) {
         const c = Math.cos(S.turn), s = Math.sin(S.turn), x = S.cx + (p.x * c - p.y * s) * S.Rg, y = S.cy + (p.x * s + p.y * c) * S.Rg;
-        ok = x - t.w / 2 > 4 && x + t.w / 2 < S.w - 4;
+        ok = x - t.w / 2 > 4 && x + t.w / 2 < S.w - 4 && !covered(p, (t.w / 2 + 4) / S.Rg, Math.cos(a - S.turn), Math.sin(a - S.turn));
         e.style.transform = `translate(${(x - t.w / 2).toFixed(1)}px, ${(y - 7).toFixed(1)}px) rotate(${a.toFixed(3)}rad)`; e.style.color = plateOf(p.lang).on;
       }
     }
@@ -1286,7 +1300,7 @@ function land() {
   const { p } = S.drop; S.drop = null; $('demoBtn').disabled = false; p.extra = (p.extra || 0) + 1; p.want = sizeOf(p.project.n + p.extra) * 1.06; p.pulse = still.matches ? 0 : 2.4;
   for (const q of chamber.pieces) { const dx = q.x - p.x, dy = q.y - p.y, l = Math.hypot(dx, dy) + 0.05, k = 0.55 * Math.exp(-l * 2.6); q.vx += dx / l * k; q.vy += dy / l * k; q.va += (q.seed - 0.5) * k * 14; }
   if (still.matches) chamber.settle(60);
-  say(`Demo: one new commit to ${nameOf(p.project)}. Its piece grew a little and pushed the others. The real numbers did not change.`);
+  say(`One new commit to ${nameOf(p.project)}. Its piece grew a little and pushed the others. The real numbers did not change.`);
 }
 
 // ---------------------------------------------------------------- the clock

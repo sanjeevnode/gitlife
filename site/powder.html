@@ -991,7 +991,7 @@
           </div>
           <div id="bowls" role="group" aria-label="Pick a language"></div>
           <button type="button" class="line" id="commit">
-            <span><span class="far">Drop one new</span><span class="near">New</span> commit (demo)</span>
+            <span>Play single commit</span>
           </button>
         </div>
       </section>
@@ -2527,7 +2527,7 @@ void main(){ vec2 q = gl_PointCoord*2.-1.; float r = dot(q,q); if (r>1.) discard
           [x, z] = place.pos[p.i];
         extraCount++;
         const done = () => {
-          say(num(sumTo('all', state.year) + extraCount), `Demo: one new commit fell on ${p.name}.`);
+          say(num(sumTo('all', state.year) + extraCount), `One new commit fell on ${p.name}.`);
           const t = tagFor(p.i, true);
           if (t) {
             t.classList.add('plus');

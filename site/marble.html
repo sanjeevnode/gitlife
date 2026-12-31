@@ -296,7 +296,7 @@ addEventListener('error', ready); setTimeout(ready, 6000);
       <button class="tool" id="reset"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M8 12h28l-4 26H12Z" fill="#f1f7f9" stroke="#101418" stroke-width="2" stroke-linejoin="round"/><path d="M10 22c4-3 8 3 12 0s8 3 12 0l-2.4 16H12.4Z" fill="#8fc7d6"/><path d="M8 12h28l-4 26H12Z" fill="none" stroke="#101418" stroke-width="2" stroke-linejoin="round"/></svg><span>Reset</span></button>
       <button class="tool" id="lift"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M5 38V10l28-5v28Z" fill="#fff" stroke="#101418" stroke-width="2" stroke-linejoin="round"/><path d="M9 33V14l20-3.6v18Z" fill="#0b5560"/><path d="M9 27c6-9 9 3 20-9v5c-9 9-13-2-20 9Z" fill="#ff3d1f"/><path d="M9 20c7-5 9 2 20-6" stroke="#fff" stroke-width="2" fill="none"/></svg><span>Print</span></button>
     </div>
-    <button class="quiet" id="commit">Demo: a commit</button>
+    <button class="quiet" id="commit">Play single commit</button>
   </div>
   <div class="paper stick">
     <p class="reading"><b id="year"></b><span id="when"></span><span id="count" class="num"></span><span id="hidden" class="num"></span></p>
@@ -1888,7 +1888,7 @@ if (bath) {
     fall(bathBox, x, y, INKS[p.lang], () => {
       bath.land(bath.sheet, { x, y, n: 34, key: 'p:' + p.id, lang: p.lang, seed: 500 + turn, ms: 1100, splash: 1.3 }, !calmMotion.matches);
       bath.sheet.tidy(); bath.inkDirty = true; bath.wake();
-      showTag([`Demo: a new commit in ${nameOf(p)}`, 'The drop is drawn large'], x + 40, y - 40); tag.dataset.keep = '1';
+      showTag([`A new commit in ${nameOf(p)}`, 'The drop is drawn large'], x + 40, y - 40); tag.dataset.keep = '1';
     });
   });
 

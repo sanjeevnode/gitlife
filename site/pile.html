@@ -269,7 +269,7 @@
   </div>
   <div class="acts">
     <button class="button" type="button" id="shake">Shake the box</button>
-    <button class="button quiet" type="button" id="commit">Demo: new commit</button>
+    <button class="button quiet" type="button" id="commit">Play single commit</button>
   </div>
   <section class="shelf" id="shelf" aria-label="Choose a language"></section>
   <section class="proof" id="proof" aria-live="polite" hidden></section>
@@ -1492,7 +1492,7 @@ function newCommit() {
     state.extra[p.id] = (state.extra[p.id] || 0) + 1; t.n = p.n + state.extra[p.id];
     const before = t.size; stage.resizeToy(t, sizeOf(t.n, 'project') * (before / sizeOf(t.n - 1, 'project'))); t.pulse = REDUCED ? 0 : 1;
     if (!stage.still) { stage.rouse(); stage.push(t, 0, 6); }
-    stage.tipToy = t; stage.tip.hidden = false; stage.tip.replaceChildren(el('strong', {}, `${t.name}: ${num(t.n - 1)} is now ${num(t.n)}`), el('span', {}, 'Demo: one more commit, so the toy grew a little.')); stage.placeTip(); stage.wake();
+    stage.tipToy = t; stage.tip.hidden = false; stage.tip.replaceChildren(el('strong', {}, `${t.name}: ${num(t.n - 1)} is now ${num(t.n)}`), el('span', {}, 'One more commit, so the toy grew a little.')); stage.placeTip(); stage.wake();
     clearTimeout(tipTimer); tipTimer = setTimeout(() => { if (stage.tipToy === t) stage.showTip(null); }, 4200);
   };
   if (stage.still) return land();

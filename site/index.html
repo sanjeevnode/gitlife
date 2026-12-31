@@ -29,11 +29,34 @@ button { border: 0; background: none; padding: 0; cursor: pointer; }
 .bar button:active { background: rgb(0 0 0 / .24); }
 .bar :focus-visible { outline-color: currentColor; }
 #next { justify-self: end; }
-#open { font-weight: 700; padding: 0 var(--s24); }
-#open small { font: inherit; font-weight: 500; }
+#open b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#crazy { flex: none; white-space: nowrap; }
+.mid { display: flex; align-items: center; gap: var(--s8); }
+#open { font-weight: 700; padding: 0 var(--s16); }
+.bar #crazy { height: 36px; padding: 0 var(--s12) 0 var(--s8); border-radius: 18px; background: #fff; color: var(--ink); font-weight: 700; position: relative; }
+.bar #crazy::before { content: ""; position: absolute; inset: -4px 0; }
+.bar #crazy:hover { background: #ffe45c; }
+.bar #crazy:focus-visible { outline-color: var(--focus); outline-offset: 2px; }
+#crazy svg { transition: transform .6s cubic-bezier(.3, 1.6, .5, 1); }
+#crazy:hover svg { transform: rotate(180deg); }
+.crazy #crazy svg, .party #crazy svg { animation: turn .7s linear infinite; }
 svg { display: block; flex: none; }
 
-main { position: relative; background: var(--tone, var(--paper)); }
+main { position: relative; overflow: clip; background: var(--tone, var(--paper)); }
+#page { position: absolute; inset: 0; }
+
+/* Behind the page: seen only while the page goes crazy. */
+#rays { position: absolute; left: 50%; top: 50%; width: 72vmax; height: 72vmax; margin: -36vmax 0 0 -36vmax; transform: scale(2); display: none; background: repeating-conic-gradient(#ffd21a 0 15deg, #ff4f8b 0 30deg, #19c9b8 0 45deg, #ff7a1f 0 60deg, #7a3cf0 0 75deg, #93dd1f 0 90deg); }
+.crazy #rays { display: block; animation: rays 14s linear infinite; }
+@keyframes rays { from { transform: scale(2); } to { transform: scale(2) rotate(1turn); } }
+@keyframes turn { to { transform: rotate(1turn); } }
+#stunt { position: absolute; left: 50%; bottom: var(--s24); translate: -50% 0; margin: 0; padding: var(--s8) var(--s24); border-radius: 24px; background: #fff; color: var(--ink); font-size: 18px; font-weight: 700; white-space: nowrap; pointer-events: none; }
+.crazy #page { will-change: transform; overflow: clip; box-shadow: 0 24px 80px rgb(0 0 0 / .45); }
+.crazy iframe { pointer-events: none; }
+.over { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#back-side { position: absolute; inset: 0; transform: rotateY(180deg); display: grid; place-content: center; justify-items: center; gap: var(--s8); padding: var(--s24); text-align: center; color: #3a2410; background: repeating-linear-gradient(90deg, #d9a566 0 118px, #b98346 118px 120px); }
+#back-side b { font-size: 32px; line-height: 1.15; }
+[hidden] { display: none !important; }
 iframe { display: block; width: 100%; height: 100%; border: 0; }
 
 /* The cover hides a design until its first sharp picture is there. */
@@ -49,8 +72,8 @@ dialog[open] { animation: rise .25s ease-out; }
 dialog { --edge: clamp(16px, 3.4vw, 64px); }
 h1 { margin: 0; font-size: 24px; line-height: 1.2; }
 .acts { flex: none; display: flex; gap: var(--s12); }
-.acts button { display: inline-flex; align-items: center; height: 44px; padding: 0 var(--s16); border: 2px solid var(--ink); border-radius: 8px; font-weight: 700; }
-#any { background: var(--ink); color: var(--paper); }
+.acts button { white-space: nowrap; display: inline-flex; align-items: center; height: 44px; padding: 0 var(--s16); border: 2px solid var(--ink); border-radius: 8px; font-weight: 700; }
+#party { background: var(--ink); color: var(--paper); }
 .acts button:hover { background: #e9e6ee; color: var(--ink); }
 #list { list-style: none; margin: 0; padding: var(--s8) var(--edge) var(--s48); display: grid; gap: var(--s32) var(--s24); grid-template-columns: repeat(5, minmax(0, 1fr)); }
 #list a { display: grid; gap: var(--s12); text-decoration: none; }
@@ -63,8 +86,8 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; }
 #list a[aria-current] .shot { box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--ink); }
 #list a[aria-current] b::after { content: " (open now)"; font-weight: 500; }
 @media (max-width: 1240px) { #list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 720px) { .top { flex-wrap: wrap; } .acts { width: 100%; } .acts button { flex: 1; justify-content: center; } #list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s24) var(--s16); } #list span { font-size: 14px; } }
-@media (max-width: 520px) { .bar button span { display: none; } .bar button { min-width: 56px; } #open { padding: 0 var(--s12); } }
+@media (max-width: 720px) { .top { flex-wrap: wrap; } .acts { width: 100%; } .acts { gap: var(--s8); } .acts button { flex: auto; justify-content: center; padding: 0 var(--s8); } #list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s24) var(--s16); } #list span { font-size: 14px; } }
+@media (max-width: 520px) { .bar button span { display: none; } .bar button { min-width: 56px; } #open { padding: 0 var(--s8); } .mid { gap: 0; } .bar #crazy { min-width: 0; padding: 0 var(--s12) 0 var(--s8); } .bar #crazy span { display: inline; font-size: 14px; } .bar #back, .bar #next { min-width: 44px; padding: 0 var(--s12); } }
 @media (prefers-reduced-motion: reduce) { *, dialog[open] { animation: none; transition: none; } }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -73,17 +96,28 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; }
 <body>
 <nav class="bar" aria-label="Designs">
   <button id="back" type="button"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span></button>
+  <div class="mid">
   <button id="open" type="button" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M1 1h7v7H1zM10 1h7v7h-7zM1 10h7v7H1zM10 10h7v7h-7z" fill="currentColor"/></svg><b></b></button>
+  <button id="crazy" type="button"><svg width="22" height="22" viewBox="8 8 48 48" aria-hidden="true"><path d="M32 32V8c11 0 19 7 19 15 0 5-3 9-8 9Z" fill="#ffd21a"/><path d="M32 32h24c0 11-7 19-15 19-5 0-9-3-9-8Z" fill="#ff4f8b"/><path d="M32 32v24c-11 0-19-7-19-15 0-5 3-9 8-9Z" fill="#19c9b8"/><path d="M32 32H8c0-11 7-19 15-19 5 0 9 3 9 8Z" fill="#ff7a1f"/></svg><span>Go crazy</span></button>
+  </div>
   <button id="next" type="button"><span></span><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 4 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </nav>
 <main>
-  <iframe id="view" title="Design" allow="autoplay; fullscreen"></iframe>
+  <div id="rays" aria-hidden="true"></div>
+  <div id="page">
+    <iframe id="view" title="Design" allow="autoplay; fullscreen"></iframe>
+    <div id="back-side" hidden><b>You found the back of the website.</b><span>Nobody was meant to see this. Please turn it round again.</span></div>
+  </div>
+  <canvas id="over" class="over" aria-hidden="true" hidden></canvas>
+  <canvas id="over2" class="over" aria-hidden="true" hidden></canvas>
+  <p id="stunt" role="status" hidden></p>
   <div id="cover" role="status"><b></b><span></span></div>
 </main>
 <dialog id="gallery" aria-labelledby="title">
-  <div class="top"><h1 id="title">One work history, many ways to play with it</h1><div class="acts"><button id="any" type="button">Surprise me</button><button id="close" type="button">Close</button></div></div>
+  <div class="top"><h1 id="title">One work history, many ways to play with it</h1><div class="acts"><button id="party" type="button">Party mode</button><button id="any" type="button">Surprise me</button><button id="close" type="button">Close</button></div></div>
   <ul id="list"></ul>
 </dialog>
+<script src="crazy.js"></script>
 <script>
 {
   // file name, title, what you do there, colour of the bar, colour of its text
@@ -151,6 +185,39 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; }
   $('#close').addEventListener('click', () => gallery.close());
   $('#any').addEventListener('click', () => { location.hash = beside(1 + Math.floor(Math.random() * (designs.length - 1)))[0]; gallery.close(); });
   $('#list').addEventListener('click', (event) => { if (event.target.closest('a')) gallery.close(); });
+
+  /* ---- Go crazy ---- */
+  let wow = 0;
+  addEventListener('message', (event) => { if (event.source === view.contentWindow && event.data === 'gitlife:wow') wow = Date.now(); });
+  const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+  let own = false;
+  async function crazy() {
+    // A design with its own stunt and the stunts of the site take turns.
+    own = !own;
+    if (own) { const asked = Date.now(); view.contentWindow.postMessage('gitlife:crazy', '*'); await wait(120); if (wow >= asked) return wait(5000); }
+    await Crazy.go();
+  }
+
+  /* ---- Party mode: all designs, one after the other ---- */
+  let party = 0;
+  function stopParty() { party++; document.body.classList.remove('party'); $('#crazy span').textContent = 'Go crazy'; }
+  async function startParty() {
+    const mine = ++party, on = () => mine === party;
+    document.body.classList.add('party'); $('#crazy span').textContent = 'Stop party';
+    while (on()) {
+      for (let i = 0; i < 50 && on() && !$('#cover').classList.contains('gone'); i++) await wait(200);
+      await wait(900); if (!on()) return;
+      const buttons = [...view.contentDocument.querySelectorAll('button')];
+      (view.contentDocument.querySelector('#play') || buttons.find((b) => /^(play|pour year|weave from|flip all)/i.test(b.ariaLabel || b.textContent.trim())))?.click();
+      await wait(8000); if (!on()) return;
+      await crazy(); if (!on()) return;
+      go(1); await wait(100);
+    }
+  }
+  $('#crazy').addEventListener('click', () => { if (document.body.classList.contains('party')) stopParty(); else crazy(); });
+  $('#party').addEventListener('click', () => { gallery.close(); startParty(); });
+  addEventListener('keydown', (event) => { if (event.key === 'Escape') { stopParty(); Crazy.stop(); } });
+
   addEventListener('hashchange', show);
   show();
 }

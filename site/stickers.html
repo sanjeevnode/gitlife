@@ -1205,7 +1205,7 @@ footer a {
           <span class="cutter" aria-hidden="true"></span>
         </div>
         <div class="more-acts" id="more-acts">
-          <button type="button" class="btn" id="demo">New commit (demo)</button>
+          <button type="button" class="btn" id="demo">Play single commit</button>
           <button type="button" class="btn plain" id="reset" disabled>Put them back</button>
         </div>
       </div>
@@ -4808,7 +4808,7 @@ let tagTimer = 0,
 function tagOn(s, note) {
   clearTimeout(tagTimer);
   tag.replaceChildren(
-    make('strong', '', s.kind === 'private' ? `${nf(s.amount)} private` : s.kind === 'plus' ? 'New commit (demo)' : nameOf(s.id)),
+    make('strong', '', s.kind === 'private' ? `${nf(s.amount)} private` : s.kind === 'plus' ? 'One new commit' : nameOf(s.id)),
     make(
       'span',
       '',
@@ -5352,7 +5352,7 @@ function tell(t) {
   noteTimer = setTimeout(() => note.classList.remove('on'), 5200);
 }
 demoBtn.addEventListener('click', () => {
-  if (!GL) return tell('Demo: a new commit would add a small sticker here.');
+  if (!GL) return tell('A new commit would add a small sticker here.');
   stopPlay();
   if (S.skill) setSkill(null);
   if (S.year !== LAST) setYear(LAST);
@@ -5392,7 +5392,7 @@ demoBtn.addEventListener('click', () => {
   if (S.narrow && (y < 90 || y > innerHeight - 300)) scrollBy({ top: y - innerHeight * 0.36, behavior: calmMotion.matches ? 'auto' : 'smooth' });
   if (S.narrow) s.wait = 0.5;
   onMoved();
-  tell(`Demo: one new commit on ${nameOf(on.id)}. The real numbers stay as they are.`);
+  tell(`One new commit on ${nameOf(on.id)}. The real numbers stay as they are.`);
   wake();
 });
 resetBtn.addEventListener('click', () => {

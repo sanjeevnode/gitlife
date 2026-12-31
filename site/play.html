@@ -241,7 +241,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; font-wei
   <div id="actions">
     <button class="btn main" id="go" type="button"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2l12 7-12 7z"/></svg><span class="steady">Play</span></button>
     <button class="btn quiet" id="sound" type="button" aria-pressed="true"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 6h4l5-4v14l-5-4H1z"/><path class="wave" d="M12 5.2a5 5 0 010 7.6M14 2.6a8.4 8.4 0 010 12.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="steady" data-widest="Sound off">Sound on</span></button>
-    <button class="btn quiet" id="demo" type="button">New commit (demo)</button>
+    <button class="btn quiet" id="demo" type="button">Play single commit</button>
   </div>
 
   <div id="mallets" role="group" aria-label="Pick a mallet to hear one skill"></div>
@@ -873,7 +873,7 @@ let paintedText = '';
 function paintControls() {
   const m = moment(Math.max(T, .001)), status = $('status');
   let html;
-  if (demoTimer) html = `<b>${num(TOTAL + 1)}</b> contributions. The last one is only a demo, on ${esc(demoBar.name)}.`;
+  if (demoTimer) html = `<b>${num(TOTAL + 1)}</b> contributions. The last one was just played, on ${esc(demoBar.name)}.`;
   else if (T >= NOW && !playing) html = `Each bar is a public project. The brass gongs are private work: ${num(PRIVATE)} of ${num(TOTAL)} contributions.`;
   else if (playing || T % 1) html = `<b>${num(m.count)}</b> contributions by ${MONTHS[+m.day.date.slice(5, 7) - 1]} ${YEARS[m.y]}`;
   else { const y = YEARS[m.y], n = bars.filter((b) => b.now).length; html = `<b>${y}</b> had ${plural(D.years[y], 'contribution')}, ${num(secret(y))} of them private. The instrument had ${plural(n, 'bar')} by then.`; }
@@ -907,8 +907,8 @@ function landDrop() {
   b.extra = 1; b.fresh = 1; setTime(NOW); b.len += 30;
   strikeBar(b, .85, 1);
   strikeGong(giant, .25, .1, .1, false);
-  showTag(b, `${b.n} + 1 commits (demo)`);
-  $('live').textContent = `Demo: one new commit lands on ${b.name}.`;
+  showTag(b, `${b.n} + 1 commits`);
+  $('live').textContent = `One new commit lands on ${b.name}.`;
 }
 function endDemo() { clearTimeout(demoTimer); demoTimer = 0; drop = null; if (demoBar) { demoBar.extra = 0; demoBar.fresh = 0; } if (T >= NOW) setTime(NOW); hideTag(); paintControls(); }
 
@@ -1425,7 +1425,7 @@ async function makeGL(THREE, context) {
       const q = L.gongs[i], mesh = add(gongShape, brass[i], { mine: false, twin: true });
       brass[i].normalScale.setScalar(clamp(q.r / 220, .12, .5));  // small gongs show finer hammer marks
       if (q.r > 48) {
-        const w = q.r > 80 ? Math.max(q.r * 1.1, 124) : q.r * 1.2, h = q.r * .42, k = Math.min(3, 1024 / w), canvas = paper(Math.ceil(w * k), Math.ceil(h * k)), map = new THREE.CanvasTexture(canvas); map.anisotropy = maxAniso;
+        const w = q.r > 80 ? Math.max(q.r * 1.1, 124) : q.r * 1.2, h = Math.max(q.r * .42, q.r * .2 + 24), k = Math.min(3, 1024 / w), canvas = paper(Math.ceil(w * k), Math.ceil(h * k)), map = new THREE.CanvasTexture(canvas); map.anisotropy = maxAniso;
         const geo = new THREE.PlaneGeometry(w / q.r, h / q.r); own.push(geo);
         const print = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: '#1c0a01', transparent: true, roughness: .8, envMap: environment, envMapIntensity: .2, polygonOffset: true, polygonOffsetFactor: -2 }));
         print.material.alphaMap = map; print.material.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <alphamap_fragment>', 'diffuseColor.a *= texture2D(alphaMap, vAlphaMapUv).a;'); };

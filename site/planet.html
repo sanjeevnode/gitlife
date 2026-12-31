@@ -176,7 +176,7 @@ footer p { margin-left: auto; }
         <div id="yearsay"><p><b></b><span></span></p><button id="play" class="clay" type="button" aria-label="Play the years"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path class="tri" d="M5 2.5v15l12-7.500z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><rect class="sq" x="4" y="4" width="12" height="12" rx="2" fill="currentColor"/></svg></button></div>
         <div id="slab"></div>
       </div>
-      <button id="pinch" class="fact" type="button"><span class="lump"></span><span><b>Add a commit</b> Demo, not saved</span></button>
+      <button id="pinch" class="fact" type="button"><span class="lump"></span><span><b>Play</b> single commit</span></button>
     </div>
     <aside id="tablet" class="clay" role="dialog" aria-labelledby="tabletname"></aside>
     <p id="news" class="gone" role="status"></p>
@@ -3830,7 +3830,7 @@ async function startTable() {
     face3(t.mid);
     lumps[1].color = linear(CLAYS[p.lang][0]);
     flying = { t, k: calm ? 1 : -0.35, x: lumps[1].x, y: lumps[1].y };
-    el.news.textContent = `Demo: one new commit flies to ${p.name}.`;
+    el.news.textContent = `One new commit flies to ${p.name}.`;
     busy(3);
   });
   function land(t) {
@@ -3841,7 +3841,7 @@ async function startTable() {
     t.hot.v = 2.2;
     if (!calm) thump(t.dir, 0.1);
     me.plus = { t, until: performance.now() + 5200 };
-    el.news.textContent = `Demo: one pinch of clay was pressed into ${t.project.name}. The real numbers stay the same.`;
+    el.news.textContent = `One pinch of clay was pressed into ${t.project.name}. The real numbers stay the same.`;
     busy(6);
   }
 

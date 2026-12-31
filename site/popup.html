@@ -999,7 +999,7 @@
         <div class="pulls" id="pulls" role="group" aria-label="Skill"></div>
         <div class="actions">
           <button class="paper" id="play" type="button" aria-pressed="false">Flip all years</button>
-          <button class="paper" id="demo" type="button">Demo: new commit</button>
+          <button class="paper" id="demo" type="button">Play single commit</button>
         </div>
         <div class="spots" id="spots" role="group" aria-label="Pieces on this page"></div>
         <section class="strip" id="strip" aria-labelledby="strip-name" hidden></section>
@@ -1478,7 +1478,7 @@
         if (!f) return; // it lands where the last real commit did
         if (book.single) book.showSide(f.side);
         $('demo').disabled = true;
-        $('hint').textContent = `Demo: one commit lands in ${nameOf(f.project)}, and its piece grows. Nothing real was saved.`;
+        $('hint').textContent = `One commit lands in ${nameOf(f.project)}, and its piece grows. Nothing real was saved.`;
         say($('hint').textContent);
         book.addDemo(f, k, () => {
           $('demo').disabled = false;
