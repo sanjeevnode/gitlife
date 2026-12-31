@@ -1,4 +1,4 @@
-# Reads the newest public GitHub data every hour and puts the finished site on GitHub Pages.
+# Reads the newest public GitHub data three times a day and puts the finished site on GitHub Pages.
 # It needs no key of your own: GitHub gives each run a short-lived one that sees public data only.
 name: Site
 
@@ -6,7 +6,8 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '23 * * * *'
+    # 7:53, 14:53 and 21:53 in India
+    - cron: '23 2,9,16 * * *'
   workflow_dispatch:
 
 permissions:

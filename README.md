@@ -6,7 +6,7 @@ Live: https://gitlife.sanjeevnode.in
 
 ## How it updates
 
-A GitHub Actions job (`.github/workflows/site.yml`) runs every hour and after every push to `main`:
+A GitHub Actions job (`.github/workflows/site.yml`) runs three times a day (7:53, 14:53 and 21:53 in India) and after every push to `main`:
 
 1. `tools/update-data.mjs` reads the public repositories and their commits, and writes `site/data.js`.
 2. `tools/check-site.mjs` stops the job if a page is broken or holds something that must not be public.
