@@ -33,24 +33,38 @@ button, a { font: inherit; color: inherit; }
 button { border: 0; background: none; padding: 0; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
 
-/* The bar: one step back, the name that opens the gallery, one step on. */
-.bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: stretch; height: 48px; background: var(--tone, var(--ink)); color: var(--on, var(--paper)); transition: background-color .3s; }
-.bar button { display: inline-flex; align-items: center; gap: var(--s8); height: 48px; padding: 0 var(--s16); }
-.bar button:hover { background: rgb(0 0 0 / .14); }
-.bar button:active { background: rgb(0 0 0 / .24); }
+/* The bar. Wide screens: on top, with a small picture of the design before and after. Phones: at the bottom, four plain buttons. */
+.bar { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 60px; padding: 0 var(--s8); background: var(--tone, var(--ink)); color: var(--on, var(--paper)); transition: background-color .3s; }
+.bar button { display: inline-flex; align-items: center; gap: var(--s12); height: 48px; padding: 0 var(--s12); border-radius: 10px; }
+.bar button:hover { background: rgb(128 128 128 / .28); }
+.bar button:active { background: rgb(128 128 128 / .45); }
 .bar :focus-visible { outline-color: currentColor; }
+.bar img { flex: none; width: 53px; height: 40px; object-fit: cover; border-radius: 6px; box-shadow: 0 0 0 2px #fff; transition: transform .25s cubic-bezier(.3, 1.6, .5, 1); }
+.bar button:hover img { transform: scale(1.12); }
+.two { display: grid; text-align: left; line-height: 1.2; }
+.two b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.two small { font-size: 13px; white-space: nowrap; }
+.tab { display: none; }
+#back { justify-self: start; }
 #next { justify-self: end; }
-#open b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#crazy { flex: none; white-space: nowrap; }
-.mid { display: flex; align-items: center; gap: var(--s8); }
-#open { font-weight: 700; padding: 0 var(--s16); }
-.bar #crazy { height: 36px; padding: 0 var(--s12) 0 var(--s8); border-radius: 18px; background: #fff; color: var(--ink); font-weight: 700; position: relative; }
-.bar #crazy::before { content: ""; position: absolute; inset: -4px 0; }
+#next .two { text-align: right; }
+.mid { display: flex; align-items: center; gap: var(--s12); }
+.bar #open { padding: 0 var(--s16); box-shadow: inset 0 0 0 2px currentColor; }
+.bar #crazy { gap: var(--s8); padding: 0 var(--s16) 0 var(--s12); background: #fff; color: var(--ink); font-weight: 700; white-space: nowrap; }
 .bar #crazy:hover { background: #ffe45c; }
 .bar #crazy:focus-visible { outline-color: var(--focus); outline-offset: 2px; }
 #crazy svg { transition: transform .6s cubic-bezier(.3, 1.6, .5, 1); }
 #crazy:hover svg { transform: rotate(180deg); }
 .crazy #crazy svg, .party #crazy svg { animation: turn .7s linear infinite; }
+
+/* The first visit: one sentence that points at the button for all designs. */
+#hint { position: absolute; z-index: 3; top: 72px; left: 50%; translate: -50% 0; display: flex; align-items: center; gap: var(--s16); max-width: calc(100% - 32px); padding: var(--s12) var(--s12) var(--s12) var(--s24); border-radius: 14px; background: #ffe45c; color: var(--ink); box-shadow: 0 8px 32px rgb(0 0 0 / .35); animation: rise .3s ease-out; }
+#hint::before { content: ""; position: absolute; left: calc(50% + var(--point, -70px)); top: -9px; width: 20px; height: 20px; rotate: 45deg; background: inherit; }
+#hint p { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
+#hint button { flex: none; height: 44px; padding: 0 var(--s16); border-radius: 10px; background: var(--ink); color: #fff; font-weight: 700; }
+.nudge #next img, .nudge #next .tab { animation: nudge .8s ease-in-out 3; }
+@keyframes nudge { 50% { transform: translateX(8px) scale(1.1); } }
+
 svg { display: block; flex: none; }
 
 main { position: relative; overflow: clip; background: var(--tone, var(--paper)); }
@@ -108,7 +122,19 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; }
 #list a[aria-current] b::after { content: " (open now)"; font-weight: 500; }
 @media (max-width: 1240px) { #list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 720px) { .top { flex-wrap: wrap; } .acts { width: 100%; } .acts { gap: var(--s8); } .acts button { flex: auto; justify-content: center; padding: 0 var(--s8); } #list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s24) var(--s16); } #list span { font-size: 14px; } }
-@media (max-width: 520px) { .bar button span { display: none; } .bar button { min-width: 56px; } #open { padding: 0 var(--s8); } .mid { gap: 0; } .bar #crazy { min-width: 0; padding: 0 var(--s12) 0 var(--s8); } .bar #crazy span { display: inline; font-size: 14px; } .bar #back, .bar #next { min-width: 44px; padding: 0 var(--s12); } }
+@media (max-width: 1020px) { .two small { display: none; } .bar { height: 56px; } .bar img { width: 45px; height: 34px; } #back .two, #next .two { display: none; } .bar .tab { display: inline; font-weight: 700; } #open .tab { display: none; } #back img { display: none; } #hint { top: 68px; } }
+@media (max-width: 720px) {
+  body { grid-template-rows: minmax(0, 1fr) auto; }
+  .bar { order: 2; grid-template-columns: repeat(4, minmax(0, 1fr)); height: 64px; padding: 0 var(--s4); }
+  .mid { display: contents; }
+  .bar button, .bar #open, .bar #crazy { flex-direction: column; justify-content: center; gap: var(--s4); width: 100%; height: 58px; padding: 0; justify-self: stretch; background: none; color: inherit; box-shadow: none; font-size: 13px; line-height: 1.2; }
+  .bar button:active, .bar #crazy:active { background: rgb(128 128 128 / .45); }
+  .two { display: none; } .bar .tab, #open .tab { display: inline; font-weight: 700; }
+  .bar svg { height: 28px; } .bar #crazy svg { width: 28px; } #next svg { display: none; }
+  .bar img { width: 37px; height: 28px; }
+  #hint { top: auto; bottom: 76px; width: calc(100% - 24px); max-width: none; justify-content: space-between; padding-left: var(--s16); }
+  #hint::before { top: auto; bottom: -9px; left: calc(37.5% - 10px); }
+}
 @media (prefers-reduced-motion: reduce) { *, dialog[open] { animation: none; transition: none; } }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -116,13 +142,14 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; }
 </head>
 <body>
 <nav class="bar" aria-label="Designs">
-  <button id="back" type="button"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span></button>
+  <button id="back" type="button"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><img alt="" width="640" height="480"><span class="two"><small>Previous</small><b></b></span><span class="tab">Back</span></button>
   <div class="mid">
-  <button id="open" type="button" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M1 1h7v7H1zM10 1h7v7h-7zM1 10h7v7H1zM10 10h7v7h-7z" fill="currentColor"/></svg><b></b></button>
-  <button id="crazy" type="button"><svg width="22" height="22" viewBox="8 8 48 48" aria-hidden="true"><path d="M32 32V8c11 0 19 7 19 15 0 5-3 9-8 9Z" fill="#ffd21a"/><path d="M32 32h24c0 11-7 19-15 19-5 0-9-3-9-8Z" fill="#ff4f8b"/><path d="M32 32v24c-11 0-19-7-19-15 0-5 3-9 8-9Z" fill="#19c9b8"/><path d="M32 32H8c0-11 7-19 15-19 5 0 9 3 9 8Z" fill="#ff7a1f"/></svg><span>Go crazy</span></button>
+    <button id="open" type="button" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><path d="M1 1h7v7H1zM10 1h7v7h-7zM1 10h7v7H1zM10 10h7v7h-7z" fill="currentColor"/></svg><span class="two"><b></b><small></small></span><span class="tab"></span></button>
+    <button id="crazy" type="button"><svg width="22" height="22" viewBox="8 8 48 48" aria-hidden="true"><path d="M32 32V8c11 0 19 7 19 15 0 5-3 9-8 9Z" fill="#ffd21a"/><path d="M32 32h24c0 11-7 19-15 19-5 0-9-3-9-8Z" fill="#ff4f8b"/><path d="M32 32v24c-11 0-19-7-19-15 0-5 3-9 8-9Z" fill="#19c9b8"/><path d="M32 32H8c0-11 7-19 15-19 5 0 9 3 9 8Z" fill="#ff7a1f"/></svg><span>Go crazy</span></button>
   </div>
-  <button id="next" type="button"><span></span><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 4 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button id="next" type="button"><span class="two"><small>Next</small><b></b></span><img alt="" width="640" height="480"><span class="tab">Next</span><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 4 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </nav>
+<div id="hint" role="status" hidden><p></p><button type="button">Got it</button></div>
 <main>
   <div id="rays" aria-hidden="true"></div>
   <div id="page">
@@ -214,10 +241,13 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; }
     document.documentElement.style.setProperty('--on', on);
     document.title = `${title}: Sanjeev’s work`;
     $('#open b').textContent = title;
-    $('#open').setAttribute('aria-label', `${title}. Show all designs`);
+    $('#open small').textContent = `${at + 1} of ${designs.length}, see all`;
+    $('#open .tab').textContent = `All ${designs.length}`;
+    $('#open').setAttribute('aria-label', `${title}, ${at + 1} of ${designs.length}. Show all designs`);
     for (const [id, step, word] of [['#back', -1, 'Previous'], ['#next', 1, 'Next']]) {
-      const name = beside(step)[1];
-      $(id + ' span').textContent = name;
+      const [near, name] = beside(step);
+      $(id + ' b').textContent = name;
+      $(id + ' img').src = `shots/${near}.webp`;
       $(id).setAttribute('aria-label', `${word} design: ${name}`);
     }
     document.querySelectorAll('#list a').forEach((a, i) => i === at ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
@@ -229,9 +259,20 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; }
   }
   const go = (step) => { location.hash = beside(step)[0]; };
 
-  $('#back').addEventListener('click', () => go(-1));
-  $('#next').addEventListener('click', () => go(1));
-  $('#open').addEventListener('click', () => { gallery.showModal(); $('#list a[aria-current]')?.scrollIntoView({ block: 'nearest' }); });
+  /* ---- The first visit: say that there is more ---- */
+  const hint = $('#hint');
+  const known = { get: () => { try { return localStorage.getItem('gitlife-known'); } catch { return null; } }, set: () => { try { localStorage.setItem('gitlife-known', '1'); } catch {} } };
+  function learned() { hint.hidden = true; document.body.classList.remove('nudge'); known.set(); }
+  if (!known.get()) {
+    hint.querySelector('p').textContent = `This is 1 of ${designs.length} designs. See them all here, or press Next.`;
+    setTimeout(() => { if (!known.get() && !gallery.open && !Crazy.busy) hint.hidden = false; }, 6000);
+    setTimeout(() => { hint.hidden = true; if (!known.get()) document.body.classList.add('nudge'); }, 20000);
+  }
+  hint.querySelector('button').addEventListener('click', learned);
+
+  $('#back').addEventListener('click', () => { learned(); go(-1); });
+  $('#next').addEventListener('click', () => { learned(); go(1); });
+  $('#open').addEventListener('click', () => { learned(); gallery.showModal(); $('#list a[aria-current]')?.scrollIntoView({ block: 'nearest' }); });
   $('#close').addEventListener('click', () => gallery.close());
   $('#any').addEventListener('click', () => { location.hash = beside(1 + Math.floor(Math.random() * (designs.length - 1)))[0]; gallery.close(); });
   $('#list').addEventListener('click', (event) => { if (event.target.closest('a')) gallery.close(); });
