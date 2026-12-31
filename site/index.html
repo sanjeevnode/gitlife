@@ -30,7 +30,13 @@ button { border: 0; background: none; padding: 0; cursor: pointer; }
 #open small { font: inherit; font-weight: 500; }
 svg { display: block; flex: none; }
 
-iframe { display: block; width: 100%; height: 100%; border: 0; background: var(--tone, var(--paper)); }
+main { position: relative; background: var(--tone, var(--paper)); }
+iframe { display: block; width: 100%; height: 100%; border: 0; }
+
+/* The cover hides a design until its first sharp picture is there. */
+#cover { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: var(--s8); padding: var(--s24); background: var(--tone); color: var(--on); text-align: center; transition: opacity .35s, visibility .35s; }
+#cover b { font-size: 32px; line-height: 1.15; }
+#cover.gone { opacity: 0; visibility: hidden; pointer-events: none; }
 
 /* The gallery */
 dialog { width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; background: var(--paper); color: var(--ink); overflow-y: auto; }
@@ -65,7 +71,10 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; }
   <button id="open" type="button" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M1 1h7v7H1zM10 1h7v7h-7zM1 10h7v7H1zM10 10h7v7h-7z" fill="currentColor"/></svg><b></b></button>
   <button id="next" type="button"><span></span><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 4 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </nav>
-<iframe id="view" title="Design" allow="autoplay; fullscreen"></iframe>
+<main>
+  <iframe id="view" title="Design" allow="autoplay; fullscreen"></iframe>
+  <div id="cover" role="status"><b></b><span></span></div>
+</main>
 <dialog id="gallery" aria-labelledby="title">
   <div class="top"><h1 id="title">One work history, many ways to play with it</h1><button id="close" type="button">Close</button></div>
   <ul id="list"></ul>
@@ -92,6 +101,16 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; }
     <div class="shot"><img src="shots/${file}.webp" alt="" loading="lazy" width="640" height="480"></div>
     <div><b>${title}</b><span>${hint}</span></div></a></li>`).join('');
 
+  // A design says "gitlife:ready" after its first sharp picture. The timers are for the case that it cannot.
+  let timer = 0;
+  function cover(on, wait = 9000) {
+    clearTimeout(timer);
+    $('#cover').classList.toggle('gone', !on);
+    if (on) timer = setTimeout(cover, wait, false);
+  }
+  addEventListener('message', (event) => { if (event.source === view.contentWindow && event.data === 'gitlife:ready') cover(false); });
+  view.addEventListener('load', () => { if (!$('#cover').classList.contains('gone')) cover(true, 5000); });
+
   const beside = (step) => designs[(at + step + designs.length) % designs.length];
   // Only one design is loaded at a time, so the computer never draws two.
   function show() {
@@ -99,7 +118,7 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; }
     const now = Math.max(0, found);
     if (now === at) return;
     at = now;
-    const [file, title, , tone, on] = designs[at];
+    const [file, title, hint, tone, on] = designs[at];
     document.documentElement.style.setProperty('--tone', tone);
     document.documentElement.style.setProperty('--on', on);
     document.title = `${title}: Sanjeev’s work`;
@@ -112,6 +131,9 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; }
     }
     document.querySelectorAll('#list a').forEach((a, i) => i === at ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
     view.title = `${title} design`;
+    cover(true);
+    $('#cover b').textContent = title;
+    $('#cover span').textContent = hint;
     // replace(): the browser's Back button then goes through the designs once, not twice.
     view.contentWindow.location.replace(`${file}.html`);
   }
