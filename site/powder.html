@@ -895,6 +895,12 @@
           justify-content: space-between;
         }
       }
+      @media (min-width: 600px) and (max-width: 1199px) {
+        #gold-years li {
+          grid-template-columns: 208px auto 96px;
+          justify-content: start;
+        }
+      }
       @media (max-width: 599px) {
         .table #say,
         .table #hint {
@@ -1067,7 +1073,7 @@ void main(){
           GLSL_TABLE +
           `
 in vec2 vC; in vec3 vW; out vec4 o;
-uniform sampler2D uH, uCol, uSh; uniform ivec2 uG; uniform float uGZ; uniform vec2 uPt; uniform vec4 uCam;
+uniform sampler2D uH, uCol, uSh; uniform ivec2 uG; uniform float uGZ, uLite; uniform vec2 uPt; uniform vec4 uCam;
 void main(){
   vec2 gs = vec2(uG), px = 1./gs, uv = (vC+.5)*px;
   vec2 hf = tex0(uH, uv).rg; float hg = hf.r*uGZ;
@@ -1113,9 +1119,11 @@ void main(){
     float k = lit*shd; vec3 g = mix(vec3(.62,.19,.006), vec3(1.0,.52,.04), smoothstep(0.,.75,k))*(.62+.76*n1.r);
     g *= sky*1.25 + SUN*(k*.78+.05);
     g += vec3(1.,.62,.13)*(sheen*.50 + broad*.07)*shd*(.5+n1.b);
+    if (uLite < .5) {
     vec4 s1 = tex0(uNo, vC*uGr*.5+.71);
     float tw = fract(s1.r*9.7 + s1.b*5.3 + uPt.x*1.9 + uPt.y*1.3);
     g += vec3(1.,.86,.50)*smoothstep(.80,1.,tw)*smoothstep(.50,.72,s1.a)*(.10+1.5*k);
+    }
     c = mix(c, g, a.a);
   }
   c = mix(tableLit, c, cov);
@@ -2164,6 +2172,7 @@ void main(){
         tourOn = false;
       function stopTour() {
         clearTimeout(tour);
+        if (tourOn) rest();
         tourOn = false;
         $('#tour').textContent = 'Pour year by year';
       }
@@ -2492,8 +2501,6 @@ void main(){
           glint[1] = (ptr.y / sh) * 2 - 1;
           if (!ptr.down) {
             if (e.pointerType !== 'touch') hover(Math.hypot(ptr.x - ox, ptr.y - oy));
-            full = full || false;
-            redraw = true;
             ask();
             return;
           }
@@ -2598,6 +2605,7 @@ void main(){
       }
 
       // ---------- drawing ----------
+      const startedAt = performance.now();
       let parallel = null,
         prog = {},
         tex = {},
@@ -2878,7 +2886,7 @@ void main(){
         sizeKey = '';
       }
       function sizeGl() {
-        resolution(level);
+        resolution(0);
         for (const k of ['h', 'c', 's', 't']) if (tex[k]) gl.deleteTexture(tex[k]);
         tex.h = texture(1);
         gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RG16F, W, Z);
@@ -2922,7 +2930,7 @@ void main(){
         if (u.uTb) gl.uniform1i(u.uTb, 4);
         if (u.uL) gl.uniform3f(u.uL, ...LIGHT);
         if (u.uTbR) gl.uniform4f(u.uTbR, ...tbRect);
-        if (u.uGr) gl.uniform1f(u.uGr, (px * Math.max(0.8, canvas.width / sw)) / 256 / 1.25);
+        if (u.uGr) gl.uniform1f(u.uGr, (px * dpr) / 256 / 1.25);
         return u;
       }
       function upload() {
@@ -2960,7 +2968,7 @@ void main(){
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
         return true;
       }
-      function draw() {
+      function draw(step) {
         if (!gl) return drawFlat();
         gl.viewport(0, 0, canvas.width, canvas.height);
         gl.clearColor(0.09, 0.71, 0.7, 1);
@@ -2973,6 +2981,7 @@ void main(){
         gl.uniform2f(u.uOrg, X0, Z0);
         gl.uniform1f(u.uGZ, GZ);
         gl.uniform2f(u.uPt, ...glintNow);
+        gl.uniform1f(u.uLite, step ? 1 : 0);
         gl.bindVertexArray(tex.heapVao);
         gl.drawElements(gl.TRIANGLES, tex.count, gl.UNSIGNED_INT, 0);
         use(prog.plane);
@@ -2999,6 +3008,14 @@ void main(){
         gl.drawArrays(gl.POINTS, 0, n);
         gl.depthMask(true);
         gl.bindVertexArray(null);
+      }
+      function paint(step) {
+        if (gl) resolution(step);
+        draw(step);
+        if (gl) {
+          queued.push(gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0));
+          gl.flush();
+        }
       }
       let flatC = null;
       const GAMMA = Float32Array.from({ length: 256 }, (_, v) => Math.pow(lin(v / 255), 0.4545) * 255);
@@ -3029,46 +3046,65 @@ void main(){
         g.imageSmoothingQuality = 'high';
         g.drawImage(flatC, x0, y0, W * px, Z * px);
       }
-      let airShare = 1; // part of the flying grains that is drawn
       const ask = () => {
         if (!frameId && visible) frameId = requestAnimationFrame(frame);
       };
-      // Quality steps. Slow frames lower the number of pixels and flying grains, never the count on the table.
-      const STEPS = [1, 0.8, 0.6, 0.45, 0.33],
-        AIR = [1, 1, 0.6, 0.35, 0.2];
-      let level = matchMedia('(pointer: coarse)').matches ? 1 : 0,
-        slow = 0, // phones start one step lower
+      // Quality steps, used only while something moves. First fewer flying grains and glints, then fewer pixels.
+      // At rest the table is always drawn once with all pixels. The number of grains on the table never changes.
+      const PIXELS = [1, 1, 0.8, 0.66, 0],
+        AIR = [1, 0.6, 0.4, 0.3, 0.2],
+        TOUCH = matchMedia('(pointer: coarse)').matches;
+      let level = TOUCH ? 2 : 0,
+        lowest = level,
+        strikes = 0,
+        slow = 0,
+        airShare = AIR[level],
+        moving = false,
         stillTimer = 0;
       function resolution(step) {
-        const w = Math.round(sw * dpr * STEPS[step]),
-          h = Math.round(sh * dpr * STEPS[step]);
-        if (canvas.width === w && canvas.height === h) return;
-        canvas.width = w;
-        canvas.height = h;
-        redraw = true;
+        const k = Math.min(dpr, Math.max(TOUCH ? 0.8 : 0.6, dpr * PIXELS[step])),
+          w = Math.round(sw * k),
+          h = Math.round(sh * k);
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+        }
       }
       function pace(gap) {
         // true time between two pictures, in ms
         if (gap <= 30) slow = Math.max(0, slow - gap * 2);
         else slow += gap;
-        if (slow > 240 && level < STEPS.length - 1) {
-          level = Math.min(STEPS.length - 1, level + (gap > 120 ? 2 : 1));
-          slow = 0;
-          airShare = AIR[level];
-          resolution(level);
-        }
+        if (slow < 240 || performance.now() < startedAt + 1000) return;
+        if (level >= 3) lowest = 3;
+        else if (++strikes > 2) lowest = Math.max(lowest, 1); // this computer is slow: remember it for the next move
+        level = Math.min(4, level + (gap > 120 ? 2 : 1));
+        slow = 0;
+        airShare = AIR[level];
+      }
+      function rest() {
+        clearTimeout(stillTimer);
+        stillTimer = setTimeout(sharpen, 400);
+      }
+      function sharpen() {
+        // nothing moved for 0.4 s: one sharp picture
+        if (moving || tourOn) return rest();
+        if (!visible) return;
+        paint(0);
+        if (level > lowest) airShare = AIR[--level];
+      }
+      // Pictures the graphics card still works on. With two waiting, the page skips a beat and stays free for clicks.
+      const queued = [];
+      function cardBusy() {
+        while (queued.length && gl.getSyncParameter(queued[0], gl.SYNC_STATUS) === gl.SIGNALED) gl.deleteSync(queued.shift());
+        return queued.length > 1;
       }
       function frame(now) {
         frameId = 0;
-        clearTimeout(stillTimer);
+        if (gl && cardBusy()) return ask();
         const gap = lastT ? now - lastT : 16;
         lastT = now;
-        if (gl) {
-          resolution(level);
-          pace(gap);
-        }
+        if (gl) pace(gap);
         const real = Math.min(0.5, gap / 1000),
-          dt = Math.min(0.05, real),
           t0 = performance.now();
         if (tr) runChange(real);
         else {
@@ -3092,18 +3128,20 @@ void main(){
               }
             }
           }
-          for (let k = 0; k < 5; k++) {
+          const most = gap > 60 ? 12 : 5,
+            time = gap > 60 ? 14 : 6;
+          for (let k = 0; k < most; k++) {
             slide(T1, T2);
-            if (!awake || performance.now() - t0 > 6) break;
+            if (!awake || performance.now() - t0 > time) break;
           }
         }
         if (air.n || puffs.n) {
-          flyAir(dt);
+          for (let left = real; left > 0.001; left -= 0.05) flyAir(Math.min(0.05, left));
           redraw = true;
         }
         const gx = glint[0] - glintNow[0],
           gy = glint[1] - glintNow[1],
-          gm = level < 3 && Math.abs(gx) + Math.abs(gy) > 0.004;
+          gm = !level && Math.abs(gx) + Math.abs(gy) > 0.004;
         if (gm) {
           glintNow[0] += gx * 0.14;
           glintNow[1] += gy * 0.14;
@@ -3111,9 +3149,10 @@ void main(){
         }
         const up = upload();
         if (up || redraw) {
-          draw();
+          paint(level);
           if (up) moveTags();
           redraw = false;
+          rest();
         }
         if (sprites.length && gl && !prog.sprite && (!parallel || gl.getProgramParameter(prog.spriteRaw, parallel.COMPLETION_STATUS_KHR)))
           prog.sprite = program(prog.spriteRaw);
@@ -3122,30 +3161,11 @@ void main(){
           if (sprites.length && !tr && level < 2) sprites.shift()();
         }
         if (ripe.length) harvest();
-        if (
-          tr ||
-          ptr.down ||
-          awake ||
-          shakeT > 0 ||
-          air.n ||
-          puffs.n ||
-          flows.length ||
-          falls.length ||
-          gm ||
-          sprites.length ||
-          ripe.length
-        )
-          ask();
+        moving = !!(tr || awake || shakeT > 0 || air.n || puffs.n || flows.length || falls.length);
+        if (moving || ptr.down || gm || sprites.length || ripe.length) ask();
         else {
           lastT = 0;
           slow = 0;
-          if (level && gl)
-            stillTimer = setTimeout(() => {
-              if (!frameId && visible) {
-                resolution(level > 2 ? level - 2 : 0);
-                draw();
-              }
-            }, 350);
         }
       }
 
@@ -3155,7 +3175,7 @@ void main(){
       function brass(cv, kind, fill, parts) {
         // parts: [material, share]
         sprites.push(() => {
-          const S = level > 2 ? 1 : 2,
+          const S = level > 3 ? 1 : 2,
             w = cv.width * S,
             h = cv.height * S,
             col = [],
@@ -3455,7 +3475,7 @@ void main(){
         const p = tr ? null : pick(ptr.x, ptr.y),
           m = p ? p.m : -1;
         canvas.style.cursor = m >= 0 ? 'pointer' : 'default';
-        if (p && H && speed > 3 && !reduced && !tr) {
+        if (p && H && speed > 3 && !reduced && !tr && !level) {
           const i = cell(p.x, p.z);
           if (i >= 0 && hV[i * 2] > 1.5 && Math.random() < 0.5) {
             const l = Math.hypot(p.x - ptr.lx, p.z - ptr.lz) || 1,
@@ -3814,7 +3834,10 @@ void main(){
           box.append(
             heapPic(
               GOLD,
-              Math.max(3, Math.min(88, (innerWidth - 128) / (narrow ? 4 : YEARS.length * 2.7)) * Math.cbrt(yearly[y].priv / most)),
+              Math.max(
+                3,
+                Math.min(88, (innerWidth - 128) / (innerWidth < 1200 ? 3.4 : YEARS.length * 2.7)) * Math.cbrt(yearly[y].priv / most),
+              ),
             ),
           );
           li.append(box, el('span', 'gy', y), el('b', '', num(yearly[y].priv)));
@@ -3944,6 +3967,7 @@ void main(){
           visible = false;
         });
         canvas.addEventListener('webglcontextrestored', () => {
+          queued.length = 0;
           setupGl();
           lay();
           build();

@@ -203,10 +203,10 @@ a {
   touch-action: none;
 }
 #still {
-  visibility: hidden;
+  display: none;
 }
 .stage.still #still {
-  visibility: visible;
+  display: block;
 }
 .stage.nogl #gl {
   opacity: 0;
@@ -3563,7 +3563,9 @@ function makeGL(canvas) {
       // mode: 'base' starts the still picture, 'add' adds to it, 'top' puts it on screen, 'clear' is an empty screen
       env = e;
       const cw = canvas.width,
-        ch = canvas.height;
+        ch = canvas.height,
+        k = cw / w;
+      gl.disable(gl.SCISSOR_TEST);
       if (mode === 'base') bakePlate(w, h, e.scene, e.inset);
       if (mode === 'top') {
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -3575,6 +3577,10 @@ function makeGL(canvas) {
       }
       gl.bindFramebuffer(gl.FRAMEBUFFER, mode === 'base' || mode === 'add' ? baseFor(cw, ch) : null);
       gl.viewport(0, 0, cw, ch);
+      if (mode === 'base' && e.clip) {
+        gl.enable(gl.SCISSOR_TEST);
+        gl.scissor(e.clip[0] * k, ch - (e.clip[1] + e.clip[2]) * k, e.clip[2] * k, e.clip[2] * k);
+      }
       if (mode === 'clear') {
         gl.clearColor(0, 0, 0, 0);
         gl.clear(gl.COLOR_BUFFER_BIT);
@@ -4131,10 +4137,7 @@ function stepItem(s, dt) {
       }
     }
   }
-  if (s.held) {
-    busy = true;
-    stepHeld(s, dt);
-  }
+  if (s.held) busy = stepHeld(s, dt) || busy;
   if (s.fly) {
     busy = true;
     const f = s.fly;
@@ -4295,6 +4298,13 @@ function stepHeld(s, dt) {
     h.av *= Math.exp(-3.6 * dt);
     s.rot += h.av * dt;
   }
+  const still = h.seen && h.seen[0] === h.F[0] && h.seen[1] === h.F[1];
+  h.seen = [...h.F];
+  return (
+    !still ||
+    Math.hypot(...h.v) > 6 ||
+    (h.free ? !h.bow || Math.abs(s.z - 44) > 0.5 || Math.abs(h.av) > 0.02 || h.bend > 0.01 : h.chase > 0 && h.chase < 1)
+  );
 }
 function letGo(s) {
   const h = s.held;
@@ -4327,17 +4337,19 @@ function hit(x, y, slack = 0) {
   return null;
 }
 
-/* ----- the loop: runs only while something moves, in real time, and saves pixels on a slow computer ----- */
-const LEVELS = [1, 0.75, 0.5, 0.34];
+/* ----- the loop: runs only while something moves, in real time. A slow computer first loses effects, then pixels, but only while things move ----- */
 let GL = null,
   raf = 0,
   last = 0,
   seen = true,
-  level = matchMedia('(pointer: coarse)').matches ? 1 : 0,
+  level = matchMedia('(pointer: coarse)').matches ? 2 : 0,
   late = 0,
   mean = 16,
-  drawnAt = 1,
-  crispTimer = 0;
+  restTimer = 0;
+const REST = 400,
+  startedAt = performance.now();
+const fullRes = () => Math.min(1.5, (devicePixelRatio || 1) * (S.over ? 1.5 : 1)); // canvas pixels for one CSS pixel at rest
+const movingRes = () => Math.max(Math.min(fullRes(), S.narrow ? 0.8 : 0.6), fullRes() * [1, 1, 0.75, 0.5][level]);
 const wake = () => {
   if (!raf && !document.hidden && (seen || S.over)) {
     last = 0;
@@ -4353,64 +4365,74 @@ function frame(t) {
   let busy = false;
   if (S.over) busy = stepOver(dt);
   else {
-    if (level < 2) {
+    if (!level) {
       const lx = S.lampTo[0] - S.lamp[0],
         ly = S.lampTo[1] - S.lamp[1],
         f = calmMotion.matches ? 1 : 1 - Math.exp(-dt * 10);
       S.lamp[0] += lx * f;
       S.lamp[1] += ly * f;
       if (Math.abs(lx) + Math.abs(ly) > 1) busy = true;
-    } // the moving light is the first thing a slow computer drops
+    } // the moving light repaints everything, so it is the first thing to go
     for (let i = 0; i < n; i++) for (const s of S.items) if (s.ready && !s.hidden) busy = stepItem(s, dt / n) || busy;
     for (const s of S.items) if (s.held) s.held.inst = null;
   }
-  // true time between frames: late for about a quarter of a second means fewer pixels from now on
+  // true time between frames: late for about a quarter of a second means one step down. The first second (shaders, fonts) does not count
   mean = lerp(mean, gap, 0.2);
-  if (gap > 30) late += gap;
+  if (gap > 30 && t - startedAt > 1000) late += gap;
   else late = Math.max(0, late - gap * 2);
-  if (busy && late > 230 && level < LEVELS.length - 1) {
-    level = Math.min(LEVELS.length - 1, level + (gap > 110 ? 2 : 1));
+  if (busy && late > 230 && level < 3) {
+    level = Math.min(3, level + (gap > 110 ? 2 : 1));
     late = 0;
   }
+  clearTimeout(restTimer);
   if (busy) {
-    fit(LEVELS[level]);
+    fit(movingRes());
     render();
-    clearTimeout(crispTimer);
     raf = requestAnimationFrame(frame);
   } else {
     render();
-    clearTimeout(crispTimer);
-    late = 0;
-    crispTimer = setTimeout(sharpen, 200);
+    restTimer = setTimeout(rest, REST);
   }
 }
-function sharpen() {
-  // at rest: one sharp picture, as sharp as this computer can make in about 0.15 s
-  const q = Math.min(1, LEVELS[level] * Math.sqrt(150 / Math.max(8, mean)));
-  if (q > drawnAt + 0.05) {
-    fit(q);
-    render();
-  }
+function rest() {
+  // nothing moves: one picture at full resolution, then no loop at all
+  if (raf || playing) return;
+  late = 0;
+  if (S.over?.blurry) snapshot(fullRes());
+  if (fit(fullRes())) render();
   if (level && mean < 20) level--;
 }
-function fit(q) {
-  const over = S.over,
-    w = over ? innerWidth : S.w,
-    h = over ? innerHeight : S.h,
-    r = Math.min(1.5, (devicePixelRatio || 1) * (over && !level ? 1.5 : 1)) * q,
-    cw = Math.round(w * r),
-    ch = Math.round(h * r);
-  drawnAt = q;
-  if (canvas.width !== cw || canvas.height !== ch) {
-    canvas.width = cw;
-    canvas.height = ch;
+function fit(res) {
+  const w = S.over ? innerWidth : S.w,
+    h = S.over ? innerHeight : S.h,
+    cw = Math.round(w * res),
+    ch = Math.round(h * res);
+  if (canvas.width === cw && canvas.height === ch) return false;
+  canvas.width = cw;
+  canvas.height = ch;
+  return true;
+}
+function snapshot(res, gone) {
+  // the trunk as a flat picture behind an open sticker; when only one sticker left, only its place is painted again
+  const over = S.over;
+  S.over = null;
+  fit(res);
+  render(gone);
+  stillPic.width = canvas.width;
+  stillPic.height = canvas.height;
+  stillPic.getContext('2d').drawImage(canvas, 0, 0);
+  S.over = over;
+  if (over) {
+    over.blurry = false;
+    fit(fullRes());
+    render();
   }
 }
 const lying = (s, q) => q.th < 0.02 && !q.z && !s.shake && !s.sq && !s.move && !s.held && !s.fly && s.k === 0;
 const mark = (s, q) => `${s.id} ${q.x.toFixed(1)} ${q.y.toFixed(1)} ${q.rot.toFixed(3)} ${q.px.toFixed(3)}`;
 let stillKey = '',
   stillList = [];
-function render() {
+function render(gone) {
   if (!GL || !S.w) return;
   if (S.over) {
     GL.begin('clear', innerWidth, innerHeight, { lamp: S.over.lamp, eye: [innerWidth / 2, innerHeight / 2], calm: S.over.calm });
@@ -4438,6 +4460,10 @@ function render() {
     away = S.skill ? [] : S.items.filter((s) => s.ready && s.kind === 'project' && s.first && s.year <= S.year && (s.held?.free || s.placed));
   const key = [canvas.width, canvas.height, S.scene, env.calm, S.lamp[0].toFixed(0), S.lamp[1].toFixed(0), away.map((s) => s.id)].join(),
     same = key === stillKey && stillList.length <= marks.length && stillList.every((m, i) => m === marks[i]);
+  if (gone && key === stillKey && cut === list.length && stillList.filter((m) => !m.startsWith(gone.id + ' ')).join() === marks.join()) {
+    const r = Math.max(gone.cut.w, gone.cut.h) * gone.px * 0.75 + 14;
+    env.clip = [gone.x - r, gone.y - r, r * 2];
+  }
   if (!same) {
     GL.begin('base', S.w, S.h, env);
     for (const s of away)
@@ -4567,12 +4593,8 @@ function openProject(s, from) {
     s.hov = s.hovT = s.sq = s.sqv = s.flut = 0;
   }
   thumb?.classList.add('gone');
-  if (level < 2) fit(1);
-  render();
-  const c2 = stillPic.getContext('2d');
-  stillPic.width = canvas.width;
-  stillPic.height = canvas.height;
-  c2.drawImage(canvas, 0, 0);
+  const sharp = canvas.width === Math.round(S.w * fullRes()) || !level;
+  snapshot(sharp ? fullRes() : movingRes(), thumb ? null : s);
   stage.classList.add('still');
   S.over = {
     s,
@@ -4588,9 +4610,10 @@ function openProject(s, from) {
     lampTo: [innerWidth * 0.3, innerHeight * 0.12],
     calm: 1,
     pose: null,
+    blurry: !sharp,
   };
   canvas.classList.add('over');
-  fit(LEVELS[level]);
+  fit(movingRes());
   veil.classList.add('on');
   if (calmMotion.matches) S.over.t = 1;
   poseOver();
@@ -4637,7 +4660,7 @@ function stepOver(dt) {
     canvas.classList.remove('over');
     back.hidden = true;
     back.classList.remove('leaving');
-    fit(LEVELS[level]);
+    fit(movingRes());
     stillKey = '';
     if (!o.thumb) slap(o.s);
     render();
@@ -5501,9 +5524,12 @@ async function start() {
   S.lamp = [S.w * 0.62, S.scene * 0.3];
   S.lampTo = [...S.lamp];
   if (GL) {
-    fit(1);
+    fit(fullRes());
     render();
   }
+  // the opening show is short: on a slow computer the rest of the stickers simply appears after 2 seconds
+  const began = performance.now(),
+    slow = () => performance.now() - began > 2000;
   const dpr = Math.min(1.5, devicePixelRatio || 1);
   let t0 = performance.now();
   for (const s of S.items) {
@@ -5513,10 +5539,10 @@ async function start() {
       Object.assign(s, { x: s.home.x, y: s.home.y, rot: s.home.rot, wait: 0 });
       aim(s);
       s.kT = 0;
-      if (calmMotion.matches || !GL) s.k = 0;
+      if (calmMotion.matches || !GL || slow()) s.k = 0;
     }
     wake();
-    if (performance.now() - t0 > Math.max(11, Math.min(60, mean * 0.5))) {
+    if (performance.now() - t0 > (slow() ? 90 : 12)) {
       await new Promise((r) => setTimeout(r, 0));
       t0 = performance.now();
     }
@@ -5551,7 +5577,7 @@ new ResizeObserver(() => {
     measure();
     measureTape();
     layout();
-    if (GL) fit(LEVELS[level]);
+    if (GL) fit(movingRes());
     arrange();
   }, 120);
 }).observe(stage);

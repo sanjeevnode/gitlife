@@ -273,7 +273,7 @@ footer a { font-weight: 700; display: inline-flex; align-items: center; min-heig
 </section>
 </main>
 <footer>
-  <p><a href="https://sanjeevnode.in">sanjeevnode.in</a> <a href="https://github.com/sanjeevnode">github.com/sanjeevnode</a></p>
+  <p><a href="https://sanjeevnode.in" target="_blank" rel="noopener">sanjeevnode.in</a> <a href="https://github.com/sanjeevnode" target="_blank" rel="noopener">github.com/sanjeevnode</a></p>
   <p id="updated"></p>
 </footer>
 <script src="data.js"></script>
@@ -536,34 +536,41 @@ layout(location=3) in vec4 iTint;  // colour, lit
 layout(location=4) in vec4 iB;     // rounding in px, face, glow, tilt
 layout(location=5) in vec4 iC;     // far side offset x, y in px, frost, clear middle
 layout(location=6) in vec4 m0; layout(location=7) in vec4 m1; layout(location=8) in vec4 m2; layout(location=9) in vec4 m3;
-uniform vec2 uSize, uLight; uniform float uFlip, uHalo;
-out vec2 vP; out vec2 vW;
-flat out vec4 fPos, fA, fTint, fB, fC, f0, f1, f2, f3; flat out vec2 fLight;
+uniform vec2 uSize, uLight; uniform float uFlip, uHalo, uTight;
+out vec4 vPW;                      // place on the piece, place on the target
+flat out vec4 fPos, fA, fTint, fB, fC; flat out vec3 fCut[8]; flat out vec2 fLight;
 void main() {
-  vec2 w = q * (iA.x * iA.y + uHalo) + iC.xy * .5 + q * abs(iC.xy) * .5;
-  vW = iPos.xy + w;
   float c = iPos.z, s = iPos.w;
-  vP = vec2(c * w.x + s * w.y, -s * w.x + c * w.y);
+  vec2 far = vec2(c * iC.x + s * iC.y, -s * iC.x + c * iC.y), m[8] = vec2[8](m0.xy, m0.zw, m1.xy, m1.zw, m2.xy, m2.zw, m3.xy, m3.zw), p;
+  for (int i = 0; i < 8; i++) { float l = length(m[i]); fCut[i] = vec3(m[i] / l, l * iA.x); }
+  if (uTight > .5) {               // paint only the outline of the piece, not a square around it
+    vec3 a = fCut[gl_VertexID], b = fCut[(gl_VertexID + 1) % 8];
+    a.z += uHalo + max(0., dot(a.xy, far)); b.z += uHalo + max(0., dot(b.xy, far));
+    float det = a.x * b.y - a.y * b.x;
+    p = det < .02 ? a.xy * a.z : vec2(a.z * b.y - b.z * a.y, a.x * b.z - b.x * a.z) / det;
+  } else p = q * (iA.x * iA.y + uHalo) + far * .5 + q * abs(far) * .5;
+  vPW = vec4(p, iPos.xy + vec2(c * p.x - s * p.y, s * p.x + c * p.y));
   fLight = vec2(c * uLight.x + s * uLight.y, -s * uLight.x + c * uLight.y);
-  vec2 o = iC.xy; fC = vec4(c * o.x + s * o.y, -s * o.x + c * o.y, iC.zw);
-  fPos = iPos; fA = iA; fTint = iTint; fB = iB; f0 = m0; f1 = m1; f2 = m2; f3 = m3;
-  vec2 n = vW / uSize * 2. - 1.;
+  fC = vec4(far, iC.zw); fPos = iPos; fA = iA; fTint = iTint; fB = iB;
+  vec2 n = vPW.zw / uSize * 2. - 1.;
   gl_Position = vec4(n.x, n.y * uFlip, 0, 1);
 }`;
 const PIECE_FS = `#version 300 es
 precision highp float;
 uniform sampler2D uPrev, uNoise;
-uniform vec2 uSize, uPrevSize; uniform float uUnit, uPx, uHalo, uShadow, uScreen, uLod;
-in vec2 vP; in vec2 vW;
-flat in vec4 fPos, fA, fTint, fB, fC, f0, f1, f2, f3; flat in vec2 fLight;
+uniform vec2 uSize; uniform float uUnit, uPx, uHalo, uShadow, uScreen, uLod, uCheap;
+in vec4 vPW;
+flat in vec4 fPos, fA, fTint, fB, fC; flat in vec3 fCut[8]; flat in vec2 fLight;
+#define vP vPW.xy
+#define vW vPW.zw
 out vec4 o;
-vec2 cut(int i) { vec4 m = i < 2 ? f0 : i < 4 ? f1 : i < 6 ? f2 : f3; return (i & 1) == 0 ? m.xy : m.zw; }
-float edge(vec2 p) { float d = -1e9; for (int i = 0; i < 8; i++) { vec2 m = cut(i); float c = length(m); d = max(d, dot(p, m) / c - c * fA.x); } return d; }
-float edgeSoft(vec2 p, out vec2 n) {
-  float k = max(fB.x, .5), ds[8], big = -1e9, s = 0.; vec2 ns[8];
-  for (int i = 0; i < 8; i++) { vec2 m = cut(i); float c = length(m); ns[i] = m / c; ds[i] = dot(p, ns[i]) - c * fA.x; big = max(big, ds[i]); }
+float edge(vec2 p) { float d = -1e9; for (int i = 0; i < 8; i++) d = max(d, dot(p, fCut[i].xy) - fCut[i].z); return d; }
+float edgeSoft(vec2 p, out vec2 n) {                         // distance to the edge with rounded corners, and which way the edge looks
+  float k = max(fB.x, .5), ds[8], big = -1e9, s = 0.; n = vec2(0);
+  for (int i = 0; i < 8; i++) { ds[i] = dot(p, fCut[i].xy) - fCut[i].z; if (ds[i] > big) { big = ds[i]; n = fCut[i].xy; } }
+  if (uCheap > .5 && fB.x < 2.) return big;
   n = vec2(0);
-  for (int i = 0; i < 8; i++) { float w = exp((ds[i] - big) / k); s += w; n += ns[i] * w; }
+  for (int i = 0; i < 8; i++) { float w = exp((ds[i] - big) / k); s += w; n += fCut[i].xy * w; }
   n /= s; return big + k * log(s);
 }
 vec2 toWorld(vec2 v) { return vec2(fPos.z * v.x - fPos.w * v.y, fPos.w * v.x + fPos.z * v.y); }
@@ -572,8 +579,9 @@ vec3 behindRGB(vec2 bend, float spread, out float metal) {   // light bends in t
   vec2 uv = vW / uSize; vec2 b = toWorld(bend) / uSize; float lod = uLod + fC.z;
   if (uScreen > .5) uv.y = 1. - uv.y, b.y = -b.y;
   vec4 g = textureLod(uPrev, uv + b, lod);
+  metal = g.a; if (uCheap > .5) return g.rgb;
   float r = textureLod(uPrev, uv + b * (1. - spread), lod).r, bl = textureLod(uPrev, uv + b * (1. + spread), lod).b;
-  metal = g.a; return vec3(r, g.g, bl);
+  return vec3(r, g.g, bl);
 }
 void main() {
   if (uShadow > .5 && edge(vP) < -2.) discard;                // hidden under the piece itself
@@ -764,7 +772,7 @@ class Painter {
     if (!gl) throw new Error('no WebGL2');
     this.canvas = canvas;
     this.piece = this.program(PIECE_VS, PIECE_FS); this.sky = this.program(FLAT_VS, SKY_FS); this.window = this.program(FLAT_VS, WINDOW_FS); this.ground = this.program(FLAT_VS, WINDOW_FS.replace('//PART', '#define GROUND'));
-    this.quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    this.quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0]), gl.STATIC_DRAW);
     this.vao = gl.createVertexArray(); gl.bindVertexArray(this.vao);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     this.buffer = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
@@ -839,11 +847,11 @@ class Painter {
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, t.list[a].fbo); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, t.list[1 - a].fbo);
       gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
       gl.bindFramebuffer(gl.FRAMEBUFFER, t.list[1 - a].fbo); this.fillInstances(list);
-      const set = { uSize: [w, h], uLight: light, uFlip: 1, uUnit: unit, uPx: unit / (this.unitCss || unit), uScreen: 0, uLod: 0, uPrev: { unit: 0, tex: t.list[a].tex }, uNoise: { unit: 1, tex: this.noise } };
+      const set = { uSize: [w, h], uLight: light, uFlip: 1, uTight: 1, uUnit: unit, uPx: unit / (this.unitCss || unit), uScreen: 0, uLod: 0, uCheap: this.cheap || 0, uPrev: { unit: 0, tex: t.list[a].tex }, uNoise: { unit: 1, tex: this.noise } };
       gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.DST_COLOR, gl.ZERO, gl.ZERO, gl.ONE);
-      this.use(this.piece, { ...set, uShadow: 1, uHalo: unit * 0.022 }); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, list.length);
+      this.use(this.piece, { ...set, uShadow: 1, uHalo: unit * 0.022 }); gl.drawArraysInstanced(gl.TRIANGLE_FAN, 0, 8, list.length);
       gl.disable(gl.BLEND);
-      this.use(this.piece, { ...set, uShadow: 0, uHalo: 2 }); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, list.length);
+      this.use(this.piece, { ...set, uShadow: 0, uHalo: 2 }); gl.drawArraysInstanced(gl.TRIANGLE_FAN, 0, 8, list.length);
       a = 1 - a;
     }
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t.list[a].tex); gl.generateMipmap(gl.TEXTURE_2D);
@@ -861,20 +869,20 @@ class Painter {
     this.use(this.window, { uGlass: { unit: 0, tex: glass.tex }, uGround: { unit: 2, tex: floor ? floor.list[0].tex : this.plain }, uBox: glass.box, uRes: [w, h], uWedge: WEDGE, ...set }); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 1);
   }
   // Loose pieces straight on the screen: the language chips, the piece held up to the light, the falling one.
-  loose(list, w, h, dpr, light, behind, lod, halo) {
+  loose(list, w, h, dpr, light, behind, lod, halo, tight = 1) {   // tight: only for pieces that do not change their shape
     if (!list.length) return;
     const gl = this.gl; gl.bindVertexArray(this.vao); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); this.fillInstances(list);
-    const set = { uSize: [w, h], uLight: light, uFlip: -1, uUnit: 640 * dpr, uPx: dpr, uScreen: 1, uLod: lod, uPrev: { unit: 0, tex: behind || this.plain }, uNoise: { unit: 1, tex: this.noise } };
+    const set = { uSize: [w, h], uLight: light, uFlip: -1, uUnit: 640 * dpr, uPx: dpr, uScreen: 1, uCheap: 0, uTight: tight, uLod: lod, uPrev: { unit: 0, tex: behind || this.plain }, uNoise: { unit: 1, tex: this.noise } };
     gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.DST_COLOR, gl.ZERO, gl.ZERO, gl.ONE);
-    this.use(this.piece, { ...set, uShadow: 1, uHalo: halo * dpr }); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, list.length);
+    this.use(this.piece, { ...set, uShadow: 1, uHalo: halo * dpr }); gl.drawArraysInstanced(tight ? gl.TRIANGLE_FAN : gl.TRIANGLE_STRIP, 0, tight ? 8 : 4, list.length);
     gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
-    this.use(this.piece, { ...set, uShadow: 0, uHalo: 2 }); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, list.length);
+    this.use(this.piece, { ...set, uShadow: 0, uHalo: 2 }); gl.drawArraysInstanced(tight ? gl.TRIANGLE_FAN : gl.TRIANGLE_STRIP, 0, tight ? 8 : 4, list.length);
     gl.disable(gl.BLEND);
   }
   // Small single pieces for the list, painted next to each other on a white sheet.
   icons(t, list, light, cell) {
     const gl = this.gl; gl.bindVertexArray(this.vao); gl.bindFramebuffer(gl.FRAMEBUFFER, t.list[0].fbo); gl.viewport(0, 0, t.w, t.h); this.fillInstances(list);
-    const set = { uSize: [t.w, t.h], uLight: light, uFlip: 1, uUnit: cell * 6, uPx: cell / 56, uScreen: 1, uLod: 0, uPrev: { unit: 0, tex: this.white || (this.white = this.sheet()) }, uNoise: { unit: 1, tex: this.noise } };
+    const set = { uSize: [t.w, t.h], uLight: light, uFlip: 1, uUnit: cell * 6, uPx: cell / 56, uScreen: 1, uCheap: 0, uTight: 0, uLod: 0, uPrev: { unit: 0, tex: this.white || (this.white = this.sheet()) }, uNoise: { unit: 1, tex: this.noise } };
     gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.DST_COLOR, gl.ZERO, gl.ZERO, gl.ONE);
     this.use(this.piece, { ...set, uShadow: 1, uHalo: cell * 0.12 }); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, list.length);
     gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
@@ -929,7 +937,7 @@ const S = {
   w: 0, h: 0, cx: 0, cy: 0, Rg: 1, Ro: 1, mark: Math.PI, sign: 1, wide: true,
   turn: 0.12, spin: 0, drift: 0.05, last: performance.now(), touched: performance.now(),
   year: NOW, yearTo: NOW, playing: false, lang: null, open: false, opening: 0, fan: 0, opened: 0,
-  over: null, pointer: null, seen: [0, 0], held: null, drop: null, dirty: true, visible: true,
+  over: null, pointer: null, seen: [0, 0], held: null, drop: null, dirty: true, visible: true, acted: 0,
 };
 const chips = [];
 
@@ -953,10 +961,12 @@ for (const { lang, first } of [...kinds.slice(0, upper).sort(byLength).reverse()
   const rnd = randomFrom('chip' + lang);
   $('chips').append(el);
   const c = { lang, el, rnd, first, a: (rnd() - 0.5) * 0.16, dx: Math.round((rnd() - 0.5) * 10), lit: 1, glow: 0, seed: rnd(), tilt: rnd() - 0.5, x: 0, y: 0, w: 0 };
-  el.addEventListener('pointerenter', () => { c.hot = 1; wake(); }); el.addEventListener('pointerleave', () => { c.hot = 0; wake(); });
+  el.addEventListener('pointerenter', () => { c.hot = 1; wake(!slow()); }); el.addEventListener('pointerleave', () => { c.hot = 0; wake(!slow()); });
   chips.push(c);
 }
 const yearLabels = YEARS.map((y) => { const e = make('span', { textContent: y }); $('years').append(e); return e; });
+
+const halfWidth = (cut) => Math.max(...cut.planes.filter((_, i) => i % 2 === 0).map(Math.abs));   // of a cut piece, to scale it to a size in pixels
 
 // ---------------------------------------------------------------- layout: where the window lies, and what stands beside it
 function layout() {
@@ -1005,7 +1015,7 @@ function layout() {
   for (const c of chips) if (!c.planes || c.planesW !== c.w) {
     const r = randomFrom('pane' + c.lang), j = (v) => v * (0.72 + r() * 0.36), X = c.w / 2 + 3, Y = 25;
     const cut = cutPiece([[-X, -j(Y) * 0.7], [-X * 0.84, -Y], [X * 0.88, -j(Y)], [X, -Y * 0.25], [X * 0.92, j(Y)], [0, Y], [-X * 0.94, j(Y)]]);
-    Object.assign(c, { planes: cut.planes, reach: cut.reach, planesW: c.w, size: X * 2 / (Math.max(...[0, 2, 4, 6, 8, 10, 12, 14].map((i) => Math.abs(cut.planes[i]))) * 2) });
+    Object.assign(c, { planes: cut.planes, reach: cut.reach, planesW: c.w, size: X / halfWidth(cut) });
   }
   chamber.top = -S.cy / S.Rg; chamber.bottom = (S.wide ? S.h : S.side ? innerHeight : 1e4) / S.Rg - S.cy / S.Rg;
   if (S.held) placeHeld();
@@ -1082,7 +1092,7 @@ function toChamber(x, y) {
   let a = Math.atan2(dy, dx) - S.turn - UP;
   if (S.opened > 0) return { x: r * Math.cos(a + UP), y: r * Math.sin(a + UP), r };
   let s = (((a + WEDGE / 2) % (2 * WEDGE)) + 2 * WEDGE) % (2 * WEDGE);
-  const flip = s > WEDGE; if (flip) s = 2 * WEDGE - s;
+  if (s > WEDGE) s = 2 * WEDGE - s;
   a = UP + s - WEDGE / 2;
   return { x: r * Math.cos(a), y: r * Math.sin(a), r };
 }
@@ -1108,7 +1118,7 @@ function pieceAt(x, y, slack = 6) {
   return near;
 }
 function describe(p) { return p.gold ? `Private work in ${p.year}: ${plural(D.priv[p.year], 'contribution')}` : `${nameOf(p.project)}, ${p.lang === 'Other' ? '' : p.lang + ', '}${plural(p.project.n, 'commit')}`; }
-function setOver(p) { if (S.over === p) return; S.over = p; wake(); }
+function setOver(p) { if (S.over === p) return; S.over = p; wake(!slow()); }   // a slow computer shows the name only, without lighting the piece up
 
 // ---------------------------------------------------------------- hands: turn the window, turn the ring, push loose pieces
 const local = (e) => { const b = hero.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
@@ -1118,8 +1128,8 @@ function down(e, where) {
   const [x, y] = local(e), r = Math.hypot(x - S.cx, y - S.cy); S.touched = performance.now();
   if (!where) where = r <= S.Rg ? 'glass' : r <= S.Ro + 6 ? 'ring' : null;
   if (!where) { closeHeld(); return; }
-  grip = { where, x, y, x0: x, y0: y, t: performance.now(), moved: 0, touch: e.pointerType === 'touch', side: y < S.cy ? 1 : -1, id: e.pointerId, piece: null };
-  if (where === 'glass' && S.opened > 0.9) { const p = pieceAt(x, y, 14); if (p) { grip.piece = p; } }
+  grip = { where, x, y, t: performance.now(), moved: 0, touch: e.pointerType === 'touch', side: y < S.cy ? 1 : -1, piece: null };
+  if (where === 'glass' && S.opened > 0.9) grip.piece = pieceAt(x, y, 14);
   e.currentTarget.setPointerCapture(e.pointerId); if (where !== 'glass' || !grip.piece) stage.classList.add('turning');
   if (where === 'glass') S.spin *= 0.3;
   if (where === 'ring') setPlaying(false);
@@ -1191,7 +1201,7 @@ function hold(p, from, at) {
   } else {
     const q = p.project, about = ABOUT[q.id];
     $('heldName').textContent = nameOf(q);
-    $('heldText').textContent = about ? about[1] : ''; 
+    $('heldText').textContent = about ? about[1] : '';
     fact('Language', q.langs.length ? q.langs.join(', ') : 'Not detected'); fact('Commits', num(q.n));
     if (q.from === q.to) fact('Made on', longDate(q.from)); else { fact('First commit', longDate(q.from)); fact('Last commit', longDate(q.to)); }
     link('Code on GitHub', 'https://github.com/sanjeevnode/' + q.id); if (about && about[2]) link('Open the live site', about[2]);
@@ -1200,18 +1210,18 @@ function hold(p, from, at) {
   box.hidden = false; hero.classList.add('holding'); setOver(null); $('tip').classList.remove('on');
   placeHeld(); box.focus({ preventScroll: true });
   const top = hero.getBoundingClientRect().top + S.held.y - box.offsetHeight / 2;   // move the page only if the piece would be out of sight
-  if (top < 0 || top + box.offsetHeight > innerHeight) scrollTo({ top: Math.max(0, scrollY + top + box.offsetHeight / 2 - innerHeight / 2), behavior: still.matches ? 'auto' : 'smooth' }); if (still.matches || !painter) box.classList.add('on');
+  if (top < 0 || top + box.offsetHeight > innerHeight) scrollTo({ top: Math.max(0, scrollY + top + box.offsetHeight / 2 - innerHeight / 2), behavior: still.matches ? 'auto' : 'smooth' });
+  if (still.matches || !painter) box.classList.add('on');   // otherwise the words come when the glass has arrived
   wake();
 }
 function placeHeld() {
   const box = $('held'), wide = S.w >= 700, width = S.side ? Math.min(540, S.w - 160) : wide ? 420 : S.w - 80;
   box.style.setProperty('--held-w', width + 'px'); const bh = box.offsetHeight;
-  
   const x = S.wide ? S.cx - S.Rg * 0.30 : S.w / 2;
   const half = [width / 2 + (wide ? 64 : 32), bh / 2 + (S.side ? 40 : 52)];
   const y = S.wide ? S.cy : Math.max(S.side ? S.cy : S.cy + 12, half[1] + 8);
   box.style.transform = `translate(${Math.round(x - width / 2)}px, ${Math.round(y - bh / 2)}px)`;
-  if (S.held) { const cut = cutPiece(PLATE.map(([a, b]) => [a * half[0], b * half[1]])); const area = Math.max(...[0, 2, 4, 6, 8, 10, 12, 14].map((i) => Math.abs(cut.planes[i]))); Object.assign(S.held, { x, y, planes: cut.planes, reach: cut.reach, size: half[0] / area }); }
+  if (S.held) { const cut = cutPiece(PLATE.map(([a, b]) => [a * half[0], b * half[1]])); Object.assign(S.held, { x, y, planes: cut.planes, reach: cut.reach, size: half[0] / halfWidth(cut) }); }
 }
 function closeHeld() {
   if (!S.held || S.held.dir < 0) return;
@@ -1275,38 +1285,47 @@ function land() {
 
 // ---------------------------------------------------------------- the clock
 function stillStep() { const a = S.turnTo ?? S.turn; S.turnTo = null; const d = a - S.turn; S.turn = a; chamber.motion = clamp(Math.abs(d) * 4, 0, 0.6); for (let i = 0; i < 6; i++) chamber.step(1 / 60, Math.sin(S.turn), Math.cos(S.turn), 0); chamber.motion = 0; }
-// Quality. While things move, slow frames make the picture coarser, down to a third, within half a second.
-// When everything lies still it is painted once more, as sharp as this computer can manage quickly.
-const LADDER = [1, 0.75, 0.55, 0.42, 0.33];
-const Q = { step: 0, sum: 0, n: 0, full: 0 };
+// How finely the picture is drawn. At rest it is always the first level, so what you look at is sharp.
+// While something moves, a slow computer goes down: first the glass loses detail, then the whole picture gets coarser.
+// px and glass = drawn pixels for each pixel of the page. cost = work compared with the first level.
+const screenPx = () => Math.min(devicePixelRatio || 1, 1.5), finger = matchMedia('(pointer: coarse)');
+const LEVELS = [
+  { px: screenPx, glass: 1.5, cost: 1 }, { px: screenPx, glass: 1, cost: 0.62 },
+  { px: () => 0.8, glass: 0.8, cost: 0.42 }, { px: () => finger.matches ? 0.8 : 0.6, glass: 0.6, cost: 0.27 }, { px: () => finger.matches ? 0.8 : 0.6, glass: 0.42, cost: 0.2 },
+];
+const Q = { level: 0, sum: 0, n: 0, sharp: false, tired: false };
+const slow = () => Q.level >= 2;
+function choose(full) { Q.level = LEVELS.findIndex((l) => l.cost * full < 26); if (Q.level < 0) Q.level = LEVELS.length - 1; if (finger.matches) Q.level = Math.max(Q.level, 1); }
 function measure(ms) {
+  if (performance.now() < 1000) return;                    // the first second belongs to loading
   Q.sum += Math.min(ms, 1500); Q.n++;
   if (Q.sum < 260 && Q.n < 12) return;
   const mean = Q.sum / Q.n; Q.sum = Q.n = 0;
-  Q.full = Math.max(mean, 4) / Math.pow(LADDER[Q.step], 1.6);          // about what one frame would cost at full quality
-  if (mean > 30 && Q.step < LADDER.length - 1) Q.step = Math.min(LADDER.length - 1, Q.step + (mean > 90 ? 3 : mean > 55 ? 2 : 1));
+  if (mean > 30 && Q.level < LEVELS.length - 1) { Q.level = Math.min(LEVELS.length - 1, Q.level + (mean > 90 ? 3 : mean > 55 ? 2 : 1)); if (slow()) Q.tired = true; }
 }
-// Paints one frame and waits for it, to learn how fast this computer is. Only used when nothing moves.
-function probe(quality) {
-  const t = performance.now(), gl = painter.gl; paint(quality); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
-  Q.full = Math.max(1, performance.now() - t) / Math.pow(quality, 1.6);
-  Q.step = LADDER.findIndex((q) => Q.full * Math.pow(q, 1.6) < 26); if (Q.step < 0) Q.step = LADDER.length - 1;
-  if (matchMedia('(pointer: coarse)').matches) Q.step = Math.max(Q.step, 1);   // phones start lighter
+// The one sharp picture at rest. A fence tells when the graphics card is done, so the page never waits for it.
+function sharpen() {
+  sharpAt = 0; if (raf || !S.visible || !painter) return;
+  const gl = painter.gl, t = performance.now(); paint(0); Q.sharp = true;
+  const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush();
+  const ask = () => { const r = gl.clientWaitSync(fence, 0, 0); if (r === gl.TIMEOUT_EXPIRED) return void setTimeout(ask, 8); gl.deleteSync(fence); choose(performance.now() - t); if (!still.matches && !Q.tired && !slow()) wake(false); };
+  setTimeout(ask, 4);
 }
-const slow = () => Q.step >= 3;
-let raf = 0, sharpen = 0, rested = true;
+let raf = 0, sharpAt = 0, rested = true;
 function wake(repaint = true) {
-  if (repaint) S.dirty = true;
+  if (repaint) { S.dirty = true; S.acted = performance.now(); }
   if (!raf && S.visible && !document.hidden) { if (rested) S.last = performance.now(); raf = requestAnimationFrame(frame); }
 }
 function frame(now) {
   raf = 0; const ms = now - S.last; S.last = now; if (!rested) measure(ms); rested = false;
-  const busy = tick(clamp(ms / 1000, 0.001, 0.5), now); clearTimeout(sharpen);
-  if (busy || S.dirty) { S.dirty = false; paint(LADDER[Q.step]); names(); }
+  let busy = tick(clamp(ms / 1000, 0.001, 0.5), now);
+  // a slow computer does not follow the last small movements: it comes to rest, so the sharp picture can be drawn
+  if (busy && slow() && !S.playing && !S.opening && !S.drop && !grip && performance.now() - S.acted > 3000) { busy = false; S.spin = 0; }
+  if (busy || S.dirty) { S.dirty = false; clearTimeout(sharpAt); sharpAt = 0; paint(Q.level); Q.sharp = false; names(); }
   tip();
   if (busy || grip) { if (!raf && S.visible && !document.hidden) raf = requestAnimationFrame(frame); return; }
   rested = true; Q.sum = Q.n = 0;
-  if (Q.step) { const best = Math.min(1, Math.pow(120 / Math.max(Q.full, 1), 0.62)); if (best > LADDER[Q.step] * 1.15) sharpen = setTimeout(() => { if (!raf && S.visible && painter) probe(best); }, 220); }
+  if (!Q.sharp && !sharpAt) sharpAt = setTimeout(sharpen, 300);
 }
 function tick(dt, now) {
   const calm = still.matches; let busy = false;
@@ -1322,8 +1341,8 @@ function tick(dt, now) {
   if (!S.open && !S.opening) {
     if (S.turnTo != null) S.turn += (S.turnTo - S.turn) * (1 - Math.exp(-dt * 16));
     else if (!calm) {
-      const rest = S.over || S.held || grip || slow() || now - S.touched > 45000 ? 0 : S.drift;
-      S.spin += (rest - S.spin) * (1 - Math.exp(-dt * (Math.abs(S.spin) > 0.3 ? 0.9 : 1.6))); S.turn += S.spin * dt;
+      const rest = S.over || S.held || grip || slow() || Q.tired || now - S.touched > 45000 ? 0 : S.drift;
+      S.spin += (rest - S.spin) * (1 - Math.exp(-dt * (slow() ? 1.8 : Math.abs(S.spin) > 0.3 ? 0.9 : 1.6))); S.turn += S.spin * dt;
       if (Math.abs(S.spin) > 0.002) busy = true;
     }
   }
@@ -1339,14 +1358,13 @@ function tick(dt, now) {
   const soft = calm ? 1 : 1 - Math.exp(-dt * 9);
   for (const p of chamber.pieces) {
     if (p.pulse > 0) { p.pulse -= dt; busy = true; }
-    const g = p === S.over || p.pulse > 0 ? 1 : 0, l = p.litTo ?? 1;
+    const g = (p === S.over && !slow()) || p.pulse > 0 ? 1 : 0, l = p.litTo ?? 1;
     if (Math.abs(p.glow - g) > 0.01 || Math.abs(p.lit - l) > 0.01) { p.glow += (g - p.glow) * soft; p.lit += (l - p.lit) * soft; busy = true; } else { p.glow = g; p.lit = l; }
   }
   for (const c of chips) {
-    const chosen = S.lang === c.lang, l = c.off || (S.lang && !chosen) ? 0 : 1, g = chosen ? 0.45 : c.hot ? 0.3 : 0;
-    const x = c.hx, y = c.hy - (c.hot ? 2 : 0);
+    const chosen = S.lang === c.lang, l = c.off || (S.lang && !chosen) ? 0 : 1, hot = c.hot && !slow(), g = chosen ? 0.45 : hot ? 0.3 : 0;
     if (Math.abs(c.lit - l) + Math.abs(c.glow - g) > 0.01) busy = true;
-    c.lit += (l - c.lit) * soft; c.glow += (g - c.glow) * soft; c.x = x; c.y = y;
+    c.lit += (l - c.lit) * soft; c.glow += (g - c.glow) * soft; c.x = c.hx; c.y = c.hy - (hot ? 2 : 0);
     const on = l || !painter ? '' : 'var(--color-ink)'; if (c.ink !== on) { c.ink = on; c.el.style.color = on; }
   }
   if (S.seenTo && !calm && !slow()) { S.seen[0] += (S.seenTo[0] - S.seen[0]) * soft; S.seen[1] += (S.seenTo[1] - S.seen[1]) * soft; if (Math.abs(S.seenTo[0] - S.seen[0]) + Math.abs(S.seenTo[1] - S.seen[1]) > 0.01) busy = true; }
@@ -1361,14 +1379,14 @@ function tip() {
   e.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`; e.classList.add('on');
 }
 
-function paint(quality = 1) {
+function paint(level) {
   if (!painter) return;
-  const dpr = Math.min(devicePixelRatio || 1, 1.5) * quality, cw = Math.round(S.w * dpr), chh = Math.round(S.h * dpr);
+  const { px, glass: detail } = LEVELS[level], dpr = px(), cw = Math.round(S.w * dpr), chh = Math.round(S.h * dpr);
   if (canvas.width !== cw || canvas.height !== chh) { canvas.width = cw; canvas.height = chh; }
   const W = canvas.width, H = canvas.height, open = S.opened > 0, c = Math.cos(S.turn), s = Math.sin(S.turn);
   const light = [SUN[0] * c + SUN[1] * s, -SUN[0] * s + SUN[1] * c], seen = [-S.seen[0] * 0.007, -S.seen[1] * 0.007];
-  const over = clamp(S.Rg * dpr * (quality < 0.7 ? 1.1 : 1.5), 90, open ? 780 : 1500), unit = Math.round(over);
-  painter.unitCss = S.Rg;
+  const unit = Math.round(clamp(S.Rg * detail * (level < 2 ? dpr : 1), 90, open ? 780 : 1500));
+  painter.unitCss = S.Rg; painter.cheap = level > 1 ? 1 : 0;
   const glass = painter.chamber('main', chamber, unit, open, light, seen, open ? ease(S.opened) : 0), lodScale = Math.max(0, Math.log2(unit / (S.Rg * dpr))) * 0.8;
   const k = S.held ? ease(S.held.t) : 0;
   const set = { uC: [S.cx, S.cy], uRg: S.Rg, uRo: S.Ro, uTurn: S.turn, uFan: ease(S.fan), uOpen: open ? 1 : 0, uYear: S.year, uStep: STEP, uSign: S.sign, uMark: S.mark, uWash: k * 0.32, uAlone: 0, uLodScale: lodScale, uSun: SUN, uDpr: dpr, uZoom: zoom(), uFirst: FIRST, uLast: NOW };
@@ -1382,7 +1400,7 @@ function paint(quality = 1) {
     const h = S.held, bw = Math.max(2, Math.round(W / 2)), bh = Math.max(2, Math.round(H / 2)), t = painter.target('behind', bw, bh, 1), gl = painter.gl;
     painter.view(t.list[0].fbo, bw, bh, glass, { ...set, uDpr: dpr * bw / W }); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t.list[0].tex); gl.generateMipmap(gl.TEXTURE_2D);
     const planes = h.planes.map((v, i) => mix(h.p.planes[i], v, k)), turnBy = Math.atan2(Math.sin(h.a0), Math.cos(h.a0)) * (1 - k);
-    painter.loose([{ x: mix(h.start.x, h.x, k) * dpr, y: mix(h.start.y, h.y, k) * dpr, a: turnBy, size: mix(h.p.s * S.Rg, h.size, k) * dpr, reach: mix(h.p.reach, h.reach, k) * 1.05, bevel: mix(5, 15, k) * dpr, seed: h.p.seed, tint: h.plate.tint, lit: 1, round: mix(1, 5, k) * dpr, face: h.p.gold ? 6 : 0, glow: 0, tilt: h.p.tilt + S.seen[0] * 0.8, off: [mix(2, 9 - S.seen[0] * 8, k) * dpr, mix(4, 20 - S.seen[1] * 6, k) * dpr], frost: 3.4 * k, clear: (h.p.gold ? 1.5 : 0.80) * k, planes }], W, H, dpr, SUN, t.list[0].tex, 0.4, 60);
+    painter.loose([{ x: mix(h.start.x, h.x, k) * dpr, y: mix(h.start.y, h.y, k) * dpr, a: turnBy, size: mix(h.p.s * S.Rg, h.size, k) * dpr, reach: mix(h.p.reach, h.reach, k) * 1.05, bevel: mix(5, 15, k) * dpr, seed: h.p.seed, tint: h.plate.tint, lit: 1, round: mix(1, 5, k) * dpr, face: h.p.gold ? 6 : 0, glow: 0, tilt: h.p.tilt + S.seen[0] * 0.8, off: [mix(2, 9 - S.seen[0] * 8, k) * dpr, mix(4, 20 - S.seen[1] * 6, k) * dpr], frost: 3.4 * k, clear: (h.p.gold ? 1.5 : 0.80) * k, planes }], W, H, dpr, SUN, t.list[0].tex, 0.4, 60, 0);
   }
 }
 
@@ -1417,10 +1435,10 @@ for (const { lang, list } of rowsOf) {
     b.setAttribute('aria-label', `Hold ${nameOf(p)} up in the window`);
     b.addEventListener('click', () => { const y = scrollY; S.goBack = null; hero.scrollIntoView({ behavior: 'auto' }); hold(pieceOf(p), b); S.goBack = y; });
     icons.push([p, cv]);
-    const mid = make('div', {}, make('a', { className: 'name', href: 'https://github.com/sanjeevnode/' + p.id, textContent: nameOf(p) }));
+    const mid = make('div', {}, make('a', { className: 'name', target: '_blank', rel: 'noopener', href: 'https://github.com/sanjeevnode/' + p.id, textContent: nameOf(p) }));
     if (about && about[1]) mid.append(make('p', { textContent: about[1] }));
     mid.append(make('p', { className: 'when', textContent: p.from.slice(0, 7) === p.to.slice(0, 7) ? shortDate(p.from) : `${shortDate(p.from)} to ${shortDate(p.to)}` }));
-    if (about && about[2]) mid.append(make('a', { className: 'live', href: about[2], textContent: 'Open the live site' }));
+    if (about && about[2]) mid.append(make('a', { className: 'live', target: '_blank', rel: 'noopener', href: about[2], textContent: 'Open the live site' }));
     ul.append(make('li', {}, b, mid, make('div', { className: 'n' }, make('b', { textContent: num(p.n) }), make('span', { textContent: p.n === 1 ? 'commit' : 'commits' }))));
   }
   const sec = make('section', { id: 'in-' + slug(lang) }, make('header', {}, make('h3', { textContent: lang === 'Other' ? 'No main language' : lang }), make('span', { textContent: plural(list.length, 'project') })), ul);
@@ -1432,13 +1450,15 @@ function drawIcons() {
   const list = icons.map(([p], i) => { const q = pieceOf(p), size = cell * clamp(0.32 + 0.045 * Math.sqrt(p.n), 0.34, 0.66); return { x: (i % cols + 0.47) * cell, y: (Math.floor(i / cols) + 0.45) * cell, a: q.seed * TAU, size: Math.min(size, cell * 0.42 / q.reach), reach: q.reach, bevel: q.face === 4 ? size * 0.2 : q.face === 5 ? size * 0.5 : size * 0.13, seed: q.seed, tint: q.tint, lit: 1, round: q.round * size, face: q.face, glow: 0, tilt: q.tilt, off: [cell * 0.03, cell * 0.075], planes: q.planes }; });
   painter.icons(t, list, SUN, cell); const px = copyOut(t, w, h);
   icons.forEach(([, cv], i) => { const x0 = i % cols * cell, y0 = Math.floor(i / cols) * cell, out = new ImageData(cell, cell); for (let y = 0; y < cell; y++) { const o = ((y0 + y) * w + x0) * 4; out.data.set(px.subarray(o, o + cell * 4), y * cell * 4); } for (let k = 3; k < out.data.length; k += 4) out.data[k] = 255; cv.width = cv.height = cell; cv.getContext('2d').putImageData(out, 0, 0); });
-  wake();
 }
 
 // ---------------------------------------------------------------- start
 layout();
-if (painter) { paint(0.33); probe(0.33); }   // the first small frame also makes the graphics card ready
-if (still.matches) S.drift = 0; else S.spin = 1.1;
+if (painter) {                       // two small pictures: the first makes the graphics card ready, the second shows how fast it is
+  const gl = painter.gl, last = LEVELS.length - 1, done = () => { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); };
+  paint(last); done(); const t = performance.now(); paint(last); done(); choose((performance.now() - t) / LEVELS[last].cost);
+}
+if (still.matches) S.drift = 0; else if (!slow()) S.spin = 1.1;
 new ResizeObserver(() => layout()).observe(hero);
 const refit = () => { for (const c of chips) c.fixed = 0; layout(); };
 document.fonts?.ready.then(refit); document.fonts?.addEventListener?.('loadingdone', refit);

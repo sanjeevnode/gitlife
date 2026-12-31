@@ -725,6 +725,9 @@
       .no3d .view {
         display: none;
       }
+      .no3d ~ .key canvas {
+        display: none;
+      }
       .stage.no3d {
         min-height: 0;
         grid-template-rows: auto;
@@ -4117,7 +4120,7 @@
                 }
                 if (!calm) f.spin += sway * 0.32 * f.soft * (f.side || 1) * -0.5;
                 if (Math.abs(f.wob) > 0.0008 || Math.abs(f.spin) > 0.004) {
-                  f.spin += (-f.wob * 150 * f.soft - f.spin * 6.5) * dt;
+                  f.spin += (-f.wob * 150 * f.soft - f.spin * (level > 3 ? 14 : 6.5)) * dt; // settles sooner on a slow computer
                   f.wob = clamp(f.wob + f.spin * dt, -0.55, 0.4);
                   busy = true;
                 } else {
@@ -4191,28 +4194,31 @@
           dirtyShadow = false;
         }
 
-        // ---------- never hang: slow computers get a coarser picture while things move, and a sharp one when they rest ----------
-        const fullDpr = () => Math.min(1.5, devicePixelRatio || 1);
+        // ---------- never hang: slow computers get a simpler picture while things move, and always a sharp one at rest ----------
+        const fullDpr = () => Math.min(1.5, devicePixelRatio || 1),
+          floor = small ? 0.8 : 0.6;
         const LEVELS = [
-          // pixels per point, shadow map size, shadow samples, frames between new shadows
+          // pixels per point, shadow map size, shadow samples, frames between new shadows. Shadows give way first, then pixels.
           { dpr: 1.5, map: small ? 2048 : 3072, taps: 14, skip: 1 },
-          { dpr: 1, map: 2048, taps: 10, skip: 1 },
-          { dpr: 0.8, map: 1024, taps: 6, skip: 1 },
-          { dpr: 0.6, map: 1024, taps: 4, skip: 2 },
-          { dpr: 0.45, map: 512, taps: 3, skip: 3 },
-          { dpr: 0.34, map: 512, taps: 1, skip: 5 },
+          { dpr: 1, map: 2048, taps: 9, skip: 1 },
+          { dpr: 0.9, map: 1024, taps: 5, skip: 1 },
+          { dpr: 0.8, map: 1024, taps: 3, skip: 2 },
+          { dpr: 0.7, map: 512, taps: 2, skip: 3 },
+          { dpr: 0.6, map: 512, taps: 1, skip: 8 },
         ];
+        const REST = { ...LEVELS[0] };
         let level = 0,
-          restLevel = 0,
+          restCost = 0,
           mean = 16,
           judged = 0,
           count = 0,
           sharpen = 0,
-          shownDpr = 0;
+          shownDpr = 0,
+          ready = Infinity;
         const failed = LEVELS.map(() => 0);
-        function use(k) {
-          const q = LEVELS[k],
-            d = Math.min(q.dpr, fullDpr());
+        const dprOf = (q) => Math.min(Math.max(q.dpr, floor), fullDpr());
+        function use(q) {
+          const d = dprOf(q);
           if (shownDpr !== d) {
             shownDpr = d;
             renderer.setPixelRatio(d);
@@ -4225,28 +4231,39 @@
             dirtyShadow = true;
           }
         }
-        function measure0() {
-          // one timed small picture tells how fast this graphics chip is
-          use(4);
-          draw();
-          const gl = renderer.getContext(),
-            px = new Uint8Array(4),
-            sync = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
-          sync();
-          dirtyShadow = true;
-          const t = performance.now();
-          draw();
-          sync();
-          const ms = performance.now() - t,
-            area = (k) => (Math.min(LEVELS[k].dpr, fullDpr()) / Math.min(0.45, fullDpr())) ** 2;
-          level = LEVELS.findIndex((q, k) => ms * (0.35 + 0.65 * area(k)) < 15);
+        const drawn = () =>
+          new Promise((done) => {
+            // resolves when the graphics chip has really finished, without holding up the page
+            const gl = renderer.getContext(),
+              fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+            gl.flush();
+            const look = () => (gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED ? setTimeout(look, 4) : (gl.deleteSync(fence), done()));
+            setTimeout(look, 0);
+          });
+        async function warmUp() {
+          // first a sharp still picture, then a second one with a stopwatch to learn how fast this computer is
+          use(REST);
+          if (renderer.extensions.has('KHR_parallel_shader_compile')) await renderer.compileAsync(scene, camera);
+          const timed = async () => {
+            dirtyShadow = true;
+            const t = performance.now();
+            draw();
+            await drawn();
+            return performance.now() - t;
+          };
+          restCost = await timed();
+          hooks.rest?.();
+          if (restCost < 1500) restCost = await timed();
+          const cost = (q) => restCost * (0.25 + 0.75 * (dprOf(q) / dprOf(REST)) ** 2);
+          level = LEVELS.findIndex((q) => cost(q) < 15);
           if (level < 0) level = LEVELS.length - 1;
-          restLevel = LEVELS.findIndex((q, k) => ms * area(k) < 700 || k === 3);
           if (matchMedia('(pointer: coarse)').matches) level = Math.max(level, 1);
+          if (restCost > 500) Object.assign(REST, { map: 1024, taps: 8 }); // fewer shadow samples, never fewer pixels
+          ready = performance.now();
         }
         function judge(real) {
           // true time between two frames
-          if (real > 900) return;
+          if (real > 900 || performance.now() - ready < 1000) return;
           mean += (real - mean) * 0.3;
           judged++;
           if (judged > 3 && mean > 30 && level < LEVELS.length - 1) {
@@ -4254,7 +4271,7 @@
             level = Math.min(LEVELS.length - 1, level + (mean > 80 ? 2 : 1));
             mean = 20;
             judged = 0;
-            use(level);
+            use(LEVELS[level]);
           }
         }
         function loop(now) {
@@ -4278,26 +4295,26 @@
           else {
             running = false;
             hooks.rest?.();
-            if (onScreen) sharpen = setTimeout(sharp, hooks.playing?.() ? 60000 : 180);
+            if (onScreen) sharpen = setTimeout(sharp, hooks.playing?.() && restCost > 300 ? 60000 : 350);
           }
         }
         function sharp() {
           if (running || calm) return;
-          use(restLevel);
+          use(REST);
           dirtyShadow = true;
           draw();
         }
         let onScreen = true,
           glint = null;
         const wake = () => {
-          if (running || !onScreen) return;
+          if (running || !onScreen || ready === Infinity) return;
           clearTimeout(sharpen);
           running = true;
           count = 0;
           judged = 0;
           mean = 16;
           if (level > 0 && performance.now() - lastTime > 1500 && failed[level - 1] < 1 && level < 3) level--; // a rested machine may try one step better
-          use(calm ? restLevel : level);
+          use(calm ? REST : LEVELS[level]);
           lastTime = performance.now() - 16;
           requestAnimationFrame(loop);
         };
@@ -4398,7 +4415,7 @@
           H = h;
           box = free;
           single = one;
-          use(running ? level : restLevel);
+          use(running && !calm ? LEVELS[level] : REST);
           renderer.setSize(w, h, false);
           fit();
           view = viewGoal;
@@ -4572,7 +4589,7 @@
           }
           return (lo + hi) / 2;
         }
-        function floor(x, y) {
+        function pointOnPage(x, y) {
           const n = V(((x - 0) / W) * 2 - 1, 1 - (y / H) * 2, 0.5).unproject(camera),
             d = n.sub(camera.position).normalize(),
             t = (0.7 - camera.position.y) / d.y;
@@ -4604,13 +4621,7 @@
           pageRect,
           rect: (f) => rectOf(corners(f)),
           find: (id, k = current()) => spreads[k]?.folds.find((f) => f.project.id === id),
-          measure0,
-          get level() {
-            return level;
-          },
-          get mean() {
-            return mean;
-          },
+          warmUp,
           start(k) {
             boards.forEach((b, j) => {
               b.goal = j > 0 && j <= k ? Math.PI : 0;
@@ -4622,11 +4633,11 @@
             placeSpread(spreads[k]);
           },
           intro(k) {
-            if (calm) {
+            if (calm || level === LEVELS.length - 1) {
               prepare(k);
               wake();
               return;
-            }
+            } // a slow computer shows the finished page at once
             buildSpread(k - 1);
             boards[k].t = 0.25;
             if (single) (view = 1), (viewGoal = -1);
@@ -4696,7 +4707,7 @@
             }
           },
           dragStart(x, y) {
-            const p = floor(x, y),
+            const p = pointOnPage(x, y),
               k = current(),
               side = single ? viewGoal : p.x >= 0 ? 1 : -1;
             if (!single && (Math.abs(p.x) > 12 || Math.abs(p.z) > 7)) return false;
@@ -4935,10 +4946,6 @@
         book.start(year);
         stage.classList.remove('single');
         layoutStage();
-        book.measure0();
-        drawShapes();
-        book.intro(year);
-        stage.dataset.ready = 'true';
         {
           const soft = makeCanvas(256, 256),
             x = soft.getContext('2d');
@@ -5020,6 +5027,10 @@
           });
         });
         new ResizeObserver(() => layoutStage()).observe(stage);
+        await book.warmUp();
+        stage.dataset.ready = 'true';
+        book.intro(year);
+        drawShapes();
         matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (e) => {
           book.calm = e.matches;
         });

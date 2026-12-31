@@ -41,6 +41,7 @@
     --r: 16px;
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html, body { margin: 0; overflow-x: clip; }
   html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
   body { background: var(--ground); color: var(--ink); font: 400 var(--t2)/1.5 var(--font-body); }
@@ -53,7 +54,7 @@
   a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 2px; }
   button { font: inherit; color: inherit; }
   :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: var(--s2); }
-  .on-plum :focus-visible, .years :focus-visible, .shelf :focus-visible { outline-color: var(--go); }
+  .shelf :focus-visible { outline-color: var(--go); }
   .num { font-variant-numeric: tabular-nums; }
   .small { font-size: var(--t1); line-height: 1.45; }
   .picture { display: block; width: var(--px); height: var(--px); }
@@ -75,7 +76,6 @@
   .button:disabled { opacity: .5; cursor: default; transform: none; }
 
   .tip { position: absolute; left: 0; top: 0; z-index: 6; pointer-events: none; display: grid; max-width: 280px; padding: var(--s2) var(--s4); border-radius: var(--s3); background: var(--ink); color: var(--white); font-size: var(--t1); line-height: 1.4; }
-  .tip[hidden] { display: none; }
   .tip strong { font-size: var(--t2); font-weight: 700; }
 
   /* the shelf: one toy for each language */
@@ -103,11 +103,11 @@
     :root { --margin: 24px; --gap: 24px; --left: 100%; }
     .shelf { margin-inline: calc(var(--margin) * -1); }
     /* the row scrolls sideways, the board behind it stays */
-    .shelf-row, .shelf.cut .shelf-row { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(92px, max-content); overflow-x: auto; overflow-y: clip; overscroll-behavior-x: contain; scrollbar-width: none; padding: var(--s3) var(--margin) 0;
+    .shelf-row, .shelf.cut .shelf-row { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; overflow-y: clip; overscroll-behavior-x: contain; scrollbar-width: none; padding: var(--s3) var(--margin) 0;
       background: linear-gradient(var(--plum-line), var(--plum-key) 5px, var(--plum) 12px, var(--plum)) 0 64px / 100% calc(100% - 64px) no-repeat; }
+    .shelf-row li, .shelf.cut li { min-width: 92px; }
     .shelf-row::before { display: none; }
     .shelf.cut .shelf-name { max-width: none; }
-    .shelf.cut li { min-width: auto; }
     .shelf-row::-webkit-scrollbar { display: none; }
   }
   @media (max-width: 599px), (max-width: 1099px) and (max-height: 500px) { :root { --margin: 16px; --t4: 26px; --t5: 48px; } .foot p { margin-left: 0; } }
@@ -224,27 +224,20 @@ const num = (n) => n.toLocaleString('en-US');
 const plural = (n, word) => `${num(n)} ${word}${n === 1 ? '' : 's'}`;
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const longDate = (d) => `${+d.slice(8)} ${MONTHS[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`;
-const shortDate = (d) => `${+d.slice(8)} ${MONTHS[+d.slice(5, 7) - 1].slice(0, 3)} ${d.slice(0, 4)}`;
 const monthYear = (d) => `${MONTHS[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`;
 const dayNumber = (d) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8)) / 864e5;
 const YEARS = Object.keys(D.years).map(Number).sort((a, b) => a - b);
-const FIRST_YEAR = YEARS[0], LAST_YEAR = YEARS.at(-1);
-const TOTAL = YEARS.reduce((s, y) => s + D.years[y], 0);
-const TOTAL_PRIVATE = YEARS.reduce((s, y) => s + D.priv[y], 0);
+const FIRST_YEAR = YEARS[0];
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TOUCH = matchMedia('(pointer: coarse)').matches;
 const isPhone = () => matchMedia('(max-width: 599px), (max-width: 1099px) and (max-height: 500px)').matches;     // same line as in the CSS
 
 const slug = (lang) => lang.toLowerCase().replace(/\+/g, 'p').replace(/[^a-z0-9]+/g, '-');
 const langName = (lang) => (lang === 'Other' ? 'No main language' : lang);
-const byId = new Map(D.projects.map((p) => [p.id, p]));
 const nameOf = (p) => (ABOUT[p.id] ? ABOUT[p.id][0] : p.id);
 const aboutOf = (p) => (ABOUT[p.id] && ABOUT[p.id][1]) || '';
-const liveOf = (p) => ABOUT[p.id] && ABOUT[p.id][2];
-const repoOf = (p) => `https://github.com/sanjeevnode/${p.id}`;
 const pageOf = (p) => `pile-project.html#${p.id}`;
 const skillPage = (lang) => `pile-skill.html#${slug(lang)}`;
-const commitsUntil = (p, year) => Object.entries(p.by).reduce((s, [d, n]) => s + (+d.slice(0, 4) <= year ? n : 0), 0);
 
 // Languages, most projects first.
 const LANGS = [...new Set(D.projects.map((p) => p.lang))]
@@ -374,7 +367,6 @@ function projectToy(p, extra = 0) {
   const f = FAMILY[p.lang];
   return { key: p.id, kind: 'project', project: p, shape, mat, print, color: f.toy, ink: f.print, n: p.n + extra, name: nameOf(p), label: SHORT[p.id] || nameOf(p) };
 }
-const steelToy = (year, n) => ({ key: `steel-${year}`, kind: 'steel', year, n, shape: 'ball', mat: 9, color: cssVar('--steel'), ink: cssVar('--ink'), name: `Private work, ${year}`, label: num(n) });
 // One toy stands for each language on the shelf.
 const LANG_TOY = { TypeScript: 'flower', Python: 'worm', JavaScript: 'star', Java: 'clover', Dart: 'cloud', 'C++': 'plus', Rust: 'cog', Go: 'triangle', Kotlin: 'speech', AutoHotkey: 'tile', HTML: 'leaf', Other: 'pill' };
 const langToy = (lang) => ({ key: `lang-${lang}`, kind: 'lang', shape: LANG_TOY[lang] || ['heart', 'burst', 'moon'][lang.length % 3], mat: 0, color: FAMILY[lang].toy, ink: FAMILY[lang].print });
@@ -776,7 +768,7 @@ const M = window.Matter;               // undefined when the library could not l
 class Stage {
   // hooks: { draw(painter, stage), tap(toy), tip(toy) -> text, tick(stage) }
   constructor(canvas, hooks) {
-    Object.assign(this, { canvas, hooks, toys: [], walls: [], drag: null, over: null, focus: null, w: 1, h: 1, light: [0, 0], wantLight: [0, 0], queue: [], time: 0, ms: 0, visible: true, fast: 0, still: REDUCED || !M });
+    Object.assign(this, { canvas, hooks, toys: [], walls: [], drag: null, over: null, focus: null, w: 1, h: 1, light: [0, 0], wantLight: [0, 0], queue: [], time: 0, visible: true, lag: 0, slow: 0, fast: 0, quiet: 0, stirred: 0, lean: false, quality: 0.85, still: REDUCED || !M });
     this.painter = new Painter(canvas);
     if (M) {
       this.engine = M.Engine.create({ enableSleeping: true, positionIterations: 10, velocityIterations: 8 });
@@ -793,7 +785,8 @@ class Stage {
   resize() {
     const b = this.canvas.parentElement.getBoundingClientRect();
     this.w = Math.round(b.width); this.h = Math.round(b.height);
-    this.dpr = Math.min(devicePixelRatio || 1, 1.5); this.quality ??= 0.6;
+    this.dpr = Math.min(devicePixelRatio || 1, 1.5);
+    this.lowest = Math.min(1, (this.w < 700 ? 0.8 : 0.6) / this.dpr);         // never fewer drawn pixels than this for one page pixel
     if (this.painter.ok) { this.painter.dpr = this.dpr; this.painter.size(this.w, this.h, this.dpr); }
   }
   /* walls: { x, y, w, h } from the top left. Toys rest on them. */
@@ -815,8 +808,6 @@ class Stage {
     M.Composite.add(this.engine.world, this.roofBodies);
     for (const t of this.toys) this.setMask(t);
   }
-  // Is there room for a toy here? Toys that start inside each other would stick together.
-  isFree(x, y, size) { return !this.toys.some((t) => !t.leaving && Math.hypot(t.x - x, t.y - y) < (t.size + size) * 0.56); }
   roofAt(x) { return this.roof ? (x < this.roof.split ? this.roof.left : this.roof.right) : 0; }
   setMask(t) {
     if (!t.body) return;
@@ -827,7 +818,7 @@ class Stage {
     Object.assign(toy, { x, y, a, look: toy.look ?? toy.size });
     this.toys.push(toy);
     if (M) { this.makeBody(toy); M.Body.setVelocity(toy.body, { x: v[0], y: v[1] }); }
-    this.wake();
+    this.stir();
     return toy;
   }
   makeBody(t) {
@@ -850,7 +841,6 @@ class Stage {
     const c = Math.cos(a), s = Math.sin(a);
     M.Body.setPosition(t.body, { x: x + t.off.x * c - t.off.y * s, y: y + t.off.x * s + t.off.y * c }); M.Body.setAngle(t.body, a);
   }
-  resizeToy(t, size) { t.size = size; if (M) this.makeBody(t); this.wake(); }
   drop(t) { t.leaving = true; if (t.body) this.setMask(t); else this.remove(t); }   // falls through the floor
   remove(t) {
     this.toys = this.toys.filter((o) => o !== t);
@@ -858,13 +848,8 @@ class Stage {
     if (this.over === t) this.point(null); if (this.focus === t) this.focus = null; if (this.drag?.toy === t) this.release();
   }
   clear() { for (const t of [...this.toys]) this.remove(t); this.queue = []; }
-  push(t, x, y, spin = 0) { if (!t.body) return; M.Sleeping.set(t.body, false); M.Body.setVelocity(t.body, { x: t.body.velocity.x + x, y: t.body.velocity.y + y }); M.Body.setAngularVelocity(t.body, t.body.angularVelocity + spin); this.wake(); }
-  rouse() { for (const t of this.toys) if (t.body && !t.asleep) M.Sleeping.set(t.body, false); this.wake(); }
-  shake(power = 1) {
-    this.rouse();
-    for (const t of this.toys) if (t.body && !t.leaving) { const k = (t.kind === 'steel' ? 0.35 : 1) * power; this.push(t, (Math.random() - 0.5) * 22 * k, -(8 + Math.random() * 15) * k, (Math.random() - 0.5) * 0.3 * k); }
-    this.quake = 1;
-  }
+  push(t, x, y, spin = 0) { if (!t.body) return; M.Sleeping.set(t.body, false); M.Body.setVelocity(t.body, { x: t.body.velocity.x + x, y: t.body.velocity.y + y }); M.Body.setAngularVelocity(t.body, t.body.angularVelocity + spin); this.stir(); }
+  rouse() { for (const t of this.toys) if (t.body && !t.asleep) M.Sleeping.set(t.body, false); this.stir(); }
   // Carry a toy through the air to a place, on a curve.
   carry(t, x, y, a, ms, done) {
     const full = Math.PI * 2, from = { x: t.x, y: t.y, a: t.a };
@@ -894,42 +879,60 @@ class Stage {
         }
         M.Engine.update(this.engine, ms / 2);
       }
+      let fastest = 0;
       for (const t of [...this.toys]) {
         const b = t.body, c = Math.cos(b.angle), s = Math.sin(b.angle);
         t.x = b.position.x - t.off.x * c + t.off.y * s; t.y = b.position.y - t.off.x * s - t.off.y * c; t.a = b.angle;
         if (t.entering && t.y - t.size * 0.55 > Math.max(this.roofAt(t.x - t.size / 2), this.roofAt(t.x + t.size / 2))) { t.entering = false; this.setMask(t); }
         if (!b.isSleeping && b.speed > 46) M.Body.setSpeed(b, 46);
+        if (!b.isSleeping) fastest = Math.max(fastest, b.speed, Math.abs(b.angularVelocity) * t.size * 0.5);
         if (t.y > this.h + t.size + 60) { if (t.leaving) this.remove(t); else { this.place(t, clamp(t.x, 80, this.w - 80), this.roofAt(this.w * 0.6) - t.size, t.a); this.setMask(t); } }
       }
+      // A pile keeps trembling by less than anyone can see. Then it may sleep.
+      // On a slow computer the limit rises after three seconds, so that the sharp picture comes soon.
+      const late = this.lean ? Math.max(0, performance.now() - this.stirred - 3000) / 600 : 0;
+      this.quiet = fastest < 0.35 + late && !this.drag && !this.queue.length ? this.quiet + ms : 0;
+      if (this.quiet > 350) for (const t of this.toys) if (!t.move) M.Sleeping.set(t.body, true);
     }
   }
   awake() { return this.queue.length > 0 || !!this.drag || this.toys.some((t) => t.move || (t.body && !t.body.isSleeping)); }
-  // Run ahead without drawing, for the still picture.
-  settle(seconds = 9) { for (let i = 0; i < seconds * 60 && (i < 5 || this.awake()); i++) this.step(1000 / 60); this.wake(); }
+  stir() { this.stirred = performance.now(); this.wake(); }
   wake() { if (!this.raf && this.visible && !document.hidden) { this.last = 0; this.raf = requestAnimationFrame((t) => this.frame(t)); } }
   frame(now) {
     this.raf = 0;
     if (!this.visible || document.hidden) return;
-    const t0 = performance.now(), tick = 1000 / 60;
-    // On a slow graphics card, draw with fewer pixels while things move. The resting picture is always sharp.
-    // It starts low and goes up only when an action has ended and all of it was fast.
-    const real = this.last ? now - this.last : 0;
-    this.slow = real > 30 ? (this.slow || 0) + real : Math.max(0, (this.slow || 0) - real * 2);
-    if (this.slow > 130 && this.quality > 0.34) { this.quality = Math.max(0.33, this.quality * (real > 70 ? 0.55 : 0.75)); this.slow = 0; this.fast = -1; }
+    const start = performance.now(), tick = 1000 / 60, real = this.last ? now - this.last : 0;
+    this.last = now; this.born ??= now;
+    // A slow computer: first leave out the small shadows, then draw with fewer pixels, but only while things move.
+    // When all toys rest, one last picture is drawn with every pixel and the loop stops.
+    if (now - this.born > 1000) this.slow = real > 30 ? this.slow + real : Math.max(0, this.slow - real * 2);
+    if (this.slow > 130) { if (this.lean) this.quality = Math.max(this.lowest, this.quality * 0.75); this.lean = true; this.slow = 0; this.fast = -1; }
     else if (real && this.fast >= 0) this.fast++;
-    this.lag = Math.min((this.lag || 0) + (this.last ? now - this.last : tick), 140); this.last = now;
-    let steps = 0;
-    while (this.lag >= tick - 0.5 && steps < 8) { if (!this.still || this.toys.some((t) => t.move)) this.step(tick); this.lag -= tick; steps++; }
-    let moving = !this.still && this.awake();
-    for (let i = 0; i < 2; i++) { const d = this.wantLight[i] - this.light[i]; this.light[i] += d * 0.1; if (Math.abs(d) > 0.004) moving = true; }
-    for (const t of this.toys) { const want = t.size * (t === this.over || t === this.drag?.toy ? 1.04 : 1), d = want - t.look; t.look = this.still ? want : t.look + d * 0.22; if (Math.abs(d) > 0.4 && !this.still) moving = true; if (t.pulse) { t.pulse *= 0.93; if (t.pulse < 0.02) t.pulse = 0; moving = true; } }
-    if (this.quake) { this.quake *= 0.9; if (this.quake < 0.02) this.quake = 0; moving = true; }
-    moving = moving || this.toys.some((t) => t.move);
-    if (this.painter.ok) { this.painter.size(this.w, this.h, this.dpr * (moving ? this.quality : 1)); this.painter.light = this.light; if (this.hooks.draw(this.painter, this)) moving = true; }
+    // Real time passes for the toys, also when pictures come slowly: small steps until they have caught up.
+    this.lag = Math.min(this.lag + (real || tick), 450);
+    while (this.lag >= tick - 0.5) {
+      if (!this.still || this.toys.some((t) => t.move)) this.step(tick);
+      this.lag -= tick;
+      if (performance.now() - start > 60) { this.lag = 0; break; }
+    }
+    const act = (!this.still && this.awake()) || this.toys.some((t) => t.move);
+    let moving = act;
+    const ease = (k) => (this.still ? 1 : 1 - (1 - k) ** Math.max(1, real / tick));
+    this.ease = ease(0.2);
+    for (let i = 0; i < 2; i++) { const d = this.wantLight[i] - this.light[i]; this.light[i] += d * ease(0.1); if (Math.abs(d) > 0.004) moving = true; }
+    for (const t of this.toys) {
+      const d = t.size * (!this.lean && (t === this.over || t === this.drag?.toy) ? 1.04 : 1) - t.look;
+      t.look += d * ease(0.22); if (Math.abs(d) > 0.4) moving = true;
+      if (t.pulse) { t.pulse *= 1 - ease(0.07); if (t.pulse < 0.02) t.pulse = 0; moving = true; }
+    }
+    if (this.painter.ok) {
+      this.painter.size(this.w, this.h, this.dpr * (act || (moving && this.lean) ? this.quality : 1)); this.painter.light = this.light;
+      if (this.hooks.draw(this.painter, this)) moving = true;
+    }
     this.placeTip();
-    this.ms = this.ms * 0.95 + (performance.now() - t0) * 0.05;
-    if (!moving) { if (this.fast > 40 && this.quality < 1) this.quality = Math.min(1, this.quality * 1.35); this.fast = 0; }
-    if (moving) this.raf = requestAnimationFrame((t) => this.frame(t));
+    if (moving) { this.raf = requestAnimationFrame((t) => this.frame(t)); return; }
+    if (this.fast > 40) { this.quality = 1; this.lean = false; }          // all of it was fast: full quality next time
+    this.fast = 0;
   }
   /* Drawing order: wall shadows, the bars, then every toy with its own near shadow. */
   paint(P, back, front) {
@@ -937,7 +940,7 @@ class Stage {
     const list = [...this.toys].sort((a, b) => (a === this.drag?.toy || a.move ? 1 : 0) - (b === this.drag?.toy || b.move ? 1 : 0));
     const D = (t) => t.look * (1 + (t.pulse ? 0.3 * t.pulse * Math.abs(Math.sin(this.time * 0.012)) : 0));
     // The reflections in the steel are a small picture. On a slow computer it is made again only now and then.
-    const lean = this.quality < 0.5 && P.scale < this.dpr; this.shots = (this.shots || 0) + 1;
+    const lean = this.lean && P.scale < this.dpr; this.shots = (this.shots || 0) + 1;
     if (list.some((t) => t.kind === 'steel') && (!lean || !P.sceneTex || this.shots % 6 === 0)) P.mirror(() => { back?.(P, true); for (const t of list) if (t.kind !== 'steel') { const plain = t.plain; t.plain = true; P.toy(t, t.x, t.y, D(t)); t.plain = plain; } });
     else P.begin();
     for (const t of list) P.shadow(t, 10 + t.look * 0.03, 16 + t.look * 0.05, 14 + t.look * 0.12, 0.34, t.x, t.y, D(t));
@@ -983,7 +986,7 @@ class Stage {
   point(t) {
     if (this.over === t) return;
     this.over = t; this.canvas.style.cursor = t ? (this.still ? 'pointer' : 'grab') : '';
-    this.showTip(t); if (this.quality > 0.7) this.wake();
+    this.showTip(t); if (!this.lean) this.wake();
   }
   showTip(t) { this.tipToy = t; this.tip.hidden = !t; if (t) { this.tip.replaceChildren(...[].concat(this.hooks.tip(t)).map((line, i) => el(i ? 'span' : 'strong', {}, line))); this.placeTip(); } }
   placeTip() {
@@ -997,7 +1000,7 @@ class Stage {
     addEventListener('pointermove', (e) => {
       if (e.pointerType === 'touch' || !this.visible) return;
       const [x, y] = at(e);
-      if (!REDUCED && this.quality > 0.7) { this.wantLight = [clamp(x / this.w - 0.5, -0.5, 0.5), clamp(y / this.h - 0.5, -0.5, 0.5)]; this.wake(); }
+      if (!REDUCED && !this.lean) { this.wantLight = [clamp(x / this.w - 0.5, -0.5, 0.5), clamp(y / this.h - 0.5, -0.5, 0.5)]; this.wake(); }
       if (down) {
         if (!this.drag && down.toy && Math.hypot(x - down.x, y - down.y) > 5) this.grab(down.toy, down.x, down.y);
         if (this.drag) this.drag.link.pointA = { x, y };
@@ -1052,26 +1055,6 @@ class Stage {
     c.addEventListener('focus', () => { if (!c.matches(':focus-visible') || this.focus) return; this.focus = this.toys.filter((t) => !t.leaving && !t.mute).sort((a, b) => a.x - b.x)[0] || null; this.showTip(this.focus); this.wake(); });
     c.addEventListener('blur', () => { this.focus = null; this.showTip(null); this.wake(); });
   }
-  // Without the physics library: push circles apart until they rest. A still pile.
-  stack() {
-    const list = this.toys.map((t) => ({ t, r: t.size * 0.5, m: t.kind === 'steel' ? 40 : 1 }));
-    for (let n = 0; n < 900; n++) {
-      for (const o of list) o.t.y += 5 * (1 - n / 950);
-      for (let i = 0; i < list.length; i++) {
-        const a = list[i];
-        for (let j = i + 1; j < list.length; j++) {
-          const b = list[j], dx = b.t.x - a.t.x, dy = b.t.y - a.t.y, d = Math.hypot(dx, dy) || 1, over = a.r + b.r - d;
-          if (over > 0) { const k = (over / d) * 0.9, wa = b.m / (a.m + b.m); a.t.x -= dx * k * wa; a.t.y -= dy * k * wa; b.t.x += dx * k * (1 - wa); b.t.y += dy * k * (1 - wa); }
-        }
-        for (const w of this.walls) {
-          const cx = clamp(a.t.x, w.x, w.x + w.w), cy = clamp(a.t.y, w.y, w.y + w.h), dx = a.t.x - cx, dy = a.t.y - cy, d = Math.hypot(dx, dy);
-          if (!d) a.t.y = w.y - a.r; else if (d < a.r) { a.t.x += (dx / d) * (a.r - d); a.t.y += (dy / d) * (a.r - d); }
-        }
-        a.t.x = clamp(a.t.x, a.r, this.w - a.r);
-      }
-    }
-    this.wake();
-  }
 }
 
 /* ---------- 8. Parts every page shares ---------- */
@@ -1080,7 +1063,6 @@ $('#updated').textContent = `Updated ${longDate(D.updated)}`;
 function whenFontsReady(run) {
   Promise.race([document.fonts.load('20px "Bagel Fat One"', 'Sanjeev 0123'), new Promise((r) => setTimeout(r, 4000))]).then(() => { Painter.fontsReady = document.fonts.check('20px "Bagel Fat One"'); run(); });
 }
-const linkOut = (href, text, cls = 'button') => el('a', { class: cls, href, target: '_blank', rel: 'noopener' }, text);
 // The shelf: small toys in a row. Each is a link (href) or a button (press).
 function buildShelf(root, items) {
   const list = el('ul', { class: 'shelf-row', style: `--n: ${items.length}` });
@@ -1224,7 +1206,7 @@ function watch(s) {
   // The ball comes back by itself.
   if (ball.body && !ball.move && s.drag?.toy !== ball) {
     if (Math.hypot(ball.x - geo.start.x, ball.y - geo.start.y) < 14) ball.since = null;
-    else { ball.since ??= s.time; if (s.time - ball.since > 4200) { ball.since = null; toTee(800); } }
+    else { ball.since ??= s.time; if (s.time - ball.since > 2800) { ball.since = null; toTee(800); } }
   }
 }
 $('#again').addEventListener('click', () => { [...stage.toys].filter((t) => t.spot).sort((a, b) => b.spot.y - a.spot.y).forEach((t, i) => home(t, 520 + i * 45)); });
