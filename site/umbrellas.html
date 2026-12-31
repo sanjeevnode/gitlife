@@ -17,7 +17,7 @@
     --street: #33102c; --street-deep: #220a1e; --street-line: #6d3560;
     --paint: #fff0f8; --mist: #e6c3da; --ink: #2a0a24;
     --cloth: #ffe4f1; --cloth-line: #d79fbe; --rani: #a90f52; --rani-lit: #c21a63; --gold: #f5b92e;
-    --shade: rgb(24 4 20 / .78); --fold-lit: rgb(255 255 255 / .16); --fold-dark: rgb(20 0 16 / .13); --rani-soft: rgb(169 15 82 / .14); --solid: #000;
+    --shade: rgb(24 4 20 / .42); --fold-lit: rgb(255 255 255 / .16); --fold-dark: rgb(20 0 16 / .13); --rani-soft: rgb(169 15 82 / .14); --solid: #000;
     --display: "Gasoek One", "Arial Black", sans-serif; --text: "Hind", "Segoe UI", sans-serif;
     --t1: 14px; --t2: 17px; --t3: 22px; --t4: 32px; --t5: 44px;
     --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px; --s9: 96px;
@@ -42,11 +42,12 @@
   .view { position: absolute; inset: 0; touch-action: pan-y; }
   .view.on { cursor: pointer; }
   #street { display: block; width: 100%; height: 100%; }
-  .words { position: absolute; left: var(--margin); top: calc(var(--flap) + var(--s7)); width: clamp(352px, 23vw, 420px); height: 268px; pointer-events: none; }
-  .words::before { content: ""; position: absolute; inset: calc(-1 * var(--s8)); z-index: -1; background: radial-gradient(closest-side, var(--shade), transparent); } /* deeper shade under the words */
+  .words { position: absolute; isolation: isolate; left: var(--margin); top: calc(var(--flap) + var(--s7)); width: clamp(352px, 23vw, 420px); height: 268px; pointer-events: none; }
+  .words::before { content: ""; position: absolute; inset: calc(-1 * var(--s8)); z-index: -1; background: radial-gradient(closest-side, var(--shade) 55%, transparent); } /* deeper shade under the words */
   h1 { font-size: var(--t5); }
   .words p { margin-top: var(--s4); }
   .words #count { margin-top: var(--s2); color: var(--mist); font-size: var(--t1); font-variant-numeric: tabular-nums; }
+  .words b { color: var(--gold); font-weight: 700; }
   #tag { position: absolute; left: 0; top: 0; padding: var(--s1) var(--s3); border-radius: var(--round); background: var(--cloth); color: var(--ink); font-weight: 700; white-space: nowrap; pointer-events: none; }
 
   /* market awnings: every flap of cloth is a button */
@@ -58,7 +59,7 @@
     background: repeating-linear-gradient(90deg, var(--fold-lit), transparent 6% 10%, var(--fold-dark) 16.666%) var(--c);
     mask: radial-gradient(ellipse 50% 100% at 50% 0, var(--solid) 97%, transparent) 0 100% / 16.666% 12px repeat-x, linear-gradient(var(--solid) 0 0) 0 0 / 100% calc(100% - 11.5px) no-repeat; }
   .flap small { display: block; font-size: var(--t1); font-weight: 500; font-variant-numeric: tabular-nums; }
-  .skills .flap { --out: -14px; flex: 1 1 auto; padding: var(--s5) var(--s1) var(--s2); }
+  .skills .flap { --out: -14px; --fold-lit: rgb(255 255 255 / .11); --fold-dark: rgb(20 0 16 / .08); flex: 1 1 auto; padding: var(--s5) var(--s1) var(--s2); } /* softer folds: small words stand on every colour */
   .skills .flap::before { inset: 14px 0 -14px;
     mask: radial-gradient(ellipse 50% 100% at 50% 100%, var(--solid) 97%, transparent) 0 0 / 16.666% 12px repeat-x, linear-gradient(var(--solid) 0 0) 0 100% / 100% calc(100% - 11.5px) no-repeat; }
   .years .flap:nth-of-type(odd) { --c: var(--rani); --i: var(--paint); }
@@ -73,13 +74,14 @@
   #private { --c: var(--gold); flex-grow: 1.4; }
 
   /* one sheet of oilcloth for the proof, a project or the private work */
-  .sheet { position: absolute; right: var(--margin); top: calc(var(--flap) + var(--s7)); width: 400px; max-height: calc(100% - 2 * var(--flap) - 2 * var(--s7)); overflow: auto; overscroll-behavior: contain; padding: var(--s5); border-radius: var(--round); border-top: 12px solid var(--c, var(--gold)); background: var(--cloth); color: var(--ink); z-index: 3; }
+  .sheet { position: absolute; right: var(--margin); top: calc(var(--flap) + var(--s7)); width: 400px; max-height: calc(100% - 2 * var(--flap) - 2 * var(--s7)); overflow: auto; overscroll-behavior: contain; scroll-padding-top: var(--s9); --pad: var(--s5); padding: 0 var(--pad) var(--pad); border-radius: var(--round); border-top: 12px solid var(--c, var(--gold)); background: var(--cloth); color: var(--ink); z-index: 3; }
   .sheet:focus { outline: none; }
   .sheet :focus-visible { outline-color: var(--rani); }
-  .sheet h2 { font-size: var(--t4); padding-right: var(--s7); }
+  .sheet h2 { font-size: var(--t4); }
   .sheet p { margin-top: var(--s3); }
   .sheet .quiet { font-size: var(--t1); }
-  .close { position: absolute; right: var(--s2); top: var(--s2); width: 44px; height: 44px; border-radius: 50%; background: none; }
+  .head { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: flex-start; gap: var(--s2); margin: 0 calc(-1 * var(--pad)); padding: var(--pad) var(--pad) 0; background: var(--cloth); box-shadow: 0 var(--s2) var(--s2) var(--cloth); } /* name and X stay while the rest scrolls */
+  .close { flex: none; width: 44px; height: 44px; margin: calc(-1 * var(--s1)) calc(-1 * var(--s3)) calc(-1 * var(--s1)) 0; border-radius: 50%; background: none; }
   .close:hover { background: var(--rani-soft); }
   .close svg { width: 18px; height: 18px; display: block; margin: auto; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
   .facts { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: var(--s1) var(--s4); margin-top: var(--s4); }
@@ -91,11 +93,14 @@
   .links a { display: inline-flex; align-items: center; min-height: 44px; padding: var(--s2) var(--s4); border-radius: var(--round); background: var(--rani); color: var(--paint); font-weight: 700; text-decoration: none; }
   .links a:hover { background: var(--rani-lit); text-decoration: underline; }
   .links a + a { background: none; color: var(--rani); box-shadow: inset 0 0 0 2px var(--rani); }
-  .proof-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--s4); margin-top: var(--s4); }
+  .proof-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 0 var(--s4); margin-top: var(--s4); }
   .proof-list button { display: flex; justify-content: space-between; align-items: center; gap: var(--s2); width: 100%; min-height: 44px; padding: var(--s1) 0; background: none; border-bottom: 1px solid var(--cloth-line); font-size: var(--t1); font-weight: 700; line-height: 1.2; text-align: left; }
-  .proof-list button span { min-width: 0; overflow-wrap: anywhere; }
-  .proof-list button:hover span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .proof-list button span { min-width: 0; overflow-wrap: break-word; }
+  .proof-list button:hover .word { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
   .proof-list b { font-variant-numeric: tabular-nums; font-weight: 500; }
+  .proof-list.few { grid-template-columns: minmax(0, 1fr); } /* room for what they do */
+  .proof-list.few button { align-items: baseline; padding: var(--s2) 0; }
+  .proof-list small { display: block; margin-top: var(--s1); font-size: var(--t1); font-weight: 500; line-height: 1.4; }
 
   /* every project as plain text */
   .all { padding: var(--s8) var(--margin) var(--s9); background: var(--street-deep); }
@@ -129,8 +134,8 @@
     .years { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
     .skills { flex-wrap: wrap; margin-top: var(--s4); padding-bottom: var(--s5); }
     .skills .flap { flex: 1 1 15%; font-size: var(--t2); }
-    .sheet { position: fixed; left: var(--margin); right: var(--margin); top: auto; bottom: var(--margin); width: auto; max-height: 48svh; }
-    #proof { position: static; width: auto; max-height: none; border-radius: 0; }
+    .sheet { position: sticky; right: auto; top: auto; bottom: var(--margin); width: auto; max-height: 48svh; margin: 0 var(--margin) var(--margin); } /* lies over the lower half of the screen and leaves with the street */
+    #proof { max-height: 40svh; }
   }
   @media (max-width: 899px) {
     .years { display: flex; flex-wrap: wrap; }
@@ -139,8 +144,8 @@
   }
   @media (max-height: 559px) { /* a phone on its side: the sheet stands at the right */
     .view { height: 78svh; }
-    .sheet { left: auto; width: 360px; top: var(--s3); bottom: var(--s3); max-height: none; }
-    .scene:has(#panel:not([hidden])) .words { visibility: hidden; }
+    .sheet, #proof { position: absolute; right: var(--margin); top: var(--s3); bottom: auto; width: 360px; max-height: calc(78svh - 2 * var(--s3)); margin: 0; }
+    .scene:has(.sheet:not([hidden])) .words { visibility: hidden; }
   }
   @media (max-width: 640px) {
     :root { --margin: 16px; --t5: 28px; }
@@ -149,6 +154,7 @@
     .words p { margin-top: var(--s2); font-size: var(--t1); line-height: 1.4; }
     .words #count { margin-top: 0; }
     .skills .flap { flex-basis: 30%; }
+    .sheet { --pad: var(--s4); }
     .all { padding-top: var(--s7); }
   }
   @media (prefers-reduced-motion: reduce) { .flap::before { transition: none; } }
@@ -219,7 +225,7 @@ const GOLDS = [
 ];
 const dyeOf = (lang) => G.pick(DYES, lang, SPARE_DYES);
 const light = (hex) => { const [r, g, b] = [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
-const inkOn = (hex) => (light(hex) > 0.2 ? '#2a0a24' : '#ffffff');
+const inkOn = (hex) => (light(hex) > 0.2 ? '#1c0318' : '#ffffff');
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
 
 // Block prints on a grid from -12 to 12, their top towards the middle of the umbrella: [filled, drawn as a line, cut out as a line]
@@ -471,7 +477,7 @@ function paintCloth(c, size, b) {
 
 /* ================= the picture: WebGL2, everything seen from straight above ================= */
 
-const canvas = $('street'), view = $('view');
+const sheet = $('panel'), proof = $('proof'), canvas = $('street'), view = $('view');
 const gl = canvas.getContext('webgl2', { antialias: true, alpha: false });
 const SEGMENTS = 48, RINGS = 8;   // 48 can be divided by 6, 8, 12 and 16 ribs
 const FLOATS = 20;                // numbers for each umbrella on the chip
@@ -846,17 +852,21 @@ function measure(w, h) {
   space.extra = w < 700 ? 9 : 4; space.perPrivate = (cloth * share) / (G.private || 1);
   space.perCommit = (cloth * (1 - share)) / G.sum(G.projects.map((p) => p.n + space.extra));
 }
-function settle(list, box, keep, rounds) { // push circles apart until everybody has a place
+function settle(list, box, keep, rounds) { // push circles apart until everybody has a place; the held ones stay where they are
   for (let round = 0; round < rounds; round++) {
     for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
       const a = list[i], b = list[j], dx = b.x - a.x, dy = b.y - a.y, want = (a.r + b.r) * between(a.b, b.b); let d = dx * dx + dy * dy;
-      if (d >= want * want) continue;
-      d = Math.sqrt(d) || 0.01; const push = (want - d) / d * 0.45, share = (b.r * b.r) / (a.r * a.r + b.r * b.r);
+      if (d >= want * want || (a.held && b.held)) continue;
+      d = Math.sqrt(d) || 0.01; const push = (want - d) / d * 0.45, share = a.held ? 0 : b.held ? 1 : (b.r * b.r) / (a.r * a.r + b.r * b.r);
       a.x -= dx * push * share; a.y -= dy * push * share; b.x += dx * push * (1 - share); b.y += dy * push * (1 - share);
     }
     for (const a of list) {
-      const rim = a.r * (a.b.gold != null ? 0.55 : 0.9); a.x = clamp(a.x, box.l + rim, box.r - rim); a.y = clamp(a.y, box.t + rim, box.b - rim);
-      for (const k of keep) stayOut(a, a.r * 0.95 + a.b.seed[1] * 26, k);
+      if (a.held) continue;
+      const rim = a.r * (a.whole ? 1 : a.b.gold != null ? 0.55 : 0.9); a.x = clamp(a.x, box.l + rim, box.r - rim); a.y = clamp(a.y, box.t + rim, box.b - rim);
+      for (const k of keep) { // a whole one that does not fit between the title and the lower edge goes to the right of the title
+        const tight = a.whole && k.b + a.r * 2 > box.b && k.r + a.r * 2 < box.r;
+        stayOut(a, a.r * 0.95 + a.b.seed[1] * 26, tight ? { ...k, b: box.b + a.r * 2 } : k);
+      }
     }
   }
 }
@@ -886,28 +896,38 @@ function placeAll() { // the places for the full street; they stay the same in a
   for (const q of list) q.b.place = { x: q.x, y: q.y };
 }
 
+const flat = matchMedia('(max-height: 559px)'); // a phone on its side
+function room() { // the part of the street that an open sheet leaves free, and the title nobody may cover
+  const box = { ...space.box }, open = [sheet, proof].find((e) => !e.hidden); if (!open) return { box, keep: space.keep };
+  const margin = parseFloat(getComputedStyle(open).getPropertyValue('--margin'));
+  if (isFlow.matches && !flat.matches) box.b = Math.min(box.b, innerHeight - open.offsetHeight - 2 * margin); else box.r -= open.offsetWidth + 2 * margin;
+  return { box, keep: flat.matches ? [] : space.keep }; // on its side the title makes room
+}
+const RIM = 1 / 0.88, AIR = 20; // how far the tips of the ribs reach, in radii; and the free street around a chosen umbrella
 function aim() { // what everybody should do now
   if (!space.box) return;
   const { day, lang, front } = state, amounts = new Map(brollies.map((b) => [b, clothOf(b, day)]));
-  const chosen = lang ? brollies.filter((b) => b.project?.lang === lang && amounts.get(b)) : [];
-  const box = { ...space.box }, side = !isFlow.matches && (lang || front) ? 400 + 48 + 48 : 0; box.r -= side;
+  const chosen = lang ? brollies.filter((b) => b.project?.lang === lang && amounts.get(b)) : [], { box, keep } = room();
   for (const b of brollies) {
     b.goal.r = radius(amounts.get(b)); b.goal.open = b.goal.r && (!lang || chosen.includes(b)) ? 1 : 0; b.level = b.goal.open ? b.rest : -1; b.home.x = b.place.x; b.home.y = b.place.y;
   }
   if (chosen.length) { // the skill fills the street, the shut umbrellas lie between
-    const { l, t, r, b: bottom } = box, k = space.keep[0], area = (r - l) * (bottom - t) - Math.max(0, Math.min(k.r, r) - Math.max(k.l, l)) * Math.max(0, Math.min(k.b, bottom) - Math.max(k.t, t));
-    const weights = chosen.map((b) => commitsBy(b.project, day) + 14), per = area * Math.min(0.62, 0.2 + chosen.length * 0.05) / G.sum(weights), most = Math.min(r - l, bottom - t) * 0.31;
+    const air = isFlow.matches ? AIR / 2 : AIR, awning = isFlow.matches ? 0 : 14; // 14: a pressed flap hangs lower
+    const l = box.l + air, t = Math.max(box.t + awning, space.w < 700 && keep.length ? keep[0].b : 0) + air, r = box.r - air, bottom = box.b - awning - air;
+    const area = keep.reduce((a, k) => a - Math.max(0, Math.min(k.r, r) - Math.max(k.l, l)) * Math.max(0, Math.min(k.b, bottom) - Math.max(k.t, t)), (r - l) * (bottom - t));
+    const weights = chosen.map((b) => commitsBy(b.project, day) + 14), per = area * Math.min(0.56, 0.2 + chosen.length * 0.05) / G.sum(weights);
+    const beside = keep.map((k) => (Math.max(r - k.r, bottom - k.b) - AIR) / 2 / RIM), most = Math.min((r - l) * 0.31, (bottom - t) * 0.31, ...beside); // the largest one still fits beside or below the title
     chosen.forEach((b, i) => { b.goal.r = Math.min(most, radius(weights[i] * per)); b.level = 3 + b.rest; });
-    const list = brollies.filter((b) => b.goal.r).map((b) => ({ b, r: b.goal.open ? b.goal.r : b.goal.r * 0.34, x: b.goal.open ? l + b.place.x / space.w * (r - l) : b.place.x, y: b.place.y }));
-    for (const q of list) if (q.b.goal.open) q.r *= 1.12; // some air between them
-    settle(list.filter((q) => q.b.goal.open), box, space.keep, 200); settle(list, space.box, [space.keep[0]], 60);
+    const list = brollies.filter((b) => b.goal.r).map((b) => ({ b, r: b.goal.open ? b.goal.r * RIM : b.goal.r * 0.34, x: b.goal.open ? l + b.place.x / space.w * (r - l) : b.place.x, y: b.goal.open ? t + (b.place.y - space.box.t) / (space.box.b - space.box.t) * (bottom - t) : b.place.y, whole: b.goal.open }));
+    const open = list.filter((q) => q.b.goal.open);
+    settle(open, { l, t, r, b: bottom }, keep, 200); for (const q of open) q.held = true;
+    settle(list, space.box, space.keep, 60);
     for (const q of list) { q.b.home.x = q.x; q.b.home.y = q.y; }
   }
   if (front) Object.assign(front, { level: 9, home: frontPlace(box), goal: { r: space.frontR, open: 1 } });
 }
-function frontPlace(box) {
-  const k = space.keep[0], narrow = space.w < 700, flat = innerHeight < 560; // narrow: the sheet covers the lower half, flat: the right side and the title goes
-  const l = narrow || flat ? 0 : k.r, t = narrow ? k.b : box.t, r = flat ? space.w - 400 : box.r, b = isFlow.matches && !flat ? Math.min(box.b, innerHeight * 0.5) : box.b;
+function frontPlace({ l, t, r, b }) {
+  const title = space.keep[0]; if (space.w < 700) t = title.b; else if (!flat.matches) l = title.r;
   space.frontR = Math.min((r - l) * 0.42, (b - t) * 0.42, 290);
   return { x: (l + r) / 2, y: (t + b) / 2 };
 }
@@ -952,7 +972,7 @@ function step(dt) {
     const push = (want - d) * 26 * dt / d, share = (b.r * b.r) / (a.r * a.r + b.r * b.r + 1), rub = ((b.vx - a.vx) * dy - (b.vy - a.vy) * dx) / d * 0.0016;
     a.vx -= dx * push * share * 2; a.vy -= dy * push * share * 2; b.vx += dx * push * (1 - share) * 2; b.vy += dy * push * (1 - share) * 2; a.spin -= rub; b.spin -= rub;
   }
-  for (const b of brollies) { b.x += b.vx * dt; b.y += b.vy * dt; if (b !== state.front && b.open > 0.5) stayOut(b, b.r * 0.9, space.keep[0]); }
+  for (const b of brollies) { b.x += b.vx * dt; b.y += b.vy * dt; if (b !== state.front && b.open > 0.5 && !(state.lang && flat.matches)) stayOut(b, b.r * 0.9, space.keep[0]); }
   return busy;
 }
 
@@ -1170,32 +1190,37 @@ view.addEventListener('click', (e) => { const [x, y] = place(e), b = under(x, y)
 
 /* ---- the sheet for one project or the private work ---- */
 const icon = (path) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 16 16'); s.setAttribute('aria-hidden', 'true'); const p = document.createElementNS(s.namespaceURI, 'path'); p.setAttribute('d', path); s.append(p); return s; };
-const sheet = $('panel'), proof = $('proof');
-const panel = G.panel(sheet, { onclose: () => { bringBack(); if (location.hash) history.replaceState(null, '', location.pathname + location.search); proof.hidden = !state.lang; } });
-function closeButton(close, label) { const b = el('button', { type: 'button', className: 'close', onclick: close }, icon('M3 3L13 13M13 3L3 13')); b.setAttribute('aria-label', label); return b; }
+const panel = G.panel(sheet, { onclose: () => { proof.hidden = !state.lang; bringBack(); if (location.hash) history.replaceState(null, '', location.pathname + location.search); } });
+function head(name, close, label) { const b = el('button', { type: 'button', className: 'close', onclick: close }, icon('M3 3L13 13M13 3L3 13')); b.setAttribute('aria-label', label); return el('div', { className: 'head' }, el('h2', {}, ...soft(name)), b); }
 function bringBack() { state.front = null; aim(); stillOrMove(); }
 function stillOrMove() { if (G.calm.matches) stage.redraw(); else wake(); }
+function backToStreet(enough = 0.9) { // on a phone the buttons stand below the picture: whoever presses one wants to see what it does
+  const { top, bottom, height } = view.getBoundingClientRect();
+  if (Math.min(bottom, innerHeight) - Math.max(top, 0) < Math.min(height, innerHeight) * enough) view.scrollIntoView({ behavior: G.calm.matches ? 'instant' : 'smooth' });
+}
 function toFront(b) { // it shuts a little, spins and opens in front of everybody
   state.front = b; note = null; aim();
   if (!G.calm.matches) Object.assign(b, { open: Math.min(b.open, 0.45), vOpen: 0, spin: 15, blown: 0 });
   stillOrMove();
 }
-function openSheet(b, colour, ...inside) {
-  stopPlaying(); sheet.style.setProperty('--c', colour); sheet.replaceChildren(closeButton(() => panel.close(), 'Close'), ...inside); sheet.scrollTop = 0; panel.open(); proof.hidden = true; toFront(b);
+const soft = (name) => name.split(/(?<=[-_])|(?<=[a-z])(?=[A-Z])/).flatMap((part) => [part, el('wbr')]); // a long name may break between its words only
+const hemOf = (lang) => { const { main, deep } = dyeOf(lang); return light(main) > 0.75 ? deep : main; }; // white cloth gets a coloured hem
+function openSheet(b, colour, name, ...inside) {
+  stopPlaying(); sheet.style.setProperty('--c', colour); sheet.replaceChildren(head(name, () => panel.close(), 'Close'), ...inside); sheet.scrollTop = 0; panel.open(); proof.hidden = true; toFront(b); backToStreet();
 }
 function openProject(id) {
   const p = G.byId[id]; if (!p) return;
   if (state.year !== G.now) showYear(G.now);
   if (state.lang && state.lang !== p.lang) chooseSkill(null);
   const facts = [['Skill', p.lang === 'Other' ? 'Other files' : p.lang], ['Also in it', p.langs.filter((l) => l !== p.lang).join(', ')], ['Commits', num(p.n)], [p.from === p.to ? 'Made on' : 'First commit', G.date(p.from)], ['Last commit', p.from === p.to ? '' : G.date(p.to)]].filter(([, v]) => v);
-  openSheet(byId[id], byId[id].dye.main, el('h2', {}, p.name), p.text && el('p', {}, p.text), el('dl', { className: 'facts' }, ...facts.flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, v)])),
+  openSheet(byId[id], hemOf(p.lang), p.name, p.text ? el('p', {}, p.text) : '', el('dl', { className: 'facts' }, ...facts.flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, v)])),
     el('p', { className: 'links' }, p.live && el('a', { href: p.live }, `Open ${p.name}`), el('a', { href: p.repo }, 'Code on GitHub')));
   if (location.hash.slice(1) !== id) history.replaceState(null, '', `#${id}`);
 }
 function openPrivate(b = byId['gold 0']) {
   if (state.year !== G.now) showYear(G.now);
   if (state.lang) chooseSkill(null);
-  openSheet(b, 'var(--gold)', el('h2', {}, 'Private work'), el('p', {}, `${num(G.private)} of ${num(G.total)} contributions are in private projects. I show how much, never what.`),
+  openSheet(b, 'var(--gold)', 'Private work', el('p', {}, `${num(G.private)} of ${num(G.total)} contributions are in private projects. I show how much, never what.`),
     el('dl', { className: 'facts years-table' }, ...G.years.flatMap((y) => [el('dt', {}, String(y)), el('dd', {}, num(D.priv[y])), el('dd', { className: 'quiet' }, `of ${num(D.years[y])}`)])),
     el('p', { className: 'quiet' }, `One gold umbrella stands for up to ${PER_GOLD} private contributions. The gold cloth has the same share of all cloth here.`));
 }
@@ -1214,10 +1239,11 @@ function chooseSkill(lang) {
   skillFlaps.forEach((b) => press(b, b.dataset.lang === lang));
   proof.hidden = !lang;
   if (lang) {
-    const l = G.langs.find((q) => q.name === lang), show = (id) => { pointed = id ? byId[id] : null; if (pointed && !G.calm.matches) pointed.spin = 5; wake(); };
-    proof.style.setProperty('--c', dyeOf(lang).main);
-    proof.replaceChildren(closeButton(() => { chooseSkill(null); skillFlaps.find((b) => b.dataset.lang === lang).focus({ preventScroll: true }); }, `Close ${lang}`), el('h2', {}, lang === 'Other' ? 'Other files' : lang), el('p', {}, `${many(l.projects.length, 'project')}, ${many(l.commits, 'commit')}. Choose one:`),
-      el('ul', { className: 'proof-list' }, ...[...l.projects].sort((a, b) => b.n - a.n).map((p) => el('li', {}, el('button', { type: 'button', onclick: () => openProject(p.id), onpointerenter: () => show(p.id), onfocus: () => show(p.id), onpointerleave: () => show(null), onblur: () => show(null) }, el('span', {}, p.name), el('b', {}, num(p.n)))))));
+    const l = G.langs.find((q) => q.name === lang), few = l.projects.length < 4, show = (id) => { pointed = id ? byId[id] : null; if (pointed && !G.calm.matches) pointed.spin = 5; wake(); };
+    proof.scrollTop = 0; proof.style.setProperty('--c', hemOf(lang));
+    proof.replaceChildren(head(lang === 'Other' ? 'Other files' : lang, () => { chooseSkill(null); skillFlaps.find((b) => b.dataset.lang === lang).focus({ preventScroll: true }); }, `Close ${lang}`), el('p', {}, `${many(l.projects.length, 'project')}, ${many(l.commits, 'commit')}.${l.projects.length > 1 ? ' Choose one:' : ''}`),
+      el('ul', { className: few ? 'proof-list few' : 'proof-list' }, ...[...l.projects].sort((a, b) => b.n - a.n).map((p) => el('li', {}, el('button', { type: 'button', onclick: () => openProject(p.id), onpointerenter: () => show(p.id), onfocus: () => show(p.id), onpointerleave: () => show(null), onblur: () => show(null) }, el('span', {}, el('span', { className: 'word' }, ...soft(p.name)), few && p.text ? el('small', {}, p.text) : ''), el('b', {}, num(p.n)))))));
+    backToStreet();
   }
   aim(); stillOrMove();
 }
@@ -1225,12 +1251,12 @@ function chooseSkill(lang) {
 /* ---- years ---- */
 const playIcon = icon('M3 1L15 8L3 15Z'), playShape = (d) => playIcon.firstChild.setAttribute('d', d), playWord = el('span', {}, 'Play the years');
 const playFlap = flap({ id: 'play', onclick: () => (state.playing ? (stopPlaying(), showYear(G.now)) : startPlaying()) }, {}, el('span', {}, playIcon, playWord), el('small', {}, `${G.first} to ${G.now}`));
-const yearFlaps = G.years.map((y) => flap({ onclick: () => { stopPlaying(); panel.close(false); showYear(y); } }, { year: y }, el('span', { className: 'word' }, String(y)), el('small', {}, num(D.years[y]))));
+const yearFlaps = G.years.map((y) => flap({ onclick: () => { stopPlaying(); panel.close(false); showYear(y); backToStreet(0.5); } }, { year: y }, el('span', { className: 'word' }, String(y)), el('small', {}, num(D.years[y]))));
 const demoFlap = flap({ id: 'demo', onclick: newCommit }, {}, el('span', {}, 'Play single commit'), el('small', {}, 'See what it does'));
 $('years').append(playFlap, ...yearFlaps, demoFlap); press(playFlap, false);
-function sayCount(text) { $('count').textContent = text; }
+function sayCount(...text) { $('count').replaceChildren(...text); }
 function tellYear(y) {
-  const { total, private: hidden } = G.at(y); sayCount(`${y === G.now ? `Up to ${G.date(D.updated)}` : `End of ${y}`}: ${many(total, 'contribution')}, ${num(hidden)} private.`);
+  const { total, private: hidden } = G.at(y); sayCount(`${many(total, 'contribution')} by ${y === G.now ? G.date(D.updated) : `the end of ${y}`}. `, ...(hidden ? [el('b', {}, 'The gold umbrellas'), ` are the ${num(hidden)} private ones.`] : []));
 }
 function showYear(y, day = `${y}-12-31`) {
   const other = y !== state.year; state.day = day; state.year = y; yearFlaps.forEach((b) => press(b, +b.dataset.year === y)); if (other || !$('count').textContent) tellYear(y);
@@ -1239,7 +1265,7 @@ function showYear(y, day = `${y}-12-31`) {
 }
 const PLAY_FOR = clamp(G.years.length * 2400, 10000, 14000);
 function startPlaying() {
-  panel.close(false); if (state.lang) chooseSkill(null);
+  panel.close(false); if (state.lang) chooseSkill(null); backToStreet();
   state.playing = performance.now(); press(playFlap, true); playWord.textContent = 'Stop'; playShape('M2 2H14V14H2Z');
   if (G.calm.matches) { const next = () => { if (state.playing) { playOn(); setTimeout(next, 300); } }; next(); } else { showYear(G.first, `${G.first}-01-01`); wake(); }
 }
@@ -1253,15 +1279,15 @@ function playOn() {
 
 /* ---- a new commit: one heavy drop, and the umbrella it hits gets a little wider ---- */
 function newCommit() {
-  stopPlaying(); panel.close(false); if (state.lang) chooseSkill(null); if (state.year !== G.now) showYear(G.now);
+  stopPlaying(); panel.close(false); if (state.lang) chooseSkill(null); if (state.year !== G.now) showYear(G.now); backToStreet();
   const p = G.projects.reduce((a, q) => (q.to > a.to || (q.to === a.to && q.n > a.n) ? q : a)), b = byId[p.id]; state.demo[p.id] = (state.demo[p.id] || 0) + 1; aim();
   if (!G.calm.matches) { b.vOpen = -9; b.spin = 12; b.vr = 260; for (let i = 0; i < 44; i++) squirt(b.x, b.y, wet() * TURN, 160 + wet() * 380); for (const far of [0, 1, 2]) setTimeout(() => { splash(b.x, b.y, 90 + far * 60, 1.3); wake(); }, far * 130); }
-  const mine = note = { b, text: `${p.name}: +1 commit (demo)` }; sayCount(`A new commit lands on ${p.name}. Its umbrella gets a little wider.`); stillOrMove();
+  const mine = note = { b, text: `${p.name}: +1 commit` }; sayCount(`Just for show: a new commit lands on ${p.name}. Its umbrella gets a little wider.`); stillOrMove();
   setTimeout(() => { if (note === mine) { note = null; tellYear(state.year); stillOrMove(); } }, 3500);
 }
 
 /* ---- words, list, footer, address ---- */
-$('hint').textContent = !gl ? 'This browser cannot draw the street. All projects are in the list below.' : G.touch.matches ? 'Sweep a finger through the rain and they part. Tap one to open it.' : 'Walk through the rain: sweep your pointer and they part. Click one to open it.';
+$('hint').textContent = !gl ? 'This browser cannot draw the street. All projects are in the list below.' : G.touch.matches ? 'Sweep a finger and they part. Tap one to open it.' : 'Walk through the rain: sweep your pointer and they part. Click one to open it.';
 canvas.setAttribute('aria-label', `A wet market street from above with ${many(G.projects.length, 'patterned umbrella')}, one for each public project, and ${many(golds, 'gold umbrella')} for private work.`);
 $('all-title').textContent = `All ${G.projects.length} public projects`;
 $('all-text').textContent = `Wider umbrellas have more commits. The colour is the main language. The gold ones are ${num(G.private)} private contributions, up to ${PER_GOLD} for each umbrella.`;

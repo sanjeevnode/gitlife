@@ -34,7 +34,7 @@ a { color: inherit; }
 :focus-visible { outline: 3px solid var(--ivory); outline-offset: 3px; }
 
 /* The scene */
-.scene { position: relative; height: 100svh; min-height: 620px; max-height: 1300px; }
+.scene { position: relative; height: 100svh; min-height: 760px; max-height: 1300px; }
 .view { position: absolute; inset: 0; overflow: hidden; background: var(--petrol); }
 #table { display: block; width: 100%; height: 100%; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .view.none #table { display: none; }
@@ -46,17 +46,21 @@ a { color: inherit; }
 .count b { display: block; font: 400 var(--f4)/1.1 var(--display); color: var(--gold); font-variant-numeric: tabular-nums; }
 #first, #tag { position: absolute; left: 0; top: 0; }
 #first { white-space: nowrap; }
-#tag { width: max-content; max-width: calc(100% - 24px); padding: var(--s1) var(--s3); border-radius: var(--round); background: var(--ink); color: var(--ivory); font-size: var(--f1); pointer-events: none; }
+#tag { width: max-content; max-width: calc(100% - 24px); padding: var(--s1) var(--s3); border-radius: var(--round); background: var(--ink); color: var(--ivory); font-size: var(--f1); text-wrap: balance; pointer-events: none; }
+
+#tag.loud { padding: var(--s2) var(--s4); background: var(--ivory); color: var(--ink); font: 400 var(--f3)/1.2 var(--display); box-shadow: 0 6px 0 var(--ivory-edge), 0 12px 16px rgb(0 20 30 / .45); }
 
 /* Every control is a block of the same set: a face, a thick edge below, and it sinks when it is pressed. */
 .tile { --face: var(--ivory); --side: var(--ivory-edge); --on: var(--ink); display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); min-height: 44px; min-width: 44px; padding: var(--s2) var(--s4); border: 0; border-radius: var(--round); background: var(--face); color: var(--on); box-shadow: inset 0 2px 0 rgb(255 255 255 / .35), inset 0 -2px 0 rgb(0 0 0 / .12), 0 6px 0 var(--side), 0 10px 12px rgb(0 20 30 / .45); font: 700 var(--f2)/1.2 var(--text); text-decoration: none; cursor: pointer; transition: transform .12s, box-shadow .12s; }
 .tile:hover { transform: translateY(-2px); box-shadow: inset 0 2px 0 rgb(255 255 255 / .5), inset 0 -2px 0 rgb(0 0 0 / .12), 0 8px 0 var(--side), 0 14px 14px rgb(0 20 30 / .45); }
 .tile:active, .tile[aria-pressed="true"] { transform: translateY(4px); box-shadow: inset 0 2px 0 rgb(255 255 255 / .35), 0 2px 0 var(--side), 0 4px 6px rgb(0 20 30 / .5); }
 .year, .main, .hint { font: 400 var(--f2)/1.2 var(--display); }
-.year { --face: var(--black); --side: var(--black-edge); --on: var(--gold); }
+.year { flex-direction: column; gap: 2px; --face: var(--black); --side: var(--black-edge); --on: var(--gold); }
+.year small { font: 700 var(--f1)/1.2 var(--text); color: var(--ivory); font-variant-numeric: tabular-nums; }
+.year[aria-pressed="true"] small { color: var(--ink); }
 .year[aria-pressed="true"] { --face: var(--gold); --side: var(--gold-edge); --on: var(--ink); }
-.skill { --face: var(--c); --side: color-mix(in oklab, var(--c), black 45%); color: var(--on); }
-.skill[aria-pressed="true"] { --face: var(--ivory); --side: var(--c); color: var(--ink); box-shadow: inset 0 0 0 4px var(--c), 0 2px 0 var(--side), 0 4px 6px rgb(0 20 30 / .5); }
+.skill { --face: var(--c); --side: color-mix(in oklab, var(--c), black 45%); --on: var(--c-ink); }
+.skill[aria-pressed="true"] { --face: var(--ivory); --side: var(--c); --on: var(--ink); box-shadow: inset 0 0 0 4px var(--c), 0 2px 0 var(--side), 0 4px 6px rgb(0 20 30 / .5); }
 .gold { --face: var(--gold); --side: var(--gold-edge); }
 .dark { --face: var(--black); --side: var(--black-edge); --on: var(--ivory); }
 #play { min-width: 172px; }
@@ -64,7 +68,7 @@ a { color: inherit; }
 .hint::after { content: ''; position: absolute; left: calc(var(--tip) - 9px); bottom: calc(100% + var(--stem) - 10px); border: solid transparent; border-width: 0 9px 10px; border-bottom-color: var(--ivory); }
 #sound[aria-pressed="true"] { --face: var(--ivory); --side: var(--ivory-edge); --on: var(--ink); }
 
-.bar { position: absolute; left: var(--edge); right: var(--edge); bottom: var(--s6); display: grid; gap: var(--s4); pointer-events: none; }
+.bar { position: absolute; left: var(--edge); right: var(--edge); bottom: var(--s6); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); pointer-events: none; }
 .bar > * > * { pointer-events: auto; }
 #say { flex: 1 1 300px; align-self: center; min-height: 24px; line-height: 1.4; color: var(--ivory); }
 .row, #skills, #years { display: flex; flex-wrap: wrap; gap: var(--s3); }
@@ -73,13 +77,14 @@ a { color: inherit; }
 
 /* The proof of a skill, and the panel */
 #proof { position: absolute; right: var(--edge); top: var(--s6); width: 440px; }
+#proof:has(+ #panel:not([hidden])) { visibility: hidden; } /* a project takes the place of the list, and gives it back */
 #proof h2, .words h2 { font-size: var(--f4); }
 #proof p { margin: var(--s1) 0 var(--s4); }
 #proof ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
 .pick { width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: var(--s2); padding: var(--s1) var(--s3); border: 0; border-left: 8px solid var(--c); border-radius: var(--round); background: var(--ivory); color: var(--ink); font: 500 var(--f1)/1.2 var(--text); text-align: left; cursor: pointer; }
 .pick span { min-width: 0; overflow-wrap: anywhere; }
-.pick:hover { background: var(--c); color: var(--on); }
-#panel { position: absolute; right: var(--edge); top: var(--s6); width: 380px; max-height: calc(100% - 200px); overflow: auto; border-radius: var(--s4); background: var(--ivory); color: var(--ink); box-shadow: inset 0 2px 0 rgb(255 255 255 / .8), 0 10px 0 var(--ivory-edge), 0 24px 32px rgb(0 20 30 / .5); }
+.pick:hover { background: var(--c); color: var(--c-ink); }
+#panel { position: absolute; right: var(--edge); top: var(--s6); width: 440px; max-height: calc(100% - 200px); overflow: auto; border-radius: var(--s4); background: var(--ivory); color: var(--ink); box-shadow: inset 0 2px 0 rgb(255 255 255 / .8), 0 10px 0 var(--ivory-edge), 0 24px 32px rgb(0 20 30 / .5); }
 #panel:focus { outline: none; }
 #panel:focus-visible { outline: 3px solid var(--ivory); }
 #panel :focus-visible { outline-color: var(--ink); }
@@ -94,8 +99,9 @@ dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s1) v
 dd { font-weight: 700; }
 .links { display: flex; flex-wrap: wrap; gap: var(--s3); padding-bottom: var(--s2); }
 .links .tile { --face: var(--ink); --side: var(--gold-edge); --on: var(--ivory); }
-.links .go { --face: var(--c); --side: color-mix(in oklab, var(--c), black 45%); color: var(--on); }
-.close { position: absolute; right: var(--s2); top: var(--s2); width: 44px; height: 44px; border: 0; border-radius: var(--round); background: var(--ink); color: var(--ivory); font: 500 var(--f4)/1 var(--text); cursor: pointer; }
+.links .go { --face: var(--c); --side: color-mix(in oklab, var(--c), black 45%); --on: var(--c-ink); }
+/* stays in the corner while the panel scrolls, and lies on top of the picture that comes after it */
+.close { position: sticky; z-index: 1; top: var(--s2); display: block; margin: var(--s2) var(--s2) calc(-44px - var(--s2)) auto; width: 44px; height: 44px; border: 0; border-radius: var(--round); background: var(--ink); color: var(--ivory); font: 500 var(--f4)/1 var(--text); cursor: pointer; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 th, td { padding: var(--s1) 0; text-align: right; }
 th:first-child { text-align: left; }
@@ -107,7 +113,7 @@ tbody tr { border-top: 1px solid var(--ivory-edge); }
 .below > p { max-width: 54ch; margin-bottom: var(--s8); color: var(--soft); }
 #list { columns: 4 340px; column-gap: var(--s7); }
 .g-group { margin-bottom: var(--s7); }
-.g-group h3 { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); padding: var(--s3) var(--s4); margin-bottom: var(--s4); border-radius: var(--round); background: var(--c); color: var(--on); box-shadow: inset 0 2px 0 rgb(255 255 255 / .35), 0 6px 0 color-mix(in oklab, var(--c), black 45%); font-size: var(--f3); break-after: avoid; }
+.g-group h3 { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); padding: var(--s3) var(--s4); margin-bottom: var(--s4); border-radius: var(--round); background: var(--c); color: var(--c-ink); box-shadow: inset 0 2px 0 rgb(255 255 255 / .35), 0 6px 0 color-mix(in oklab, var(--c), black 45%); font-size: var(--f3); break-after: avoid; }
 .g-group small { font: 700 var(--f1)/1.2 var(--text); }
 .g-group li { break-inside: avoid; padding: var(--s3) 0; border-bottom: 1px solid var(--line); }
 .g-name { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; font-weight: 700; font-size: var(--f3); line-height: 1.2; overflow-wrap: anywhere; text-decoration-thickness: 1px; text-underline-offset: 4px; }
@@ -117,44 +123,67 @@ a:hover { text-decoration-thickness: 3px; }
 #footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s4); padding: var(--s6) var(--edge); background: var(--deeper); }
 #footer a { display: inline-flex; align-items: center; min-height: 44px; margin-right: var(--s5); font-weight: 700; }
 
-@media (max-width: 1279px), (max-height: 759px) {
+@media (max-width: 1399px), (max-height: 759px) {
   :root { --edge: 24px; --f5: 32px; }
   .scene { height: auto; min-height: 0; max-height: none; }
   .view::after { content: none; }
-  .view { position: relative; inset: auto; height: 68svh; min-height: 300px; }
+  .view { position: relative; inset: auto; height: 62svh; min-height: 300px; }
   .head { top: var(--s4); right: var(--edge); max-width: none; }
-  .bar { position: static; padding: var(--s4) var(--edge) var(--s6); gap: var(--s5); }
+  .bar { position: static; padding: var(--s3) var(--edge) var(--s6); gap: var(--s4); }
+  /* right under the table: what to do, then the skills in one line that is pulled sideways */
+  #say { order: -1; flex: 1 1 100%; }
+  #skills { flex-wrap: nowrap; width: calc(100% + 2 * var(--edge)); margin: calc(-1 * var(--s1)) calc(-1 * var(--edge)); padding: var(--s1) var(--edge) var(--s4); overflow-x: auto; scrollbar-width: none; scroll-padding-inline: var(--edge); }
+  .skill { flex: none; }
+  .row { gap: var(--s3) var(--s6); }
   #proof { position: static; width: auto; padding: 0 var(--edge) var(--s6); }
   #proof ul { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+  #proof:has(+ #panel:not([hidden])) { visibility: visible; }
   #panel:focus-visible { outline-offset: -3px; }
   #panel { position: fixed; z-index: 2; inset: auto 0 0; width: auto; max-width: 560px; margin: 0 auto; max-height: 62svh; border-radius: var(--s4) var(--s4) 0 0; box-shadow: 0 -12px 32px rgb(0 20 30 / .6); }
+  .face canvas { width: 104px; height: 104px; }
 }
-@media (max-width: 1279px) and (min-height: 620px) { .face canvas { width: 104px; height: 104px; } }
 @media (max-width: 600px) {
   :root { --edge: 16px; --f5: 26px; --f4: 24px; }
-  .count { font-size: var(--f1); }
+  .count, #say { font-size: var(--f1); }
+  #say { min-height: 40px; } /* always two lines, so that nothing jumps */
+  #tag.loud { font-size: var(--f2); padding-inline: var(--s3); }
   #years { display: grid; grid-template-columns: repeat(auto-fit, minmax(48px, 1fr)); gap: var(--s2); width: 100%; }
-  .year { padding: var(--s2) 0; }
-  #skills { gap: var(--s3) var(--s2); }
+  #skills { gap: var(--s2); }
   .tile { padding: var(--s2) var(--s3); }
   .year.tile { padding: var(--s2) 0; }
-  .tools { order: -1; }
   .group { width: 100%; }
   .group .tile { flex: 1 1 auto; }
   .extra { gap: var(--s2); }
   .extra .tile { padding-inline: var(--s2); font-size: var(--f1); }
   .below { padding-block: var(--s8); }
 }
-@media (min-width: 1280px) and (min-height: 760px) and (max-width: 1599px) { #proof { width: 360px; } #panel { width: 360px; } }
-@media (min-width: 1100px) and (max-height: 759px) { .view { height: calc(100svh - 80px); } .tools { order: -1; } }
-@media (max-height: 619px) {
+@media (min-width: 1400px) and (min-height: 760px) and (max-width: 1599px) { #proof, #panel { width: 360px; } }
+/* a wide window without room for a column on the table: the project stands at the right, over the full height */
+@media (max-height: 759px) and (min-width: 640px), (min-width: 900px) and (max-width: 1399px) and (orientation: landscape) {
+  .view { height: calc(100svh - 116px); }
+  .scene:has(#panel:not([hidden])) { --dock: min(400px, 48vw); }
+  .head { right: calc(var(--edge) + var(--dock, 0px)); }
+  .bar { padding-right: calc(var(--edge) + var(--dock, 0px)); }
+  #panel { inset: 0 0 0 auto; margin: 0; width: var(--dock); max-width: none; max-height: none; border-radius: var(--s4) 0 0 var(--s4); box-shadow: -12px 0 32px rgb(0 20 30 / .6); }
+}
+/* a phone on its side: there the project is a block on its side too, first the picture, then the words */
+@media (max-height: 619px) and (min-width: 640px) {
   :root { --f5: 20px; --f4: 20px; }
-  .view { height: max(100svh, 410px); }
+  .view { height: calc(100svh - 40px); }
   .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s4); top: var(--s3); }
   .head h1 { margin: 0; }
+  .count, #say { font-size: var(--f1); }
   .count b { display: inline; }
-  .face canvas { width: 88px; height: 88px; }
-  #panel { max-height: 88svh; }
+  .bar { padding-top: var(--s2); }
+  #panel.project { display: grid; grid-template-columns: 104px minmax(0, 1fr); }
+  .project .close { grid-area: 1 / 2; justify-self: end; margin-left: 0; }
+  .project .face { grid-area: 1 / 1; padding: var(--s2); border-bottom: 0; border-right: 4px solid var(--ink); }
+  .project .face::after { left: auto; right: -10px; top: calc(50% - 8px); bottom: auto; }
+  .project .face canvas { width: 80px; height: 80px; }
+  .project .words { grid-area: 1 / 2; align-content: center; }
+  .project h2 { padding-right: var(--s7); }
+  .words { gap: var(--s3); padding: var(--s4); font-size: var(--f1); }
+  .private .face { padding: var(--s4); }
 }
 @media (prefers-reduced-motion: reduce) { .tile { transition: none; } }
 </style>
@@ -317,7 +346,7 @@ a:hover { text-decoration-thickness: 3px; }
     small: { w: 1, h: 2, t: 0.36, upper: 1 },
     big: { w: 1.5, h: 2.5, t: 0.42, upper: 1.5 },   // the first block of a big project, with its picture
     gold: { w: 1.2, h: 2.4, t: 0.5, upper: 1.2 },
-    year: { w: 2.6, h: 3, t: 0.5, upper: 1.4 },     // stands where a year begins, carries no pips
+    year: { w: 2.6, h: 4.1, t: 0.56, upper: 1.7 },  // stands where a year begins: carries no pips, but its total, high enough to be read over the next block
   };
   function deal() {
     const all = [];
@@ -337,7 +366,7 @@ a:hover { text-decoration-thickness: 3px; }
               own.push(block);
             }
             const take = Math.min(left, block.room - block.pips);
-            block.pips += take; left -= take; block.last = date;
+            block.pips += take; left -= take;
             if (block.pips === block.room) block = null;
           }
         });
@@ -684,12 +713,12 @@ a:hover { text-decoration-thickness: 3px; }
       for (let i = 0; i < n; i++) dimple(x, (wide ? 0.3 : 0.17) + (i % 4) * (wide ? 0.3 : 0.22), 0.24 + Math.floor(i / 4) * 0.26, 0.085);
     } else if (layer < PLAIN + pictures.length) { x.scale(LAYER / 100, LAYER / 100); x.translate(6, 7); x.scale(0.88, 0.88); drawPicture(x, pictures[layer - PLAIN]); }
     else if (layer >= LAYERS - G.years.length) { // a pip and the number of contributions of that year
-      const text = G.num(D.years[G.years[layer - LAYERS + G.years.length]]); x.scale(LAYER / 2.6, LAYER / 1.4); const d = pen(x); d.word(text, 1.44, 0.88, 0.5, IVORY); d.c(1.3 - x.measureText(text).width / 2 - 0.06, 0.7, 0.13, IVORY);
-    } else { x.scale(LAYER / 2.6, LAYER / 1.6); pen(x).word(String(G.years[layer - PLAIN - pictures.length]), 1.3, 1.13, 0.86, GOLD); }
+      const text = G.num(D.years[G.years[layer - LAYERS + G.years.length]]); x.scale(LAYER / 2.6, LAYER / 2.4); const d = pen(x); d.word(text, 1.44, 0.66, 0.62, IVORY); d.c(1.3 - x.measureText(text).width / 2 - 0.06, 0.44, 0.14, IVORY);
+    } else { x.scale(LAYER / 2.6, LAYER / 1.7); pen(x).word(String(G.years[layer - PLAIN - pictures.length]), 1.3, 1.17, 0.86, GOLD); }
   }
   blocks.forEach((b) => {
     const small = b.sort === 'small';
-    b.join = b.h - (b.sort === 'year' ? 1.6 : b.upper);
+    b.join = b.h - b.upper;
     if (b.sort === 'year') { b.art = [layerOf['y' + b.year], layerOf['y' + b.year] + G.years.length]; }
     else if (b.sort === 'gold') { const up = Math.min(12, Math.ceil(b.pips / 2)); b.art = [up ? 6 + up : -1, b.pips - up ? 6 + b.pips - up : -1]; }
     else if (b.sort === 'big') b.art = [layerOf[b.id], b.pips ? 18 + b.pips : -1];
@@ -756,19 +785,23 @@ a:hover { text-decoration-thickness: 3px; }
     x.putImageData(im, 0, 0); return c;
   }
 
-  // The sun looks at the whole table once; its picture gives the shadows.
-  const sunView = (() => {
+  // The sun looks at the whole table; its picture gives the shadows. "more" = other places that throw a shadow, as [x, y, z].
+  const sunOver = (more = []) => {
     const c = [(box.x0 + box.x1) / 2, 0, (box.z0 + box.z1) / 2], view = lookFrom([c[0] + LIGHT[0] * 60, LIGHT[1] * 60, c[2] + LIGHT[2] * 60], LIGHT, [0, 0, -1]);
     let w = 0, h = 0;
-    blocks.concat(slabs).forEach((b) => [0, 4].forEach((y) => { const p = [b.x, y + b.y, b.z]; w = Math.max(w, Math.abs(view[0] * p[0] + view[4] * p[1] + view[8] * p[2] + view[12]) + 2.6); h = Math.max(h, Math.abs(view[1] * p[0] + view[5] * p[1] + view[9] * p[2] + view[13]) + 2.6); }));
+    [...blocks.concat(slabs).flatMap((b) => [[b.x, b.y, b.z], [b.x, b.y + 4, b.z]]), ...more].forEach((p) => { w = Math.max(w, Math.abs(view[0] * p[0] + view[4] * p[1] + view[8] * p[2] + view[12]) + 2.6); h = Math.max(h, Math.abs(view[1] * p[0] + view[5] * p[1] + view[9] * p[2] + view[13]) + 2.6); });
     const near = 25, far = 100;
     return { m: times(new Float32Array([1 / w, 0, 0, 0, 0, 1 / h, 0, 0, 0, 0, -2 / (far - near), 0, 0, 0, -(far + near) / (far - near), 1]), view), w, h };
-  })();
+  };
+  const sunView = sunOver();
 
   const FLOATS = 28, POSE = 12; // numbers for one block in the buffer
-  const demo = { ...SIZES.small, i: blocks.length, kind: 'lacquer', sort: 'small', pips: 0, year: G.now, next: [], prev: [last], seed: 0.4, y: 0, ...onRoad(way, way.long + 0.2) };
-  const all = [...blocks, demo], count = all.length + slabs.length;
-  const data = new Float32Array(count * FLOATS), contact = new Float32Array(all.length * 8);
+  const newest = G.projects.reduce((a, p) => p.to > a.to ? p : a), newColour = colourOf(newest.lang);
+  const oneCommit = { ...SIZES.small, kind: 'lacquer', sort: 'small', lang: newest.lang, join: 1, linear: rgb(newColour).map((v) => v ** 2.2), dark: light(newColour) > 0.36 ? 1 : 0, seed: 0.4, y: 0 };
+  const demo = { ...oneCommit, i: blocks.length, pips: 0, year: G.now, next: [], prev: [last], ...onRoad(way, way.long + 0.2) };
+  const all = [...blocks, demo], count = all.length + slabs.length + 1;
+  const giant = { ...oneCommit, i: count - 1, art: [layerOf[newest.id], 1] }; // the same block, as big as a commit feels. It only comes for the stunt.
+  const data = new Float32Array(count * FLOATS), contact = new Float32Array((all.length + 1) * 8);
   let kit = null;
 
   function build() {
@@ -808,10 +841,9 @@ a:hover { text-decoration-thickness: 3px; }
     const frame = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, frame); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, depth, 0); gl.drawBuffers([gl.NONE]); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 
     const look = { block: program(gl, BLOCK_VS, BLOCK_FS), table: program(gl, TABLE_VS, TABLE_FS), contact: program(gl, CONTACT_VS, CONTACT_FS), depth: program(gl, BLOCK_VS, DEPTH_FS) };
-    [look.block, look.table].forEach(({ p, at }) => { gl.useProgram(p); gl.uniform1i(at.uShade, 3); gl.uniform1i(at.uDepth, 4); gl.uniformMatrix4fv(at.uLight, false, sunView.m); });
+    [look.block, look.table].forEach(({ p, at }) => { gl.useProgram(p); gl.uniform1i(at.uShade, 3); gl.uniform1i(at.uDepth, 4); });
     gl.useProgram(look.block.p); gl.uniform1i(look.block.at.uArt, 0);
     gl.useProgram(look.table.p); gl.uniform1i(look.table.at.uTop, 1); gl.uniform1i(look.table.at.uGrain, 2); gl.uniform4f(look.table.at.uArea, box.x0, box.z0, box.x1 - box.x0, box.z1 - box.z0);
-    gl.useProgram(look.depth.p); gl.uniformMatrix4fv(look.depth.at.uView, false, sunView.m);
     return { blockVao, contactVao, tableVao, many, marks, frame, sw, sh, look, size: block.index.length };
   }
 
@@ -844,9 +876,16 @@ a:hover { text-decoration-thickness: 3px; }
   function writeFixed(quiet) { // what does not change while the blocks move
     all.forEach((b, i) => { const o = i * FLOATS + POSE; data.set([b.w, b.h, b.t, 0.07, ...(b.linear || [0, 0, 0]), { lacquer: 0, gold: 1, ivory: 2, year: 3 }[b.kind], ...(b.art || [-1, -1]), b.join || 1, b.dark || 0, b.rest || 0, b.seed, 0, b.y], o); });
     slabs.forEach((s, i) => { const o = (all.length + i) * FLOATS; data.set([s.fz, 0, s.fx, s.x, 0, 1, 0, 0, -s.fx, 0, s.fz, s.z, s.w, s.h, s.t, 0.06, ...s.linear, 4, -1, -1, 1, 0, quiet ? 0.7 : 0, s.seed, 0, 0], o); });
+    data.set([giant.w, giant.h, giant.t, 0.07, ...giant.linear, 0, ...giant.art, giant.join, giant.dark, 0, giant.seed, 0, 0], giant.i * FLOATS + POSE);
+    data.set([giant.w, giant.h, giant.t, 0.07, ...giant.linear, 0, ...giant.art, giant.join, giant.dark, 0, giant.seed, 0, 0], giant.i * FLOATS + POSE);
   }
   let shadowsOld = true;
-  function render(px, still, lite) {
+  function setSun({ m }) {
+    const { block, table, depth } = kit.look;
+    [[block, 'uLight'], [table, 'uLight'], [depth, 'uView']].forEach(([{ p, at }, name]) => { gl.useProgram(p); gl.uniformMatrix4fv(at[name], false, m); });
+    shadowsOld = true;
+  }
+  function render(cam, lite) {
     const { look, size } = kit, view = viewOf(cam);
     gl.bindBuffer(gl.ARRAY_BUFFER, kit.many); gl.bufferSubData(gl.ARRAY_BUFFER, 0, data);
     gl.bindBuffer(gl.ARRAY_BUFFER, kit.marks); gl.bufferSubData(gl.ARRAY_BUFFER, 0, contact);
@@ -865,7 +904,7 @@ a:hover { text-decoration-thickness: 3px; }
     gl.disable(gl.CULL_FACE);
     { const { p, at } = look.table; gl.useProgram(p); gl.uniformMatrix4fv(at.uView, false, view.m); gl.uniform3fv(at.uEye, view.eye); gl.uniform1f(at.uFine, lite ? 0 : 1); gl.uniform3f(at.uAim, cam.x, cam.z, cam.far); gl.uniform3f(at.uPool, (box.x0 + box.x1) / 2 - 6, -2, 30); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.SRC_ALPHA); gl.bindVertexArray(kit.tableVao); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
     gl.disable(gl.BLEND); gl.enable(gl.CULL_FACE); drawBlocks(0);
-    { const { p, at } = look.contact; gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ZERO, gl.SRC_COLOR); gl.depthMask(false); gl.useProgram(p); gl.uniformMatrix4fv(at.uView, false, view.m); gl.bindVertexArray(kit.contactVao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, all.length); gl.depthMask(true); gl.disable(gl.BLEND); }
+    { const { p, at } = look.contact; gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ZERO, gl.SRC_COLOR); gl.depthMask(false); gl.useProgram(p); gl.uniformMatrix4fv(at.uView, false, view.m); gl.bindVertexArray(kit.contactVao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, all.length + 1); gl.depthMask(true); gl.disable(gl.BLEND); }
   }
 
   /* ================= how the blocks move ================= */
@@ -885,7 +924,7 @@ a:hover { text-decoration-thickness: 3px; }
     return Math.min(HALF, Math.max(0, lean));
   }
   const between = (a, b) => Math.max(0.05, Math.hypot(b.x - a.x, b.z - a.z) - (a.t + b.t) / 2);
-  all.forEach((b) => Object.assign(b, { state: 'up', t0: 0, dir: 1, from: 0, lean: 0, out: 0, outFrom: 0, outTo: 0, outAt: -9, gone: 0, goneFrom: 0, goneTo: 0, goneAt: -9, rockAt: -9, rock: 0, hopAt: -9 }));
+  all.forEach((b) => Object.assign(b, { state: 'up', t0: 0, dir: 1, from: 0, lean: 0, out: 0, outFrom: 0, outTo: 0, outAt: -9, gone: 0, goneFrom: 0, goneTo: 0, goneAt: -9, rockAt: -9, rock: 0, jump: null }));
   blocks.forEach((b) => { b.reach = b.next.length ? Math.min(...b.next.map((n) => leanOn(b, n, 0, between(b, n)))) : 0.3; b.reachBack = b.prev.length ? Math.min(...b.prev.map((n) => leanOn(b, n, 0, between(b, n)))) : 0.3; });
   Object.assign(demo, { reach: 0.3, reachBack: 0.3 });
   const here = (b) => b.goneTo < 0.5, inLine = (b) => here(b) && b.outTo < 0.5;
@@ -922,6 +961,17 @@ a:hover { text-decoration-thickness: 3px; }
   const ease = (t) => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
   function move(seconds) { busyUntil = Math.max(busyUntil, clock + seconds); shadowsOld = true; stage?.wake(); }
   function rock(b, power = 0.075) { if (b.state === 'rise' || b.state === 'fall' && b.t0 <= clock || clock - b.rockAt < 0.5) return; b.rock = power; b.rockAt = clock; move(0.9); }
+
+  // A jump into the air, with somersaults (flips) and turns on the spot (spins) if wanted. It ends in the pose the block has by then.
+  function jump(b, high, at = clock, flips = 0, spins = 0) {
+    b.jump = { at, high, flips, spins, from: b.lean, long: 2 * Math.sqrt(2 * high / 30) };
+    move(at - clock + b.jump.long + 0.1);
+  }
+  // A blow on the table at a place: the blocks near it jump, one ring after the other.
+  function knock(x, z, high, far) {
+    if (G.calm.matches) return;
+    blocks.forEach((b) => { const d = Math.hypot(b.x - x, b.z - z); if (d < far && inLine(b)) { jump(b, high * (1 - d / far) + 0.05, clock + d / 40); rock(b, 0.05); } });
+  }
 
   const TIP = 0.42, TIPPED = 1.25; // the big fall: so long and so far the block tips before it leaves the edge
   // The blocks that stand in the way of b. One that is taken out lets the next one through.
@@ -962,18 +1012,18 @@ a:hover { text-decoration-thickness: 3px; }
   const slide = (b, what, to, at, long = 0.6) => { if (b[what + 'To'] === to) return; b[what + 'From'] = b[what]; b[what + 'To'] = to; b[what + 'At'] = at; move(at - clock + long + 0.1); };
   const slid = (b, what, long = 0.6) => { const t = Math.min(1, Math.max(0, (clock - b[what + 'At']) / long)); b[what] = b[what + 'From'] + (b[what + 'To'] - b[what + 'From']) * t; };
 
+  // Writes the place and the turn of a block into the buffer: columns across (a), up (u), ahead (h), then the place of its foot (o).
+  const put = (o, ax, az, ux, uy, uz, hx, hy, hz, ox, oy, oz) => data.set([ax, ux, hx, ox, 0, uy, hy, oy, az, uz, hz, oz], o);
   const land = onRoad(way, way.land - 0.4);
-  function pose(b, o) { // writes the place and the turn of a block into the buffer
-    let { x, y, z, fx, fz } = b, lean = b.lean, extra = 0;
-    const out = b.out;
+  function pose(b, o) {
+    let { x, y, z, fx, fz } = b, extra = 0;
+    const j = b.jump, u = j ? (clock - j.at) / j.long : 1, lean = u < 0 ? j.from : b.lean, out = b.out;
     if (out > 0) { // steps out with a small hop and looks at the visitor
       const e = ease(out); x += (b.outX - x) * e; z += (b.outZ - z) * e; y = b.y * (1 - e) + Math.sin(Math.PI * Math.min(1, out)) * 0.9;
       const s = fz >= 0 ? 1 : -1, l = Math.hypot(fx * (1 - e * 0.8), fz * (1 - e * 0.8) + s * e * 0.8); fx = fx * (1 - e * 0.8) / l; fz = (fz * (1 - e * 0.8) + s * e * 0.8) / l;
     }
     if (b.gone > 0) extra = b.gone * b.gone * 7;
-    const hop = clock - b.hopAt; if (hop < 0.5) extra += Math.sin(Math.PI * hop / 0.5) * 0.8;
     const side = lean >= 0 ? 1 : -1, c = Math.cos(lean), s = Math.sin(lean), p = side * b.t / 2;
-    // columns: across, up, ahead
     let ax = fz, az = -fx, ux = fx * s, uy = c, uz = fz * s, hx = fx * c, hy = -s, hz = fz * c;
     let ox = x + fx * p - hx * p, oy = y + extra - hy * p, oz = z + fz * p - hz * p;
     if (b.falls && b.state === 'fall' && b.dir > 0 && clock - b.t0 > TIP) { // over the edge: drops and lands flat in front of the next one
@@ -981,50 +1031,59 @@ a:hover { text-decoration-thickness: 3px; }
       const from = [x + fx * ahead, y + b.h / 2 * Math.cos(TIPPED) + b.t / 2 * Math.sin(TIPPED), z + fz * ahead], to = [land.x - land.fx * b.h / 2, b.t / 2, land.z - land.fz * b.h / 2];
       ox = from[0] + (to[0] - from[0]) * u - ux * b.h / 2; oy = from[1] + (to[1] - from[1]) * u * u - uy * b.h / 2; oz = from[2] + (to[2] - from[2]) * u - uz * b.h / 2;
     }
+    let up = oy - b.y;
+    if (u > 0 && u < 1) { // in the air: turns about its middle, on an arc from where it stood or lay to where it will be
+      const half = b.h / 2, f = Math.sin(j.from) * half, to = [ox + ux * half, oy + uy * half, oz + uz * half], from = [x + fx * f, y + Math.max(b.t / 2, Math.cos(j.from) * half), z + fz * f];
+      const turn = j.from + (lean - j.from + j.flips * 2 * Math.PI) * u, way = Math.atan2(fx, fz) + j.spins * 2 * Math.PI * ease(u), gx = Math.sin(way), gz = Math.cos(way), v = Math.sin(turn), w = Math.cos(turn);
+      ax = gz; az = -gx; ux = gx * v; uy = w; uz = gz * v; hx = gx * w; hy = -v; hz = gz * w;
+      ox = from[0] + (to[0] - from[0]) * u - ux * half; oy = from[1] + (to[1] - from[1]) * u + 4 * j.high * u * (1 - u) - uy * half; oz = from[2] + (to[2] - from[2]) * u - uz * half;
+      up = 4 * j.high * u * (1 - u);
+    }
     const size = Math.max(0.0001, 1 - b.gone ** 3), mid = b.h / 2 * (1 - size); // taken away: lifted, and gone
-    ox += ux * mid; oy += uy * mid; oz += uz * mid; ax *= size; az *= size; ux *= size; uy *= size; uz *= size; hx *= size; hy *= size; hz *= size;
-    data[o] = ax; data[o + 1] = ux; data[o + 2] = hx; data[o + 3] = ox;
-    data[o + 4] = 0; data[o + 5] = uy; data[o + 6] = hy; data[o + 7] = oy;
-    data[o + 8] = az; data[o + 9] = uz; data[o + 10] = hz; data[o + 11] = oz;
-    const m = b.i * 8, up = Math.max(0, oy - b.y - 0.2), long = Math.abs(s) * b.h * 0.8 + Math.abs(c) * b.t, shift = side * (Math.abs(s) * b.h * 0.4);
-    contact[m] = x + fx * shift; contact[m + 1] = out > 0 ? b.y * (1 - ease(out)) : b.y; contact[m + 2] = z + fz * shift; contact[m + 3] = Math.atan2(fx, fz);
-    contact[m + 4] = b.w * (1 - 0.1 * Math.abs(s)); contact[m + 5] = long; contact[m + 6] = (0.62 - 0.2 * Math.abs(s)) * Math.max(0, 1 - up * 0.9) * (1 - b.gone);
+    put(o, ax * size, az * size, ux * size, uy * size, uz * size, hx * size, hy * size, hz * size, ox + ux * mid, oy + uy * mid, oz + uz * mid);
+    const long = Math.abs(s) * b.h * 0.8 + Math.abs(c) * b.t, shift = side * (Math.abs(s) * b.h * 0.4);
+    contact.set([x + fx * shift, out > 0 ? b.y * (1 - ease(out)) : b.y, z + fz * shift, Math.atan2(fx, fz), b.w * (1 - 0.1 * Math.abs(s)), long, (0.62 - 0.2 * Math.abs(s)) * Math.min(1, Math.max(0, 1.18 - up * 0.9)) * (1 - b.gone)], b.i * 8);
   }
 
   /* ================= what the visitor sees and does ================= */
   const state = { year: G.now, lang: '', playing: false, startAt: 0, endAt: 0, shown: G.now };
+  let wow = null; // the stunt, while it runs
   const ui = { view: $('.view'), head: $('.head'), bar: $('.bar'), proof: $('#proof'), panel: $('#panel'), first: $('#first'), tag: $('#tag'), say: $('#say') };
-  const wideLayout = matchMedia('(min-width: 1280px) and (min-height: 760px)');
+  const wideLayout = matchMedia('(min-width: 1400px) and (min-height: 760px)');
   let aim = { ...cam }, panning = false, panTo = null, reach = [0, 0], stage = null, hovered = null;
 
   const present = () => blocks.filter(here);
-  function clearArea() { // the part of the picture that no text and no button covers
+  function clearArea() { // the part of the picture that no text, no button and no panel covers
     const v = ui.view.getBoundingClientRect(), edge = wideLayout.matches ? 32 : 12;
     const a = { x0: edge, x1: v.width - edge, y0: wideLayout.matches ? 40 : ui.head.offsetHeight + 20, y1: v.height - (wideLayout.matches ? ui.bar.offsetHeight + 92 : 76) };
-    const side = [ui.panel, ui.proof].find((e) => !e.hidden);
-    if (wideLayout.matches && side) a.x1 -= side.offsetWidth + 32;
+    const side = panel.isOpen ? ui.panel : wideLayout.matches && state.lang ? ui.proof : null;
+    if (!side) return a;
+    const box = side.getBoundingClientRect();
+    if (box.width < v.width * 0.6) a.x1 = Math.min(a.x1, box.left - v.left - (wideLayout.matches ? 32 : 12)); // it stands beside the table
+    else a.y1 = Math.max(a.y0 + 140, Math.min(a.y1, box.top - v.top - 28)); // it lies over the lower part
     return a;
   }
-  let whole = null, tall = null, lift = 0;
-  const visible = () => cam.w / 2 * tall.far * Math.tan(FOV / 2) / (cam.h / 2); // half of what a phone shows, in table units
+  let whole = null, tall = null, lift = 0, free = 1, middle = 0; // free = half of what a phone shows, middle = how far the free part lies beside the middle; both in table units
+  const pan = (x) => Math.min(reach[1], Math.max(reach[0], x - middle));
   function takeAim() { // after every change of the page or of the blocks
     if (!cam.w || !kit) return;
     const area = clearArea(), spare = state.lang ? 1.5 : 0.2;
     whole = frameFor(blocks, area, false, spare); tall = frameFor(blocks, area, true, spare); lift = 0;
     panning = !wideLayout.matches && whole.far > tall.far * 1.1; // too small to play with: show a part and let the visitor pull the table along
     if (panning) {
-      const xs = present().map((b) => b.x), a = Math.min(...xs) - 2.4 - spare + visible(), b = Math.max(...xs) + 2.4 + spare - visible();
-      reach = a < b ? [a, b] : [(a + b) / 2, (a + b) / 2];
+      const unit = tall.far * Math.tan(FOV / 2) / (cam.h / 2), xs = present().map((b) => b.x), a = Math.min(...xs) - 2.4 - spare, b = Math.max(...xs) + 2.4 + spare;
+      free = (area.x1 - area.x0) / 2 * unit; middle = ((area.x0 + area.x1) / 2 - cam.w / 2) * unit;
+      reach = a + free < b - free ? [a + free - middle, b - free - middle] : [(a + b) / 2 - middle, (a + b) / 2 - middle];
     }
     follow();
   }
   function follow() { // where the camera wants to be now; while the years are played it keeps up with the wave
     if (!whole) return;
     const front = state.playing ? running() : null;
-    if (panning) { aim = { ...tall, x: Math.min(reach[1], Math.max(reach[0], front ? front.x + visible() * 0.25 : panTo ?? aim.x)) }; return; }
-    const area = clearArea(), spare = state.lang ? 1.5 : 0.2, list = state.playing && !G.calm.matches ? blocks.slice(0, Math.max(26, (front?.i ?? 0) + 14)) : present();
+    if (panning) { aim = { ...tall, x: pan(front ? front.x + free * 0.25 : panTo ?? aim.x + middle) }; return; }
+    const area = clearArea(), spare = state.lang ? 1.5 : 0.2, list = state.playing && !G.calm.matches ? blocks.slice(0, Math.max(26, (front?.i ?? 0) + 14)) : wow?.box ? [...blocks, wow.box] : present();
     const head = ui.head.getBoundingClientRect(), view = ui.view.getBoundingClientRect(), right = head.right - view.left + 24, bottom = head.bottom - view.top + 16;
-    for (let turn = 0; turn < 8; turn++) { // the run keeps clear of the title
+    for (let turn = 0; turn < 16; turn++) { // the run keeps clear of the title
       aim = frameFor(list, { ...area, y0: area.y0 + lift }, false, spare);
       if (!wideLayout.matches || !list.some((b) => { const p = project(aim, b.x - b.w / 2, b.y + b.h, b.z); return p[0] < right && p[1] < bottom; })) return;
       lift += 16;
@@ -1035,7 +1094,7 @@ a:hover { text-decoration-thickness: 3px; }
   stage = gl && G.stage(canvas, {
     gl,
     size({ w, h }) { cam.w = w; cam.h = h; takeAim(); if (!cam.set) { Object.assign(cam, aim, { set: true }); } },
-    draw({ dt, px, still, lite }) {
+    draw({ dt, still, lite }) {
       if (!kit) return false;
       const before = clock; clock += dt;
       if (state.playing && !G.calm.matches) { followYears(); follow(); }
@@ -1045,25 +1104,26 @@ a:hover { text-decoration-thickness: 3px; }
       const glide = still && !state.playing || G.calm.matches ? 1 : 1 - Math.exp(-dt * (state.playing ? 2.2 : 5));
       let moved = 0;
       ['x', 'z', 'far'].forEach((k) => { const d = (aim[k] - cam[k]) * glide; cam[k] += d; moved = Math.max(moved, Math.abs(d)); });
+      if (wow) act();
       const alive = before < busyUntil;
       if (alive || shadowsOld) {
-        shadowsOld = true; all.forEach((b) => { slid(b, 'out'); slid(b, 'gone'); }); leansNow(); all.forEach((b, i) => pose(b, i * FLOATS));
+        shadowsOld = true; all.forEach((b) => { slid(b, 'out'); slid(b, 'gone'); }); leansNow(); all.forEach((b, i) => pose(b, i * FLOATS)); poseGiant();
         sound(before);
       }
-      render(px, still, lite);
+      render(shaken(), lite);
       placeLabels();
       return alive || state.playing && !G.calm.matches || moved > 0.004;
     },
   });
 
   /* ---- the years ---- */
-  const yearButtons = G.years.map((y) => G.el('button', { type: 'button', className: 'tile year', onclick: () => chooseYear(y) }, String(y)));
+  const yearButtons = G.years.map((y) => G.el('button', { type: 'button', className: 'tile year', ariaLabel: `${y}, ${G.many(D.years[y], 'contribution')}`, onclick: () => chooseYear(y) }, String(y), G.el('small', {}, G.num(D.years[y]))));
   yearButtons.forEach((b, i) => { b.dataset.year = G.years[i]; });
   $('#years').append(...yearButtons);
   const markYear = (y) => { state.shown = y; yearButtons.forEach((b, i) => b.setAttribute('aria-pressed', G.years[i] === y)); };
   const tell = (amount, text) => { $('#amount').textContent = G.num(amount); $('#since').textContent = text; };
   const say = (text) => { ui.say.textContent = text; };
-  const HINT = G.touch.matches ? 'Tap a block to push it and read it. Pull the table sideways to see more.' : 'Click a block to push it and read it. Drag over one to push it your way.';
+  const hint = () => `${G.touch.matches ? 'Tap' : 'Click'} a block to push it and read it. ${panning ? 'Pull the table sideways to see more.' : 'Drag over one to push it your way.'}`;
   const AGAIN = 'Press “Stand them up”, and push again.';
   const since = `contributions since ${new Date(D.days[0][0] + 'T00:00Z').toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })}, one pip for each. Gold is private work.`;
   const overview = () => { const a = G.at(state.year); state.year === G.now ? tell(G.total, since) : tell(a.total, `contributions by the end of ${state.year}. ${G.num(a.added)} of them in that year.`); };
@@ -1074,7 +1134,7 @@ a:hover { text-decoration-thickness: 3px; }
     change.forEach((b, i) => { const t = (change[0].year > year ? 1 - i / change.length : i / change.length) * 0.8; slide(b, 'gone', b.year > year ? 1 : 0, clock + (G.calm.matches ? -9 : t)); });
   }
   function chooseYear(y) {
-    stop(); clearSkill(); standUp(0.8); state.year = y; bring(y); markYear(y); overview(); say(HINT);
+    stop(); clearSkill(); standUp(0.8); state.year = y; bring(y); markYear(y); overview(); say(hint());
     panTo = blocks.filter((b) => b.year === y).reduce((a, b, i, l) => a + b.x / l.length, 0);
     takeAim(); showFirst(); stage?.wake(); if (G.calm.matches) stage?.redraw();
   }
@@ -1097,10 +1157,11 @@ a:hover { text-decoration-thickness: 3px; }
     const front = running(); if (!front) return;
     let pips = 0; for (const b of blocks) if (b.state === 'fall' && b.t0 <= clock) pips += b.pips;
     if (front.year !== state.shown) markYear(front.year);
-    tell(pips, `contributions, and the year is ${front.year}`);
+    tell(pips, `contributions so far, now in ${front.year}`);
     if (clock > state.endAt + 0.9) stop();
   }
   function stop() { // a hand on the table: what has not been hit yet stays up
+    endCrazy();
     if (!state.playing) return;
     state.playing = false; clearTimeout(nextStill); $('#play').setAttribute('aria-pressed', 'false'); $('#play').textContent = 'Play the years';
     blocks.forEach((b) => { if (b.state === 'fall' && b.t0 > clock) b.state = 'up'; });
@@ -1108,23 +1169,23 @@ a:hover { text-decoration-thickness: 3px; }
     if (blocks.some((b) => b.state === 'fall')) say(AGAIN);
   }
   $('#play').onclick = play;
-  $('#stand').onclick = () => { stop(); if (state.lang) clearSkill(); standUp(); showFirst(); say(HINT); };
+  $('#stand').onclick = () => { stop(); if (state.lang) clearSkill(); standUp(); showFirst(); say(hint()); };
   ui.first.onclick = () => touchBlock(blocks[0]);
-  function showFirst() { ui.first.hidden = state.playing || panel.isOpen || state.lang !== '' || blocks[0].state === 'fall'; if (cam.set) placeLabels(); }
+  function showFirst() { ui.first.hidden = state.playing || !!wow || panel.isOpen || state.lang !== '' || blocks[0].state === 'fall'; if (cam.set) placeLabels(); }
 
   /* ---- skills: the chosen blocks step out of the row, the rest falls ---- */
   const inkOn = (hex) => light(hex) > 0.19 ? 'var(--ink)' : 'var(--ivory)';
-  const paint = (e, lang) => { e.style.setProperty('--c', colourOf(lang)); e.style.setProperty('--on', inkOn(colourOf(lang))); return e; };
+  const paint = (e, lang) => { e.style.setProperty('--c', colourOf(lang)); e.style.setProperty('--c-ink', inkOn(colourOf(lang))); return e; };
   const skillButtons = G.langs.map((l) => { const b = paint(G.el('button', { type: 'button', className: 'tile skill', onclick: () => chooseSkill(state.lang === l.name ? '' : l.name) }, l.name), l.name); b.dataset.lang = l.name; b.setAttribute('aria-pressed', 'false'); return b; });
   $('#skills').append(...skillButtons);
   function clearSkill() { if (state.lang) chooseSkill(''); }
   function chooseSkill(lang) {
     stop(); closePanel(); state.lang = lang; stage?.wake();
-    skillButtons.forEach((b) => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+    skillButtons.forEach((b) => { const on = b.dataset.lang === lang; b.setAttribute('aria-pressed', on); if (on) $('#skills').scrollTo({ left: b.offsetLeft - ($('#skills').clientWidth - b.offsetWidth) / 2, behavior: G.calm.matches ? 'auto' : 'smooth' }); });
     if (state.year !== G.now) { state.year = G.now; markYear(G.now); bring(G.now); }
     overview();
     const mine = blocks.filter((b) => b.lang === lang);
-    if (!lang) { blocks.forEach((b) => slide(b, 'out', 0, clock + 0.5 + b.i / blocks.length * 0.5)); standUp(0.8); say(HINT); }
+    if (!lang) { blocks.forEach((b) => slide(b, 'out', 0, clock + 0.5 + b.i / blocks.length * 0.5)); standUp(0.8); say(hint()); }
     else {
       standUpNow(mine);
       blocks.forEach((b) => {
@@ -1134,7 +1195,7 @@ a:hover { text-decoration-thickness: 3px; }
         if (b.state !== 'fall' && !b.falls) Object.assign(b, { state: 'fall', dir: 1, t0: clock + 0.35 + t * 0.9 });
       });
       move(2.4);
-      say('The chosen blocks step out of the row. Click one to read it.');
+      say(wideLayout.matches ? 'The chosen blocks step out of the row. Click one to read it.' : 'The chosen blocks step out of the row. Touch one to read it, or see the list below the buttons.');
     }
     all.forEach((b) => { b.rest = lang && b.lang !== lang ? 1 : 0; });
     writeFixed(lang);
@@ -1158,6 +1219,7 @@ a:hover { text-decoration-thickness: 3px; }
   const closeButton = () => G.el('button', { type: 'button', className: 'close', onclick: () => panel.close(), ariaLabel: 'Close' }, '\u00d7');
   function openProject(id, from) {
     const p = G.byId[id]; if (!p) return;
+    endCrazy();
     const picture = G.el('canvas', { width: 420, height: 420 }), x = picture.getContext('2d'); picture.setAttribute('aria-hidden', 'true');
     x.scale(4.2, 4.2); drawPicture(x, id);
     const mine = blocks.filter((b) => b.id === id);
@@ -1169,7 +1231,7 @@ a:hover { text-decoration-thickness: 3px; }
       G.el('p', { className: 'links' }, p.live && G.el('a', { href: p.live, className: 'tile go' }, `Open ${p.name}`), G.el('a', { href: p.repo, className: 'tile' }, 'See the code'))));
     panel.open(from); if (location.hash.slice(1) !== id) history.replaceState(null, '', '#' + encodeURIComponent(id));
     showFirst();
-    if (mine[0]) { panTo = mine[0].x; if (mine[0].state === 'up') { mine.forEach((b) => { b.hopAt = clock; }); move(0.7); } }
+    if (mine[0]) { panTo = mine[0].x; if (mine[0].state === 'up') mine.forEach((b) => jump(b, 0.8)); }
     takeAim(); stage?.wake();
   }
   function openPrivate(from) {
@@ -1178,32 +1240,110 @@ a:hover { text-decoration-thickness: 3px; }
     ui.panel.replaceChildren(closeButton(), G.el('div', { className: 'face' }, G.el('strong', {}, G.num(G.private)), G.el('span', {}, `of ${G.num(G.total)} contributions`)), G.el('div', { className: 'words' },
       G.el('h2', {}, 'Private work'), G.el('p', {}, `Every gold block is private work. There are ${G.num(gold.length)} of them. The table shows how much, never what.`),
       G.el('table', {}, G.el('thead', {}, G.el('tr', {}, ...['Year', 'Private', 'All'].map((t) => G.el('th', { scope: 'col' }, t)))), G.el('tbody', {}, ...G.years.map((y) => G.el('tr', {}, G.el('th', { scope: 'row' }, String(y)), G.el('td', {}, G.num(D.priv[y])), G.el('td', {}, G.num(D.years[y]))))))));
-    panel.open(from); showFirst(); gold.forEach((b) => { b.hopAt = clock + b.i / blocks.length * 0.9; }); if (!gold.some((b) => b.state !== 'up')) move(1.6);
+    panel.open(from); showFirst(); gold.forEach((b) => jump(b, 0.8, clock + b.i / blocks.length * 0.9));
     takeAim(); stage?.wake();
   }
   $('#private').onclick = (e) => { stop(); openPrivate(e.currentTarget); };
   const fromAddress = () => { const id = decodeURIComponent(location.hash.slice(1)); if (G.byId[id]) openProject(id); };
   addEventListener('hashchange', fromAddress);
 
-  /* ---- demo: a new commit is a new pip ---- */
-  const newest = G.projects.reduce((a, p) => p.to > a.to ? p : a);
-  Object.assign(demo, { lang: newest.lang, linear: rgb(colourOf(newest.lang)).map((v) => v ** 2.2), dark: light(colourOf(newest.lang)) > 0.36 ? 1 : 0, join: 1, art: [0, 0], gone: 1, goneFrom: 1, goneTo: 1, outX: demo.x, outZ: demo.z });
+  /* ---- a new commit is a new pip ---- */
+  Object.assign(demo, { gone: 1, goneFrom: 1, goneTo: 1, outX: demo.x, outZ: demo.z });
+  function setPips(n) { // the picture and up to six pips, or two halves with pips
+    demo.pips = n; demo.art = n > 6 ? [Math.ceil(n / 2), Math.floor(n / 2)] : [layerOf[newest.id], n];
+    writeFixed();
+  }
   $('#demo').onclick = () => {
     stop(); clearSkill(); if (state.year !== G.now) chooseYear(G.now);
-    demo.pips = demo.pips % 12 + 1; demo.art = [Math.ceil(demo.pips / 2), Math.floor(demo.pips / 2)];
-    writeFixed();
-    if (demo.goneTo) bring(G.now); else { demo.hopAt = clock; move(0.7); }
+    setPips(demo.pips % 12 + 1);
+    if (demo.goneTo) bring(G.now); else jump(demo, 0.8);
     setTimeout(() => rock(demo, 0.12), 620);
     panTo = demo.x; takeAim(); stage?.wake(); showTag(demo); clearTimeout(tagEnd); tagEnd = setTimeout(() => tagged === demo && showTag(null), 5000);
     say(`A new commit for ${newest.name} adds ${demo.pips === 1 ? 'a block with one pip' : 'one more pip'} at the end of the run. It is not saved.`);
   };
 
+  /* ---- "Go crazy": one commit, as big as it feels ---- */
+  // A giant block falls out of the sky and stands in front of the run. It loses its balance, tips over and throws all blocks
+  // into the air. Then it flies to the end of the run and is what it is: a small block with one pip.
+  const DROPS = 0.62, TIPS = 1.35, CRASH = 2.35, LEAVES = 3.55, ARRIVES = 4.6;
+  let quake = { at: -9, power: 0 };
+  const shake = (power) => { quake = { at: clock, power }; thud(power); };
+  function shaken() { // the camera for this picture: it trembles after a blow
+    const t = clock - quake.at, k = t < 0.8 ? quake.power * Math.exp(-t * 6) : 0;
+    return k ? { ...cam, x: cam.x + k * Math.sin(t * 61), z: cam.z + k * Math.sin(t * 47 + 1) } : cam;
+  }
+  function goCrazy() {
+    if (wow || !kit) return;
+    stop(); clearSkill(); closePanel(); showTag(null);
+    scrollTo({ top: 0, behavior: 'smooth' });
+    const lying = blocks.some((b) => b.state !== 'up');
+    setPips(0); state.year = G.now; markYear(G.now); bring(G.now); overview(); standUp(0.6);
+    // It needs a place in front of the run, clear of the stairs, as near as possible to the middle of what the visitor sees.
+    wow = { t0: clock + (lying ? 1.2 : 0.2), box: null }; takeAim();
+    const size = panning ? Math.min(9, free * 1.1) : 9, half = size / 2, stairs = slabs.map((s) => s.x), a = Math.min(...stairs) - 2.2 - half, b = Math.max(...stairs) + 4 + half;
+    const want = panning ? aim.x + middle : (Math.max(...blocks.map((o) => o.x)) + b) / 2 - half, x = want < a || want > b ? want : want - a < b - want ? a : b;
+    const near = blocks.filter((o) => Math.abs(o.x - x) < half + 1), z = Math.max(...near.map((o) => o.z)) + 1.2 + giant.t * size;
+    Object.assign(wow, { x, z, size, under: near.filter((o) => o.z > z - giant.h * size - giant.t * size), box: { x, z, y: 0, w: size, h: giant.h * size, t: giant.t * size, fx: 0, fz: 1 } });
+    wow.acts = [
+      [DROPS, () => { shake(0.9); knock(x, z, 3.2, 60); showTag(giant); }],
+      [CRASH, () => {
+        shake(1.6);
+        const r = G.random('crash' + clock);
+        blocks.forEach((b) => {
+          const d = Math.hypot(b.x - x, b.z - z + 9);
+          if (b.falls || wow.under.includes(b)) { if (b.state === 'up') push(b); return; }
+          jump(b, 2 + (3 + 6 * r()) * Math.exp(-d / 26), clock + d / 70, Math.round(r() * 4 - 2), Math.round(r() * 2 - 1));
+          Object.assign(b, { state: 'fall', dir: 1, t0: clock - 1 });
+        });
+      }],
+      [LEAVES, () => { showTag(null); standUp(1); panTo = demo.x; wow.box = demo; takeAim(); }],
+      [ARRIVES, () => { setPips(1); slide(demo, 'gone', 0, clock - 1); last.next = [demo]; rock(last, 0.1); knock(demo.x, demo.z, 0.7, 6); shake(0.12); showTag(demo); say('And this is how big it is: one pip at the end of the run. It is not saved.'); }],
+      [ARRIVES + 0.9, endCrazy],
+    ];
+    const reach = [-1, 1].flatMap((k) => [0, giant.h * size].flatMap((y) => [[x + k * half, y, z], [x + k * half, y, z - giant.t * size]]));
+    setSun(sunOver(reach));
+    say('A new commit, as big as it feels.'); showFirst(); takeAim(); move(wow.t0 - clock + ARRIVES + 1);
+  }
+  function act() { // does what is due
+    while (wow?.acts?.length && clock - wow.t0 >= wow.acts[0][0]) wow.acts.shift()[1]();
+  }
+  function endCrazy() { // also when the visitor wants something else in the middle of it
+    if (!wow) return;
+    wow = null; all.forEach((b) => { b.jump = null; }); setSun(sunView);
+    if (tagged === giant) showTag(null);
+    clearTimeout(tagEnd); tagEnd = setTimeout(() => tagged === demo && showTag(null), 4000);
+    standUp(0.6); showFirst(); takeAim(); move(0.1);
+  }
+  function poseGiant() {
+    const o = giant.i * FLOATS, m = all.length * 8, t = wow ? clock - wow.t0 : -1;
+    if (t < 0 || t >= ARRIVES) { data.fill(0, o, o + POSE); contact.fill(0, m, m + 8); return; }
+    const { x, z, size } = wow, h = giant.h * size, d = giant.t * size;
+    let lean = 0, y = 0, k = size, fx = 0, fz = 1;
+    if (t < DROPS) y = 46 * (1 - (t / DROPS) ** 2);
+    else if (t < TIPS) { const s = t - DROPS; lean = 0.075 * Math.exp(-s * 2.2) * Math.sin(s * 11); y = 0.7 * Math.max(0, Math.sin(s * 14)) * Math.exp(-s * 7); }
+    else if (t < CRASH) lean = -HALF * ((t - TIPS) / (CRASH - TIPS)) ** 2.7;
+    else { const s = t - CRASH; lean = -HALF; y = 1.5 * Math.abs(Math.sin(s * 7)) * Math.exp(-s * 4.5); }
+    y += 1.15 * ease((-lean - 0.9) / (HALF - 0.9)); // it comes to lie on the fallen blocks, not on the table
+    const p = Math.sign(lean) * d / 2;
+    let c = Math.cos(lean), s = Math.sin(lean), mid = [x, y + s * p + c * h / 2, z + p - c * p + s * h / 2]; // its middle
+    if (t > LEAVES) {
+      const u = (t - LEAVES) / (ARRIVES - LEAVES), e = ease(u);
+      lean = -HALF - 1.5 * Math.PI * e; c = Math.cos(lean); s = Math.sin(lean); k = size ** (1 - e);
+      const way = Math.atan2(demo.fx, demo.fz) * e; fx = Math.sin(way); fz = Math.cos(way);
+      mid = [mid[0] + (demo.x - mid[0]) * e, mid[1] + (demo.h / 2 - mid[1]) * e + 9 * Math.sin(Math.PI * u), mid[2] + (demo.z - mid[2]) * e];
+    }
+    const half = giant.h * k / 2;
+    put(o, fz * k, -fx * k, fx * s * k, c * k, fz * s * k, fx * c * k, -s * k, fz * c * k, mid[0] - fx * s * half, mid[1] - c * half, mid[2] - fz * s * half);
+    contact.set([mid[0], 0, mid[2], 0, size, Math.abs(s) * h + Math.abs(c) * d, t > LEAVES ? 0 : 0.6 * Math.max(0, 1 - y * 0.3)], m);
+  }
+  G.crazy(goCrazy);
+
   /* ---- sound: only after the visitor asks for it ---- */
-  let audio = null, clack = null;
+  let audio = null, clack = null, out = null;
   $('#sound').onclick = (e) => {
     const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); e.currentTarget.textContent = on ? 'Sound is on' : 'Sound is off';
     if (on && !audio) {
-      audio = new AudioContext(); const n = Math.round(audio.sampleRate * 0.09), r = G.random('clack'); clack = audio.createBuffer(1, n, audio.sampleRate);
+      audio = new AudioContext(); out = audio.createDynamicsCompressor(); out.threshold.value = -14; out.ratio.value = 12; out.connect(audio.destination); const n = Math.round(audio.sampleRate * 0.09), r = G.random('clack'); clack = audio.createBuffer(1, n, audio.sampleRate);
       const d = clack.getChannelData(0); for (let i = 0; i < n; i++) { const t = i / audio.sampleRate; d[i] = (Math.sin(t * 2 * Math.PI * 1900) * Math.exp(-t * 90) + Math.sin(t * 2 * Math.PI * 820) * Math.exp(-t * 60) * 0.8 + (r() * 2 - 1) * Math.exp(-t * 320)) * 0.4; }
     }
     on ? audio.resume() : audio.suspend();
@@ -1212,13 +1352,26 @@ a:hover { text-decoration-thickness: 3px; }
     if (audio?.state !== 'running') return;
     blocks.filter((b) => b.state === 'fall' && b.t0 > before && b.t0 <= clock).slice(0, 8).forEach((b) => {
       const s = audio.createBufferSource(), g = audio.createGain(); s.buffer = clack; s.playbackRate.value = (b.kind === 'gold' ? 0.62 : b.sort === 'small' ? 1.15 : 0.85) * (0.94 + b.seed * 0.12); g.gain.value = b.kind === 'gold' ? 0.5 : 0.35;
-      s.connect(g).connect(audio.destination); s.start(audio.currentTime + Math.max(0, b.t0 - before));
+      s.connect(g).connect(out); s.start(audio.currentTime + Math.max(0, b.t0 - before));
     });
+  }
+  function thud(power) { // something heavy on a wooden table
+    if (audio?.state !== 'running') return;
+    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime, loud = Math.min(0.9, 0.35 + power * 0.4);
+    o.frequency.setValueAtTime(170, t); o.frequency.exponentialRampToValueAtTime(62, t + 0.16); g.gain.setValueAtTime(loud, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.3 + power * 0.3);
+    o.connect(g).connect(out); o.start(t); o.stop(t + 1);
+    const s = audio.createBufferSource(), k = audio.createGain(); s.buffer = clack; s.playbackRate.value = 0.3; k.gain.value = loud; s.connect(k).connect(out); s.start(t);
   }
 
   /* ---- hands on the table ---- */
+  function look(px, py) { // the line from the eye through a point of the picture
+    const k = Math.tan(FOV / 2) / (cam.h / 2), rx = (px - cam.w / 2) * k, ry = (cam.h / 2 - py) * k;
+    return { d: [rx, ry * BACK[2] - BACK[1], -ry * BACK[1] - BACK[2]], eye: [cam.x, BACK[1] * cam.far, cam.z + BACK[2] * cam.far] };
+  }
+  const onTable = (px, py) => { const { d, eye } = look(px, py), t = -eye[1] / d[1]; return [eye[0] + d[0] * t, eye[2] + d[2] * t]; };
   function under(px, py) { // the block at a point of the picture
-    const k = Math.tan(FOV / 2) / (cam.h / 2), rx = (px - cam.w / 2) * k, ry = (cam.h / 2 - py) * k, d = [rx, ry * BACK[2] - BACK[1], -ry * BACK[1] - BACK[2]], eye = [cam.x, BACK[1] * cam.far, cam.z + BACK[2] * cam.far];
+    if (!cam.set) return null;
+    const { d, eye } = look(px, py);
     let best = null, near = 1e9;
     all.forEach((b, i) => {
       if (b.goneTo > 0.5) return;
@@ -1238,14 +1391,15 @@ a:hover { text-decoration-thickness: 3px; }
   }
   const month = (iso) => new Date(iso + 'T00:00Z').toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
   function nameOf(b) {
-    if (b === demo) return 'Play single commit';
+    if (b === giant) return 'One commit, as big as it feels';
+    if (b === demo) return `New commit: ${newest.name}, ${G.many(b.pips, 'pip')}`;
     if (b.kind === 'year') return `${b.year}: ${G.many(D.years[b.year], 'contribution')}`;
-    if (b.kind === 'gold') return `Private work, ${G.many(b.pips, 'contribution')}, ${month(b.date)}`;
-    if (b.kind === 'ivory') return `Other public work, ${G.many(b.pips, 'contribution')}, ${month(b.date)}`;
+    if (b.kind === 'gold') return `Private work, ${G.many(b.pips, 'contribution')} in ${b.year}`; // the days are only a guess, the year is known
+    if (b.kind === 'ivory') return `Other public work, ${G.many(b.pips, 'contribution')} in ${b.year}`;
     return `${G.byId[b.id].name}, ${G.many(b.pips, 'commit')}, ${month(b.date)}`;
   }
   let tagged = null, tagEnd = 0;
-  function showTag(b) { tagged = b; ui.tag.hidden = !b; if (b) ui.tag.textContent = nameOf(b); placeLabels(); }
+  function showTag(b) { tagged = b; ui.tag.hidden = !b; ui.tag.classList.toggle('loud', b === giant); if (b) ui.tag.textContent = nameOf(b); placeLabels(); }
   function placeLabels() {
     if (!ui.first.hidden) { // under the first block, and below everything that stands in front there
       const b = blocks[0], p = project(cam, b.x, 0, b.z + 0.3), wide = ui.first.offsetWidth, left = Math.round(Math.max(16, p[0] - wide / 2));
@@ -1253,7 +1407,7 @@ a:hover { text-decoration-thickness: 3px; }
       ui.first.style.transform = `translate(${left}px, ${Math.round(low + 12)}px)`; ui.first.style.visibility = p[0] < 0 || p[0] > cam.w ? 'hidden' : '';
       ui.first.style.setProperty('--tip', `${Math.round(p[0] - left)}px`); ui.first.style.setProperty('--stem', `${Math.round(low + 6 - p[1])}px`);
     }
-    if (tagged) { const o = tagged.i * FLOATS, p = project(cam, data[o + 3] + data[o + 1] * tagged.h, data[o + 7] + data[o + 5] * tagged.h + 0.3, data[o + 11] + data[o + 9] * tagged.h), w = ui.tag.offsetWidth; ui.tag.style.transform = `translate(${Math.round(Math.min(cam.w - w - 12, Math.max(12, p[0] - w / 2)))}px, ${Math.round(Math.max(12, p[1] - 44))}px)`; }
+    if (tagged) { const o = tagged.i * FLOATS, p = project(cam, data[o + 3] + data[o + 1] * tagged.h, data[o + 7] + data[o + 5] * tagged.h + 0.3, data[o + 11] + data[o + 9] * tagged.h), w = ui.tag.offsetWidth; ui.tag.style.transform = `translate(${Math.round(Math.min(cam.w - w - 12, Math.max(12, p[0] - w / 2)))}px, ${Math.round(Math.max(12, p[1] - ui.tag.offsetHeight - 14))}px)`; }
   }
   function glow(b) { if (hovered === b) return; if (hovered) data[hovered.i * FLOATS + POSE + 14] = 0; hovered = b; if (b) data[b.i * FLOATS + POSE + 14] = 1; canvas.style.cursor = b ? 'pointer' : panning ? 'grab' : ''; }
   function touchBlock(b) {
@@ -1271,10 +1425,11 @@ a:hover { text-decoration-thickness: 3px; }
   });
   canvas.addEventListener('pointermove', (e) => {
     const [x, y] = spot(e);
-    if (!hand) { if (e.pointerType === 'mouse') { const b = under(x, y); if (b !== hovered) { glow(b); showTag(b); if (b && !state.playing) rock(b, 0.05); stage?.wake(); } } return; }
+    if (!hand) { if (e.pointerType === 'mouse' && !wow) { const b = under(x, y); if (b !== hovered) { glow(b); showTag(b); if (b && !state.playing) rock(b, 0.05); stage?.wake(); } } return; }
     const dx = x - hand.x0, dy = y - hand.y0; if (Math.hypot(dx, dy) > 7) hand.moved = true;
     if (!hand.moved) return;
-    if (hand.pull) { panTo = aim.x = Math.min(reach[1], Math.max(reach[0], hand.panX - dx * aim.far * Math.tan(FOV / 2) / (cam.h / 2))); cam.x = aim.x; showTag(null); stage.wake(); return; }
+    if (hand.pull) { aim.x = cam.x = pan(hand.panX + middle - dx * aim.far * Math.tan(FOV / 2) / (cam.h / 2)); panTo = aim.x + middle; showTag(null); stage.wake(); return; }
+    if (wow) return;
     const b = under(x, y), mx = x - hand.x, my = (y - hand.y) / BACK[1];
     if (b && inLine(b) && b.state === 'up' && b !== demo && !hand.pushed.has(b) && Math.hypot(mx, my) > 0.5) { hand.pushed.add(b); push(b, mx * b.fx + my * b.fz >= 0 ? 1 : -1); showFirst(); say(AGAIN); }
     hand.x = x; hand.y = y;
@@ -1282,25 +1437,31 @@ a:hover { text-decoration-thickness: 3px; }
   const letGo = (e) => {
     if (!hand) return; const { moved, x0, y0 } = hand; hand = null;
     if (moved || e.type === 'pointercancel') return;
-    const b = under(x0, y0); if (!b) { showTag(null); return; }
+    if (wow) return;
+    const b = under(x0, y0);
+    if (!b) { // the empty table: closes what is open, or a knock on the wood
+      showTag(null);
+      if (panel.isOpen) panel.close(); else { const [x, z] = onTable(x0, y0); knock(x, z, 1.1, 7); thud(0.2); }
+      return;
+    }
     if (e.pointerType !== 'mouse') { showTag(b.id ? null : b); clearTimeout(tagEnd); tagEnd = setTimeout(() => tagged === b && showTag(null), 3500); }
     touchBlock(b);
   };
   canvas.addEventListener('pointerup', letGo); canvas.addEventListener('pointercancel', letGo);
-  canvas.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !hand) { glow(null); showTag(null); stage?.wake(); } });
+  canvas.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !hand && !wow) { glow(null); showTag(null); stage?.wake(); } });
 
   /* ---- start ---- */
   G.list($('#list')); G.footer($('#footer'));
   document.querySelectorAll('#list .g-group').forEach((s, i) => paint(s, G.langs[i].name));
-  markYear(G.now); overview(); say(HINT);
-  const setUp = () => { kit = build(); writeFixed(); all.forEach((b) => { slid(b, 'out'); slid(b, 'gone'); }); leansNow(); all.forEach((b, i) => pose(b, i * FLOATS)); shadowsOld = true; cam.set = false; };
+  markYear(G.now); overview();
+  const setUp = () => { kit = build(); setSun(sunView); writeFixed(); all.forEach((b) => { slid(b, 'out'); slid(b, 'gone'); }); leansNow(); all.forEach((b, i) => pose(b, i * FLOATS)); poseGiant(); shadowsOld = true; cam.set = false; };
   panTo = blocks[0].x;
   const noTable = () => { ui.view.classList.add('none'); say('This browser cannot show the 3D table. All projects are listed below.'); G.ready(); };
   if (!gl) noTable();
   else {
     canvas.addEventListener('webglcontextrestored', () => { setUp(); stage.redraw(); });
     // The years on the blocks need the display face. Wait for it a moment, not for ever.
-    Promise.race([document.fonts.load('40px Bungee', '0123456789'), new Promise((r) => setTimeout(r, 1200))]).catch(() => {}).then(() => { setUp(); const v = canvas.getBoundingClientRect(); cam.w = Math.round(v.width); cam.h = Math.round(v.height); stage.start(); takeAim(); Object.assign(cam, aim, { set: true }); stage.redraw(); showFirst(); fromAddress(); }).catch(noTable);
+    Promise.race([document.fonts.load('40px Bungee', '0123456789'), new Promise((r) => setTimeout(r, 1200))]).catch(() => {}).then(() => { setUp(); const v = canvas.getBoundingClientRect(); cam.w = Math.round(v.width); cam.h = Math.round(v.height); stage.start(); takeAim(); Object.assign(cam, aim, { set: true }); stage.redraw(); showFirst(); say(hint()); fromAddress(); }).catch(noTable);
   }
 }
 </script>

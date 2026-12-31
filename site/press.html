@@ -101,10 +101,16 @@ button {
 .shop {
   position: relative;
   display: grid;
-  grid: "side years lever" 160px "side press lever" minmax(0, 1fr) "side base base" auto / var(--side) minmax(0, 1fr) var(--reach);
+  /* both leaves together: as wide as two tall sheets at this window height, the rest goes to the lever and its wall */
+  --tall: max(100svh, 780px);
+  --hang: calc(160px + max(0px, (var(--tall) - 900px) * 0.3));
+  --pair: calc((var(--tall) - var(--hang) - 142px) * 1.64 + 10px);
+  grid:
+    "side years lever" var(--hang) "side press lever" minmax(0, 1fr) "side base base" auto / var(--side) minmax(0, var(--pair))
+    minmax(var(--reach), 1fr);
   column-gap: var(--gutter, var(--s7));
   row-gap: var(--s5);
-  min-height: max(100svh, 780px);
+  min-height: var(--tall);
   padding: var(--s4) var(--edge) var(--s6);
   overflow: clip;
   background: var(--steel);
@@ -242,7 +248,7 @@ h1 {
     rotate 0.18s;
 }
 .poster {
-  flex: 0 1 118px;
+  flex: 0 1 calc(var(--hang) - 42px);
   min-width: 0;
   padding: var(--s2) 4px var(--s2);
   display: grid;
@@ -255,7 +261,7 @@ h1 {
   rotate: -0.9deg;
 }
 .poster canvas {
-  height: 96px;
+  height: calc(var(--hang) - 64px);
   margin-bottom: var(--s1);
 }
 .poster b {
@@ -401,6 +407,8 @@ h1 {
 /* names on the poster, when one ink is chosen */
 #proof {
   position: absolute;
+  font-size: var(--t-small);
+  line-height: 17px;
 }
 #proof button {
   position: absolute;
@@ -409,18 +417,14 @@ h1 {
   justify-content: center;
   padding: 0 2px;
   color: var(--ink);
-  font-size: var(--t-small);
   font-weight: 700;
-  line-height: 1.15;
+  line-height: inherit;
   border-radius: 6px;
 }
 #proof span {
   overflow-wrap: anywhere;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: var(--lines, 2);
+  max-height: calc(3 * 1lh + 1px); /* only whole lines */
   overflow: hidden;
-  padding-bottom: var(--s1);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 2px;
@@ -591,13 +595,15 @@ h1 {
   margin-bottom: var(--s6);
 }
 #list {
-  columns: 5 300px;
-  column-gap: var(--s7);
+  display: grid;
+  /* columns of 300 px or more, five at the most */
+  grid-template-columns: repeat(auto-fill, minmax(max(min(300px, 100%), (100% - 4 * var(--s7)) / 5), 1fr));
+  gap: 0 var(--s7);
+  align-items: start;
 }
 .g-group h3 {
   font-size: var(--t-lead);
   padding-top: var(--s5);
-  break-after: avoid;
 }
 .g-group:first-child h3 {
   padding-top: 0;
@@ -615,7 +621,6 @@ h1 {
   justify-items: start;
   padding: var(--s2) 0;
   min-height: 80px;
-  break-inside: avoid;
 }
 .g-group li > * {
   grid-column: 2;
@@ -649,7 +654,6 @@ h1 {
   text-decoration-thickness: 3px;
 }
 .g-facts {
-  text-wrap: balance;
   font-size: var(--t-small);
   color: var(--ink-soft);
   font-variant-numeric: tabular-nums;
@@ -706,10 +710,16 @@ footer p {
 @media (max-width: 1239px) {
   :root {
     --edge: 24px;
-    --side: 240px;
+    --side: 256px;
     --reach: 144px;
     --gutter: 24px;
     --t-title: 26px;
+  }
+  .tins {
+    column-gap: var(--s1);
+  }
+  .plate {
+    font-size: var(--t-small);
   }
 }
 /* one column: the press shows one leaf, and the view slides to the other */
@@ -719,7 +729,8 @@ footer p {
     --t-title: 32px;
   }
   .shop {
-    grid: "intro" auto "years" auto "press" 600px "lever" 150px "pull" auto "base" auto "status" auto "tins" auto / minmax(0, 1fr);
+    --hang: 160px;
+    grid: "intro" auto "years" auto "press" 600px "lever" 150px "tins" auto "status" auto "pull" auto "base" auto / minmax(0, 1fr);
     row-gap: var(--s4);
     min-height: 0;
     padding-top: var(--s4);
@@ -740,8 +751,8 @@ footer p {
   #status {
     grid-area: status;
     margin: 0;
-    padding: var(--s2) 0 0;
-    min-height: 80px;
+    padding: 0;
+    min-height: 72px;
     border: 0;
   }
   .tins {
@@ -765,6 +776,7 @@ footer p {
   }
   .base .plate {
     flex: 1 1 30%;
+    font-size: var(--t-body);
   }
   #look {
     display: block;
@@ -782,7 +794,7 @@ footer p {
     --t-lead: 19px;
   }
   .shop {
-    grid-template-rows: auto auto 372px 116px;
+    grid-template-rows: auto auto 424px 116px;
     padding-top: var(--s3);
     row-gap: var(--s3);
   }
@@ -826,10 +838,6 @@ footer p {
   .base .plate {
     flex: 1 1 40%;
   }
-  .tins {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--s4) var(--s1);
-  }
   #panel {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--s3);
@@ -843,10 +851,25 @@ footer p {
   }
 }
 @media (max-width: 639px), (max-height: 520px) {
-  #proof button {
+  #proof {
     font-size: 13px;
-    letter-spacing: -0.06em;
-    padding: 0;
+    line-height: 15px;
+  }
+}
+/* on a phone the tins stand in one row under the press, and the row can be swiped */
+@media (max-width: 639px), (max-width: 1099px) and (max-height: 520px) {
+  .shop > .side > .tins {
+    display: flex;
+    gap: var(--s2);
+    margin-inline: calc(-1 * var(--edge));
+    padding: var(--s2) var(--edge) 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    pointer-events: auto;
+  }
+  .tin {
+    flex: 0 0 92px;
   }
 }
 /* a phone on its side: both leaves, side by side */
@@ -858,7 +881,7 @@ footer p {
     --gutter: 16px;
   }
   .shop {
-    grid: "intro intro" auto "years lever" 100px "press lever" 320px "pull pull" auto "base base" auto "status status" auto "tins tins" auto / minmax(0, 1fr) var(--reach);
+    grid: "intro intro" auto "years lever" 100px "press lever" 368px "tins tins" auto "status status" auto "pull pull" auto "base base" auto / minmax(0, 1fr) var(--reach);
     padding-top: var(--s2);
     row-gap: var(--s3);
   }
@@ -2088,7 +2111,9 @@ footer p {
     if (fat > 0) g.strokeText(c, 0, 0);
     g.restore();
   }
-  function figureMask(b, k, pad, whole, ring) {
+  // part: 'whole' = the bare outline, 'ring' = only the rim, 'key' = the dark line around it, 'inside' = the middle without rim and contour,
+  // nothing = rim, white contour and the engraved middle
+  function figureMask(b, k, pad, part) {
     const w = b.w * k,
       h = b.h * k,
       fat = b.fat * k,
@@ -2112,13 +2137,14 @@ footer p {
         return g;
       };
     const out = layer(0);
-    if (whole || h < 34 * k) return out;
-    const rim = Math.max(2 * k, h * 0.034),
-      core = layer(rim * 1.75);
+    if (part === 'whole' || (h < 34 * k && part !== 'key')) return out;
+    const rim = part === 'key' ? Math.max(1.1 * k, h * 0.017) : Math.max(2.4 * k, h * 0.044),
+      core = !part || part === 'inside' ? layer(rim + Math.max(2 * k, h * 0.03)) : null;
+    if (part === 'inside') return core;
     out.globalCompositeOperation = 'destination-out';
     out.drawImage(layer(rim).canvas, 0, 0);
     out.globalCompositeOperation = 'source-over';
-    if (ring) return out;
+    if (part) return out;
     if (h > 110 * k) {
       // flowers and dots cut into the big ones
       core.globalCompositeOperation = 'destination-out';
@@ -2174,7 +2200,7 @@ footer p {
     }
     cut(whole) {
       const { b, k, pad } = this;
-      if (b.gold) return figureMask(b, k, pad, whole);
+      if (b.gold) return figureMask(b, k, pad, whole && 'whole');
       const g = make(b.w * k + pad * 2, b.h * k + pad * 2);
       g.translate(pad, pad);
       g.scale((b.w * k) / 100, (b.h * k) / 100);
@@ -2186,6 +2212,11 @@ footer p {
       const g = this.cut(false);
       if (!this.b.gold) hatch(g, this.size, this.k);
       return this.once('mask', g.canvas);
+    }
+    // the dark line that holds a gold figure together: without it gold on white paper is hard to read
+    get key() {
+      const { b, k, pad } = this;
+      return this.once('key', b.gold && b.h >= 16 ? tinted(figureMask(b, k, pad, 'key').canvas, '#1d2030') : null);
     }
     // the sawn block: a little larger than the drawing on it
     get body() {
@@ -2224,6 +2255,7 @@ footer p {
       g.drawImage(tinted(mask, '#3a1d06'), 1.1 * k, 1.5 * k);
       g.globalAlpha = 1;
       g.drawImage(face(mask), 0, 0);
+      if (this.key) g.drawImage(flipped(this.key), 0, 0);
       g.drawImage(edge(mask, 0.9 * k, 0.9 * k, `rgb(255 255 255 / ${shine})`), 0, 0);
       g.drawImage(edge(mask, -0.9 * k, -0.9 * k, 'rgb(0 0 20 / 0.35)'), 0, 0);
       if (shine > 0.4) {
@@ -2294,7 +2326,7 @@ footer p {
         g.drawImage(edge(m, e, e, 'rgb(90 50 0 / 0.55)'), 0, 0);
         if (this.b.h > 34) {
           g.globalAlpha = 0.5;
-          g.drawImage(tinted(figureMask(this.b, k, this.pad, false, true).canvas, '#8a4f06'), 0, 0);
+          g.drawImage(tinted(figureMask(this.b, k, this.pad, 'ring').canvas, '#8a4f06'), 0, 0);
           g.globalAlpha = 1;
         }
       } else {
@@ -2313,6 +2345,9 @@ footer p {
     }
     get faint() {
       return this.once('faint', this.impression(TILE.dry));
+    }
+    get whole() {
+      return this.once('whole', tinted(this.cut(true).canvas, '#fff'));
     }
     get hole() {
       return this.once('hole', tinted(this.mask, '#fff'));
@@ -2406,21 +2441,28 @@ footer p {
     const gold = goldFor(year, area),
       random = G.random(`form ${year}`),
       now = G.at(year).projects;
-    const unit = Math.sqrt((area.w * area.h * 0.64) / G.projects.reduce((a, p) => a + p.n ** 0.54, 0));
+    const unit = Math.sqrt((area.w * area.h * 0.49) / G.projects.reduce((a, p) => a + p.n ** 0.54, 0));
     const blocks = now
       .map((p) => {
         const s = strength(p) * unit;
         return { id: p.id, w: s, h: s, r: (random() - 0.5) * 0.34 };
       })
       .sort((a, b) => b.w - a.w);
-    // how much gold lies under a square: a table of sums
-    const n = 64,
+    // how much gold lies under a square: a table of sums. On a full sheet only the inside of the figures counts,
+    // so that their outline and their holes stay free and the year can be read.
+    const n = 96,
       g = make(n, n, true),
       sx = n / area.w,
       sy = n / area.h;
     for (const b of gold) {
-      const d = digit(b.c);
-      if (b.h * sy > 1) figure(g, b.c, (b.x - b.w / 2 - area.x) * sx, (b.y - b.h / 2 - area.y) * sy, b.w * sx, b.h * sy, 0);
+      if (b.h * sy < 1) continue;
+      const x = b.x - b.w / 2 - area.x,
+        y = b.y - b.h / 2 - area.y;
+      if (!b.fat) {
+        figure(g, b.c, x * sx, y * sy, b.w * sx, b.h * sy, 0);
+        continue;
+      }
+      g.drawImage(figureMask(b, sx, 0, 'inside').canvas, x * sx, y * sy, b.w * sx, b.h * sy);
     }
     const p = g.getImageData(0, 0, n, n).data,
       sums = new Float32Array((n + 1) * (n + 1));
@@ -2458,7 +2500,7 @@ footer p {
             for (let j = 0; j < i && !bad; j++) bad = Math.hypot(blocks[j].x - area.x - x, blocks[j].y - area.y - y) < (r + blocks[j].w / 2) * tight * (full ? 0.86 : 0.94);
             if (bad) continue;
             const far = Math.hypot((x - half[0]) / half[0], (y - half[1]) / half[1]),
-              price = under(x, y, r * 0.9) * (full ? 1 : 6) + (full ? 0 : far * far * 1.5) + random() * 0.12;
+              price = full ? (1 - under(x, y, r * 0.84)) * 4 + random() * 0.12 : under(x, y, r * 0.9) * 6 + far * far * 1.5 + random() * 0.12;
             if (price < cost) {
               cost = price;
               best = [x, y];
@@ -2470,43 +2512,85 @@ footer p {
     }
     return [...gold, ...blocks];
   }
+  /* names under the blocks: where they may break, and how many lines they take */
+  const breakable = (name) => name.replace(/[_-]|[a-z](?=[A-Z])|[A-Z](?=[A-Z][a-z])/g, '$&\u200b');
+  const nameType = () => {
+    const c = getComputedStyle($('#proof'));
+    return { size: parseFloat(c.fontSize), line: parseFloat(c.lineHeight) };
+  };
+  const ruler = make(1, 1);
+  function linesOf(name, wide, size) {
+    ruler.font = `700 ${size}px ${BODY}`;
+    let lines = 1,
+      x = 0;
+    for (const part of breakable(name).split(/(?<=[\u200b ])/)) {
+      const w = ruler.measureText(part.replace('\u200b', '').trimEnd()).width;
+      if (x && x + w > wide) {
+        lines++;
+        x = 0;
+      }
+      lines += Math.floor(w / wide); // a word that is too long is cut
+      x += ruler.measureText(part.replace('\u200b', '')).width;
+    }
+    return lines;
+  }
   // one language: only its blocks, large, each with room for its name
   function formOfLang(lang, { x, y, w, h }) {
-    const area = { x: x * 0.5, y: y * 0.6, w: w + x, h: h + y * 0.4 };
+    const area = { x: x * 0.5, y: y * 0.7, w: w + x, h: h + y * 0.4 };
     const own = G.at(G.now)
         .projects.filter((p) => p.lang === lang)
         .sort((a, b) => b.had - a.had),
       top = own.length ? strength(own[0]) : 1,
-      most = Math.max(1, Math.floor(area.w / (area.w < 360 ? 50 : 84))),
-      room = (high) => (high < 74 ? 31 : area.w < 360 ? 46 : 40);
-    let cols = Math.min(most, own.length || 1),
-      best = 14;
-    for (let c = 1; c <= Math.min(most, own.length); c++) {
-      const high = area.h / Math.ceil(own.length / c),
-        size = Math.min(area.w / c, high - room(high));
-      if (size > best) {
-        best = size;
-        cols = c;
+      { size, line } = nameType(),
+      most = Math.max(1, Math.floor(area.w / (size * 5)));
+    // Try every number of columns and take the one with the largest drawings whose names can all be read in full.
+    const fit = () => {
+      let best = { score: -Infinity };
+      for (let cols = 1; cols <= Math.min(most, own.length); cols++) {
+        const rows = [],
+          cw = area.w / cols;
+        let cut = 0;
+        for (let i = 0; i < own.length; i += cols) {
+          const lines = own.slice(i, i + cols).map((p) => linesOf(p.name, cw - 6, size));
+          cut += lines.filter((n) => n > 3).length;
+          rows.push({ own: own.slice(i, i + cols), label: Math.min(3, Math.max(...lines)) * line + 2 });
+        }
+        const free = area.h - rows.reduce((a, r) => a + r.label, 0) - rows.length * (size < 14 ? 3 : 7),
+          box = Math.min(cw * 0.92, free / rows.length, area.w * 0.68),
+          score = box - cut * 100;
+        if (score > best.score) best = { score, rows, cw, box: Math.max(14, box) };
       }
+      return best;
+    };
+    if (!own.length) return [];
+    let best = fit();
+    const bare = best.box < 30; // a small sheet with many projects: the drawings get the room of the line under the print
+    if (bare) {
+      area.h += 28;
+      best = fit();
     }
-    const rows = Math.ceil(own.length / cols),
-      cw = area.w / cols,
-      ch = area.h / rows,
-      label = room(ch);
-    return own.map((p, i) => {
-      const row = Math.floor(i / cols),
-        inRow = row === rows - 1 ? own.length - row * cols : cols,
-        s = Math.min(best * 0.9, area.w * 0.72) * (0.74 + 0.26 * (strength(p) / top));
-      return {
-        id: p.id,
-        w: s,
-        h: s,
-        r: 0,
-        x: area.x + (area.w - inRow * cw) / 2 + ((i % cols) + 0.5) * cw,
-        y: area.y + row * ch + (ch - label) / 2,
-        cell: { x: area.x + (area.w - inRow * cw) / 2 + (i % cols) * cw, y: area.y + row * ch, w: cw, h: ch, label },
-      };
+    const { rows, cw, box } = best,
+      spare = Math.max(0, area.h - rows.reduce((a, r) => a + r.label + box, 0)) / rows.length;
+    let y0 = area.y;
+    const form = rows.flatMap(({ own, label }) => {
+      const x0 = area.x + (area.w - own.length * cw) / 2,
+        from = y0,
+        high = box + label + spare;
+      y0 += high;
+      return own.map((p, i) => {
+        const s = box * mix(box < 44 ? 0.9 : 0.76, 1, strength(p) / top);
+        return {
+          id: p.id,
+          w: s,
+          h: s,
+          r: 0,
+          x: x0 + (i + 0.5) * cw,
+          y: from + spare * 0.6 + box / 2,
+          cell: { x: x0 + i * cw, y: from, w: cw, h: high, label: label + spare * 0.2 },
+        };
+      });
     });
+    return Object.assign(form, { bare });
   }
 
   /* ---- printing ---- */
@@ -2546,12 +2630,20 @@ footer p {
           wet = b.ink ?? 1;
         if (b.gold) {
           const s = off('gold', 2);
+          // foil covers what lies under it: another figure of the same pull completely, older ink almost
+          this.gold.globalCompositeOperation = 'destination-out';
+          put(this.gold, t.whole, b, t, s);
+          this.gold.globalCompositeOperation = 'source-over';
           this.gold.globalAlpha = 0.45 + 0.55 * wet;
           put(this.gold, wet > 0.6 ? t.print : t.faint, b, t, s);
           this.gold.globalAlpha = 1;
-          if (this.used) {
-            this.ink.globalAlpha = 0.85;
-            put(this.ink, t.hole, b, t, s);
+          this.ink.globalAlpha = this.used ? 0.85 : 1;
+          put(this.ink, this.used ? t.hole : t.whole, b, t, s);
+          if (t.key) {
+            this.ink.globalCompositeOperation = 'multiply';
+            this.ink.globalAlpha = 0.4 + 0.55 * wet;
+            put(this.ink, t.key, b, t, off('key', 1.5));
+            this.ink.globalCompositeOperation = 'source-over';
           }
         } else {
           const s = off(t.colour, 5.5);
@@ -2618,9 +2710,10 @@ footer p {
         g.font = `${17 * k}px ${DISPLAY}`;
         g.textAlign = 'left';
         g.fillText(this.caption[0], m, y);
+        const from = m + g.measureText(this.caption[0]).width + 12 * k;
         g.font = `500 ${14 * k}px ${BODY}`;
         g.textAlign = 'right';
-        g.fillText(this.caption[1], w - m, y);
+        if (w - m - g.measureText(this.caption[1]).width > from) g.fillText(this.caption[1], w - m, y);
       }
     }
     get image() {
@@ -2634,6 +2727,8 @@ footer p {
   const RED = { light: '#ff7a5c', base: '#d93a2b', deep: '#a3241c', dark: '#5f120f' },
     BRASS = ['#fff1b8', '#e8b944', '#a8710f', '#6a430a'],
     IRON = ['#5c7084', '#33465a', '#1c2a3a', '#0e1722'];
+  const TALL = 156, // from the plate to the tip of the raised trunk, at size 1
+    LONG = 116; // from the middle of the plate to the end of the hanging trunk
   let geo = null; // set by place()
   function place() {
     const at = shop.getBoundingClientRect(),
@@ -2646,7 +2741,8 @@ footer p {
       base = rect($('.base')),
       wide = getComputedStyle(shop).getPropertyValue('--open').trim() === '1',
       gap = 10;
-    const leafW = Math.round(wide ? (P.w - gap) / 2 : Math.min(620, P.w - 44)),
+    const leafW = Math.round(wide ? Math.min((P.w - gap) / 2, P.h) : Math.min(620, P.w - 44)),
+      pair = leafW * 2 + gap,
       leafH = Math.round(P.h),
       u = clamp(Math.min(leafW, leafH) / 600, 0.52, 1.1),
       f = Math.round(40 * u),
@@ -2656,13 +2752,14 @@ footer p {
       area = { x: side, y: side, w: W - side * 2, h: H - side - Math.max(44, 54 * u) };
     const beam = wide
       ? {
-          x: P.x + P.w - leafW * 0.24,
-          y: P.y - 34 * u,
-          left: 128 * u,
-          right: Math.min(lever.x + lever.w * 0.62, at.width - 40) - (P.x + P.w - leafW * 0.24),
+          x: P.x + pair - leafW * 0.17,
+          y: P.y - 28 * u,
+          left: 112 * u,
+          right: Math.min(lever.x + Math.min(lever.w * 0.76, 300), at.width - 56) - (P.x + pair - leafW * 0.17),
           rest: -0.24,
           down: 0.48,
-          size: 1.02 * u,
+          // as large as the room above it allows: at the top of a pull the raised trunk is still in the picture
+          size: Math.min(1.04 * u, (P.y - 18 - (28 + 52) * u) / TALL),
           look: -1,
         }
       : {
@@ -2675,8 +2772,9 @@ footer p {
           size: Math.min(0.74, lever.h / 150),
           look: 1,
         };
+    beam.most = beam.y - TALL * beam.size - 6; // higher than this it does not fly
     shop.style.setProperty('--leaf', `${leafW}px`);
-    shop.style.setProperty('--line-end', wide ? `${Math.round(beam.x - beam.left - 106 * beam.size - P.x)}px` : 'none');
+    shop.style.setProperty('--line-end', wide ? `${Math.round(beam.x - beam.left - LONG * beam.size - 20 - P.x)}px` : 'none');
     geo = { w: at.width, h: at.height, P, lever, base, wide, gap, leafW, leafH, u, f, W, H, area, beam, x: wide ? P.x : P.x + (P.w - leafW) / 2, y: P.y, rect };
   }
   // the bed is at the left of the hinge, the sheet at the right; on a phone the view slides from one to the other
@@ -2871,7 +2969,7 @@ footer p {
     const line = rect($('.years')),
       lineY = line.y + (wide ? 11 : 9),
       from = line.x - 14,
-      to = wide ? P.x + P.w - leafW * 0.24 - 118 * u : line.x + line.w + 14;
+      to = wide ? line.x + line.w + 10 : line.x + line.w + 14;
     for (const [dy, colour, lw] of [
       [3, 'rgb(5 20 38 / 0.35)', 2.4],
       [0, '#f2e3c0', 1.8],
@@ -2885,9 +2983,12 @@ footer p {
     }
     bolt(g, from, lineY - 4, 5);
     bolt(g, to, lineY - 4, 5);
-    /* shelves for the ink tins */
-    const rows = [...new Set([...document.querySelectorAll('.tin')].map((t) => Math.round(rect(t).y + rect(t).h)))],
-      bay = rect($('.tins'));
+    /* shelves for the ink tins (measured without the step forward of the chosen tin) */
+    const bay = rect($('.tins')),
+      tins = [...document.querySelectorAll('.tin')],
+      first = rect($('.tin[aria-pressed="false"]') || tins[0]),
+      zero = ($('.tin[aria-pressed="false"]') || tins[0]).offsetTop,
+      rows = [...new Set(tins.map((t) => Math.round(first.y + t.offsetTop - zero + t.offsetHeight)))];
     for (const y of rows) {
       const s = round(bay.x - 10, y - 5, bay.w + 20, 11, 2);
       cast(g, s, down(g, y - 5, 11, ['#e8b67c', '#c58646', '#96592a']), { deep: 5, dark: '#5b3213', shadow: 9 });
@@ -3291,6 +3392,7 @@ footer p {
     playing = null,
     mad = null;
   let caption = null,
+    news = null, // what to say when the next print can be seen; null = nothing new
     drop = null,
     hover = null,
     version = 0;
@@ -3306,15 +3408,16 @@ footer p {
   const at = () => G.at(view.year);
   const swingOf = (p) => smooth(clamp(p / 0.86)) * Math.PI;
 
-  const captionOf = () =>
-    view.loose
-      ? ['One of a kind', G.date(D.updated)]
-      : view.lang
-        ? [view.lang === 'Other' ? 'Other files' : view.lang, G.many(G.langs.find((l) => l.name === view.lang).commits, 'commit')]
-        : [
-            String(view.year),
-            geo.W < 420 ? `${G.num(at().total)} so far, ${G.num(at().private)} private` : `${G.many(at().total, 'contribution')} so far, ${G.num(at().private)} private`,
-          ];
+  // the line under the print: a name at the left, and at the right as much as the sheet has room for
+  function captionOf() {
+    const small = geo.W < 420,
+      { total, private: gold } = at();
+    if (view.loose) return ['One of a kind', G.date(D.updated, small ? 'short' : 'long')];
+    if (view.lang && formNow().bare) return null;
+    if (view.lang) return [view.lang === 'Other' ? 'Other files' : view.lang, G.many(G.langs.find((l) => l.name === view.lang).commits, 'commit')];
+    const all = `${small ? G.num(total) : G.many(total, 'contribution')} so far`;
+    return [String(view.year), geo.W < 290 ? all : `${all}, ${G.num(gold)} private`];
+  }
   // Puts the blocks of a form into the bed. The ones that stay slide to their new place, the others drop out.
   function setForm(form, now = calm()) {
     const next = new Map(form.map((b) => [b.id, b]));
@@ -3365,6 +3468,12 @@ footer p {
   function press() {
     // the moment the paper meets the blocks
     closed = true;
+    if (!pull?.fresh && !pull?.quiet)
+      news = view.keep
+        ? 'One more layer of ink is on the sheet. Save it, or move a block and print again.'
+        : view.loose
+          ? 'This poster is one of a kind. Save it or print over it.'
+          : '';
     if (pull?.fresh || !view.keep) sheet.clean();
     sheet.caption = caption;
     sheet.take([...blocks.values()]);
@@ -3395,6 +3504,12 @@ footer p {
     }
     sound.thump();
   }
+  // the lever is up again and the new print can be seen
+  function landed() {
+    layoutProof();
+    if (news !== null) say(news);
+    news = null;
+  }
   function takeOff() {
     // the finished poster leaves the press and is pinned to the wall
     if (!sheet.used || view.keep) return;
@@ -3412,39 +3527,54 @@ footer p {
   }
   const pin = (image) => {
     pinned.unshift(image);
-    pinned.length = Math.min(pinned.length, 2);
+    pinned.length = Math.min(pinned.length, slots().length);
   };
   function slots() {
-    // two places on the wall under the lever
+    // places on the wall under the lever, side by side where it is wide enough
     if (!geo.wide) return [];
     const { lever: l, beam, base, W, H } = geo,
       top = beam.y + Math.sin(beam.down) * beam.right + 56,
       room = base.y - 34 - top,
-      s = Math.min((l.w - 34) / W, (room / 2 - 14) / H);
+      cols = l.w > 300 ? 2 : 1,
+      s = Math.min((l.w / cols - 34) / W, (room / 2 - 14) / H);
     if (s < 0.12) return [];
-    return [0, 1].map((i) => ({ x: l.x + l.w / 2 + (i ? -8 : 10), y: top + (i + 0.5) * (room / 2), s, r: i ? -0.045 : 0.035 }));
+    const lean = [0.035, -0.045, -0.03, 0.05];
+    return lean.slice(0, cols * 2).map((r, i) => {
+      const col = i % cols,
+        row = (i / cols) | 0;
+      return { x: l.x + l.w * ((col + 0.5) / cols) + (row ? -8 : 10), y: top + (row + 0.5) * (room / 2) + (col ? 9 : -4), s, r };
+    });
   }
   // The machine pulls by itself: ink, close, hold, open.
-  function run({ fresh = false, ink = false, close = 0.62, hold = 0.12, open = 0.85, done } = {}) {
+  function run({ fresh = false, quiet = false, ink = false, close = 0.62, hold = 0.12, open = 0.85, done } = {}) {
     caption = captionOf();
     hand = null;
     if (calm()) {
       for (const b of blocks.values()) b.ink = 1;
       if (!fresh) takeOff();
-      pull = { fresh };
+      pull = { fresh, quiet };
       press();
       closed = false;
       pull = null;
       view.slide = view.look = 1;
-      layoutProof();
+      landed();
       stage?.redraw();
       done?.();
       return;
     }
-    pull = { t: 0, fresh, ink: ink ? 0.75 : 0, close, hold, open, from: lever, done };
+    pull = { t: 0, fresh, quiet, ink: ink ? 0.75 : 0, close, hold, open, from: lever, done };
     if (ink) roller.run = 0.0001;
     closed = false;
     wake();
+  }
+  // On a phone the controls stand under the press. What they do must be seen: bring the press back into the window.
+  function reveal() {
+    const b = $('.press').getBoundingClientRect(),
+      room = 12,
+      up = b.top - room,
+      low = b.bottom + room - innerHeight;
+    const by = up < 0 || b.height > innerHeight ? up : Math.min(up, Math.max(0, low));
+    if (Math.abs(by) > 2) scrollBy({ top: by, behavior: calm() ? 'auto' : 'smooth' });
   }
   function pullPoster() {
     say('');
@@ -3502,7 +3632,7 @@ footer p {
     if (!geo.wide) view.look = 0;
     say(`This is one new commit for ${p.name}. Its block grows a little, and so does the next poster.`);
     takeOff();
-    run({ close: 2.1, hold: 0.12, open: 0.9 });
+    run({ quiet: true, close: 2.1, hold: 0.12, open: 0.9 });
     if (pull) pull.wait = 1.5;
   }
   function shuffle() {
@@ -3575,7 +3705,7 @@ footer p {
           const { done } = pull;
           pull = null;
           done?.();
-          layoutProof();
+          landed();
         }
       }
     } else if (hand) {
@@ -3598,7 +3728,7 @@ footer p {
         lever = 0;
         speed = 0;
         closed = false;
-        layoutProof();
+        landed();
       }
     } else speed = 0;
     if (hand || lever <= 0) speed = 0;
@@ -3611,7 +3741,10 @@ footer p {
       if (Math.abs(d) > 0.002) {
         view.slide += clamp(d * 12 * dt, -5 * dt, 5 * dt) || d;
         goes = true;
-      } else view.slide = want;
+      } else if (view.slide !== want) {
+        view.slide = want;
+        layoutProof();
+      }
     }
     /* blocks */
     active.clear();
@@ -3646,6 +3779,10 @@ footer p {
     else {
       toy.v -= 1500 * geo.u * dt;
       toy.up += toy.v * dt;
+      if (!mad && toy.v > 0 && toy.up > beam.most) {
+        toy.up = beam.most;
+        toy.v = 0;
+      }
       const over = toy.up - plate;
       if (over <= 0) {
         if (toy.v < pv - 260) {
@@ -4228,7 +4365,7 @@ footer p {
     status.textContent = l
       ? `${G.many(l.projects.length, 'project')} in ${l.name === 'Other' ? 'other files' : l.name}. Press a name on the poster to read about it.`
       : view.year === G.now
-        ? `The whole sheet stands for ${G.num(G.total)} contributions. Gold covers ${share}% of it: that part is private.`
+        ? `The whole sheet is ${G.num(G.total)} contributions. The gold year is the private part: ${share}%.`
         : `${view.year}: ${G.num(n.added)} contributions, ${G.num(n.addedPrivate)} private. The gold year grows with the private work.`;
   }
   const proof = $('#proof');
@@ -4243,10 +4380,9 @@ footer p {
           const b = G.el(
             'button',
             { type: 'button', onclick: (e) => open(id, e.currentTarget) },
-            G.el('span', {}, G.byId[id].name.replace(/[_-]|[a-z](?=[A-Z])|[A-Z](?=[A-Z][a-z])/g, '$&\u200b')),
+            G.el('span', {}, breakable(G.byId[id].name)),
           );
           Object.assign(b.style, { left: `${cell.x}px`, top: `${cell.y}px`, width: `${cell.w}px`, height: `${cell.h}px`, paddingTop: `${cell.h - cell.label}px` });
-          b.style.setProperty('--lines', cell.label > 40 ? 3 : 2);
           return b;
         }),
       );
@@ -4257,7 +4393,8 @@ footer p {
         height: `${geo.H}px`,
       });
     }
-    const show = list.length > 0 && !pull && !hand && lever === 0 && (geo.wide || view.slide > 0.98);
+    // the names belong to the print: they go as soon as the view leaves it, and come back when it has arrived
+    const show = list.length > 0 && !pull && !hand && lever === 0 && (geo.wide || (view.look === 1 && view.slide > 0.98));
     if (proof.hidden === show) proof.hidden = !show;
     $('#look').textContent = view.look ? 'See the blocks' : 'See the poster';
   }
@@ -4272,7 +4409,7 @@ footer p {
         small = new Sheet(wide, high, k),
         s = Math.min(wide / area.w, high / area.h);
       small.take(
-        formOfYear(year, area).map((b) => ({ ...b, type: undefined, x: (b.x - area.x) * s, y: (b.y - area.y) * s, w: b.w * s, h: b.h * s, fat: b.fat * s })),
+        formOfYear(year, area).map((b) => ({ ...b, type: undefined, x: (b.x - area.x) * s, y: (b.y - area.y) * s + (high - area.h * s) / 2, w: b.w * s, h: b.h * s, fat: b.fat * s })),
         G.random(year),
       );
       small.show();
@@ -4283,11 +4420,11 @@ footer p {
     }
   }
   function oldProofs() {
-    // two trial sheets that were printed over and over: they hang on the wall from the start
+    // trial sheets that were printed over and over: they hang on the wall from the start
     if (!slots().length || pinned.length) return;
     const random = G.random('trial'),
       s = slots()[0].s * 1.6;
-    for (let n = 0; n < 2; n++) {
+    for (const _ of slots()) {
       const t = new Sheet(geo.W * s, geo.H * s, K());
       for (let pass = 0; pass < 2; pass++) {
         const own = G.projects.filter(() => random() < 0.2).slice(0, 13);
@@ -4402,6 +4539,7 @@ footer p {
       ),
     );
     panel.open(from);
+    reveal();
     hover = null;
     $('#tag').hidden = true;
     if (location.hash.slice(1) !== encodeURIComponent(id)) history.replaceState(null, '', `#${encodeURIComponent(id)}`);
@@ -4418,7 +4556,7 @@ footer p {
         G.el(
           'p',
           {},
-          'Gold stands for work in private repositories. You see how much it is, never what it is. On the last poster the gold covers the same part of the sheet.',
+          'Gold stands for work in private repositories. You see how much it is, never what it is. On the last poster the gold year takes the same part of the sheet.',
         ),
         G.el(
           'table',
@@ -4429,6 +4567,7 @@ footer p {
       ),
     );
     panel.open(from);
+    reveal();
     hover = null;
     $('#tag').hidden = true;
   }
@@ -4775,7 +4914,7 @@ footer p {
       l.rotate(r);
       l.globalCompositeOperation = 'source-over';
       l.globalAlpha = 0.92;
-      l.drawImage(type.print, (-type.print.width / 2) * s, (-type.print.height / 2) * s, type.print.width * s, type.print.height * s);
+      for (const image of [type.print, type.key]) if (image) l.drawImage(image, (-image.width / 2) * s, (-image.height / 2) * s, image.width * s, image.height * s);
       l.restore();
     };
     const roll = clamp((t - 4.2) / 1.25),
@@ -4904,6 +5043,7 @@ footer p {
             if (playing) play(false);
             view.loose = false;
             show({ year: y, lang: '' });
+            reveal();
           },
         },
         canvasFor(),
@@ -4926,6 +5066,7 @@ footer p {
             if (playing) play(false);
             view.loose = false;
             show({ lang: view.lang === l.name ? '' : l.name, year: G.now });
+            reveal();
           },
         },
         canvasFor(),
@@ -4942,12 +5083,16 @@ footer p {
     view.loose = false;
     play();
   };
-  $('#pull').onclick = pullPoster;
-  $('#mix').onclick = shuffle;
+  const seen = (act) => () => {
+    act();
+    reveal();
+  };
+  $('#pull').onclick = seen(pullPoster);
+  $('#mix').onclick = seen(shuffle);
   $('#keep').onclick = () => toggleKeep();
-  $('#demo').onclick = commit;
+  $('#demo').onclick = seen(commit);
   $('#private').onclick = (e) => openPrivate(e.currentTarget);
-  $('#look').onclick = () => turnTo(view.look ? 0 : 1);
+  $('#look').onclick = seen(() => turnTo(view.look ? 0 : 1));
   $('#sound').onclick = (e) => {
     const on = sound.toggle();
     e.currentTarget.setAttribute('aria-pressed', String(on));
@@ -5041,6 +5186,68 @@ footer p {
     drawer.observe(li);
   }
 
+  for (const p of document.querySelectorAll('.g-facts')) p.textContent = p.textContent.replace(/(\d+) (\p{L}+) (\d{4})/gu, '$1\u00a0$2\u00a0$3').replace(' to ', ' to\u00a0');
+  // The list in columns of about the same height. A language that runs on gets its name again at the top of the next column.
+  const list = $('#list'),
+    groups = [...list.children].map((section) => ({ section, head: section.querySelector('h3'), items: [...section.querySelectorAll('li')] }));
+  let columned = 0; // the width the columns were made for
+  function setColumns() {
+    if (columned === list.clientWidth) return;
+    columned = list.clientWidth;
+    const n = getComputedStyle(list).gridTemplateColumns.split(' ').length,
+      column = (...parts) => G.el('div', {}, ...parts);
+    for (const g of groups) g.section.querySelector('ul').replaceChildren(...g.items);
+    list.replaceChildren(column(...groups.map((g) => g.section)));
+    if (n === 1) return;
+    const gap = parseFloat(getComputedStyle(groups.at(-1).head).paddingTop),
+      name = groups[0].head.offsetHeight,
+      sizes = groups.map((g) => g.items.map((li) => li.offsetHeight));
+    const fill = (limit) => {
+      const columns = [[]];
+      let y = 0;
+      const next = () => {
+        columns.push([]);
+        y = 0;
+      };
+      groups.forEach((g, i) => {
+        const high = sizes[i],
+          need = gap + name + (high.length < 4 ? G.sum(high) : high[0] + high[1]); // small languages stay whole
+        if (y && y + need > limit) next();
+        y += (y ? gap : 0) + name;
+        let from = 0;
+        high.forEach((h, j) => {
+          if (j > from && y + h > limit) {
+            columns.at(-1).push({ g, from, to: j });
+            next();
+            y = name;
+            from = j;
+          }
+          y += h;
+        });
+        columns.at(-1).push({ g, from, to: high.length });
+      });
+      return columns;
+    };
+    let limit = (G.sum(sizes.flat()) + groups.length * (gap + name)) / n,
+      columns = fill(limit);
+    while (columns.length > n) columns = fill((limit += 16));
+    list.replaceChildren(
+      ...columns.map((parts) =>
+        column(
+          ...parts.map(({ g, from, to }) => {
+            const own = g.items.slice(from, to);
+            if (!from) {
+              g.section.querySelector('ul').replaceChildren(...own);
+              return g.section;
+            }
+            return G.el('section', { className: 'g-group' }, G.el('h3', {}, g.head.firstChild.data, G.el('small', {}, ' continued')), G.el('ul', {}, ...own));
+          }),
+        ),
+      ),
+    );
+  }
+  new ResizeObserver(setColumns).observe(list);
+
   /* ---- start: the finished shop, with the poster of today in the press ---- */
   let scene = null;
   function settle() {
@@ -5103,6 +5310,8 @@ footer p {
     start();
   });
   face.then((f) => {
+    columned = 0;
+    setColumns();
     if (begun && f.length && stage) {
       for (const c in digitBox) delete digitBox[c];
       settle();
