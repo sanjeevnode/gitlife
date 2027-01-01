@@ -232,8 +232,8 @@ footer p:last-child { align-self: center; }
   .time button, .perch button { scroll-margin-top: calc(var(--scene) + 16px); }
 }
 @media (max-width: 639px) {
-  .eggs { margin-top: var(--s2); }
-  .egg { width: 52px; height: 66px; font-size: 22px; padding-bottom: var(--s3); }
+  .eggs { min-width: 0; margin-top: var(--s2); gap: var(--s1); }
+  .egg { flex: 0 1 52px; min-width: 40px; width: 52px; height: 66px; font-size: 22px; padding-bottom: var(--s3); }
   .perch { --seat: calc((100vw - 16px) / 4.4); } /* the fifth parrot is cut by the edge: there are more */
 }
 @media (max-width: 385px) {

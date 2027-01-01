@@ -1646,11 +1646,12 @@ function newCommit() {
 
 function buildScales() {
   // All balls share one scale. On a wide screen all years stand in one row, else the biggest year fills a row.
-  const root = $('#scales'), width = root.clientWidth, across = (y) => Math.cbrt(D.priv[y]) + Math.cbrt(D.years[y] - D.priv[y]);
-  const unit = innerWidth >= 1100 ? (width - 24 * YEARS.length) / (YEARS.reduce((s, y) => s + Math.max(across(y), 4), 0) * 1.03) : (width * 0.78) / Math.max(...YEARS.map(across), 20);
-  root.replaceChildren(...YEARS.map((y) => {
+  // A year that has only just begun has nothing to show yet.
+  const years = YEARS.filter((y) => D.years[y] > 0), root = $('#scales'), width = root.clientWidth, across = (y) => Math.cbrt(D.priv[y]) + Math.cbrt(D.years[y] - D.priv[y]);
+  const unit = innerWidth >= 1100 ? (width - 24 * years.length) / (years.reduce((s, y) => s + Math.max(across(y), 4), 0) * 1.03) : (width * 0.78) / Math.max(...years.map(across), 20);
+  root.replaceChildren(...years.map((y) => {
     const priv = D.priv[y], pub = D.years[y] - priv, big = unit * Math.cbrt(priv), small = unit * Math.cbrt(pub);
-    const ball = (toy, d) => { const px = Math.ceil(d * 1.24); const c = picture(toy, px, { D: d / px, a: 0, ground: '--plum', named: d > 150 }); c.style.margin = `0 ${-d * 0.1}px ${-(px - d) / 2}px ${-(px - d) / 2}px`; return c; };
+    const ball = (toy, d) => { if (d < 1) return ''; const px = Math.ceil(d * 1.24); const c = picture(toy, px, { D: d / px, a: 0, ground: '--plum', named: d > 150 }); c.style.margin = `0 ${-d * 0.1}px ${-(px - d) / 2}px ${-(px - d) / 2}px`; return c; };
     return el('li', {}, el('div', { class: 'pair', 'aria-hidden': 'true' }, ball({ ...steelToy(y, priv), label: big > 60 ? num(priv) : '' }, big), ball({ kind: 'plain', plain: true, shape: 'ball', mat: 0, color: cssVar('--python'), ink: cssVar('--ink') }, small)),
       el('h3', {}, String(y)), el('dl', { class: 'num' }, el('dd', {}, num(priv)), el('dt', {}, 'private'), el('dd', {}, num(pub)), el('dt', {}, 'public')));
   }));

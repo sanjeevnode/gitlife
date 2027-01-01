@@ -127,7 +127,7 @@
         grid-template: minmax(0, 1fr) 112px / minmax(0, 1fr) clamp(328px, 20vw, 380px);
         gap: var(--s5) var(--s6);
         height: calc(100svh - var(--s7));
-        min-height: 700px;
+        min-height: 714px;
         max-height: 1160px;
         max-width: 2200px;
         margin: 0 auto;
@@ -383,9 +383,31 @@
       }
       .years {
         display: grid;
-        grid-auto-flow: column;
-        grid-auto-columns: minmax(44px, 1fr);
+        grid-template-columns: repeat(auto-fit, minmax(38px, 1fr));
         gap: var(--s1);
+      }
+      .years .key {
+        min-width: 0;
+      }
+      /* beside the glass the row is narrow: "Play" stands in the line above, so that every new year finds room */
+      @media (min-width: 1241px) {
+        .time {
+          display: grid;
+          grid-template-columns: repeat(var(--years), minmax(0, 1fr));
+          align-items: center;
+          gap: var(--s1);
+        }
+        .time p {
+          grid-column: 1 / -2;
+          margin: 0;
+        }
+        .years {
+          display: contents;
+        }
+        #play {
+          grid-area: 1 / -2;
+          min-height: 32px;
+        }
       }
 
       /* ---- the paper that comes out of the machine: a skill, a project, the private work ---- */
@@ -4355,6 +4377,7 @@
           $('skills').append(b);
         }
         $('skills').style.setProperty('--columns', Math.ceil(G.langs.length / 2));
+        $('time').style.setProperty('--years', Math.max(6, G.years.length));
         for (const y of G.years) {
           const b = button(`${y}`, 'key', () => {
             setYear(y);

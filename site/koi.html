@@ -98,7 +98,7 @@ h1 { font-size: var(--t-title); text-wrap: balance; }
 .pad .turn canvas + canvas { transform: rotateY(180deg); }
 .pad[aria-pressed="true"] { color: var(--cream); }
 .pad[aria-pressed="true"] .turn { transform: rotateY(180deg); }
-.pad::after { content: ""; position: absolute; right: 0; top: 0; width: 38%; height: 38%; background: var(--flower) center / contain no-repeat; transform: scale(0) rotate(-80deg); transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.3, 1); }
+.pad::after { content: ""; position: absolute; right: max(-10px, min(0px, 50% - 52px)); top: max(-10px, min(0px, 50% - 52px)); width: 38%; height: 38%; background: var(--flower) center / contain no-repeat; transform: scale(0) rotate(-80deg); transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.3, 1); }
 .pad[aria-pressed="true"]::after { transform: none; }
 .pad:hover .turn { transform: rotate(-7deg); }
 .pad[aria-pressed="true"]:hover .turn { transform: rotateY(180deg) rotate(7deg); }
@@ -171,6 +171,16 @@ footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
 footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5); color: var(--cream); font-weight: 700; text-decoration-color: var(--sun); text-underline-offset: 4px; }
 
 /* ---- small screens: title, open water, then the pads ---- */
+/* every new year adds a leaf: on a narrow screen the leaves shrink, so that the row never lies over the title */
+@media (min-width: 900px) and (max-width: 1399px) {
+  .time { min-width: 0; gap: var(--s1); }
+  .time .pad { flex: 0 1 var(--d); width: auto; height: auto; aspect-ratio: 1; min-width: 60px; line-height: 1.1; }
+}
+@media (min-width: 900px) and (max-width: 1199px) {
+  .time .pad b { font-size: var(--t-small); }
+  #play { min-width: 84px; }
+  #play b { max-width: 64px; }
+}
 @media (max-width: 899px) and (min-width: 640px) {
   .pond { grid-template-columns: 288px minmax(0, 1fr); gap: var(--s4); padding-block: var(--s5); min-height: max(100svh, 760px); }
   .skills { grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); gap: var(--s2); }
@@ -179,7 +189,7 @@ footer a { display: inline-block; padding: var(--s3) 0; margin-right: var(--s5);
 }
 @media (max-width: 899px) {
   .time { gap: var(--s1); }
-  .time .pad { flex: 0 1 72px; width: auto; height: auto; aspect-ratio: 1; min-width: 44px; }
+  .time .pad { flex: 0 1 72px; width: auto; height: auto; aspect-ratio: 1; min-width: 38px; }
   .time .pad b { font: 700 var(--t-body) / 1.2 var(--font-body); }
   .time .pad small { display: none; }
   #play b { position: absolute; opacity: 0; }
@@ -3578,7 +3588,7 @@ void main() {
         G.el('b', {}, String(y)),
         G.el('small', {}, G.num(D.years[y])),
       );
-      b.style.setProperty('--d', `${Math.round(76 + 48 * Math.sqrt(D.years[y] / most))}px`);
+      b.style.setProperty('--d', `${Math.round(84 + 40 * Math.sqrt(D.years[y] / most))}px`);
       Object.assign(b.dataset, { year: y, leaf: 'both' });
       b.setAttribute('aria-pressed', y === G.now);
       b.setAttribute('aria-label', `${y}, ${G.many(D.years[y], 'contribution')}`);
