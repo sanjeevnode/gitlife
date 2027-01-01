@@ -3158,7 +3158,7 @@ el.slab.insertAdjacentHTML(
     `<div id="pin" role="slider" tabindex="0" aria-label="Rolling pin: travel through the years" aria-orientation="${wide.matches ? 'vertical' : 'horizontal'}" aria-valuemin="0" aria-valuemax="${YEARS.length}"></div>`,
 );
 function yearRow(y) {
-  return `<button class="year" type="button" data-year="${y}" aria-label="${y}, ${nf(D.years[y])} contributions"><b data-press>${y}</b><span class="num" data-press>${nf(D.years[y])}</span></button>`;
+  return `<button class="year" type="button" data-year="${y}" aria-label="${y}, ${nf(D.years[y])} contribution${D.years[y] === 1 ? '' : 's'}"><b data-press>${y}</b><span class="num" data-press>${nf(D.years[y])}</span></button>`;
 }
 const pin = $('#pin');
 wide.addEventListener('change', () => {

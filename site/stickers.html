@@ -5370,7 +5370,7 @@ function setYear(y, by) {
     changed = y !== S.year;
   setTurn(i);
   wheel.setAttribute('aria-valuenow', y);
-  wheel.setAttribute('aria-valuetext', `${y}, ${nf(D.years[y])} contributions`);
+  wheel.setAttribute('aria-valuetext', `${y}, ${plural(D.years[y], 'contribution')}`);
   $('#earlier').disabled = i === 0;
   $('#later').disabled = i === YEARS.length - 1;
   const upTo = YEARS.slice(0, i + 1),

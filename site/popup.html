@@ -1913,7 +1913,7 @@
               ? [
                   (() => {
                     const b = el('button', { type: 'button' });
-                    b.setAttribute('aria-label', `${fmt(D.priv[YEARS[s.i]])} private contributions in ${YEARS[s.i]}`);
+                    b.setAttribute('aria-label', `${fmt(D.priv[YEARS[s.i]])} private contribution${D.priv[YEARS[s.i]] === 1 ? '' : 's'} in ${YEARS[s.i]}`);
                     b.onclick = () => openPrivate(b, first);
                     b.fold = first;
                     for (const g of s.gold) g.spot = b;
@@ -3629,11 +3629,11 @@
           } else if (small) {
             x.textAlign = 'right';
             x.font = `700 ${0.46 * s}px ${FONT_TEXT}`;
-            x.fillText(`${fmt(D.years[YEARS[year]])} contributions`, w - 0.45 * s, (y + 0.56 * s) / tall);
+            x.fillText(`${fmt(D.years[YEARS[year]])} contribution${D.years[YEARS[year]] === 1 ? '' : 's'}`, w - 0.45 * s, (y + 0.56 * s) / tall);
           } else {
             x.textAlign = 'right';
             x.font = `700 ${0.3 * s}px ${FONT_TEXT}`;
-            x.fillText(`${fmt(D.years[YEARS[year]])} contributions`, w - 0.45 * s, (y + 0.3 * s) / tall);
+            x.fillText(`${fmt(D.years[YEARS[year]])} contribution${D.years[YEARS[year]] === 1 ? '' : 's'}`, w - 0.45 * s, (y + 0.3 * s) / tall);
             x.font = `400 ${0.3 * s}px ${FONT_TEXT}`;
             x.fillText(`${fmt(D.priv[YEARS[year]])} of them private`, w - 0.45 * s, (y + 0.76 * s) / tall);
           }

@@ -3963,7 +3963,7 @@
             before = i ? G.at(G.years[i - 1]).private : 0;
           if (state.year !== year) {
             markYear(year);
-            say(`${year}`, `${G.num(D.years[year])} contributions in this year`);
+            say(`${year}`, `${G.many(D.years[year], 'contribution')} in this year`);
           }
           if (iso !== state.day) {
             state.day = iso;

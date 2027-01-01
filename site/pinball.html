@@ -1387,7 +1387,7 @@ $('more').onclick = () => { const list = $('proof').querySelector('ul'); list.sc
 const yearKeys = G.years.map((y) => { const b = G.el('button', { className: 'key', type: 'button' }, y); b.dataset.year = y; b.setAttribute('aria-pressed', String(y === year)); b.onclick = () => { leaveCard(); feature([]); stopYears(); goTo(y); showTable(0.55); }; document.querySelector('.years').append(b); return b; });
 document.querySelector('.years').style.setProperty('--years', G.years.length);
 function markYear(y) { year = y; yearKeys.forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.year === y))); }
-const yearGlass = (y) => { const last = [...G.projects].filter((p) => p.from.slice(0, 4) <= y).sort((a, b) => commitsBy(b, lastDay(y)) - commitsBy(a, lastDay(y)))[0]; return { key: 'year' + y, name: `The table in ${y}`, text: `${G.num(D.years[y])} contributions that year, ${G.num(D.priv[y])} of them private.`, facts: `Biggest so far: ${last.name}`, p: last, open: (from) => openProject(last, from) }; };
+const yearGlass = (y) => { const last = [...G.projects].filter((p) => p.from.slice(0, 4) <= y).sort((a, b) => commitsBy(b, lastDay(y)) - commitsBy(a, lastDay(y)))[0]; return { key: 'year' + y, name: `The table in ${y}`, text: `${G.many(D.years[y], 'contribution')} that year, ${G.num(D.priv[y])} of them private.`, facts: `Biggest so far: ${last.name}`, p: last, open: (from) => openProject(last, from) }; };
 function goTo(y) { markYear(y); when = lastDay(y); privateNow = G.at(y).private; setTable(); glass(yearGlass(y)); wake(); }
 let playing = false, playedFor = 0, wholeDay = '';
 const YEARS_LAST = 12; // seconds for all years
